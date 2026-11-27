@@ -26,6 +26,9 @@ var _lock: TextureRect  # значок замка справа сверху: п�
 
 
 func _ready() -> void:
+	ignore_texture_size = true   # рамка нарисована в высоком разрешении, размер карточки задаёт сцена
+	stretch_mode = TextureButton.STRETCH_SCALE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_lock = TextureRect.new()
 	_lock.texture = preload("res://assets/ui/lock_icon.png")
 	_lock.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -137,8 +140,9 @@ func _line_h(l: Label) -> float:
 
 func _frame_texture(variant: int, row: int) -> AtlasTexture:
 	var atlas: AtlasTexture = AtlasTexture.new()
-	atlas.atlas = ArtStyle.tex("res://assets/ui/card_frames.png")   # новый стиль: ржавые рамки
-	atlas.region = Rect2(Vector2(variant * FRAME_SIZE.x, row * FRAME_SIZE.y), FRAME_SIZE)
+	atlas.atlas = ArtStyle.tex("res://assets/ui/card_frames.png")   # новый стиль: рамки в высоком разрешении (x4 от игровых единиц)
+	var k: float = atlas.atlas.get_width() / (FRAME_SIZE.x * FRAME_VARIANTS)
+	atlas.region = Rect2(Vector2(variant * FRAME_SIZE.x, row * FRAME_SIZE.y) * k, FRAME_SIZE * k)
 	return atlas
 
 
