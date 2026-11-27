@@ -125,7 +125,7 @@ def neon(wu, hu, col, seed, border=3.4, corner=3.0, focused=False, decor_amount=
     IN = 0.9 * K
     if vary:
         outer = shape_outer(W, H, rng, big) + wob + wob2
-        m = [B * float(rng.uniform(0.95, 1.7)) for _ in range(4)]
+        m = [B * float(rng.uniform(0.5 if big else 0.75, 1.0)) for _ in range(4)]   # толще заданного не бывает: разброс только в сторону тоньше
         inner = inner_box(W, H, OUT + m[0], OUT + m[1], OUT + m[2], OUT + m[3], float(rng.uniform(0.5, 2.2)) * K)
     else:
         outer = rrect_sdf(W, H, corner * K) + wob + wob2
