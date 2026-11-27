@@ -5,12 +5,12 @@ extends Node2D
 ## зарядился - вспыхивает. Два заряда - по ботинку на заряд, один - оба ботинка вместе.
 ## При ходьбе ботинки по очереди шагают; жмёшь рывок без сил - краснеют и трясутся.
 
-const CW: int = 8
-const CH: int = 6
 const STEP_FPS: float = 8.0
-const SIDE_GAP: float = 2.0     # в профиль ступни почти друг за другом
-const FRONT_GAP: float = 3.5    # анфас/спина - по бокам
+const SIDE_GAP_K: float = 0.22   # в профиль ступни почти друг за другом (доля ширины клетки)
+const FRONT_GAP_K: float = 0.5   # анфас/спина - по бокам
 
+var _cw: int = 8   # размер клетки листа обуви: у старых листов 8x6, у Paint-версии 14x10
+var _ch: int = 6
 var _hero: StringName = &""
 var _sheet: Texture2D = null
 var _grey: Array[Sprite2D] = []
@@ -42,8 +42,12 @@ func _ready() -> void:
 
 func set_hero(hero: StringName) -> void:
 	_hero = hero
-	_sheet = load("res://assets/sprites/shoes_%s.png" % hero) as Texture2D
+	var path: String = "res://assets/sprites/shoes_%s.png" % hero
+	_sheet = ArtStyle.tex(path) if ArtStyle.has_hd(path) else load(path) as Texture2D
 	visible = _sheet != null
+	if _sheet != null:
+		_cw = _sheet.get_width() / 4
+		_ch = _sheet.get_height()
 	for s: Sprite2D in _grey + _color:
 		s.texture = _sheet
 
@@ -80,7 +84,7 @@ func _pop(i: int) -> void:
 	var s: Sprite2D = _color[i]
 	s.modulate = Color(3.0, 3.0, 3.0)
 	s.create_tween().tween_property(s, ^"modulate", Color.WHITE, 0.3)
-	HitFx.burst(get_tree(), s.global_position + Vector2(CW * 0.5, CH * 0.5), Color(0.0, 0.94, 1.0), 5, 35.0, 1.0, 0.25)
+	HitFx.burst(get_tree(), s.global_position + Vector2(_cw * 0.5, _ch * 0.5), Color(0.0, 0.94, 1.0), 5, 35.0, 1.0, 0.25)
 
 
 func _process(delta: float) -> void:
@@ -104,20 +108,20 @@ func _process(delta: float) -> void:
 		shake = roundf(sin(_deny_left * 70.0) * 1.5)
 	modulate = Color(1.0, 0.3, 0.3) if _deny_left > 0.0 else Color.WHITE
 	for i: int in 2:
-		var gap: float = SIDE_GAP if side else FRONT_GAP
+		var gap: float = _cw * (SIDE_GAP_K if side else FRONT_GAP_K)
 		var x: float = (-gap if i == 0 else gap) * k
 		var fwd: float = (float(lift[i]) * (-1.0 if toe_left else 1.0)) if side else 0.0
-		var top_left: Vector2 = Vector2(x + fwd - CW * 0.5 * k + shake, bottom - CH * k - lift[i]).round()
+		var top_left: Vector2 = Vector2(x + fwd - _cw * 0.5 * k + shake, bottom - _ch * k - lift[i]).round()
 		var cell: int = 0 if side else 1
-		_grey[i].region_rect = Rect2((cell + 2) * CW, 0, CW, CH)
+		_grey[i].region_rect = Rect2((cell + 2) * _cw, 0, _cw, _ch)
 		_grey[i].position = top_left
 		_grey[i].scale = Vector2.ONE * k
 		_color[i].scale = Vector2.ONE * k
 		_grey[i].flip_h = toe_left
-		var h: int = roundi(CH * clampf(_part[i], 0.0, 1.0))
+		var h: int = roundi(_ch * clampf(_part[i], 0.0, 1.0))
 		_color[i].visible = h > 0
-		_color[i].region_rect = Rect2(cell * CW, CH - h, CW, h)   # заливка снизу вверх
-		_color[i].position = top_left + Vector2(0.0, (CH - h) * k)
+		_color[i].region_rect = Rect2(cell * _cw, _ch - h, _cw, h)   # заливка снизу вверх
+		_color[i].position = top_left + Vector2(0.0, (_ch - h) * k)
 		_color[i].flip_h = toe_left
 		# в профиль дальний ботинок - за ближним
 		_grey[i].z_index = (0 if (i == 0) != toe_left else 1) if side else 0

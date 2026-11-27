@@ -139,9 +139,16 @@ func _show_killer(enemy_id: StringName) -> void:
 		_killer_sprite.hframes = 1
 		_killer_sprite.vframes = 1
 	else:
-		_killer_sprite.texture = load("res://assets/sprites/enemy_%s.png" % enemy_id) as Texture2D
-		_killer_sprite.hframes = 4
-		_killer_sprite.vframes = int(Balance.ENEMIES[enemy_id].get("anim_rows", 1))
+		var killer_path: String = "res://assets/sprites/enemy_%s.png" % enemy_id
+		var killer_hd: Dictionary = ArtStyle.info(killer_path)
+		if killer_hd.is_empty():
+			_killer_sprite.texture = load(killer_path) as Texture2D
+			_killer_sprite.hframes = 4
+			_killer_sprite.vframes = int(Balance.ENEMIES[enemy_id].get("anim_rows", 1))
+		else:   # новый стиль: своя сетка листа (колонки - кадры, ряды - действия), крутим первый ряд
+			_killer_sprite.texture = ArtStyle.tex(killer_path)
+			_killer_sprite.hframes = int(killer_hd.get("h", 1))
+			_killer_sprite.vframes = int(killer_hd.get("v", 1))
 		_killer_sprite.frame = 0
 	var size: Vector2 = _killer_sprite.texture.get_size() / Vector2(float(_killer_sprite.hframes), float(_killer_sprite.vframes))
 	var k: float = minf(2.0, KILLER_MAX_SIZE / maxf(size.x, size.y))
