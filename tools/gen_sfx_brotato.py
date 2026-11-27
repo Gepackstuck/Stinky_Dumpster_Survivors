@@ -162,6 +162,90 @@ def rise(sec=0.3, f0=300, f1=2400, gain=0.7):
     return swoosh(sec, f0, f1, gain) * np.linspace(0.3, 1.0, n)
 
 
+
+from scipy.signal import lfilter, butter
+
+
+def bq(x, kind, f, order=2):
+    f = min(max(f, 20.0), SR * 0.45)
+    b, a = butter(order, f / (SR / 2), btype=kind)
+    return lfilter(b, a, x)
+
+
+def sweep_lp(x, f0, f1, block=256):
+    out = np.zeros_like(x)
+    zi = None
+    n = len(x)
+    for i in range(0, n, block):
+        f = f0 * (f1 / f0) ** (i / max(n, 1))
+        b, a = butter(2, min(f, SR * 0.45) / (SR / 2))
+        if zi is None:
+            zi = np.zeros(max(len(a), len(b)) - 1)
+        seg, zi = lfilter(b, a, x[i:i + block], zi=zi)
+        out[i:i + block] = seg
+    return out / (out.std() + 1e-9) * 0.6   # узкая полоса шума тише широкой: выравниваем, чтобы низ не пропадал
+
+
+def expenv(n, tau, attack=0.0005):
+    x = np.arange(n) / SR
+    return np.minimum(x / attack, 1.0) * np.exp(-x / tau)
+
+
+def echo(x, taps):
+    out = np.zeros(len(x) + int(SR * max(d for d, g in taps)) + 1)
+    out[:len(x)] += x
+    for d, g in taps:
+        k = int(SR * d)
+        out[k:k + len(x)] += bq(x, "low", 2500) * g
+    return out
+
+
+def gunshot(boom=95, crack_tau=0.012, body_tau=0.07, tail=0.35, power=1.0, bright=9000, echo_taps=((0.045, 0.35), (0.11, 0.2))):
+    n = int(SR * (0.1 + tail))
+    crack = bq(noise(n / SR), "high", 700) * expenv(n, crack_tau, 0.0002) * 0.8
+    body = sweep_lp(noise(n / SR), bright, 350) * expenv(n, body_tau, 0.0003) * 1.1
+    thud = np.sin(2 * np.pi * np.cumsum(boom * (0.45 + 0.55 * np.exp(-np.arange(n) / SR / 0.05))) / SR) * expenv(n, 0.09, 0.0004) * 0.9
+    hiss = sweep_lp(noise(n / SR), 3000, 200) * expenv(n, tail * 0.45, 0.01) * 0.18
+    x = (crack + body + thud * power + hiss)
+    return echo(x, list(echo_taps)) if echo_taps else x
+
+
+def boom_sound(sec=1.0, depth=55):
+    n = int(SR * sec)
+    rumble = sweep_lp(noise(sec), 2500, 60) * expenv(n, sec * 0.35, 0.001) * 1.2
+    thud = np.sin(2 * np.pi * np.cumsum(depth * (0.5 + 1.8 * np.exp(-np.arange(n) / SR / 0.12))) / SR) * expenv(n, 0.3, 0.001) * 1.3
+    crack = bq(noise(sec), "high", 900) * expenv(n, 0.018, 0.0002) * 0.5
+    debris = bq(noise(sec), "high", 2500) * expenv(n, sec * 0.5, 0.02) * (np.random.default_rng(3).random(n) < 0.04) * 1.5
+    return rumble + thud + crack * 0.8 + debris
+
+
+def slap(sec=0.12, low=170, wet=0.6):
+    n = int(SR * sec)
+    snap = bq(noise(sec), "high", 1200) * expenv(n, 0.01, 0.0002) * 0.9
+    body = sweep_lp(noise(sec), 3500, 300) * expenv(n, 0.035, 0.0003)
+    thud = np.sin(2 * np.pi * np.cumsum(low * (0.5 + 0.5 * np.exp(-np.arange(n) / SR / 0.03))) / SR) * expenv(n, 0.05, 0.0004) * 1.1
+    return snap * wet + body + thud
+
+
+def metal(freqs, sec=0.5, tau=0.18, hit=0.7):
+    n = int(SR * sec)
+    out = np.zeros(n)
+    for i, f in enumerate(freqs):
+        out += np.sin(2 * np.pi * f * np.arange(n) / SR) * expenv(n, tau / (1 + i * 0.4), 0.0003) / (1 + i * 0.5)
+    return out + bq(noise(sec), "high", 2000) * expenv(n, 0.01, 0.0002) * hit
+
+
+def pluck(f, sec=0.4, damp=0.996):
+    n = int(SR * sec)
+    p = max(int(SR / f), 2)
+    buf = np.random.default_rng(int(f)).uniform(-1, 1, p)
+    out = np.zeros(n)
+    for i in range(n):
+        out[i] = buf[i % p]
+        buf[i % p] = damp * 0.5 * (buf[i % p] + buf[(i + 1) % p])
+    return out
+
+
 def build():
     for f in glob.glob(os.path.join(OUT, "*.wav")) + glob.glob(os.path.join(OUT, "*.wav.import")):
         os.remove(f)
@@ -239,6 +323,52 @@ def build():
         "sock": pop(0.1, 150, 70, 0.3, 0.03, 0.05), "shiv": mix(swoosh(0.08, 1500, 4000, 0.6), pop(0.07, 600, 300, 0.7, 0.01, 0.02)),
     }
     for name, x in weapons.items():
+        save("w_" + name, x)
+
+    shots = {
+        "shoot": [gunshot(120, 0.010, 0.05, 0.25, 0.8, 8000, ((0.04, 0.25),)), gunshot(105, 0.011, 0.055, 0.25, 0.8, 7000, ((0.04, 0.25),)), gunshot(135, 0.009, 0.045, 0.22, 0.8, 9000, ((0.035, 0.22),))],
+    }
+    for k, x in enumerate(shots["shoot"]):
+        save("shoot" if k == 0 else "shoot_%d" % (k + 1), x)
+    save("explosion", boom_sound(1.1, 50))
+    variants("hit", lambda k: slap(0.12, 170 - k * 20, 0.6), 3)
+    save("hit_crit", mix(slap(0.18, 130, 1.0), metal([1800, 2650], 0.18, 0.05, 0.4) * 0.5))
+    def death2(k):
+        n = int(SR * 0.45)
+        splat = sweep_lp(noise(0.45), 2800 - k * 400, 150) * expenv(n, 0.12, 0.0005) * 1.1
+        pop = np.sin(2 * np.pi * np.cumsum(260 * (0.3 + 0.7 * np.exp(-np.arange(n) / SR / 0.04))) / SR) * expenv(n, 0.1, 0.0004)
+        drip = bq(noise(0.45), "high", 1500) * expenv(n, 0.02, 0.0003) * 0.5
+        return splat + pop + drip
+    variants("enemy_death", death2, 3)
+    def hurt(k):
+        n = int(SR * 0.3)
+        return slap(0.3, 110 - k * 10, 0.7) + lp(saw(0.3, 200 - k * 30, 90), 1000) * expenv(n, 0.1, 0.002) * 0.7
+    variants("player_hurt", hurt, 2)
+    wp = {
+        "pipe_gun": gunshot(70, 0.016, 0.1, 0.55, 1.3, 7000, ((0.06, 0.4), (0.14, 0.25), (0.24, 0.12))),
+        "mosin": gunshot(100, 0.008, 0.06, 0.8, 1.0, 12000, ((0.09, 0.5), (0.2, 0.35), (0.34, 0.2))),
+        "crossbow": mix(pluck(180, 0.35) * 0.9, swoosh(0.18, 800, 3500, 0.6) * 0.8, thump(0.08, 220, 90) * 0.7),
+        "slingshot": mix(pluck(520, 0.14, 0.99) * 0.8, swoosh(0.14, 1000, 3200, 0.7), tick(0.02, 4000, 0.01)),
+        "lighter": mix(tick(0.03, 5000, 0.008) * 1.2, sweep_lp(noise(0.3), 5000, 900) * expenv(int(SR * 0.3), 0.1, 0.02) * 0.6),
+        "blowtorch": bq(noise(0.22), "band", 1800) * expenv(int(SR * 0.22), 0.12, 0.015) * 0.9 if False else sweep_lp(noise(0.22), 6000, 1500) * expenv(int(SR * 0.22), 0.11, 0.015),
+        "spray_can": bq(noise(0.12), "high", 4500) * expenv(int(SR * 0.12), 0.06, 0.005) * 0.8,
+        "laser_pointer": glide(0.14, 3000, 400, 1.0) * expenv(int(SR * 0.14), 0.05, 0.001) * 0.8 + glide(0.14, 6000, 800, 1.0) * expenv(int(SR * 0.14), 0.03, 0.001) * 0.3,
+        "extension_cord": mix(bq(noise(0.2), "high", 1800) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 100 * t(0.2)))) * expenv(int(SR * 0.2), 0.08, 0.001), tick(0.01, 6000, 0.004) * 1.2),
+        "syringe": mix(bq(noise(0.08), "high", 3000) * expenv(int(SR * 0.08), 0.02, 0.001), thump(0.06, 500, 200) * 0.4),
+        "condensed_milk": mix(slap(0.18, 150, 0.2) * 0.8, sweep_lp(noise(0.2), 1800, 300) * expenv(int(SR * 0.2), 0.07, 0.003) * 0.9),
+        "rotten_cheese": mix(slap(0.14, 120, 0.3), sweep_lp(noise(0.2), 900, 200) * expenv(int(SR * 0.2), 0.09, 0.005) * 0.6),
+        "bottle": mix(metal([2300, 3100, 4200, 5200], 0.35, 0.1, 1.0) * 0.5, bq(noise(0.4), "high", 3500) * expenv(int(SR * 0.4), 0.09, 0.0002) * (np.random.default_rng(5).random(int(SR * 0.4)) < 0.05) * 1.3),
+        "tin_bomb": mix(thump(0.2, 120, 45) * 1.0, metal([430, 880, 1350], 0.4, 0.15, 0.5) * 0.6),
+        "frying_pan": metal([420, 1150, 1980, 2900], 0.7, 0.3, 1.0),
+        "rolling_pin": mix(slap(0.14, 150, 0.9), swoosh(0.1, 400, 1400, 0.4)),
+        "shovel": mix(metal([300, 790, 1450], 0.5, 0.15, 1.0) * 0.9, slap(0.1, 110, 0.4)),
+        "mop": mix(swoosh(0.16, 300, 1200, 0.7), slap(0.12, 160, 0.3) * np.concatenate([np.zeros(int(SR * 0.07)), np.ones(int(SR * 0.05))]) if False else late(slap(0.1, 160, 0.3), 0.06)),
+        "plunger": mix(thump(0.14, 260, 70), sweep_lp(noise(0.16), 2000, 300) * expenv(int(SR * 0.16), 0.06, 0.003) * 0.8, late(tick(0.03, 1500, 0.015), 0.1)),
+        "slipper": mix(slap(0.1, 200, 0.8), swoosh(0.1, 500, 1800, 0.5)),
+        "sock": mix(slap(0.1, 140, 0.15), sweep_lp(noise(0.1), 1200, 300) * expenv(int(SR * 0.1), 0.04, 0.003)),
+        "shiv": mix(swoosh(0.09, 2000, 5000, 0.8), bq(noise(0.08), "high", 3500) * expenv(int(SR * 0.08), 0.02, 0.0003) * 0.8, slap(0.08, 220, 0.5) * 0.7),
+    }
+    for name, x in wp.items():
         save("w_" + name, x)
 
 
