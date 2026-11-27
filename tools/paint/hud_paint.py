@@ -96,9 +96,19 @@ def badge():
     return im
 
 
-def slot():
-    im = uf.frame(20, 20, (235, 235, 235), 4, 2.6, 2, 0, False, 95, (18, 8, 26), (3, 6))
-    return im
+SLOT_SHAPES = [
+    (None, 4, 2.6, 2, 0),
+    (uf.shape_octagon, 0, 2.8, 2, 8),
+    (uf.shape_circle, 0, 2.6, 2, 8),
+    (uf.shape_hex, 0, 2.6, 1, 6),
+    (uf.shape_torn, 0, 2.4, 2, 5),
+    (uf.shape_teeth, 0, 2.6, 0, 6),
+]
+
+
+def slot(i):
+    shape, r, b, drips, bolts = SLOT_SHAPES[i]
+    return uf.frame(20, 20, (235, 235, 235), r, b, drips, 0, False, 95 + i, (18, 8, 26), (3, 6), shape=shape, bolts=bolts)
 
 
 def build():
@@ -109,7 +119,7 @@ def build():
         "hud_xp_fill": bar_fill(76, 8),
         "hud_heart": heart(),
         "hud_badge": badge(),
-        "hud_slot": slot(),
+        **{"hud_slot_%d" % i: slot(i) for i in range(6)},
     }
 
 
@@ -123,7 +133,8 @@ if __name__ == "__main__":
         y += items[n].height + 8
     pv.alpha_composite(items["hud_heart"], (320, 6))
     pv.alpha_composite(items["hud_badge"], (320, 90))
-    pv.alpha_composite(items["hud_slot"], (480, 90))
+    for i in range(6):
+        pv.alpha_composite(items["hud_slot_%d" % i], (6 + i * 90, 300))
     base = items["hud_hp_under"].copy()
     base.alpha_composite(items["hud_hp_fill"].convert("RGBA"), (2 * K, 2 * K))
     pv.alpha_composite(base, (6, y + 10))

@@ -39,13 +39,88 @@ def drip_sdf(W, H, x, y0, ln, r0, r1, rb):
     return np.minimum(cone, blob)
 
 
-def frame(wu, hu, col, ru, bu, drips, rivets, focused=False, seed=1, panel_col=PANEL, drip_len=(10, 30), gross=()):
+def shape_octagon(W, H):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    x, y = np.abs(xx + 0.5 - W / 2), np.abs(yy + 0.5 - H / 2)
+    a = W / 2 - 1
+    return np.maximum(np.maximum(x, y) - a, (x + y) * 0.7071 - a * 1.2)
+
+
+def shape_circle(W, H):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    return np.hypot(xx + 0.5 - W / 2, yy + 0.5 - H / 2) - (W / 2 - 1)
+
+
+def shape_hex(W, H):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    x, y = np.abs(xx + 0.5 - W / 2), np.abs(yy + 0.5 - H / 2)
+    r = W / 2 - 1
+    return np.maximum(x * 0.866 + y * 0.5, y) - r * 0.9
+
+
+def shape_torn(W, H):
+    rng = np.random.default_rng(31)
+    base = sdf(W, H, 6 * K)
+    n1 = gaussian(rng.random((H, W)).astype(np.float32), 5 * K) * 14
+    n2 = gaussian(rng.random((H, W)).astype(np.float32), 1.2 * K) * 3
+    return base + (n1 - n1.mean()) * 3.0 * K / 8 + (n2 - n2.mean()) * K
+
+
+def shape_teeth(W, H):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    ang = np.arctan2(yy + 0.5 - H / 2, xx + 0.5 - W / 2)
+    tri = np.abs(((ang / (2 * np.pi) * 20) % 1.0) - 0.5) * 2
+    return sdf(W, H, 5 * K) + (tri - 0.5) * 2.6 * K
+
+
+def shape_blob(W, H):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    ang = np.arctan2(yy + 0.5 - H / 2, xx + 0.5 - W / 2)
+    r = (W / 2 - 1) * (0.9 + 0.06 * np.sin(ang * 3 + 1) + 0.04 * np.sin(ang * 5 + 2))
+    return np.hypot(xx + 0.5 - W / 2, yy + 0.5 - H / 2) - r
+
+
+def wall_factor(W, H, local):
+    """Грязная кафельная стена: швы, разная плитка, подтёки сверху, пятна, трещины. Множитель яркости панели (тёмный, чтобы текст читался)."""
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    cell = 15 * K
+    tx, ty = (xx // cell).astype(np.int32), (yy // cell).astype(np.int32)
+    hsh = ((tx * 73856093) ^ (ty * 19349663) ^ int(local.integers(1, 1 << 20))) & 1023
+    tile = 0.9 + 0.2 * (hsh / 1023.0)
+    gx, gy = xx % cell, yy % cell
+    grout = ((gx < 1.1 * K) | (gy < 1.1 * K))
+    bevel = ((gx >= 1.1 * K) & (gx < 2.0 * K)) | ((gy >= 1.1 * K) & (gy < 2.0 * K))
+    f = tile * np.where(grout, 0.55, np.where(bevel, 1.12, 1.0))
+    streak = gaussian(local.random((H // 6 + 2, W // 2 + 2)).astype(np.float32), 1.2)
+    streak = np.asarray(Image.fromarray((streak * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255.0
+    top = np.clip(1.0 - yy / (H * 0.7), 0, 1)
+    f = f * (1.0 - 0.6 * top * streak)
+    blot = np.zeros((H, W), np.float32)
+    for _ in range(6):
+        cx, cy, r = local.uniform(0, W), local.uniform(0, H), local.uniform(5, 16) * K
+        blot = np.maximum(blot, np.clip(1.0 - np.hypot(xx - cx, yy - cy) / r, 0, 1) ** 1.5)
+    f = f * (1.0 - 0.5 * blot)
+    im = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(im)
+    for _ in range(4):
+        x, y = local.uniform(W * 0.1, W * 0.9), local.uniform(H * 0.1, H * 0.6)
+        pts = [(x, y)]
+        for _ in range(6):
+            x += local.uniform(-1, 1) * 9 * K
+            y += local.uniform(0.2, 1.2) * 7 * K
+            pts.append((x, y))
+        d.line(pts, fill=255, width=max(K // 2, 1))
+    crack = np.asarray(im, np.float32) / 255.0
+    return f * (1.0 - 0.75 * crack)
+
+
+def frame(wu, hu, col, ru, bu, drips, rivets, focused=False, seed=1, panel_col=PANEL, drip_len=(10, 30), gross=(), tiles=False, shape=None, bolts=0):
     local = np.random.default_rng(seed)
     fp.rng = np.random.default_rng(seed + 5)
     W, H = int(wu * K), int(hu * K)
     R, B = ru * K, bu * K
-    outer = sdf(W, H, R)
-    inner = sdf(W, H, max(R - B * 0.6, 2)) + B   # внутренний край каймы: контур панели сдвинут внутрь на B
+    outer = sdf(W, H, R) if shape is None else shape(W, H)
+    inner = (sdf(W, H, max(R - B * 0.6, 2)) + B) if shape is None else (outer + B)   # внутренний край каймы: контур панели сдвинут внутрь на B
     inner_sdf = np.maximum(outer, -inner)
     S = inner_sdf
     mg = min(10 * K, W * 0.22)
@@ -54,7 +129,9 @@ def frame(wu, hu, col, ru, bu, drips, rivets, focused=False, seed=1, panel_col=P
     for x in xs:
         r0 = local.uniform(3.6, 6.2) * K * ds
         ln = local.uniform(*drip_len) * K * ds
-        d = drip_sdf(W, H, x, B * 0.5, ln, r0, r0 * 0.42, r0 * 0.85)
+        col_x = outer[:, int(np.clip(x, 0, W - 1))]
+        top_ys = np.where(col_x < -B * 0.3)[0]
+        d = drip_sdf(W, H, x, (top_ys[0] + B * 0.2) if len(top_ys) else B * 0.5, ln, r0, r0 * 0.42, r0 * 0.85)
         S = smin(S, d, 3.2 * K)
     S = np.maximum(S, outer)   # слизь не вылезает за внешний контур
     inside = -S
@@ -77,6 +154,8 @@ def frame(wu, hu, col, ru, bu, drips, rivets, focused=False, seed=1, panel_col=P
     vg = 1.0 - 0.45 * np.abs(vy - 0.5) * 2
     pn = value_noise(H, W, (6, 24), (0.5, 0.5))
     pcol = np.array(panel_col, np.float32)[None, None, :] * (0.7 + 0.5 * vg[..., None] + 0.25 * (pn[..., None] - 0.5))
+    if tiles:
+        pcol = pcol * wall_factor(W, H, local)[..., None]
     near = np.clip(S / (9 * K), 0, 1)[..., None]
     pcol = pcol * (0.5 + 0.5 * near)
     shadow_src = (S < 0).astype(np.float32)
@@ -94,13 +173,22 @@ def frame(wu, hu, col, ru, bu, drips, rivets, focused=False, seed=1, panel_col=P
         gp.splat(im, fx * W, fy * H, rg * K, sg, drips=2, chunks=6)
     mid = B / 2 + OUT * 0.3
     rr = min(2.8 * K, B * 0.3)
-    pts = [(mid + R * 0.2, mid + R * 0.2), (W - mid - R * 0.2, mid + R * 0.2), (mid + R * 0.2, H - mid - R * 0.2), (W - mid - R * 0.2, H - mid - R * 0.2)] if (rivets or drips) else []
+    pts = [(mid + R * 0.2, mid + R * 0.2), (W - mid - R * 0.2, mid + R * 0.2), (mid + R * 0.2, H - mid - R * 0.2), (W - mid - R * 0.2, H - mid - R * 0.2)] if ((rivets or drips) and shape is None) else []
     if rivets:
         n = max(int((W - 2 * R) / (rivets * K)), 0)
         pts += [(R + (W - 2 * R) * i / n, H - mid) for i in range(1, n)]
         m = max(int((H - 2 * R) / (rivets * K)), 0)
         for i in range(1, m):
             pts += [(mid, R + (H - 2 * R) * i / m), (W - mid, R + (H - 2 * R) * i / m)]
+    if shape is not None and bolts:
+        ring = np.abs(outer + B * 0.5) < 1.2
+        ry, rx = np.where(ring)
+        ang = np.arctan2(ry - H / 2, rx - W / 2)
+        pts = []
+        for k in range(bolts):
+            a = -np.pi + (k + 0.5) * 2 * np.pi / bolts
+            i = int(np.argmin(np.abs(np.angle(np.exp(1j * (ang - a))))))
+            pts.append((float(rx[i]), float(ry[i])))
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd_ = ImageDraw.Draw(sh)
     for (x, y) in pts:
@@ -152,7 +240,7 @@ def build():
             cards.alpha_composite(frame(112, 150, c, 9, 12, 6, 30, bool(row), 100 + i * 7 + row, PANEL, (5, 15), ((0.78, 0.1, 11.0, 200 + i), (0.2, 0.93, 12.0, 300 + i))), (i * 112 * K, row * 150 * K))
     items["card_frames"] = cards
     pc = [COLORS[0], COLORS[1], COLORS[3], COLORS[6]]
-    items["death_panels"] = sheet_cols([frame(360, 160, c, 16, 14, 12, 60, False, 60 + i, PANEL, (5, 14), ((0.08, 0.14, 15.0, 400 + i), (0.93, 0.9, 17.0, 500 + i), (0.6, 0.05, 8.0, 600 + i))) for i, c in enumerate(pc)])
+    items["death_panels"] = sheet_cols([frame(360, 160, c, 16, 14, 12, 60, False, 60 + i, PANEL, (5, 14), ((0.08, 0.14, 15.0, 400 + i), (0.93, 0.9, 17.0, 500 + i), (0.6, 0.05, 8.0, 600 + i)), True) for i, c in enumerate(pc)])
     items["banners"] = sheet_cols([frame(320, 52, COLORS[2], 9, 8, 8, 0, False, 80, (24, 10, 34), (3, 7), ((0.04, 0.45, 8.0, 700), (0.97, 0.6, 7.0, 701))), frame(320, 52, COLORS[5], 9, 8, 8, 0, False, 81, (36, 8, 20), (3, 7), ((0.04, 0.45, 8.0, 710), (0.97, 0.6, 7.0, 711)))])
     return items
 

@@ -21,7 +21,7 @@ func _ready() -> void:
 		var frame: TextureRect = TextureRect.new()
 		frame.texture = FRAME
 		if ArtStyle.is_hd():   # рамка слота в высоком разрешении, иконки оружия - большие, сжатые с мипмапами
-			var hd_slot: Texture2D = Hud.hires_tex("hud_slot")
+			var hd_slot: Texture2D = Hud.hires_tex("hud_slot_0")
 			if hd_slot != null:
 				frame.texture = hd_slot
 				frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -33,8 +33,9 @@ func _ready() -> void:
 		add_child(frame)
 		_frames.append(frame)
 		var icon: TextureRect = TextureRect.new()
-		icon.position = Vector2(i * STEP + 2.0, 2.0)
-		icon.size = Vector2(16.0, 16.0)
+		var inset: float = 3.0 if ArtStyle.is_hd() else 2.0   # у круглых и зубчатых рамок внутри меньше места
+		icon.position = Vector2(i * STEP + inset, inset)
+		icon.size = Vector2(SLOT_SIZE.x - inset * 2.0, SLOT_SIZE.y - inset * 2.0)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -67,6 +68,11 @@ func _rebuild() -> void:
 		var entry: Dictionary = GameState.weapons[i]
 		var tint: Color = StatLibrary.tier_color(entry["tier"])
 		_frames[i].modulate = tint
+		if ArtStyle.is_hd():   # у каждого слота своя форма рамки (6 разных): от героя, номера слота и оружия, но не меняются на глазах
+			var variant: int = absi(hash("%s_%d_%s" % [GameState.character, i, entry["id"]]))
+			var base_tex: Texture2D = Hud.hires_tex("hud_slot_%d" % (variant % 6))
+			if base_tex != null:
+				_frames[i].texture = base_tex
 		var perk: StringName = ShopLibrary.perk_id_of(entry["id"])
 		_icons[i].texture = PerkLibrary.icon(perk) if ArtStyle.is_hd() else PerkLibrary.icon_small(perk)
 		_bars[i].tint_progress = tint

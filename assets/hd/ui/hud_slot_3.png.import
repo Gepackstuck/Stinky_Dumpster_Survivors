@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wgp5t1r5ko7x"
-path="res://.godot/imported/hud_slot.png-14932f188df592e39b8d1804c3333a5b.ctex"
+uid="uid://babrviuhav0hg"
+path="res://.godot/imported/hud_slot_3.png-ea07d47a50c37154144f0f9c9ea59a35.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hd/ui/hud_slot.png"
-dest_files=["res://.godot/imported/hud_slot.png-14932f188df592e39b8d1804c3333a5b.ctex"]
+source_file="res://assets/hd/ui/hud_slot_3.png"
+dest_files=["res://.godot/imported/hud_slot_3.png-ea07d47a50c37154144f0f9c9ea59a35.ctex"]
 
 [params]
 
