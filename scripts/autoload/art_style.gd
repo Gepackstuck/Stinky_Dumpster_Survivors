@@ -222,6 +222,21 @@ func has_hd(path: String) -> bool:
 	return not info(path).is_empty()
 
 
+## Фоновая подгрузка листов врагов: иначе первое появление нового врага тормозит кадр (чтение и распаковка PNG в основном потоке).
+func prewarm_enemies() -> void:
+	if not is_hd():
+		return
+	for id: StringName in Balance.ENEMIES:
+		var path: String = "res://assets/sprites/enemy_%s.png" % id
+		var d: Dictionary = info(path)
+		if d.is_empty():
+			continue
+		var real: String = HD_ROOT + path.trim_prefix(ROOT)
+		ResourceLoader.load_threaded_request(real)
+		if d.get("n", false):
+			ResourceLoader.load_threaded_request(real.replace(".png", "_n.png"))
+
+
 ## Текстура по пути пиксельной картинки: в новом стиле - её детальная версия, если нарисована.
 ## Если у детальной есть карта нормалей (<имя>_n.png, "n" в описании) - отдаётся CanvasTexture: свет ложится рельефно.
 func tex(path: String) -> Texture2D:

@@ -52,8 +52,8 @@ void fragment() {
 	if (quality >= 1) {
 		vec3 b = vec3(0.0);
 		float w = 0.0;
-		for (int i = 0; i < 8; i++) {
-			float a = float(i) * 0.785398;
+		for (int i = 0; i < 4; i++) {
+			float a = float(i) * 1.570796 + 0.785398;
 			vec2 d = vec2(cos(a), sin(a));
 			vec3 s1 = textureLod(screen_tex, uv + d * 0.012, 2.5).rgb;
 			vec3 s2 = textureLod(screen_tex, uv + d * 0.035, 3.5).rgb;

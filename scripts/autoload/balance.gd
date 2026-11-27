@@ -33,6 +33,8 @@ const WAVE_DURATION_MAX_SEC: float = 70.0
 const WAVE_DURATION_FINAL_SEC: float = 120.0      # последняя волна (боссы)
 const WAVE_ENEMIES_BASE: int = 30   # врагов за 1-ю волну (баланс по Brotato: старт спокойный)
 const WAVE_ENEMIES_PER_WAVE: int = 25   # + столько за каждую следующую (к 15-й волне ~136)
+const SPAWN_PER_FRAME: int = 3                          # сколько врагов за кадр выходит из-под красных крестов (пачка в 25 штук тормозила кадр)
+const SPAWN_POOL_WARM: int = 80                          # врагов создаётся заранее по одному за кадр в начале забега
 const MAX_ALIVE_ENEMIES: int = 260                    # потолок врагов на карте — как в Brotato
 const WAVE_MIN_GROUPS: int = 3                       # минимум групп за волну
 const WAVE_GROUP_SIZE_BASE: int = 3               # размер группы = BASE + (волна-1)/STEP (±1, +1)

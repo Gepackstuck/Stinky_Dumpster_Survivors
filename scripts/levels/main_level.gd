@@ -27,6 +27,7 @@ func _ready() -> void:
 		$Enemies.y_sort_enabled = true
 		$Pickups.z_index = -1
 		add_child(ArenaProps.new())
+	ArtStyle.prewarm_enemies()
 	EventBus.run_won.connect(_open_gate)
 	if not GameState.weapons.is_empty():
 		# у персонажа своё стартовое оружие: выдаём его и запускаем 1-ю волну без выбора

@@ -10,15 +10,29 @@ const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy_base.tscn")
 
 var _arena_max: Vector2 = Vector2.ZERO
 var _markers: Array[SpawnMarker] = []
+var _queue: Array[Dictionary] = []   # враги, чей крест уже сгорел: появляются по SPAWN_PER_FRAME за кадр, а не пачкой
+var _warm_left: int = Balance.SPAWN_POOL_WARM
 
 
 func _ready() -> void:
 	_arena_max = Vector2(Balance.ARENA_SIZE, Balance.ARENA_SIZE)
 
 
+func _process(_delta: float) -> void:
+	if not _queue.is_empty():
+		for i: int in mini(Balance.SPAWN_PER_FRAME, _queue.size()):
+			var entry: Dictionary = _queue.pop_front()
+			var enemy: EnemyBase = PoolManager.acquire(ENEMY_SCENE) as EnemyBase
+			enemies_root.add_child(enemy)
+			enemy.setup(player, entry["at"], entry["id"], entry["hp"])
+	elif _warm_left > 0:
+		PoolManager.stock(ENEMY_SCENE)
+		_warm_left -= 1
+
+
 ## Группа из count врагов одного типа в случайной точке арены.
 func spawn_group(enemy_id: StringName, count: int, hp_mult: float) -> void:
-	var room: int = Balance.MAX_ALIVE_ENEMIES - get_tree().get_nodes_in_group(&"enemies").size() - _markers.size()
+	var room: int = Balance.MAX_ALIVE_ENEMIES - get_tree().get_nodes_in_group(&"enemies").size() - _markers.size() - _queue.size()
 	count = mini(count, room)
 	if count <= 0:
 		return
@@ -30,7 +44,7 @@ func spawn_group(enemy_id: StringName, count: int, hp_mult: float) -> void:
 
 ## Облава: группа появляется вокруг игрока, а не в случайной точке арены.
 func spawn_group_near(enemy_id: StringName, count: int, hp_mult: float, around: Vector2) -> void:
-	var room: int = Balance.MAX_ALIVE_ENEMIES - get_tree().get_nodes_in_group(&"enemies").size() - _markers.size()
+	var room: int = Balance.MAX_ALIVE_ENEMIES - get_tree().get_nodes_in_group(&"enemies").size() - _markers.size() - _queue.size()
 	count = mini(count, room)
 	if count <= 0:
 		return
@@ -51,6 +65,7 @@ func clear_all() -> void:
 		if is_instance_valid(marker):
 			marker.queue_free()
 	_markers.clear()
+	_queue.clear()
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy: EnemyBase = node as EnemyBase
 		if enemy != null:
@@ -73,9 +88,7 @@ func _add_marker(at: Vector2, enemy_id: StringName, hp_mult: float) -> void:
 
 func _on_marker_expired(marker: SpawnMarker) -> void:
 	_markers.erase(marker)
-	var enemy: EnemyBase = PoolManager.acquire(ENEMY_SCENE) as EnemyBase
-	enemies_root.add_child(enemy)
-	enemy.setup(player, marker.position, marker.enemy_id, marker.hp_mult)
+	_queue.append({"at": marker.position, "id": marker.enemy_id, "hp": marker.hp_mult})
 
 
 func _random_arena_point() -> Vector2:

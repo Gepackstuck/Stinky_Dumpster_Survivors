@@ -23,6 +23,17 @@ func acquire(scene: PackedScene) -> Node:
 	return instance
 
 
+## Заранее создать объект и положить в пул (прогрев по одному за кадр, чтобы первая большая группа врагов не тормозила).
+func stock(scene: PackedScene) -> void:
+	var key: String = scene.resource_path
+	var instance: Node = scene.instantiate()
+	instance.set_meta(META_POOL_KEY, key)
+	instance.set_meta(META_POOLED, true)
+	if not _pools.has(key):
+		_pools[key] = []
+	_pools[key].append(instance)
+
+
 ## Вернуть объект в пул. Безопасно вызывать из физических колбэков (отложенно).
 func release(node: Node) -> void:
 	_release_deferred.call_deferred(node)
