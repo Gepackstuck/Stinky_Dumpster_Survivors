@@ -15,111 +15,89 @@ K = 4
 INK = (10, 8, 14)
 
 
+import neon_frames_paint as nf
+
+
 def bar_under(col, seed, splats):
-    return uf.frame(72, 10, col, 5, 2.6, 0, 0, False, seed, (20, 8, 28), (3, 6), splats)
+    return nf.neon(72, 10, col, seed, 1.5, 3.0, False, 2, 1, (10, 8, 14), vary=False)
 
 
 def bar_fill(seed, bits, bubbles=5):
+    """Заливка полоски: плоские полосы двух серых (потом красится тинтом), кривой край, тёмные кусочки; без глянца."""
     rng = np.random.default_rng(seed)
     W, H = 68 * K, 6 * K
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    R = H / 2
-    qx = np.abs(xx + 0.5 - W / 2) - (W / 2 - R)
-    qy = np.abs(yy + 0.5 - H / 2)
-    sd = np.hypot(np.maximum(qx, 0), np.maximum(qy - 0 + 0, 0)) - R
-    sd = np.hypot(np.maximum(qx, 0), qy) - R if False else sd
-    inside = -sd
-    n = gaussian_filter(rng.random((H, W)).astype(np.float32), 1.6) * 2.2
-    vy = (yy / H)
-    shade = 0.78 + 0.28 * (1 - vy) - 0.22 * vy + 0.18 * (n - 1.1)
-    col = np.clip(shade * 235, 0, 255)
+    wob = gaussian_filter(rng.random((H, W)).astype(np.float32), 1.4 * K)
+    wob = (wob - wob.mean()) / (wob.std() + 1e-6) * 0.35 * K
+    qx = np.abs(xx + 0.5 - W / 2) - (W / 2 - 2 * K)
+    qy = np.abs(yy + 0.5 - H / 2) - (H / 2 - 1.5 * K)
+    sd = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - 1.5 * K + wob
+    rows = (yy // int(0.8 * K)) % 2
+    col = np.where(rows == 0, 240, 188).astype(np.float32)
+    col = col * (1 - 0.1 * (rng.random((H, W)) < 0.05))
     img = np.zeros((H, W, 4), np.float32)
     img[..., 0] = img[..., 1] = img[..., 2] = col
     img[..., 3] = 255
-    img[..., 3] *= np.clip(inside * 1.5, 0, 1)
+    img[sd >= 0] = 0
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGBA")
     d = ImageDraw.Draw(im)
     for _ in range(bits):
-        x = rng.uniform(R, W - R)
+        x = rng.uniform(3 * K, W - 3 * K)
         y = rng.uniform(H * 0.25, H * 0.8)
-        rw, rh = rng.uniform(1.0, 2.2) * K, rng.uniform(0.7, 1.4) * K
-        c = int(rng.uniform(120, 175))
+        rw, rh = rng.uniform(0.8, 1.8) * K, rng.uniform(0.6, 1.2) * K
+        c = int(rng.uniform(110, 150))
         d.ellipse([x - rw, y - rh, x + rw, y + rh], fill=(c, c, c, 255))
     for _ in range(bubbles):
-        x = rng.uniform(R, W - R)
-        y = rng.uniform(H * 0.3, H * 0.75)
-        r = rng.uniform(0.5, 1.1) * K
-        d.ellipse([x - r, y - r, x + r, y + r], outline=(255, 255, 255, 220), width=max(K // 3, 1))
-        d.ellipse([x - r * 0.5, y - r * 0.6, x - r * 0.1, y - r * 0.2], fill=(255, 255, 255, 255))
-    gloss = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(gloss).rounded_rectangle([R * 0.6, 0.5 * K, W - R * 0.6, 1.8 * K], radius=K, fill=(255, 255, 255, 120))
-    im = Image.alpha_composite(im, gloss.filter(ImageFilter.GaussianBlur(K * 0.5)))
+        x = rng.uniform(3 * K, W - 3 * K)
+        y = rng.uniform(H * 0.3, H * 0.7)
+        r = rng.uniform(0.4, 0.8) * K
+        d.ellipse([x - r, y - r, x + r, y + r], outline=(255, 255, 255, 255), width=max(K // 3, 1))
     return im
 
 
 def heart():
+    """Сердце-орган в стиле первой версии: плоский красный, кривой чёрный контур, дизеринг на тени, белый блик, вены, капля."""
     W = H = 14 * K
     rng = np.random.default_rng(5)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    S = np.hypot(xx - W * 0.33, yy - H * 0.38) - W * 0.27
-    S = uf.smin(S, np.hypot(xx - W * 0.67, yy - H * 0.38) - W * 0.27, W * 0.1)
-    tri = np.maximum(np.abs(xx - W / 2) * 0.9 + (yy - H * 0.35) * 0.55 - W * 0.34, -(yy - H * 0.3))
+    S = np.hypot(xx - W * 0.33, yy - H * 0.38) - W * 0.28
+    S = uf.smin(S, np.hypot(xx - W * 0.67, yy - H * 0.38) - W * 0.28, W * 0.1)
+    tri = np.maximum(np.abs(xx - W / 2) * 0.9 + (yy - H * 0.35) * 0.55 - W * 0.36, -(yy - H * 0.3))
     S = uf.smin(S, tri, W * 0.1)
-    for ax in (W * 0.42, W * 0.6):
-        S = uf.smin(S, np.maximum(np.abs(xx - ax) - W * 0.06, np.maximum(-(yy - 0.03 * H), yy - H * 0.3)), W * 0.03)
-    inside = -S
-    gy, gx = np.gradient(gaussian_filter(inside, 1.8 * K))
-    light = np.clip(-(gx * -0.55 + gy * -0.83) * 5.0, -1, 1)
-    depth = np.clip(inside / (3.2 * K), 0, 1)
-    base = np.array((214, 26, 48), np.float32)
-    dark = np.array((92, 6, 28), np.float32)
-    col = dark + (base - dark) * np.sin(depth * np.pi / 2)[..., None] + np.clip(light, 0, 1)[..., None] * 70 * depth[..., None]
-    n = gaussian_filter(rng.random((H, W)).astype(np.float32), 1.2) * 2
-    col = col * (0.85 + 0.3 * n)[..., None]
+    wob = gaussian_filter(rng.random((H, W)).astype(np.float32), 1.5 * K)
+    S = S + (wob - wob.mean()) / (wob.std() + 1e-6) * 0.35 * K
+    gy, gx = np.gradient(gaussian_filter(-S, 1.8 * K))
+    light = -(gx * -0.55 + gy * -0.83)
     img = np.zeros((H, W, 4), np.float32)
-    img[..., :3] = np.clip(col, 0, 255)
+    img[..., :3] = (222, 28, 52)
+    shadow = (light < -0.05) & (((xx + yy) // (K * 0.5)) % 2 == 0)
+    img[shadow, :3] = (120, 8, 30)
     img[..., 3] = 255
-    img[(S >= -K * 1.1) & (S < K * 1.1)] = [*INK, 255]
-    img[S >= K * 1.1] = 0
+    img[(S >= -1.1 * K) & (S < 1.0 * K)] = [*INK, 255]
+    img[S >= 1.0 * K] = 0
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGBA")
     d = ImageDraw.Draw(im)
-    gp.veins(im, W * 0.3, H * 0.25, W * 0.5, H * 0.75, 3, 3, (120, 8, 28))
-    gp.veins(im, W * 0.68, H * 0.28, W * 0.56, H * 0.7, 4, 2, (120, 8, 28))
-    d.ellipse([W * 0.2, H * 0.22, W * 0.34, H * 0.34], fill=(255, 190, 200, 255))
-    d.line([(W * 0.46, H * 0.9), (W * 0.46, H * 0.99)], fill=(150, 8, 30), width=K * 2)
+    d.ellipse([W * 0.2, H * 0.2, W * 0.36, H * 0.34], fill=(255, 220, 226, 255))
+    gp.veins(im, W * 0.34, H * 0.3, W * 0.5, H * 0.78, 3, 3, (110, 6, 26))
+    gp.veins(im, W * 0.7, H * 0.3, W * 0.56, H * 0.72, 4, 2, (110, 6, 26))
+    d.polygon([(W * 0.43, H * 0.88), (W * 0.5, H * 0.88), (W * 0.47, H * 1.0)], fill=(200, 10, 40, 255))
     return im
 
 
 def badge():
-    im = uf.frame(32, 14, uf.COLORS[2], 6, 2.6, 2, 0, False, 91, (28, 12, 38), (3, 6), ((0.93, 0.55, 5.0, 92),))
+    im = nf.neon(32, 14, nf.COLORS[4], 91, 1.6, 3.0, False, 2, 2, (20, 10, 28), vary=False)
     gp.eyeball(im, 2.3 * K, 2.4 * K, 2.2 * K, 93, (0.5, 0.3))
     return im
 
 
-SLOT_SHAPES = [
-    (None, 4, 2.6, 2, 0),
-    (uf.shape_octagon, 0, 2.8, 2, 8),
-    (uf.shape_circle, 0, 2.6, 2, 8),
-    (uf.shape_hex, 0, 2.6, 1, 6),
-    (uf.shape_torn, 0, 2.4, 2, 5),
-    (uf.shape_teeth, 0, 2.6, 0, 6),
-]
-
-
-def slot(i):
-    shape, r, b, drips, bolts = SLOT_SHAPES[i]
-    return uf.frame(20, 20, (235, 235, 235), r, b, drips, 0, False, 95 + i, (18, 8, 26), (3, 6), shape=shape, bolts=bolts)
-
-
 def build():
     return {
-        "hud_hp_under": bar_under((190, 210, 40), 70, ((0.01, 0.62, 3.4, 71), (0.995, 0.35, 2.8, 72))),
+        "hud_hp_under": bar_under((255, 50, 70), 70, ()),
         "hud_hp_fill": bar_fill(73, 5),
-        "hud_xp_under": bar_under((120, 255, 40), 74, ((0.995, 0.6, 3.2, 75),)),
+        "hud_xp_under": bar_under((170, 255, 30), 74, ()),
         "hud_xp_fill": bar_fill(76, 8),
         "hud_heart": heart(),
         "hud_badge": badge(),
-        **{"hud_slot_%d" % i: slot(i) for i in range(6)},
     }
 
 
@@ -133,8 +111,7 @@ if __name__ == "__main__":
         y += items[n].height + 8
     pv.alpha_composite(items["hud_heart"], (320, 6))
     pv.alpha_composite(items["hud_badge"], (320, 90))
-    for i in range(6):
-        pv.alpha_composite(items["hud_slot_%d" % i], (6 + i * 90, 300))
+
     base = items["hud_hp_under"].copy()
     base.alpha_composite(items["hud_hp_fill"].convert("RGBA"), (2 * K, 2 * K))
     pv.alpha_composite(base, (6, y + 10))

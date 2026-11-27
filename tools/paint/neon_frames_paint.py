@@ -111,6 +111,27 @@ def inner_box(W, H, ml, mt, mr, mb, rad):
     return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - rad
 
 
+def knots_and_roots(im, W, H, B, rng, col):
+    """Тёмные узлы-стыки по углам и коричневые корешки с зелёными ростками: как у рамок первой версии."""
+    d = ImageDraw.Draw(im)
+    for (x, y) in [(B * 0.6, B * 0.6), (W - B * 0.6, B * 0.6), (B * 0.6, H - B * 0.6), (W - B * 0.6, H - B * 0.6)]:
+        if rng.random() < 0.55:
+            r = K * rng.uniform(1.1, 1.8)
+            d.polygon([(x, y - r), (x + r, y), (x, y + r), (x - r, y)], fill=INK)
+            rr = r * 0.45
+            d.polygon([(x, y - rr), (x + rr, y), (x, y + rr), (x - rr, y)], fill=tuple(int(v) for v in col))
+    for _ in range(int(rng.integers(2, 6))):
+        side = rng.integers(4)
+        t = rng.uniform(0.05, 0.95)
+        x, y = [(W * t, B * 0.5), (W * t, H - B * 0.5), (B * 0.5, H * t), (W - B * 0.5, H * t)][side]
+        r = K * rng.uniform(0.9, 1.5)
+        d.ellipse([x - r - K * 0.4, y - r * 1.3 - K * 0.4, x + r + K * 0.4, y + r * 1.3 + K * 0.4], fill=INK)
+        d.ellipse([x - r, y - r * 1.3, x + r, y + r * 1.3], fill=(112, 66, 30))
+        d.ellipse([x - r * 0.5, y - r * 0.9, x - r * 0.1, y - r * 0.4], fill=(160, 100, 50))
+        for sx in (-0.5, 0.0, 0.5):
+            d.line([(x + sx * r, y - r * 1.2), (x + sx * r * 1.4, y - r * 2.2)], fill=(80, 220, 40), width=max(K // 2, 2))
+
+
 def neon(wu, hu, col, seed, border=3.4, corner=3.0, focused=False, decor_amount=6, drip_count=4, interior=(12, 10, 16), gray=False, vary=True):
     """vary: форма (углы, неравные стороны) и штриховка (строки, столбцы, диагональ) зависят от seed - каждый вариант выглядит иначе."""
     rng = np.random.default_rng(seed)
@@ -118,14 +139,15 @@ def neon(wu, hu, col, seed, border=3.4, corner=3.0, focused=False, decor_amount=
     B = border * K
     big = hu >= 40
     wob = gaussian_filter(rng.random((H, W)).astype(np.float32), 2.6 * K)
-    wob = (wob - wob.mean()) / (wob.std() + 1e-6) * 0.55 * K
+    wscale = 0.3 + 0.7 * min(1.0, hu / 40.0)   # у мелких рамок кривизна меньше
+    wob = (wob - wob.mean()) / (wob.std() + 1e-6) * 0.55 * K * wscale
     wob2 = gaussian_filter(rng.random((H, W)).astype(np.float32), 0.7 * K)
     wob2 = (wob2 - wob2.mean()) / (wob2.std() + 1e-6) * 0.18 * K
     OUT = 1.1 * K
     IN = 0.9 * K
     if vary:
         outer = shape_outer(W, H, rng, big) + wob + wob2
-        m = [B * float(rng.uniform(0.5 if big else 0.75, 1.0)) for _ in range(4)]   # толще заданного не бывает: разброс только в сторону тоньше
+        m = [B * float(rng.uniform(0.72 if big else 0.8, 1.12 if big else 1.0)) for _ in range(4)]
         inner = inner_box(W, H, OUT + m[0], OUT + m[1], OUT + m[2], OUT + m[3], float(rng.uniform(0.5, 2.2)) * K)
     else:
         outer = rrect_sdf(W, H, corner * K) + wob + wob2
@@ -143,7 +165,10 @@ def neon(wu, hu, col, seed, border=3.4, corner=3.0, focused=False, decor_amount=
     if focused:
         base = np.minimum(base * 1.15 + 30, 255)
     a = base
-    b = base * 0.52 + (20 if not gray else 10)
+    if vary and not gray and rng.random() < 0.45:   # двухцветная штриховка, как у части рамок первой версии
+        b = np.array(COLORS[(COLORS.index(tuple(col)) + int(rng.integers(2, 6))) % len(COLORS)] if tuple(col) in COLORS else col, np.float32) * 0.85
+    else:
+        b = base * 0.52 + (20 if not gray else 10)
     stripe = np.where(rows[..., None] == 0, a, b)
     speck = (rng.random((H, W)) < 0.03)[..., None] * rng.choice([-70, 60], size=(H, W))[..., None]
     img = np.zeros((H, W, 4), np.float32)
@@ -164,10 +189,16 @@ def neon(wu, hu, col, seed, border=3.4, corner=3.0, focused=False, decor_amount=
     img[outer >= 0] = 0
     if focused:
         img[glow, :3] = np.minimum(np.array(col if not gray else (230, 230, 230), np.float32) * 0.9 + 20, 255)
+    if vary and inner is not None and rng.random() < 0.6 and big:   # тонкая контрастная линия внутри каймы
+        acc = np.array(COLORS[int(rng.integers(len(COLORS)))], np.float32)
+        thin = (inner <= -IN) & (inner > -IN - 0.45 * K) & (outer < -OUT)
+        img[thin, :3] = acc
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGBA")
     small = min(1.0, hu / 40.0)
     drips(im, W, H, OUT + B, tuple(col if not gray else (230, 230, 230)), rng, drip_count, small)
     decor(im, W, H, OUT + B, rng, decor_amount, col, small)
+    if vary and big:
+        knots_and_roots(im, W, H, OUT + B, rng, col)
     return im
 
 
