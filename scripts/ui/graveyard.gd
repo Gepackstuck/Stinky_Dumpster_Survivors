@@ -429,6 +429,8 @@ func _build_grave(i: int) -> void:
 		body.frame = 8
 		body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sitter.add_child(body)
+		if ArtStyle.is_hd():
+			ArtStyle.show_hero(body, id, 1.0)
 		var trophy: Texture2D = CharacterLibrary.trophy_hat(id)
 		if trophy != null:   # шапка-трофей за лучшую медаль
 			var hat: Sprite2D = Sprite2D.new()
@@ -792,6 +794,10 @@ func _refresh() -> void:
 			_captions[k].visible = k == _selected   # все имена сразу слипались («КАЛЬМАРПЛАНКТОН») - подписан только выбранный
 	var sheet: Texture2D = CharacterLibrary.sprite_sheet(id)
 	_preview.texture = (sheet if sheet != null else PLAYER_TEX) if unlocked else null
+	if unlocked and ArtStyle.is_hd():
+		_preview.hframes = 4
+		_preview.vframes = 3
+		ArtStyle.show_hero(_preview, id, 2.6)
 	_preview.visible = unlocked
 	if _lore != null and not _info_nodes.is_empty():
 		_apply_dossier((_info_nodes[0] as CanvasItem).visible)
@@ -819,16 +825,16 @@ func _process(delta: float) -> void:
 		_walker.scale = Vector2.ONE * _scale if _arriving else Vector2.ONE * maxf(_scale, 1.4) * (1.0 - 0.12 * t)
 		var body: Sprite2D = _walker.get_child(0) as Sprite2D
 		if body != null:
-			var step_frame: int = int(_walk_time * 10.0) % 4
+			var step_raw: int = int(_walk_time * 10.0)
 			if absf(dir.x) > absf(dir.y):
-				body.frame = step_frame
+				body.frame = ArtStyle.hero_frame(body, 0, step_raw)
 				body.flip_h = dir.x > 0.0
 			elif dir.y < 0.0:
-				body.frame = 4 + step_frame
+				body.frame = ArtStyle.hero_frame(body, 1, step_raw)
 			else:
-				body.frame = 8 + step_frame
+				body.frame = ArtStyle.hero_frame(body, 2, step_raw)
 			if _arriving and t >= 1.0:
-				body.frame = 8
+				body.frame = ArtStyle.hero_frame(body, 2, 0)
 				body.flip_h = false
 		if _arriving and t >= 1.0:
 			_arriving = false
@@ -841,7 +847,7 @@ func _process(delta: float) -> void:
 			_set_info(true)
 		return
 	if _preview != null and _preview.visible:
-		_preview.frame = 8 + int(_time * 7.0) % 4   # герой в карточке «шагает» на месте
+		_preview.frame = ArtStyle.hero_frame(_preview, 2, int(_time * 7.0))   # герой в карточке «шагает» на месте
 	for i: int in _graves.size():
 		var chosen: bool = i == _selected
 		var pulse: float = 0.5 + 0.5 * sin(_time * 12.0)

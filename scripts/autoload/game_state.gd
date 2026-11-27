@@ -639,6 +639,7 @@ func card_open_shop() -> bool:
 
 ## Н12: стереть все купленные билеты. Возвращает строку итога для тоста Ларька ("" - билетов не было).
 func scratch_tickets() -> String:
+	last_tickets.clear()   # без этого итоги прошлого стирания показывались после КАЖДОЙ волны
 	if lottery_tickets <= 0:
 		return ""
 	var won_coins: int = 0
@@ -676,7 +677,7 @@ func scratch_tickets() -> String:
 		Achievements.unlock(&"ticket_jackpot")
 		return TranslationServer.translate("ДЖЕКПОТ! +%d ГОВНА") % won_coins
 	if won_coins == 0 and won_items.is_empty():
-		return TranslationServer.translate("БИЛЕТЫ: ПУСТО. ЛОХ.")
+		return TranslationServer.translate("БИЛЕТЫ: ПУСТО. ВОНЬ И ВСЁ.")
 	var parts: PackedStringArray = []
 	if won_coins > 0:
 		parts.append("+%d" % won_coins)

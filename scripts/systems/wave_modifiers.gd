@@ -16,6 +16,7 @@ const PIGEON_TEX: Texture2D = preload("res://assets/sprites/pet_pigeon.png")
 const CRATE_TEX: Texture2D = preload("res://assets/sprites/airdrop_crate.png")
 const WIND_BITS: Array[Texture2D] = [preload("res://assets/sprites/proj_dung.png"), preload("res://assets/sprites/proj_seed.png")]
 const ACID: Color = Color(0.45, 1.0, 0.2)
+const UI_GUARD: GDScript = preload("res://scripts/effects/layer_pause_guard.gd")
 const OVERLAY_MODE: Dictionary = {&"disco": 1, &"sewer": 2, &"hangover": 3}
 
 var _timer: float = 0.0
@@ -40,6 +41,11 @@ func _ready() -> void:
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.layer = 4   # под HUD (5), над миром
 	add_child(layer)
+	var ui_guard: Node = Node.new()   # на паузе (Ларёк, выбор уровня) фильтры волны не размывают интерфейс
+	ui_guard.process_mode = Node.PROCESS_MODE_ALWAYS
+	ui_guard.set_script(UI_GUARD)
+	ui_guard.set(&"target", layer)
+	add_child(ui_guard)
 	_dark_rect = _overlay_rect(DARKNESS_SHADER, layer)
 	_fx_rect = _overlay_rect(OVERLAY_SHADER, layer)
 

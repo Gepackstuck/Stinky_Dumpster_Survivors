@@ -96,5 +96,125 @@
   "w": 120,
   "h": 114,
   "world_w": 44
+ },
+ "junk_rubber_boot": {
+  "w": 80,
+  "h": 80,
+  "world_w": 20,
+  "junk": true
+ },
+ "junk_bottle_cap": {
+  "w": 80,
+  "h": 80,
+  "world_w": 14,
+  "junk": true
+ },
+ "junk_plastic_bag": {
+  "w": 80,
+  "h": 80,
+  "world_w": 18,
+  "junk": true
+ },
+ "junk_sandwich": {
+  "w": 80,
+  "h": 80,
+  "world_w": 16,
+  "junk": true
+ },
+ "junk_dead_rat": {
+  "w": 80,
+  "h": 80,
+  "world_w": 18,
+  "junk": true
+ },
+ "junk_bandage": {
+  "w": 80,
+  "h": 80,
+  "world_w": 14,
+  "junk": true
+ },
+ "junk_cigarette": {
+  "w": 80,
+  "h": 80,
+  "world_w": 14,
+  "junk": true
+ },
+ "junk_holey_sock": {
+  "w": 80,
+  "h": 80,
+  "world_w": 16,
+  "junk": true
+ },
+ "junk_gum": {
+  "w": 80,
+  "h": 80,
+  "world_w": 14,
+  "junk": true
+ },
+ "junk_vodka": {
+  "w": 80,
+  "h": 80,
+  "world_w": 14,
+  "junk": true
+ },
+ "junk_energy_can": {
+  "w": 80,
+  "h": 80,
+  "world_w": 13,
+  "junk": true
+ },
+ "junk_dried_fish": {
+  "w": 80,
+  "h": 80,
+  "world_w": 18,
+  "junk": true
+ },
+ "junk_hot_dog": {
+  "w": 80,
+  "h": 80,
+  "world_w": 16,
+  "junk": true
+ },
+ "junk_coupon": {
+  "w": 80,
+  "h": 80,
+  "world_w": 14,
+  "junk": true
+ },
+ "junk_bloody_rag": {
+  "w": 80,
+  "h": 80,
+  "world_w": 16,
+  "junk": true
+ },
+ "junk_bone_club": {
+  "w": 80,
+  "h": 80,
+  "world_w": 18,
+  "junk": true
+ },
+ "junk_pot": {
+  "w": 80,
+  "h": 80,
+  "world_w": 18,
+  "junk": true
+ },
+ "junk_helmet": {
+  "w": 80,
+  "h": 80,
+  "world_w": 18,
+  "junk": true
+ },
+ "junk_cursed_teeth": {
+  "w": 80,
+  "h": 80,
+  "world_w": 14,
+  "junk": true
+ },
+ "junk_old_milk": {
+  "w": 80,
+  "h": 80,
+  "world_w": 14,
+  "junk": true
  }
 }

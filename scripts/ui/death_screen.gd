@@ -241,7 +241,8 @@ func _fill_damage() -> void:
 		var row: HBoxContainer = HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 3)
 		var icon: TextureRect = TextureRect.new()
-		icon.custom_minimum_size = Vector2(12.0, 12.0)
+		icon.custom_minimum_size = Vector2(16.0, 16.0)
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.texture = _source_icon(key)
@@ -250,11 +251,21 @@ func _fill_damage() -> void:
 		bar.texture_under = BAR_UNDER
 		bar.texture_progress = BAR_FILL
 		bar.texture_progress_offset = Vector2(2, 2)
+		var bar_holder: Control = Control.new()
+		bar_holder.custom_minimum_size = Vector2(72.0, 10.0)
+		var hd_under: Texture2D = Hud.hires_tex("hud_xp_under") if ArtStyle.is_hd() else null
+		if hd_under != null:
+			bar.texture_under = hd_under
+			bar.texture_progress = Hud.hires_tex("hud_xp_fill")
+			var kk: float = hd_under.get_width() / 72.0
+			bar.texture_progress_offset = Vector2(2, 2) * kk
+			bar.scale = Vector2.ONE / kk
+			bar.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		bar.max_value = top
 		bar.value = float(src[key])
 		bar.tint_progress = Color(0.2235, 1.0, 0.0784)
-		bar.custom_minimum_size = Vector2(72.0, 10.0)
-		row.add_child(bar)
+		bar_holder.add_child(bar)
+		row.add_child(bar_holder)
 		var num: Label = Label.new()
 		num.text = "%d %s" % [roundi(src[key]), _source_title(key)]
 		num.add_theme_color_override(&"font_color", Color(0.95, 0.95, 0.95))
@@ -270,7 +281,7 @@ func _source_icon(key: StringName) -> Texture2D:
 	if SOURCE_ICONS.has(key):
 		return load("res://assets/ui/%s_s.png" % SOURCE_ICONS[key]) as Texture2D
 	if Balance.WEAPONS.has(key):
-		return PerkLibrary.icon_small(ShopLibrary.perk_id_of(key))
+		return PerkLibrary.icon(ShopLibrary.perk_id_of(key)) if ArtStyle.is_hd() else PerkLibrary.icon_small(ShopLibrary.perk_id_of(key))
 	return load("res://assets/ui/item_poop_wallet_s.png") as Texture2D
 
 

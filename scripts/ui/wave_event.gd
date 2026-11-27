@@ -149,7 +149,7 @@ func choose(i: int) -> void:
 			elif randf() < 0.5:
 				var taken: int = roundi(GameState.coins * Balance.EVENT_COP_TAKE)
 				GameState.coins -= taken
-				GameState.last_event_note = "МЕНТ ОТОБРАЛ %d ГОВНА. РИСКНУЛ, ЛОХ." % taken
+				GameState.last_event_note = "МЕНТ ОТОБРАЛ %d ГОВНА. РИСКНУЛ - НЕ ПОВЕЗЛО." % taken
 			else:
 				GameState.last_event_note = "МЕНТ ЗЕВНУЛ И УШЁЛ. ПОВЕЗЛО ТЕБЕ."
 		&"bet":

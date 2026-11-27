@@ -91,12 +91,22 @@ static func new_offer(wave: int) -> Dictionary:
 	return offer
 
 
+## Товар, который уже нельзя взять (перк на максимуме, предмет на пределе): закреплённым не остаётся.
+static func _is_capped(offer: Dictionary) -> bool:
+	if offer["kind"] == &"perk":
+		var cap: int = PerkLibrary.max_stacks(offer["id"])
+		return cap > 0 and GameState.get_perk_stacks(offer["id"]) >= cap
+	if offer["kind"] == &"item":
+		return ItemLibrary.at_limit(offer["id"])
+	return false
+
+
 ## Заполнить витрину: замороженные и непроданные остаются, остальное — новое (реролл и новая волна).
 static func fill_offers(existing: Array[Dictionary], wave: int, keep_unlocked: bool = false) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var fresh: Array[int] = []
 	for i: int in Balance.SHOP_SLOTS:
-		if i < existing.size() and existing[i]["locked"] and not existing[i]["sold"]:
+		if i < existing.size() and existing[i]["locked"] and not existing[i]["sold"] and not _is_capped(existing[i]):
 			result.append(existing[i])
 		elif keep_unlocked and i < existing.size() and not existing[i]["sold"]:
 			result.append(existing[i])
@@ -157,7 +167,7 @@ static func description(offer: Dictionary) -> String:
 	var text: String = ""
 	if offer["kind"] == &"item":
 		if ItemLibrary.is_cursed(offer["id"]):
-			text += "ЗЛОВОННОЕ! С ПОМОЙКИ\n"
+			pass   # проклятое видно по фиолетовому названию и рамке; строка «зловонное» съедала место под описание
 		text += ItemLibrary.description(offer["id"])
 		var evo_name: String = WeaponLibrary.evolution_by_item(offer["id"])
 		if evo_name != "":
@@ -184,7 +194,7 @@ static func why_not(offer: Dictionary) -> String:
 	if offer["sold"]:
 		return "УЖЕ КУПЛЕНО."
 	if GameState.coins < offer["price"]:
-		return "НЕ ХВАТАЕТ ГОВНА, БОМЖ."
+		return "НЕ ХВАТАЕТ ГОВНА."
 	if offer["kind"] == &"item":
 		if ItemLibrary.at_limit(offer["id"]):
 			return "БОЛЬШЕ ТАКОГО НЕ ВЛЕЗЕТ."

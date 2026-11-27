@@ -26,7 +26,8 @@ func _ready() -> void:
 	var arena: float = Balance.ARENA_SIZE
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(GameState.seed_word) if GameState.seed_word != "" else randi()
-	var solid: Array = names.filter(func(n: String) -> bool: return not meta[n].has("light"))
+	var solid: Array = names.filter(func(n: String) -> bool: return not meta[n].has("light") and not meta[n].has("junk") and not (n in Balance.HD_PROPS_BIG))
+	var junk: Array = names.filter(func(n: String) -> bool: return meta[n].has("junk"))
 	var lamps: Array = names.filter(func(n: String) -> bool: return meta[n].has("light"))
 	var placed: Array[Vector3] = []
 	for i: int in Balance.HD_PROPS_EDGE:
@@ -34,12 +35,13 @@ func _ready() -> void:
 		var along: float = rng.randf_range(20.0, arena - 20.0)
 		var inset: float = rng.randf_range(4.0, Balance.HD_PROPS_EDGE_DEPTH)
 		var p: Vector2 = [Vector2(along, inset), Vector2(along, arena - inset), Vector2(inset, along), Vector2(arena - inset, along)][side]
-		_place(meta, solid[rng.randi() % solid.size()], p, placed, rng, true)
+		_place(meta, (junk[rng.randi() % junk.size()] if (rng.randf() < Balance.HD_PROPS_JUNK_SHARE and not junk.is_empty()) else solid[rng.randi() % solid.size()]), p, placed, rng, false)
 	for i: int in Balance.HD_PROPS_INNER:
 		var p2: Vector2 = Vector2(rng.randf_range(60.0, arena - 60.0), rng.randf_range(60.0, arena - 60.0))
 		if p2.distance_to(Vector2(arena, arena) * 0.5) < Balance.HD_PROPS_CLEAR_RADIUS:
 			continue
-		_place(meta, solid[rng.randi() % solid.size()], p2, placed, rng, false)
+		var pick: String = junk[rng.randi() % junk.size()] if (rng.randf() < Balance.HD_PROPS_JUNK_SHARE and not junk.is_empty()) else solid[rng.randi() % solid.size()]
+		_place(meta, pick, p2, placed, rng, false)
 	if not lamps.is_empty():
 		for i: int in Balance.HD_PROPS_LIGHTS:
 			var p3: Vector2 = Vector2(rng.randf_range(50.0, arena - 50.0), rng.randf_range(50.0, arena - 50.0))

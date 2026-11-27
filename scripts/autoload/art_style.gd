@@ -169,6 +169,28 @@ func _reskin(n: Node) -> void:
 
 ## Лист героя в меню, кладбище, комментаторе и заставках режется под пиксельную сетку (4x3). У нового листа своя сетка:
 ## ставим её, берём кадр «стоит, лицом» и подгоняем масштаб, чтобы герой был того же роста, что и раньше.
+## Кадр героя по ряду (0 бок, 1 спина, 2 лицом) и номеру шага: у старых листов 4 колонки, у Paint-листов 8.
+static func hero_frame(sp: Sprite2D, row: int, step: int) -> int:
+	return row * sp.hframes + posmod(step, maxi(sp.hframes, 1))
+
+
+## Лист героя в нужной сетке и размере: карточка, могила, комментатор (после смены героя сетку сам хук не поправляет).
+func show_hero(sp: Sprite2D, id: StringName, base_scale: float) -> void:
+	var path: String = "res://assets/sprites/player_%s.png" % id
+	var old_tex: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if not has_hd(path) or old_tex == null:
+		return
+	var d: Dictionary = info(path)
+	var new_tex: Texture2D = tex(path)
+	var old_cell_h: float = float(old_tex.get_height()) / 3.0
+	var new_cell_h: float = float(new_tex.get_height()) / float(maxi(int(d.get("v", 1)), 1))
+	sp.texture = new_tex
+	sp.hframes = int(d.get("h", 1))
+	sp.vframes = int(d.get("v", 1))
+	sp.scale = Vector2.ONE * base_scale * old_cell_h / new_cell_h
+	sp.frame = hero_frame(sp, 2, 0)
+
+
 func _fit_hero_sheet(sp: Sprite2D, old_tex: Texture2D, new_tex: Texture2D) -> void:
 	var d: Dictionary = info(old_tex.resource_path)
 	var hf: int = int(d.get("h", 1))

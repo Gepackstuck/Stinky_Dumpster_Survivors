@@ -123,11 +123,33 @@ func _ready() -> void:
 		back.color = Color(0.0, 0.0, 0.0, 0.85)
 		back.size = Vector2(320.0, 14.0)
 		root.add_child(back)
-		var fill: ColorRect = ColorRect.new()
+		var fill: Control = ColorRect.new()
 		fill.color = Color(0.72, 0.03, 0.06) if ArtStyle.is_hd() else Color(0.85, 0.1, 0.9)   # новая рисовка: полоса босса - густая кровь, а не кислотный пурпур
 		fill.position = Vector2(2.0, 2.0)
 		fill.size = Vector2(316.0, 10.0)
 		root.add_child(fill)
+		if ArtStyle.is_hd() and hires_tex("hud_boss_under") != null:   # полоса босса в неоновой рамке с кровавой заливкой
+			back.queue_free()
+			fill.queue_free()
+			var back_tex: TextureRect = TextureRect.new()
+			back_tex.texture = hires_tex("hud_boss_under")
+			back_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			back_tex.stretch_mode = TextureRect.STRETCH_SCALE
+			back_tex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			back_tex.size = Vector2(320.0, 14.0)
+			root.add_child(back_tex)
+			root.move_child(back_tex, 0)
+			var fill_tex: TextureRect = TextureRect.new()
+			fill_tex.texture = hires_tex("hud_boss_fill")
+			fill_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			fill_tex.stretch_mode = TextureRect.STRETCH_SCALE
+			fill_tex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			fill_tex.modulate = Color(1.0, 0.18, 0.22)
+			fill_tex.position = Vector2(2.0, 2.0)
+			fill_tex.size = Vector2(316.0, 10.0)
+			root.add_child(fill_tex)
+			root.move_child(fill_tex, 1)
+			fill = fill_tex
 		var label: Label = Label.new()
 		label.theme = preload("res://assets/ui/theme.tres")
 		label.add_theme_color_override(&"font_color", Color.WHITE)
@@ -164,6 +186,6 @@ func _physics_process(delta: float) -> void:
 		var pair: Vector2 = enemy.health_pair()
 		var ratio: float = clampf(pair.x / maxf(pair.y, 1.0), 0.0, 1.0)
 		root.visible = true
-		(bar["fill"] as ColorRect).size.x = 316.0 * ratio
+		(bar["fill"] as Control).size.x = 316.0 * ratio
 		var title: String = EnemyNames.title(enemy.enemy_id).to_upper()
 		(bar["label"] as Label).text = "%s  %d/%d" % [title, ceili(pair.x), ceili(pair.y)]

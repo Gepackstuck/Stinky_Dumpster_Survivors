@@ -16,7 +16,7 @@ const GORE_GAP_SEC: float = 0.2
 const GROSS_GAP_SEC: float = 1.5
 const MIN_GAP: Dictionary = {&"weapon": 0.08, &"w_mosin": 0.25, &"w_frying_pan": 0.15, &"w_shovel": 0.15, &"enemy_death": 0.05, &"kill_note": 0.045, &"hit": 0.09, &"hit_crit": 0.1, &"shoot": 0.05, &"swing": 0.07, &"pickup": 0.035, &"warn": 0.15}
 const DEFAULT_GAP: float = 0.03
-const VOLUME_DB: Dictionary = {&"fart": -12.0, &"burp": -12.0, &"puke": -11.0, &"poop_splat": -12.0, &"hiccup": -13.0, &"wet_hit": -13.0, &"bone_crack": -11.0, &"gore_burst": -11.0, &"kill_note": -8.0, &"pickup": -13.0, &"hit": -15.0, &"hit_crit": -12.0, &"shoot": -14.0, &"swing": -12.0, &"enemy_death": -9.0,
+const VOLUME_DB: Dictionary = {&"fart": -12.0, &"burp": -12.0, &"puke": -11.0, &"poop_splat": -12.0, &"hiccup": -13.0, &"wet_hit": -13.0, &"bone_crack": -11.0, &"gore_burst": -11.0, &"kill_note": -8.0, &"pickup": -13.0, &"hit": -10.0, &"hit_crit": -12.0, &"shoot": -14.0, &"swing": -12.0, &"enemy_death": -7.0,
 		&"ui_move": -10.0, &"ui_select": -8.0, &"warn": -8.0, &"player_hurt": -5.0, &"explosion": -6.0, &"truck_horn": -8.0, &"wave_horn": -4.0,
 		&"weapon": -12.0, &"w_mosin": -5.0, &"w_pipe_gun": -8.0, &"w_frying_pan": -9.0, &"w_shovel": -9.0, &"w_spray_can": -16.0, &"w_blowtorch": -16.0, &"w_laser_pointer": -17.0}
 const MUSIC_FADE_SEC: float = 0.8
@@ -75,7 +75,11 @@ func _ready() -> void:
 			play_sfx(&"explosion")
 			play_sfx_or(StringName("r_" + String(id)), &"boss_roar", 0.0)
 		else:
-			play_sfx(&"enemy_death"))
+			play_sfx(&"enemy_death")
+			var now_s: float = Time.get_ticks_msec() / 1000.0
+			if randf() < 0.07 and now_s - _gross_last >= 1.2:   # изредка: помойка отзывается пердежом, отрыжкой, шлепком
+				_gross_last = now_s
+				play_sfx([&"fart", &"burp", &"poop_splat"][randi() % 3], 0.05))
 	EventBus.player_hit.connect(func(_d: float) -> void: play_sfx(&"player_hurt"))
 	EventBus.xp_collected.connect(func(_a: int) -> void: _play_pickup())
 	EventBus.melee_hit.connect(func(weapon_id: StringName, _hits: int) -> void: play_sfx_or(StringName("w_" + String(weapon_id)), &"hit_crit", 0.06))

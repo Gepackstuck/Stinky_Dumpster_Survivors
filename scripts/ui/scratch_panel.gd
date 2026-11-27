@@ -108,7 +108,7 @@ func _start_ticket() -> void:
 			_prize.add_theme_color_override(&"font_color", Color(1.0, 0.063, 0.94))
 			_icon.texture = load("res://assets/ui/item_combo_golden_poop.png")
 		_:
-			_prize.text = tr("ПУСТО. ЛОХ.")
+			_prize.text = tr("ПУСТО. ТОЛЬКО ВОНЬ.")
 			_prize.add_theme_color_override(&"font_color", Color(1.0, 0.1, 0.2))
 	_t = 0.0
 	_scratching = true

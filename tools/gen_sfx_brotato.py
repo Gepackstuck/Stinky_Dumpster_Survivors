@@ -151,9 +151,19 @@ def build():
         os.remove(f)
     variants("shoot", lambda k: gun(0.14, 220 - k * 25, 60, 0.8, 0.06), 3)
     variants("swing", lambda k: swoosh(0.15 + k * 0.02, 450 + k * 120, 2000 + k * 300), 2)
-    variants("hit", lambda k: pop(0.07, 230 - k * 30, 110, 0.7, 0.012, 0.03), 3)
+    def meat(k):
+        n = int(SR * 0.11)
+        thump = glide(0.11, 190 - k * 25, 70, 0.5) * env(n, 0.001, 0.05)
+        wet = lp(hp(noise(0.11), 300), 2200) * env(n, 0.0008, 0.035) * 0.7
+        return thump * 1.1 + wet
+    variants("hit", meat, 3)
     save("hit_crit", mix(pop(0.12, 340, 100, 0.8, 0.02, 0.06), tone(0.12, 1250, 0.03, "sq") * 0.25))
-    variants("enemy_death", lambda k: pop(0.16, 300 - k * 40, 60, 0.5, 0.035, 0.08), 3)
+    def death(k):
+        n = int(SR * 0.28)
+        squelch = lp(noise(0.28), 1400 - k * 250) * env(n, 0.002, 0.09, 2.5) * (0.6 + 0.4 * np.sin(2 * np.pi * (22 + k * 6) * t(0.28)))
+        drop = glide(0.28, 340 - k * 40, 60, 0.6) * env(n, 0.001, 0.14)
+        return squelch * 0.9 + drop + hp(noise(0.28), 2500) * env(n, 0.0005, 0.01) * 0.3
+    variants("enemy_death", death, 3)
     variants("player_hurt", lambda k: lp(saw(0.2, 230 - k * 30, 95), 1400) * env(int(SR * 0.2), 0.002, 0.1) + noise(0.2) * env(int(SR * 0.2), 0.0005, 0.02) * 0.4, 2)
     save("pickup", mix(tone(0.12, 988, 0.05), late(tone(0.075, 1319, 0.06), 0.045)) * 0.9, 0.7)
     save("level_up", arp([C5, E5, G5, C6, E6], 0.075, "sq", 0.12))
@@ -188,7 +198,17 @@ def build():
     n = int(SR)
     buzz = saw(1.0, 190) * 0.5 * (0.7 + 0.3 * np.sin(2 * np.pi * 7 * t(1.0))) + lp(noise(1.0), 1800) * 0.4
     save("flies_loop", lp(buzz, 2500) * 0.6, 0.5)
-    save("fart", lp(saw(0.24, 118, 66), 700) * (0.7 + 0.3 * np.sign(np.sin(2 * np.pi * 38 * t(0.24)))) * env(int(SR * 0.24), 0.01, 0.2, 2.0) + lp(noise(0.24), 600) * env(int(SR * 0.24), 0.005, 0.15) * 0.3)
+    def fart(k):
+        d = 0.22 + k * 0.1
+        n = int(SR * d)
+        return lp(saw(d, 120 - k * 14, 62), 760) * (0.65 + 0.35 * np.sign(np.sin(2 * np.pi * (36 + k * 9) * t(d)))) * env(n, 0.01, d * 0.8, 2.0) + lp(noise(d), 640) * env(n, 0.005, d * 0.6) * 0.3
+    variants("fart", fart, 3)
+    def burp(k):
+        d = 0.3 + k * 0.06
+        n = int(SR * d)
+        return lp(saw(d, 150 - k * 12, 85 - k * 8), 900) * (0.7 + 0.3 * np.sin(2 * np.pi * (24 + k * 5) * t(d))) * np.sin(np.pi * np.arange(n) / n) ** 0.7
+    variants("burp", burp, 3)
+    save("poop_splat", lp(noise(0.2), 1200) * env(int(SR * 0.2), 0.002, 0.08, 2.5) + glide(0.2, 130, 50) * env(int(SR * 0.2), 0.001, 0.1))
     weapons = {
         "pipe_gun": gun(0.28, 150, 45, 1.0, 0.1, 4000), "mosin": delay(gun(0.3, 260, 50, 1.2, 0.09, 7000), 0.06, 0.25), "crossbow": mix(tone(0.15, 140, 0.05, "saw") * 0.6, swoosh(0.12, 1200, 3000, 0.5)),
         "slingshot": mix(glide(0.12, 900, 300) * env(int(SR * 0.12), 0.002, 0.04) * 0.7, swoosh(0.1, 800, 2000, 0.4)), "lighter": mix(hp(noise(0.05), 3000) * env(int(SR * 0.05), 0.0005, 0.015) * 0.7, swoosh(0.12, 300, 900, 0.5)),

@@ -44,7 +44,7 @@ func _ready() -> void:
 
 
 func setup(perk_id: StringName, hotkey_index: int, frame_variant: int) -> void:
-	texture_normal = _frame_texture(frame_variant, 0)
+	texture_normal = _frame_texture(frame_variant, 1)
 	texture_focused = _frame_texture(frame_variant, 1)
 	_perk_id = perk_id
 	_price.hide()
@@ -63,7 +63,7 @@ func setup(perk_id: StringName, hotkey_index: int, frame_variant: int) -> void:
 
 ## Карточка товара Ларька: цена, тир (цветом), заморозка.
 func setup_offer(offer: Dictionary, hotkey_index: int, frame_variant: int) -> void:
-	texture_normal = _frame_texture(frame_variant, 0)
+	texture_normal = _frame_texture(frame_variant, 1)
 	texture_focused = _frame_texture(frame_variant, 1)
 	_perk_id = offer["id"]
 	_icon.texture = ShopLibrary.icon(offer)
@@ -84,7 +84,7 @@ func setup_offer(offer: Dictionary, hotkey_index: int, frame_variant: int) -> vo
 
 ## Карточка стата: иконка, название цветом тира, «ТИР I..IV» и описание.
 func setup_stat(stat_id: StringName, tier: int, hotkey_index: int, frame_variant: int) -> void:
-	texture_normal = _frame_texture(frame_variant, 0)
+	texture_normal = _frame_texture(frame_variant, 1)
 	texture_focused = _frame_texture(frame_variant, 1)
 	_perk_id = stat_id
 	_price.hide()
@@ -116,6 +116,14 @@ func _fit_text(has_price: bool) -> void:
 		_title.text = _title.text.get_slice("\n", 0)   # без «ТИР ...» - тир и так виден цветом названия
 	var text: String = _description.text.replace("\n\n", "\n")   # пустые строки - роскошь
 	_description.text = text
+	_description.remove_theme_font_size_override(&"font_size")
+	var base_size: int = _description.get_theme_font_size(&"font_size")
+	for shrink: int in [1, 2, 3]:   # не влезает - мельчаем шрифт (сначала весь текст, потом обрезка): нужно видеть, что покупаешь
+		if _description.get_line_count() <= avail:
+			break
+		_description.add_theme_font_size_override(&"font_size", maxi(base_size - shrink * 2, 6))
+		avail = maxi(int((bottom - _description.position.y) / _line_h(_description)), 1)
+		lh = _line_h(_description)
 	if _description.get_line_count() > avail:
 		var words: PackedStringArray = text.replace("\n", " \n ").split(" ", false)
 		while words.size() > 1 and _description.get_line_count() > avail:
@@ -147,8 +155,26 @@ func _frame_texture(variant: int, row: int) -> AtlasTexture:
 	return atlas
 
 
+func _draw() -> void:
+	if not has_focus():
+		return
+	var t: float = Time.get_ticks_msec() * 0.001
+	var c: Color = Color(1.0, 1.0, 0.4, 0.85)
+	var arm: float = 10.0 + 2.0 * sin(t * 8.0)
+	for corner: Vector2 in [Vector2(2, 2), Vector2(FRAME_SIZE.x - 2.0, 2), Vector2(2, FRAME_SIZE.y - 2.0), Vector2(FRAME_SIZE.x - 2.0, FRAME_SIZE.y - 2.0)]:
+		var sx: float = 1.0 if corner.x < 10.0 else -1.0
+		var sy: float = 1.0 if corner.y < 10.0 else -1.0
+		draw_line(corner, corner + Vector2(arm * sx, 0.0), c, 1.5)
+		draw_line(corner, corner + Vector2(0.0, arm * sy), c, 1.5)
+	for i: int in 6:
+		var a: float = t * 1.7 + i * 1.047
+		var p: Vector2 = Vector2(FRAME_SIZE.x * 0.5 + cos(a) * FRAME_SIZE.x * 0.5, FRAME_SIZE.y * 0.5 + sin(a * 0.8) * FRAME_SIZE.y * 0.5)
+		draw_circle(p, 1.4 + sin(t * 9.0 + i), Color(1.0, 0.95, 0.5, 0.8))
+
+
 func _process(_delta: float) -> void:
 	if has_focus():
+		queue_redraw()
 		_arrow.position.y = ARROW_BASE_Y + roundf(2.0 * sin(Time.get_ticks_msec() * 0.01))  # стрелка покачивается
 		# выбранная карточка пульсирует тёплым жёлтым
 		var pulse: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012)
@@ -157,8 +183,8 @@ func _process(_delta: float) -> void:
 
 ## Невыбранные карточки затемнены, выбранная яркая и мигает — сразу видно, на какой стоишь.
 func _refresh_highlight() -> void:
-	modulate = Color.WHITE if has_focus() else Color(0.55, 0.55, 0.6)
+	modulate = Color.WHITE   # без наведения карточка такая же яркая; наведение добавляет пульс, рост и свечение
 	pivot_offset = size * 0.5
-	scale = Vector2.ONE * (1.06 if has_focus() else 1.0)
+	scale = Vector2.ONE * (1.07 if has_focus() else 1.0)
 	z_index = 2 if has_focus() else 0
 	_arrow.visible = has_focus()

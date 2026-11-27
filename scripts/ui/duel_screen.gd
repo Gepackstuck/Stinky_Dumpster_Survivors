@@ -52,7 +52,7 @@ func _on_round_over(survived: bool) -> void:
 		var a: Dictionary = GameState.duel_scores[0]
 		var b: Dictionary = GameState.duel_scores[1]
 		var winner: int = 1 if _score(a) >= _score(b) else 2
-		_text(root, tr("ПОБЕДИЛ ИГРОК %d. ИГРОК %d - ЛОХ.") % [winner, 3 - winner], 130.0, Color(1.0, 0.06, 0.94))
+		_text(root, tr("ПОБЕДИЛ ИГРОК %d. У ИГРОКА %d ВОНЯЕТ СЛАБЕЕ.") % [winner, 3 - winner], 130.0, Color(1.0, 0.06, 0.94))
 		Achievements.unlock(&"duel_played")
 		button.text = tr("В МЕНЮ")
 		button.pressed.connect(func() -> void:

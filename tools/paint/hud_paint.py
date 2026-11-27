@@ -22,10 +22,10 @@ def bar_under(col, seed, splats):
     return nf.neon(72, 10, col, seed, 1.5, 3.0, False, 2, 1, (10, 8, 14), vary=False)
 
 
-def bar_fill(seed, bits, bubbles=5):
+def bar_fill(seed, bits, bubbles=5, wu=68, hu=6):
     """Заливка полоски: плоские полосы двух серых (потом красится тинтом), кривой край, тёмные кусочки; без глянца."""
     rng = np.random.default_rng(seed)
-    W, H = 68 * K, 6 * K
+    W, H = wu * K, hu * K
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     wob = gaussian_filter(rng.random((H, W)).astype(np.float32), 1.4 * K)
     wob = (wob - wob.mean()) / (wob.std() + 1e-6) * 0.35 * K
@@ -98,6 +98,8 @@ def build():
         "hud_xp_fill": bar_fill(76, 8),
         "hud_heart": heart(),
         "hud_badge": badge(),
+        "hud_boss_under": nf.neon(320, 14, nf.COLORS[3], 120, 1.6, 4.0, False, 9, 6, (14, 6, 10), vary=False),
+        "hud_boss_fill": bar_fill(121, 24, 16, 316, 10),
     }
 
 

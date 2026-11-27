@@ -54,6 +54,7 @@ const ELITE_CHANCE: float = 1.0
 const HORDE_GROUP_MULT: float = 2.0
 const ELITE_REWARD_XP_DROPS: int = 6                 # за убийство элиты: куча говна + бесплатный предмет
 const ELITE_REWARD_XP_VALUE: int = 14
+const ELITE_REWARD_COINS: int = 25                   # плюс говно прямо в карман
 const ELITE_SPAWN_SEC: float = 2.0
 const FINAL_BOSS_SPAWN_SEC: float = 1.5
 const WAVE_END_BONUS_XP_BASE: int = 6          # «копание в помойке» в конце волны (аналог Harvesting в Brotato)
@@ -187,7 +188,7 @@ const ZAKHAR_CARROT_FAN_DEG: float = 18.0       # в ярости — веер �
 # both_bosses - в финале всегда оба босса, early_elite - элита ещё и на этой волне.
 const DANGER_LEVELS: Array = [
 	{"name": "ПОМОЙКА", "hp": 1.0, "dmg": 1.0, "speed": 1.0, "mod_add": 0.0, "both_bosses": false, "early_elite": 0,
-			"text": "ДЛЯ НОВИЧКОВ И ЛОХОВ. ТО ЕСТЬ ДЛЯ ТЕБЯ"},
+			"text": "ДЛЯ НОВИЧКОВ. И ДЛЯ ТЕХ, КТО ЛЮБИТ ПОНЮХАТЬ"},
 	{"name": "ВОНЮЧКА", "hp": 1.12, "dmg": 1.12, "speed": 1.0, "mod_add": 0.05, "both_bosses": false, "early_elite": 0,
 			"text": "ВРАГИ ЗЛЕЕ НА 12%. ПАХНЕТ ХУЖЕ"},
 	{"name": "ГНИЛЬ", "hp": 1.25, "dmg": 1.25, "speed": 1.04, "mod_add": 0.1, "both_bosses": false, "early_elite": 0,
@@ -220,7 +221,7 @@ const ROULETTE_SEGMENTS: int = 8
 #   spawner (acid|truck|lightning|slippers|pigeons|crates|roaches|smoke), overlay (darkness|disco|sewer|hangover),
 #   on_death (puddle|explode|revive|jackpot), ice, wind, bounce.
 const WAVE_MOD_DATA: Dictionary = {
-	&"acid_rain": {"title": "КИСЛОТНЫЙ ДОЖДЬ", "line": "С НЕБА ЛЬЁТ КИСЛОТА. СМОТРИ ПОД НОГИ, ЛОХ", "fx": {"spawner": &"acid"}},
+	&"acid_rain": {"title": "КИСЛОТНЫЙ ДОЖДЬ", "line": "С НЕБА ЛЬЁТ КИСЛОТА. СМОТРИ ПОД НОГИ", "fx": {"spawner": &"acid"}},
 	&"darkness": {"title": "ОТРУБИЛИ СВЕТ", "line": "СВЕТ ОТРУБИЛИ ЗА НЕУПЛАТУ. ТВОЮ", "fx": {"overlay": &"darkness"}},
 	&"garbage_truck": {"title": "МУСОРОВОЗ", "line": "МУСОРОВОЗ НЕ ТОРМОЗИТ. ТЫ ТОЖЕ МУСОР", "fx": {"spawner": &"truck"}},
 	&"ice": {"title": "ЖИРНЫЙ ПОЛ", "line": "КТО-ТО РАЗЛИЛ ЖИР. СКОЛЬЗИ, ПОКА ЖИВ", "fx": {"ice": true}},
@@ -721,8 +722,8 @@ const PERK_PRICE: Dictionary = {&"speed": 14, &"regen": 16, &"double_shot": 30, 
 const SHOP_SLOTS: int = 4
 const SHOP_PRICE_TIER_MULT: Array[float] = [1.0, 1.8, 3.0, 5.0, 8.0]
 const COIN_PER_XP: float = 0.5   # (плейтест 2: на 0.5 и толстых врагах к 5-й волне 1 предмет)  сколько говна даёт 1 XP (было 1.3 -> 0.6 -> 0.5: к 15-й волне копилось 8000 - скупал всё)
-const SHOP_PRICE_WAVE_QUAD: float = 0.008     # + это * волна^2: поздно доход 800+/волну (плейтест 4) - цены догоняют
-const SHOP_PRICE_WAVE_GROWTH: float = 0.12   # (плейтест 3: при 0.25 рогатка II на 4-й волне стоила 88 при доходе ~45 за волну)          # цена *(1 + это * волна)
+const SHOP_PRICE_WAVE_QUAD: float = 0.0035     # + это * волна^2: поздно доход 800+/волну (плейтест 4) - цены догоняют
+const SHOP_PRICE_WAVE_GROWTH: float = 0.09   # (плейтест 3: при 0.25 рогатка II на 4-й волне стоила 88 при доходе ~45 за волну)          # цена *(1 + это * волна)
 const SHOP_WEAPON_CHANCE: float = 0.45              # шанс, что слот — оружие (предмет — SHOP_ITEM_CHANCE, иначе перк)
 const SHOP_TIER2_PER_WAVE: float = 0.05             # II-тир: (волна-1)*это, до 0.5
 const SHOP_TIER3_PER_WAVE: float = 0.03             # III-тир: (волна-3)*это, до 0.35
@@ -1129,7 +1130,7 @@ const HD_HERO_AURA_ALPHA: float = 0.16
 const HD_HERO_RING_Z: int = -1                                  # кольцо под врагами (они у слоя 0)
 const HD_HERO_Z: int = 4                                        # герой рисуется выше врагов и декораций
 const HD_SHOE_SCALE: float = 1.15                             # ботинки на Paint-героях (картинка 8x6 px слишком мала для кадра героя)
-const HD_ZOOM_MULT: float = 0.68                             # камера в новом стиле дальше (спрайты крупнее)
+const HD_ZOOM_MULT: float = 0.52                             # камера в новом стиле дальше (спрайты крупнее)
 const HD_HEARTBEAT_HP: float = 0.35                          # ниже этой доли здоровья слышно сердцебиение (новый стиль)
 const HD_TURN_GHOST_ALPHA: float = 0.55                      # яркость прежнего облика в начале поворота
 const HD_TURN_SEC: float = 0.10                              # разворот героя влево-вправо
@@ -1145,9 +1146,11 @@ const HD_PROPS_FADE_ALPHA: float = 0.4
 const HD_PROPS_FADE_BELOW: float = 4.0
 const HD_HALO_ALPHA: float = 0.22                           # сила ореола вокруг снарядов и XP
 const HD_ABERRATION_HIT: float = 0.006                       # хроматическая вспышка при уроне
-const HD_PROPS_EDGE: int = 48                                 # декораций по периметру арены (новая рисовка)
+const HD_PROPS_BIG: Array = ["container", "car_wreck", "mattress", "sofa", "bathtub", "fridge"]   # огромное и броское на арену не ставим
+const HD_PROPS_JUNK_SHARE: float = 0.7                       # доля мелкого мусора среди декораций
+const HD_PROPS_EDGE: int = 22                                 # декораций по периметру арены (новая рисовка)
 const HD_PROPS_EDGE_DEPTH: float = 46.0                      # насколько вглубь от края
-const HD_PROPS_INNER: int = 30                               # декораций внутри
+const HD_PROPS_INNER: int = 18                               # декораций внутри
 const HD_PROPS_CLEAR_RADIUS: float = 110.0                   # вокруг центра (старт героя) пусто
 const HD_PROPS_LIGHTS: int = 10                               # фонарей и бочек с огнём на арене
 const HD_PROPS_MIN_GAP: float = 34.0                         # минимальное расстояние между декорациями

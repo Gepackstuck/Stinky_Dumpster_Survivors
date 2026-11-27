@@ -110,6 +110,9 @@ func _on_boss_spawned(boss_id: StringName) -> void:
 	var texture: AtlasTexture = AtlasTexture.new()   # лист из 4 кадров: в баннере только первый
 	texture.atlas = sheet
 	texture.region = Rect2(0.0, 0.0, sheet.get_width() / 4.0, sheet.get_height() / float(Balance.ENEMIES[boss_id].get("anim_rows", 1)))
+	var intro: BossIntro = BossIntro.new()
+	get_tree().root.add_child(intro)
+	intro.show_boss(boss_id)
 	_show(1, Balance.BOSS_NAMES.get(boss_id, "???"), FlavorText.boss_tagline(boss_id), Color(1, 0.0627451, 0.2, 1), texture)
 
 

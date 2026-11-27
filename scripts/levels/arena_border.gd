@@ -53,15 +53,22 @@ var _ground_textures: Dictionary = {}
 var _decor_time: float = 0.0
 
 
+## Лист рамки арены: в новом стиле сразу детальная версия (иначе ячейки считались по старому размеру, а хук подменял лист - получалась каша).
+func _tex(path: String) -> Texture2D:
+	if ArtStyle.has_hd(path):
+		return ArtStyle.tex(path)
+	return CharacterLibrary.load_texture(path)
+
+
 func _load_textures() -> void:
-	GROUND_SHEET = CharacterLibrary.load_texture(GROUND_PATH)
-	TOMBS_TEX = CharacterLibrary.load_texture("res://assets/sprites/border_tombs.png")
-	DUMPS_TEX = CharacterLibrary.load_texture("res://assets/sprites/border_dumps.png")
-	CARS_TEX = CharacterLibrary.load_texture("res://assets/sprites/border_cars.png")
+	GROUND_SHEET = _tex(GROUND_PATH)
+	TOMBS_TEX = _tex("res://assets/sprites/border_tombs.png")
+	DUMPS_TEX = _tex("res://assets/sprites/border_dumps.png")
+	CARS_TEX = _tex("res://assets/sprites/border_cars.png")
 	for k: int in HOUSE_COUNT:
-		HOUSE_TEXS.append(CharacterLibrary.load_texture("res://assets/sprites/border_house_%d.png" % k))
+		HOUSE_TEXS.append(_tex("res://assets/sprites/border_house_%d.png" % k))
 	for k: int in SWAMP_COUNT:
-		SWAMP_TEXS.append(CharacterLibrary.load_texture("res://assets/sprites/border_swamp_%d.png" % k))
+		SWAMP_TEXS.append(_tex("res://assets/sprites/border_swamp_%d.png" % k))
 
 
 func _ready() -> void:

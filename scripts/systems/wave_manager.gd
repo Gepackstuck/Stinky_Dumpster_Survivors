@@ -182,7 +182,13 @@ func _elite_reward(at: Vector2) -> void:
 	if item_id == &"":
 		return
 	GameState.add_item(item_id)
-	HitFx.popup(get_tree(), at + Vector2(0.0, -18.0), "ЭЛИТА ВЫРОНИЛА: %s" % ItemLibrary.title(item_id), Color(0.968627, 1.0, 0.0), 14.0, 1.8)
+	HitFx.popup(get_tree(), at + Vector2(0.0, -26.0), "ЭЛИТА ВЫРОНИЛА: %s" % ItemLibrary.title(item_id), Color(0.968627, 1.0, 0.0), 22.0, 2.6, true)
+	HitFx.explosion(get_tree(), at, 40.0, Color(1.0, 0.85, 0.1))
+	HitFx.burst(get_tree(), at, Color(1.0, 0.85, 0.1), 28, 170.0, 3.0, 0.8, true)
+	HitFx.hitstop(get_tree(), Balance.HITSTOP_BIG_KILL_SEC)
+	EventBus.shake_requested.emit(Balance.SHAKE_BOSS_SLAM)
+	AudioManager.play_sfx(&"level_up")
+	GameState.coins += Balance.ELITE_REWARD_COINS
 
 
 func _end_wave() -> void:

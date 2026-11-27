@@ -9,6 +9,7 @@ var _hurt: float = 0.0
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 3   # над миром, под фильтрами модификаторов (4) и HUD (5)
 	_rect = ColorRect.new()   # холст под шейдер (сам не виден)
 	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
