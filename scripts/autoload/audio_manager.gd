@@ -22,7 +22,7 @@ const VOLUME_DB: Dictionary = {&"fart": -12.0, &"burp": -12.0, &"puke": -11.0, &
 const MUSIC_FADE_SEC: float = 0.8
 const BATTLE_TRACKS: Array[StringName] = [&"battle_a", &"battle_b", &"battle_c", &"battle_d", &"battle_e"]
 const DUMP_TRACKS: Array[StringName] = [&"dump_a", &"dump_b", &"dump_c"]   # новая рисовка: «помойный оркестр» (пердящий бас, кости, отрыжки в аккорд)
-const TUNED: Array[StringName] = [&"fart", &"burp", &"puke", &"poop_splat", &"hiccup", &"drunk_moan", &"bottle_clink", &"wet_hit", &"bone_crack", &"gore_burst"]   # настроены в ре минор: высоту меняем только по ладу
+const TUNED: Array[StringName] = []   # настроены в ре минор: высоту меняем только по ладу
 const TUNED_STEPS: Array[int] = [0, 0, 3, 5, 7, -5, 12]   # полутона минорной пентатоники: любой сдвиг остаётся в тональности
 const KILL_SCALE: Array[int] = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24]   # серия убийств поднимается по пентатонике - бойня играет арпеджио
 const KILL_CHAIN_SEC: float = 0.9
@@ -75,28 +75,11 @@ func _ready() -> void:
 			play_sfx(&"explosion")
 			play_sfx_or(StringName("r_" + String(id)), &"boss_roar", 0.0)
 		else:
-			if ArtStyle.is_hd():
-				if _stream(StringName("e_" + String(id)), "sfx") != null:
-					play_sfx(StringName("e_" + String(id)))
-				_play_kill_note()
-				var now: float = Time.get_ticks_msec() / 1000.0
-				if now - _gore_last >= GORE_GAP_SEC:
-					_gore_last = now
-					play_sfx(&"gore_burst", 0.1)
-				if randf() < Balance.HD_DEATH_GROSS_CHANCE and now - _gross_last >= GROSS_GAP_SEC:
-					_gross_last = now
-					play_sfx([&"fart", &"poop_splat", &"burp", &"puke", &"hiccup"][randi() % 5], 0.12)
-			else:
-				play_sfx_or(StringName("e_" + String(id)), &"enemy_death"))
+			play_sfx(&"enemy_death"))
 	EventBus.player_hit.connect(func(_d: float) -> void: play_sfx(&"player_hurt"))
 	EventBus.xp_collected.connect(func(_a: int) -> void: _play_pickup())
 	EventBus.melee_hit.connect(func(weapon_id: StringName, _hits: int) -> void: play_sfx_or(StringName("w_" + String(weapon_id)), &"hit_crit", 0.06))
-	EventBus.enemy_hurt.connect(func(crit: bool) -> void:
-		if ArtStyle.is_hd():   # новый стиль: мокрые шлепки и хруст вместо мягких «туков»; не каждое попадание, иначе каша
-			if crit or randf() < 0.35:
-				play_sfx(&"bone_crack" if crit else &"wet_hit", 0.1)
-		else:
-			play_sfx(&"hit_crit" if crit else &"hit", 0.08))
+	EventBus.enemy_hurt.connect(func(crit: bool) -> void: play_sfx(&"hit_crit" if crit else &"hit", 0.08))
 	EventBus.player_leveled_up.connect(func(_l: int) -> void: play_sfx(&"level_up"))
 	EventBus.wave_started.connect(func(_w: int) -> void:
 		play_sfx(&"wave_horn")
@@ -142,9 +125,8 @@ func _shop_track() -> StringName:
 
 func _play_pickup() -> void:
 	var now: float = Time.get_ticks_msec() / 1000.0
-	_pickup_step = mini(_pickup_step + 1, PICKUP_SCALE.size() - 1) if now - _pickup_last < PICKUP_CHAIN_SEC else 0
 	_pickup_last = now
-	play_sfx(&"pickup", 0.0, pow(2.0, PICKUP_SCALE[_pickup_step] / 12.0))
+	play_sfx(&"pickup", 0.04)
 
 
 ## Новая рисовка: каждое убийство - нота костяной маримбы; убийства подряд идут вверх по ладу, пауза - серия начинается с тоники.
@@ -313,6 +295,7 @@ const SCARES: Array[StringName] = [&"fart", &"fart_2", &"fart_3", &"fart_4", &"f
 
 
 func _horror_start() -> void:
+	return   # фоновых шорохов, шёпота и сердцебиения больше нет: только музыка и чистые звуки, как в Brotato
 	if Profile.sandbox or not ArtStyle.is_hd():
 		return
 	var stream: AudioStreamWAV = (_stream(&"amb_dump", "music") if _stream(&"amb_dump", "music") != null else _stream(&"amb_horror", "music")) as AudioStreamWAV
@@ -346,6 +329,7 @@ func _on_scare_timer() -> void:
 
 ## Сердцебиение: громче и чаще, когда здоровья мало (вызывает игрок).
 func heartbeat(strength: float) -> void:
+	return
 	if not ArtStyle.is_hd() or strength <= 0.0:
 		return
 	if not _beat.playing:

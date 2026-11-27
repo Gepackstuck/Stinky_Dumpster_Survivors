@@ -1,0 +1,208 @@
+"""Звуки игры заново, в духе Brotato: короткие, сухие, плотные; без музыкальных «нот убийства», пердежа и шёпота. Музыка (assets/music) не трогается.
+python3 tools/gen_sfx_brotato.py  -> assets/sfx/*.wav (старые удаляются)"""
+import glob
+import os
+import wave
+
+import numpy as np
+
+SR = 44100
+OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "sfx")
+rng = np.random.default_rng(7)
+
+
+def t(sec):
+    return np.arange(int(SR * sec)) / SR
+
+
+def env(n, attack=0.002, decay=0.1, curve=3.0):
+    x = np.arange(n) / SR
+    a = np.minimum(x / max(attack, 1e-4), 1.0)
+    return a * np.exp(-curve * x / max(decay, 1e-3))
+
+
+def lp(x, cutoff):
+    a = np.exp(-2 * np.pi * cutoff / SR)
+    out = np.zeros_like(x)
+    s = 0.0
+    for i, v in enumerate(x):
+        s = (1 - a) * v + a * s
+        out[i] = s
+    return out
+
+
+def hp(x, cutoff):
+    return x - lp(x, cutoff)
+
+
+def noise(sec):
+    return rng.uniform(-1, 1, int(SR * sec))
+
+
+def glide(sec, f0, f1, curve=1.0):
+    x = t(sec)
+    f = f0 + (f1 - f0) * (x / sec) ** curve
+    return np.sin(2 * np.pi * np.cumsum(f) / SR)
+
+
+def square(sec, f0, f1=None, duty=0.5):
+    f1 = f0 if f1 is None else f1
+    x = t(sec)
+    f = f0 + (f1 - f0) * (x / sec)
+    ph = (np.cumsum(f) / SR) % 1.0
+    return np.where(ph < duty, 1.0, -1.0)
+
+
+def saw(sec, f0, f1=None):
+    f1 = f0 if f1 is None else f1
+    x = t(sec)
+    f = f0 + (f1 - f0) * (x / sec)
+    ph = (np.cumsum(f) / SR) % 1.0
+    return 2 * ph - 1
+
+
+def tone(sec, f, decay=0.12, wave_="sine"):
+    base = {"sine": glide(sec, f, f), "sq": square(sec, f) * 0.6, "saw": saw(sec, f) * 0.6}[wave_]
+    return base * env(len(base), 0.003, decay)
+
+
+def mix(*parts, length=None):
+    n = max(len(p) for p in parts) if length is None else length
+    out = np.zeros(n)
+    for p in parts:
+        out[:len(p)] += p[:n]
+    return out
+
+
+def late(x, sec):
+    return np.concatenate([np.zeros(int(SR * sec)), x])
+
+
+def delay(x, sec, gain):
+    d = int(SR * sec)
+    out = np.zeros(len(x) + d)
+    out[:len(x)] += x
+    out[d:] += x * gain
+    return out
+
+
+def save(name, x, peak=0.9):
+    x = np.asarray(x, dtype=np.float64)
+    x = x - x.mean()
+    m = np.abs(x).max()
+    if m > 0:
+        x = x / m * peak
+    fade = min(int(SR * 0.004), len(x) // 4)
+    x[-fade:] *= np.linspace(1, 0, fade)
+    pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
+    with wave.open(os.path.join(OUT, name + ".wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+
+
+def pop(sec=0.14, f0=260, f1=70, nz=0.45, nz_dec=0.03, decay=0.07):
+    n = int(SR * sec)
+    body = glide(sec, f0, f1, 0.5) * env(n, 0.001, decay)
+    click = lp(hp(noise(sec), 400), 5000) * env(n, 0.0005, nz_dec) * nz
+    return body + click
+
+
+def gun(sec=0.16, f0=200, f1=55, crack=0.9, decay=0.07, cut=6000):
+    n = int(SR * sec)
+    thump = glide(sec, f0, f1, 0.4) * env(n, 0.001, decay)
+    snap = lp(hp(noise(sec), 700), cut) * env(n, 0.0003, 0.02) * crack
+    return thump + snap
+
+
+def swoosh(sec=0.16, f0=500, f1=2200, gain=1.0):
+    n = int(SR * sec)
+    x = noise(sec)
+    out = np.zeros(n)
+    steps = 6
+    for k in range(steps):
+        a, b = int(n * k / steps), int(n * (k + 1) / steps)
+        f = f0 + (f1 - f0) * k / steps
+        out[a:b] = hp(lp(x[a:b], f * 1.6), f * 0.5)
+    e = np.sin(np.pi * np.arange(n) / n) ** 1.5
+    return out * e * gain
+
+
+def arp(notes, step=0.07, wave_="sq", decay=0.09):
+    out = np.zeros(int(SR * (step * len(notes) + 0.25)))
+    for i, f in enumerate(notes):
+        s = tone(step + 0.2, f, decay, wave_)
+        a = int(SR * step * i)
+        out[a:a + len(s)] += s[:len(out) - a]
+    return out
+
+
+C5, E5, G5, C6, E6, G6 = 523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0
+
+
+def variants(name, fn, count):
+    for k in range(count):
+        save(name if k == 0 else "%s_%d" % (name, k + 1), fn(k))
+
+
+def build():
+    for f in glob.glob(os.path.join(OUT, "*.wav")) + glob.glob(os.path.join(OUT, "*.wav.import")):
+        os.remove(f)
+    variants("shoot", lambda k: gun(0.14, 220 - k * 25, 60, 0.8, 0.06), 3)
+    variants("swing", lambda k: swoosh(0.15 + k * 0.02, 450 + k * 120, 2000 + k * 300), 2)
+    variants("hit", lambda k: pop(0.07, 230 - k * 30, 110, 0.7, 0.012, 0.03), 3)
+    save("hit_crit", mix(pop(0.12, 340, 100, 0.8, 0.02, 0.06), tone(0.12, 1250, 0.03, "sq") * 0.25))
+    variants("enemy_death", lambda k: pop(0.16, 300 - k * 40, 60, 0.5, 0.035, 0.08), 3)
+    variants("player_hurt", lambda k: lp(saw(0.2, 230 - k * 30, 95), 1400) * env(int(SR * 0.2), 0.002, 0.1) + noise(0.2) * env(int(SR * 0.2), 0.0005, 0.02) * 0.4, 2)
+    save("pickup", mix(tone(0.12, 988, 0.05), late(tone(0.075, 1319, 0.06), 0.045)) * 0.9, 0.7)
+    save("level_up", arp([C5, E5, G5, C6, E6], 0.075, "sq", 0.12))
+    variants("buy", lambda k: mix(tone(0.16, 1568 + k * 100, 0.05, "sq") * 0.5, late(tone(0.23, 2093 + k * 100, 0.12), 0.07)), 2)
+    save("ui_move", tone(0.04, 880, 0.012) * 0.8)
+    save("ui_select", mix(tone(0.07, 660, 0.03), late(tone(0.065, 990, 0.05), 0.035)))
+    save("wave_horn", lp(mix(saw(0.5, 196), saw(0.5, 294) * 0.7, saw(0.5, 147) * 0.5), 1800) * np.minimum(np.arange(int(SR * 0.5)) / (SR * 0.06), 1.0) * np.exp(-3.2 * t(0.5)))
+    save("dash", swoosh(0.18, 300, 3000, 1.0) + glide(0.18, 160, 420) * 0.15 * env(int(SR * 0.18), 0.01, 0.08))
+    n = int(SR * 0.8)
+    save("death", lp(saw(0.8, 380, 55), 900) * env(n, 0.004, 0.45, 2.0) + glide(0.8, 90, 30) * env(n, 0.002, 0.5) * 0.7)
+    save("win", arp([C5, E5, G5, C6, G5, C6, E6, G6], 0.09, "sq", 0.2))
+    save("combo", glide(0.3, 600, 1900, 1.5) * env(int(SR * 0.3), 0.005, 0.2) * 0.6 + glide(0.3, 1200, 3800, 1.5) * env(int(SR * 0.3), 0.005, 0.15) * 0.3)
+    n = int(SR * 0.6)
+    save("explosion", lp(noise(0.6), 900) * env(n, 0.001, 0.25, 3.0) + glide(0.6, 100, 30) * env(n, 0.001, 0.3) * 1.2 + hp(noise(0.6), 2000) * env(n, 0.0005, 0.03) * 0.4)
+    n = int(SR * 0.9)
+    am = 0.6 + 0.4 * np.sin(2 * np.pi * 14 * t(0.9))
+    save("boss_roar", lp(saw(0.9, 95, 62), 700) * am * np.sin(np.pi * np.arange(n) / n) ** 0.6)
+    save("warn", mix(tone(0.09, 880, 0.04, "sq") * 0.7, late(tone(0.09, 880, 0.04, "sq") * 0.7, 0.12), length=int(SR * 0.22)))
+    n = int(SR * 0.3)
+    save("lightning", hp(noise(0.3), 1500) * env(n, 0.0005, 0.12, 4.0) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 60 * t(0.3)))))
+    save("truck_horn", lp(mix(saw(0.45, 330), saw(0.45, 415)), 1500) * np.minimum(np.arange(int(SR * 0.45)) / (SR * 0.02), 1.0) * np.exp(-2.5 * t(0.45)))
+    save("roulette_tick", tone(0.03, 1200, 0.01))
+    save("roulette_win", arp([G5, C6, E6, G6], 0.07, "sq", 0.12))
+    save("streak_break", glide(0.25, 520, 140) * env(int(SR * 0.25), 0.002, 0.14) * 0.8)
+    save("jackpot", arp([C5, E5, G5, C6, E6, G6, C6, G6, C6, E6, G6], 0.065, "sq", 0.14))
+    save("item", arp([E5, G5, C6], 0.06, "sq", 0.1))
+    save("coins", mix(*[np.concatenate([np.zeros(int(SR * 0.05 * i)), tone(0.1, 1500 + 160 * (i % 3), 0.04)]) for i in range(5)]))
+    save("splat_pile", pop(0.18, 160, 50, 0.7, 0.06, 0.09))
+    save("scratch", hp(noise(0.12), 2500) * env(int(SR * 0.12), 0.002, 0.05))
+    save("slip", glide(0.22, 900, 250) * env(int(SR * 0.22), 0.005, 0.12) * 0.7)
+    save("pipe", mix(glide(0.25, 180, 90) * env(int(SR * 0.25), 0.003, 0.12), lp(noise(0.25), 800) * env(int(SR * 0.25), 0.002, 0.05) * 0.5))
+    weapons = {
+        "pipe_gun": gun(0.28, 150, 45, 1.0, 0.1, 4000), "mosin": delay(gun(0.3, 260, 50, 1.2, 0.09, 7000), 0.06, 0.25), "crossbow": mix(tone(0.15, 140, 0.05, "saw") * 0.6, swoosh(0.12, 1200, 3000, 0.5)),
+        "slingshot": mix(glide(0.12, 900, 300) * env(int(SR * 0.12), 0.002, 0.04) * 0.7, swoosh(0.1, 800, 2000, 0.4)), "lighter": mix(hp(noise(0.05), 3000) * env(int(SR * 0.05), 0.0005, 0.015) * 0.7, swoosh(0.12, 300, 900, 0.5)),
+        "blowtorch": lp(hp(noise(0.14), 1200), 6000) * env(int(SR * 0.14), 0.01, 0.1, 2.0) * 0.8, "spray_can": hp(noise(0.1), 3500) * env(int(SR * 0.1), 0.005, 0.07, 2.0) * 0.6,
+        "laser_pointer": glide(0.09, 2200, 700) * env(int(SR * 0.09), 0.001, 0.04) * 0.6, "extension_cord": hp(noise(0.12), 1500) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 120 * t(0.12)))) * env(int(SR * 0.12), 0.001, 0.06) * 0.7,
+        "syringe": pop(0.08, 700, 300, 0.3, 0.01, 0.03), "condensed_milk": mix(glide(0.14, 400, 160) * env(int(SR * 0.14), 0.003, 0.07), lp(noise(0.14), 1500) * env(int(SR * 0.14), 0.003, 0.05) * 0.5),
+        "rotten_cheese": pop(0.14, 200, 80, 0.5, 0.04, 0.07), "bottle": mix(tone(0.2, 2400, 0.06) * 0.5, tone(0.2, 3300, 0.05) * 0.3, hp(noise(0.2), 3000) * env(int(SR * 0.2), 0.0005, 0.02) * 0.5),
+        "tin_bomb": gun(0.2, 120, 50, 0.4, 0.09, 2500), "frying_pan": mix(tone(0.3, 420, 0.18) * 0.6, tone(0.3, 1130, 0.12) * 0.4, hp(noise(0.3), 1500) * env(int(SR * 0.3), 0.0005, 0.02) * 0.4),
+        "rolling_pin": pop(0.12, 180, 90, 0.8, 0.02, 0.06), "shovel": mix(tone(0.25, 300, 0.12) * 0.5, tone(0.25, 790, 0.08) * 0.4, hp(noise(0.25), 1200) * env(int(SR * 0.25), 0.0005, 0.02) * 0.5),
+        "mop": mix(swoosh(0.14, 300, 1200, 0.6), pop(0.1, 160, 90, 0.5, 0.02, 0.05) * 0.6),
+        "plunger": glide(0.14, 300, 120) * env(int(SR * 0.14), 0.003, 0.07) + lp(noise(0.14), 900) * env(int(SR * 0.14), 0.001, 0.02) * 0.5, "slipper": hp(lp(noise(0.1), 4500), 900) * env(int(SR * 0.1), 0.0005, 0.03) + glide(0.1, 260, 140) * env(int(SR * 0.1), 0.001, 0.04) * 0.5,
+        "sock": pop(0.1, 150, 70, 0.3, 0.03, 0.05), "shiv": mix(swoosh(0.08, 1500, 4000, 0.6), pop(0.07, 600, 300, 0.7, 0.01, 0.02)),
+    }
+    for name, x in weapons.items():
+        save("w_" + name, x)
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    build()
+    print(len(glob.glob(os.path.join(OUT, "*.wav"))), "файлов")
