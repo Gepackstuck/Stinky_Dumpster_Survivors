@@ -117,7 +117,8 @@ func _build_side(origin: Vector2, angle: float, from_along: float, to_along: flo
 		wire_at += WIRE_SIZE.x
 	var along: float = from_along
 	while along < to_along:
-		_fill_cell(side, along + WIRE_SIZE.x * 0.5, theme)
+		for row: int in Balance.BORDER_DECOR_ROWS:
+			_fill_cell(side, along + WIRE_SIZE.x * 0.5, theme)
 		along += WIRE_SIZE.x
 	if theme == Zone.ROAD:
 		_road_sides.append(side)
@@ -136,9 +137,24 @@ func _add_ground(side: Node2D, from_along: float, to_along: float, theme: int) -
 	ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	ground.centered = false
 	ground.region_enabled = true
-	ground.region_rect = Rect2(0.0, 0.0, to_along - from_along, 48.0)
-	ground.position = Vector2(from_along, -Balance.ARENA_BORDER_THICKNESS)
+	var far_depth: float = Balance.ARENA_BORDER_THICKNESS - WIRE_SIZE.y
+	var near_h: float = 48.0 if theme == Zone.ROAD else far_depth   # дорога - только полоса у проволоки, дальше обочина
+	ground.region_rect = Rect2(0.0, 0.0, to_along - from_along, near_h)
+	ground.position = Vector2(from_along, -(WIRE_SIZE.y + near_h))
 	side.add_child(ground)
+	if theme == Zone.ROAD:
+		var verge_idx: int = GROUND_INDEX[Zone.HOUSES]
+		if not _ground_textures.has(verge_idx):
+			_ground_textures[verge_idx] = ImageTexture.create_from_image(GROUND_SHEET.get_image().get_region(Rect2i(verge_idx * 48, 0, 48, 48)))
+		var verge: Sprite2D = Sprite2D.new()
+		verge.texture = _ground_textures[verge_idx]
+		verge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		verge.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		verge.centered = false
+		verge.region_enabled = true
+		verge.region_rect = Rect2(0.0, 0.0, to_along - from_along, far_depth - near_h)
+		verge.position = Vector2(from_along, -(WIRE_SIZE.y + far_depth))
+		side.add_child(verge)
 
 
 func _fill_cell(side: Node2D, cx: float, theme: int) -> void:
@@ -146,19 +162,29 @@ func _fill_cell(side: Node2D, cx: float, theme: int) -> void:
 	match theme:
 		Zone.GRAVEYARD:
 			if r < 0.5:
-				_add_themed(side, TOMBS_TEX, "tombs", cx + _rng.randf_range(-8.0, 8.0), Vector2(48.0, 32.0), 20.0, 40.0)
+				_add_themed(side, TOMBS_TEX, "tombs", cx + _rng.randf_range(-8.0, 8.0), _cell_of(TOMBS_TEX), 20.0, 40.0)
 			elif r < 0.68:
-				_add_themed(side, DUMPS_TEX, "dumps", cx + _rng.randf_range(-6.0, 6.0), Vector2(48.0, 32.0), 20.0, 40.0)
+				_add_themed(side, DUMPS_TEX, "dumps", cx + _rng.randf_range(-6.0, 6.0), _cell_of(DUMPS_TEX), 20.0, 40.0)
 			elif r < 0.92:
 				_add_decor(side, cx + _rng.randf_range(-12.0, 12.0))
 		Zone.HOUSES:
 			if _rng.randf() < 0.6:
 				_add_decor(side, cx + _rng.randf_range(-14.0, 14.0), 0.0, 4.0)   # хлам перед домами
+			elif r < 0.7:
+				_add_decor(side, cx + _rng.randf_range(-14.0, 14.0), 30.0)
 		Zone.SWAMP:
 			if r < 0.2:
 				_add_decor(side, cx + _rng.randf_range(-12.0, 12.0), 0.0, 4.0)
+			elif r < 0.35:
+				_add_decor(side, cx + _rng.randf_range(-12.0, 12.0), 80.0)
 		_:
-			pass   # дорога: пусто, ездят машины
+			if r < 0.25:
+				_add_decor(side, cx + _rng.randf_range(-12.0, 12.0), 40.0)   # обочина за дорогой; на самой дороге ездят машины
+
+
+## Размер ячейки листа с видами: высота картинки, ширина 3:2 (старые листы 48x32, новые 72x48).
+func _cell_of(tex: Texture2D) -> Vector2:
+	return Vector2(tex.get_height() * 1.5, tex.get_height())
 
 
 func _pull(bag_name: String, kinds: int) -> int:

@@ -473,7 +473,8 @@ const PLAYER_HIT_SHAKE: float = 4.0          # px — тряска камеры 
 const SHAKE_DECAY: float = 28.0              # px/с — затухание тряски
 
 # --- Арена и камера ---
-const ARENA_BORDER_THICKNESS: float = 64.0  # проволока (16) + зона редких декораций (48) за краем арены
+const ARENA_BORDER_THICKNESS: float = 160.0  # проволока (16) + зона декораций (144) за краем арены; камера видит её целиком
+const BORDER_DECOR_ROWS: int = 3                 # сколько раз на ячейку стороны пробуем поставить декорацию (глубина зоны большая)
 const BORDER_DECOR_CHANCE: float = 0.5   # шанс декорации на каждые 48 px границы
 const WIRE_SHOCK_DAMAGE: float = 5.0     # удар током/огнём от проволоки
 const ENEMY_PLAYER_MIN_DISTANCE: float = 10.0  # ближе враг не подходит — игрок его расталкивает

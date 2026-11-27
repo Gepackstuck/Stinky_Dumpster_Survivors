@@ -7,8 +7,8 @@ var _shots: int = 0
 func _ready() -> void:
 	Profile.sandbox = true   # тесты не пишут в живой профиль
 	var cam: Camera2D = Camera2D.new()
-	cam.position = Vector2(260.0, 260.0)
-	cam.zoom = Vector2.ONE * 0.42
+	cam.position = Vector2(480.0, -20.0)
+	cam.zoom = Vector2.ONE * 0.5
 	add_child(cam)
 	get_window().size = Vector2i(1280, 960)
 	await get_tree().create_timer(0.2).timeout
