@@ -36,7 +36,7 @@ layout_mode = 0
 offset_left = 60.0
 offset_top = 55.0
 offset_right = 420.0
-offset_bottom = 215.0
+offset_bottom = 228.0
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="Root"]
