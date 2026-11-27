@@ -22,6 +22,7 @@ func _ready() -> void:
 func launch(from: Vector2, direction: Vector2, damage: float, speed: float, lifetime_sec: float,
 		texture: Texture2D, spin_rad: float = 0.0, landing_hazard: PackedScene = null) -> void:
 	global_position = from
+	reset_physics_interpolation()
 	_direction = direction
 	_damage = damage
 	_speed = speed

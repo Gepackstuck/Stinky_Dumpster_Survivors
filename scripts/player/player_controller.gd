@@ -41,6 +41,8 @@ func _ready() -> void:
 	_arena_max = Vector2(Balance.ARENA_SIZE, Balance.ARENA_SIZE)
 	# Камера не показывает пространство за ареной.
 	var border: int = int(Balance.ARENA_BORDER_THICKNESS)
+	_camera.position_smoothing_enabled = true
+	_camera.position_smoothing_speed = Balance.CAMERA_SMOOTH_SPEED
 	_camera.zoom = Vector2.ONE * Balance.CAMERA_ZOOM * (Balance.HD_ZOOM_MULT if ArtStyle.is_hd() else 1.0)
 	_camera.limit_left = -border
 	_camera.limit_top = -border
@@ -135,6 +137,7 @@ func _physics_process(delta: float) -> void:
 		_idle.tick(delta, direction != Vector2.ZERO, _view)
 	move_and_slide()
 	global_position = global_position.clamp(Vector2.ZERO, _arena_max)
+	_update_lookahead(delta)
 	_update_shake(delta)
 	if GameState.run_active and GameState.wave_time_left > 0.0:
 		GameState.tick_streak(delta)
@@ -235,6 +238,12 @@ func _update_still_regen(delta: float, standing: bool) -> void:
 		_still_timer = 0.0
 		_health.heal(GameState.still_regen)
 		HitFx.chatter(get_tree(), global_position + Vector2(0.0, -12.0), "+%d ХП" % int(GameState.still_regen), Color(0.2235, 1.0, 0.0784), 12.0, 0.5)
+
+
+## Камера чуть уходит вперёд по ходу движения: видно, куда бежишь, и движение не «приклеено» к центру.
+func _update_lookahead(delta: float) -> void:
+	var ahead: Vector2 = velocity.normalized() * Balance.CAMERA_LOOKAHEAD if velocity.length() > 10.0 else Vector2.ZERO
+	_camera.position = _camera.position.lerp(ahead, clampf(delta * Balance.CAMERA_LOOKAHEAD_RATE, 0.0, 1.0))
 
 
 func _update_shake(delta: float) -> void:

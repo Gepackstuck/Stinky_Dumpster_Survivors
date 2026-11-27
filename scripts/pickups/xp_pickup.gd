@@ -36,6 +36,7 @@ func _process(_delta: float) -> void:
 
 func setup(at: Vector2, value: int) -> void:
 	global_position = at
+	reset_physics_interpolation()
 	_value = value
 	_target = null
 	_speed = 0.0

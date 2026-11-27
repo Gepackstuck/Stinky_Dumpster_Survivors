@@ -108,6 +108,8 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 	_apply_size(float(stats.get("radius", BASE_RADIUS)) * mod_size, maxf(float(stats.get("radius", BASE_RADIUS)) * mod_size, frame_w * Balance.ENEMY_BODY_FILL), frame_w)
 	_revived = false
 	modulate = Color.WHITE
+	if not _neutral:
+		_pop_in()
 	_bounce_t = randf() * TAU
 	# летающие проходят сквозь наземных (и наоборот): тело на своём слое, сталкивается только со стеной
 	collision_layer = Balance.FLYER_BODY_LAYER if stats.get("flying", false) else Balance.GROUND_BODY_LAYER
@@ -132,6 +134,7 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 	_dead = false
 	_knockback = Vector2.ZERO
 	global_position = spawn_position
+	reset_physics_interpolation()
 
 
 func _physics_process(delta: float) -> void:
@@ -423,6 +426,16 @@ var _revived: bool = false
 var _base_scale: Vector2 = Vector2.ONE
 
 
+## Появление: враг вырастает из точки с отскоком и коротко белеет, а не включается сразу.
+func _pop_in() -> void:
+	if _squash_tween != null:
+		_squash_tween.kill()
+	_sprite.scale = _base_scale * 0.25
+	_flash.flash(Color.WHITE)
+	_squash_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_squash_tween.tween_property(_sprite, "scale", _base_scale, Balance.SPAWN_POP_SEC)
+
+
 ## Сплющивание при ударе: читается, что попал (возврат за 0.12 с).
 func _squash(amount: Vector2) -> void:
 	if _squash_tween != null:
@@ -535,7 +548,7 @@ func _on_died() -> void:
 		if Balance.ENEMIES[enemy_id].has("anim_rows"):
 			EventBus.shake_requested.emit(Balance.SHAKE_BOSS_SLAM * 1.5)
 	if _hd_rows.has("death"):   # детальный стиль: тело доигрывает смерть и тает
-		HdCorpse.spawn(get_parent(), _sprite, global_position, int(_hd_rows["death"][0]), int(_hd_rows["death"][1]), _anim.fps)
+		HdCorpse.spawn(get_parent(), _sprite, global_position, int(_hd_rows["death"][0]), int(_hd_rows["death"][1]), _anim.fps, _knockback)
 	EventBus.enemy_died.emit(enemy_id, global_position)
 	if _brain != null:
 		_brain.on_death()

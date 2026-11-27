@@ -35,6 +35,7 @@ func launch(from: Vector2, to: Vector2, damage: float, radius: float, flight_sec
 	_radius = radius
 	_flight = flight_sec
 	global_position = from
+	reset_physics_interpolation()
 
 
 func _physics_process(delta: float) -> void:

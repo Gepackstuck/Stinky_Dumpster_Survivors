@@ -470,6 +470,11 @@ const SHAKE_LIGHTNING: float = 3.0
 const SPLAT_MAX: int = 30                     # пятен от смертей на полу одновременно (больше - каша)
 const SPLAT_FADE_SEC: float = 8.0
 const PLAYER_HIT_SHAKE: float = 4.0          # px — тряска камеры при уроне по игроку
+const CAMERA_SMOOTH_SPEED: float = 9.0          # плавное следование камеры за героем
+const CAMERA_LOOKAHEAD: float = 22.0             # камера чуть вырывается вперёд по ходу движения (мировые единицы)
+const CAMERA_LOOKAHEAD_RATE: float = 3.0         # как быстро камера уходит вперёд и возвращается
+const SPAWN_POP_SEC: float = 0.22                # враг появляется из точки с отскоком, а не включается сразу
+const CORPSE_SLIDE_FRICTION: float = 520.0       # трупы отлетают по удару и тормозят (px/с²)
 const SHAKE_DECAY: float = 28.0              # px/с — затухание тряски
 
 # --- Арена и камера ---

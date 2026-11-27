@@ -34,6 +34,7 @@ func set_texture(texture: Texture2D) -> void:
 
 func launch(from: Vector2, direction: Vector2, damage: float, speed: float, lifetime_sec: float) -> void:
 	global_position = from
+	reset_physics_interpolation()
 	_direction = direction
 	_damage = damage
 	_speed = speed

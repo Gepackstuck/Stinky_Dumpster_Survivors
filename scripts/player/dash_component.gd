@@ -95,6 +95,7 @@ func try_dash(move_dir: Vector2, facing: Vector2) -> bool:
 	if fx == &"blink":
 		HitFx.burst(get_tree(), _start, Color(0.0, 0.94, 1.0), 12, 60.0, 2.0, 0.4, true)
 		body.global_position = _blink_target()
+		body.reset_physics_interpolation()
 		HitFx.burst(get_tree(), body.global_position, Color(0.0, 0.94, 1.0), 12, 60.0, 2.0, 0.4, true)
 		_finish()
 	else:
@@ -205,7 +206,9 @@ func _pipe_travel(iframe: float) -> void:
 	var full_y: float = sprite.scale.y   # у детального стиля масштаб спрайта не 1
 	var tw2: Tween = create_tween()
 	tw2.tween_property(sprite, "scale:y", 0.0, Balance.DASH_PIPE_SEC * 0.4)
-	tw2.tween_callback(func() -> void: body.global_position = exit)
+	tw2.tween_callback(func() -> void:
+		body.global_position = exit
+		body.reset_physics_interpolation())
 	tw2.tween_interval(Balance.DASH_PIPE_SEC * 0.2)
 	tw2.tween_property(sprite, "scale:y", full_y, Balance.DASH_PIPE_SEC * 0.4)
 

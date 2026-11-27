@@ -59,6 +59,7 @@ func _jump() -> void:
 	var tree: SceneTree = boss.get_tree()
 	HitFx.burst(tree, boss.global_position, Color(0.47, 0.0, 0.63), 10, 50.0, 2.0, 0.4, true)
 	boss.global_position = _dest
+	boss.reset_physics_interpolation()
 	boss.modulate.a = 1.0
 	HitFx.burst(tree, _dest, Color(1.0, 0.0627, 0.94), 12, 60.0, 2.0, 0.4, true)
 	if _mark != null:
