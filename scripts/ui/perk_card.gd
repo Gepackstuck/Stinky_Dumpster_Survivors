@@ -14,7 +14,8 @@ signal chosen(perk_id: StringName)
 const FRAMES: Texture2D = preload("res://assets/ui/card_frames.png")
 const FRAME_SIZE: Vector2 = Vector2(112.0, 150.0)
 const ARROW_BASE_Y: float = 156.0
-const FRAME_VARIANTS: int = 8  # столько рамок в листе card_frames.png
+const FRAME_VARIANTS: int = 16  # столько рамок в листе card_frames.png (8 колонок, 2 набора по 2 ряда: обычная и выбранная)
+const FRAME_COLS: int = 8
 const TITLE_TOP: float = 56.0
 const TITLE_TOP_BIG: float = 64.0
 const BIG_ICON_MIN: int = 48
@@ -141,8 +142,8 @@ func _line_h(l: Label) -> float:
 func _frame_texture(variant: int, row: int) -> AtlasTexture:
 	var atlas: AtlasTexture = AtlasTexture.new()
 	atlas.atlas = ArtStyle.tex("res://assets/ui/card_frames.png")   # новый стиль: рамки в высоком разрешении (x4 от игровых единиц)
-	var k: float = atlas.atlas.get_width() / (FRAME_SIZE.x * FRAME_VARIANTS)
-	atlas.region = Rect2(Vector2(variant * FRAME_SIZE.x, row * FRAME_SIZE.y) * k, FRAME_SIZE * k)
+	var k: float = atlas.atlas.get_width() / (FRAME_SIZE.x * FRAME_COLS)
+	atlas.region = Rect2(Vector2((variant % FRAME_COLS) * FRAME_SIZE.x, ((variant / FRAME_COLS) * 2 + row) * FRAME_SIZE.y) * k, FRAME_SIZE * k)
 	return atlas
 
 

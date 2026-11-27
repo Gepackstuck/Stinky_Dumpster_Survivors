@@ -7,7 +7,8 @@ const BORDER_DECOR: Texture2D = preload("res://assets/sprites/arena_border.png")
 const GROUND_DECALS: Texture2D = preload("res://assets/sprites/ground_decals.png")
 const PANELS: Texture2D = preload("res://assets/ui/death_panels.png")
 const PANEL_SIZE: Vector2 = Vector2(360.0, 160.0)
-const PANEL_VARIANTS: int = 4
+const PANEL_VARIANTS: int = 8
+const PANEL_COLS: int = 4
 const DECOR_SIZE: Vector2 = Vector2(48.0, 32.0)
 const DECOR_COUNT: int = 16
 const DECAL_COUNT: int = 40
@@ -297,8 +298,9 @@ func _scatter_decor() -> void:
 		child.queue_free()
 	var panel: AtlasTexture = AtlasTexture.new()
 	panel.atlas = ArtStyle.tex("res://assets/ui/death_panels.png")
-	var k: float = panel.atlas.get_width() / (PANEL_SIZE.x * PANEL_VARIANTS)   # рамка в высоком разрешении: сжимается под игровой размер
-	panel.region = Rect2(Vector2(randi_range(0, PANEL_VARIANTS - 1) * PANEL_SIZE.x * k, 0.0), PANEL_SIZE * k)
+	var k: float = panel.atlas.get_width() / (PANEL_SIZE.x * PANEL_COLS)   # рамка в высоком разрешении: сжимается под игровой размер
+	var variant: int = randi_range(0, PANEL_VARIANTS - 1)
+	panel.region = Rect2(Vector2((variant % PANEL_COLS) * PANEL_SIZE.x, (variant / PANEL_COLS) * PANEL_SIZE.y) * k, PANEL_SIZE * k)
 	_panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_panel.stretch_mode = TextureRect.STRETCH_SCALE
 	_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

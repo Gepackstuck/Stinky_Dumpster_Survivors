@@ -117,8 +117,8 @@ func _show(variant: int, title: String, subtitle: String, color: Color, preview:
 	var atlas: AtlasTexture = AtlasTexture.new()
 	var sheet_tex: Texture2D = ArtStyle.tex("res://assets/ui/banners.png")
 	atlas.atlas = sheet_tex
-	var k: float = sheet_tex.get_width() / (BANNER_SIZE.x * 2.0)   # лист в высоком разрешении (2 плашки подряд)
-	atlas.region = Rect2(Vector2(variant * BANNER_SIZE.x * k, 0.0), BANNER_SIZE * k)
+	var k: float = sheet_tex.get_width() / (BANNER_SIZE.x * 4.0)   # лист в высоком разрешении: 4 колонки, ряд 0 - волна, ряд 1 - босс
+	atlas.region = Rect2(Vector2(randi_range(0, 3) * BANNER_SIZE.x, variant * BANNER_SIZE.y) * k, BANNER_SIZE * k)
 	_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_frame.stretch_mode = TextureRect.STRETCH_SCALE
 	_frame.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

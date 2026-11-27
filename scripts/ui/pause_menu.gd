@@ -6,7 +6,8 @@ const BESTIARY: GDScript = preload("res://scripts/ui/bestiary.gd")
 const UI_BUTTONS: GDScript = preload("res://scripts/ui/ui_buttons.gd")
 const PANELS: Texture2D = preload("res://assets/ui/death_panels.png")
 const PANEL_SIZE: Vector2 = Vector2(360.0, 160.0)
-const PANEL_VARIANTS: int = 4
+const PANEL_VARIANTS: int = 8
+const PANEL_COLS: int = 4
 
 @onready var _root: Control = $Root
 @onready var _panel: TextureRect = $Root/Panel
@@ -188,8 +189,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _open() -> void:
 	var panel: AtlasTexture = AtlasTexture.new()
 	panel.atlas = ArtStyle.tex("res://assets/ui/death_panels.png")
-	var k: float = panel.atlas.get_width() / (PANEL_SIZE.x * PANEL_VARIANTS)   # рамка в высоком разрешении: сжимается под игровой размер
-	panel.region = Rect2(Vector2(randi_range(0, PANEL_VARIANTS - 1) * PANEL_SIZE.x * k, 0.0), PANEL_SIZE * k)
+	var k: float = panel.atlas.get_width() / (PANEL_SIZE.x * PANEL_COLS)   # рамка в высоком разрешении: сжимается под игровой размер
+	var variant: int = randi_range(0, PANEL_VARIANTS - 1)
+	panel.region = Rect2(Vector2((variant % PANEL_COLS) * PANEL_SIZE.x, (variant / PANEL_COLS) * PANEL_SIZE.y) * k, PANEL_SIZE * k)
 	_panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_panel.stretch_mode = TextureRect.STRETCH_SCALE
 	_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

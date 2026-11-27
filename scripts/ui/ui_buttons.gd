@@ -1,13 +1,17 @@
 extends RefCounted
 ## Свои рамки кнопок: у каждой кнопки меню свой вариант, а не один размноженный шаблон.
 
-const VARIANTS: int = 6
+const VARIANTS: int = 12
+static var _shift: int = randi() % VARIANTS   # с каждым запуском игры кнопки раскрашены по-новому
 static var _cache: Dictionary = {}
 
 
 ## Одеть кнопку в рамку варианта `variant` (по кругу) и фирменные цвета текста.
 static func skin(button: Button, variant: int) -> void:
-	var index: int = posmod(variant, VARIANTS)
+	_skin_index(button, posmod(variant + _shift, VARIANTS))
+
+
+static func _skin_index(button: Button, index: int) -> void:
 	var normal: StyleBoxTexture = StyleBoxTexture.new()
 	normal.texture = _tex("button_v%d" % index)
 	var hover: StyleBoxTexture = StyleBoxTexture.new()
@@ -32,7 +36,7 @@ static func skin(button: Button, variant: int) -> void:
 
 ## Опасная кнопка: красная рамка, красный текст (выход из игры).
 static func skin_danger(button: Button) -> void:
-	skin(button, 4)
+	_skin_index(button, 3)   # красная рамка не зависит от сдвига цветов
 	button.add_theme_color_override(&"font_color", Color(1.0, 0.25, 0.3))
 	button.add_theme_color_override(&"font_hover_color", Color(1.0, 0.25, 0.3))
 	button.add_theme_color_override(&"font_shadow_color", Color(0.4, 0.0, 0.05))

@@ -2917,6 +2917,30 @@
   "scale": 1.0,
   "v": 1
  },
+ "ui/button_v10.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
+ "ui/button_v10_hover.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
+ "ui/button_v11.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
+ "ui/button_v11_hover.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
  "ui/button_v1_hover.png": {
   "h": 1,
   "pixel": true,
@@ -2966,6 +2990,54 @@
   "v": 1
  },
  "ui/button_v5_hover.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
+ "ui/button_v6.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
+ "ui/button_v6_hover.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
+ "ui/button_v7.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
+ "ui/button_v7_hover.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
+ "ui/button_v8.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
+ "ui/button_v8_hover.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
+ "ui/button_v9.png": {
+  "h": 1,
+  "pixel": true,
+  "scale": 1.0,
+  "v": 1
+ },
+ "ui/button_v9_hover.png": {
   "h": 1,
   "pixel": true,
   "scale": 1.0,
