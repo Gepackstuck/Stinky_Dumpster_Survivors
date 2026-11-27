@@ -127,7 +127,10 @@ func _refresh_items() -> void:
 		cell.custom_minimum_size = Vector2(16.0, 16.0)
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var icon: TextureRect = TextureRect.new()
-		icon.texture = ItemLibrary.icon_small(item_id)
+		icon.texture = ItemLibrary.icon_ui(item_id)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		icon.size = Vector2(16.0, 16.0)
 		icon.modulate = Color.WHITE.lerp(StatLibrary.tier_color(ItemLibrary.tier(item_id)), 0.25)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -441,7 +444,9 @@ func _refresh_slots() -> void:
 		var border: Color = Color(0.25, 0.25, 0.3)
 		if filled:
 			var entry: Dictionary = GameState.weapons[i]
-			button.icon = PerkLibrary.icon_small(ShopLibrary.perk_id_of(entry["id"]))
+			button.icon = PerkLibrary.icon_ui(ShopLibrary.perk_id_of(entry["id"]))
+			button.expand_icon = true
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			border = StatLibrary.tier_color(entry["tier"])
 		else:
 			button.icon = null
@@ -492,7 +497,11 @@ func _update_slot_info(i: int) -> void:
 	var class_names: Array[String] = []
 	for class_id: StringName in WeaponLibrary.classes(entry["id"]):
 		class_names.append(WeaponLibrary.class_title(class_id))
-	_slot_info.text = "%s ТИР %s (%s). E: МЕНЮ" % [WeaponLibrary.display_name(entry["id"], entry["tier"]), StatLibrary.TIER_NAMES[entry["tier"] - 1], ", ".join(class_names)]
+	var total_dmg: float = 0.0
+	for v: Variant in GameState.damage_by_source.values():
+		total_dmg += float(v)
+	var dealt_dmg: float = float(GameState.damage_by_source.get(entry["id"], 0.0))
+	_slot_info.text = "%s ТИР %s (%s). УРОН ЗА ЗАБЕГ: %d%%. E: МЕНЮ" % [WeaponLibrary.display_name(entry["id"], entry["tier"]), StatLibrary.TIER_NAMES[entry["tier"] - 1], ", ".join(class_names), roundi(100.0 * dealt_dmg / maxf(total_dmg, 1.0))]
 
 
 ## Активные наборы оружия (в Ларьке, когда фокус не на слоте).

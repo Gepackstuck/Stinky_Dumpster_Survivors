@@ -146,6 +146,22 @@ def variants(name, fn, count):
         save(name if k == 0 else "%s_%d" % (name, k + 1), fn(k))
 
 
+
+def tick(sec=0.06, cut=3500, dec=0.02):
+    n = int(SR * sec)
+    return hp(noise(sec), cut) * env(n, 0.0003, dec, 3.0)
+
+
+def thump(sec=0.2, f0=130, f1=45):
+    n = int(SR * sec)
+    return glide(sec, f0, f1, 0.5) * env(n, 0.001, sec * 0.5)
+
+
+def rise(sec=0.3, f0=300, f1=2400, gain=0.7):
+    n = int(SR * sec)
+    return swoosh(sec, f0, f1, gain) * np.linspace(0.3, 1.0, n)
+
+
 def build():
     for f in glob.glob(os.path.join(OUT, "*.wav")) + glob.glob(os.path.join(OUT, "*.wav.import")):
         os.remove(f)
@@ -165,16 +181,16 @@ def build():
         return squelch * 0.9 + drop + hp(noise(0.28), 2500) * env(n, 0.0005, 0.01) * 0.3
     variants("enemy_death", death, 3)
     variants("player_hurt", lambda k: lp(saw(0.2, 230 - k * 30, 95), 1400) * env(int(SR * 0.2), 0.002, 0.1) + noise(0.2) * env(int(SR * 0.2), 0.0005, 0.02) * 0.4, 2)
-    save("pickup", mix(tone(0.12, 988, 0.05), late(tone(0.075, 1319, 0.06), 0.045)) * 0.9, 0.7)
-    save("level_up", arp([C5, E5, G5, C6, E6], 0.075, "sq", 0.12))
-    variants("buy", lambda k: mix(tone(0.16, 1568 + k * 100, 0.05, "sq") * 0.5, late(tone(0.23, 2093 + k * 100, 0.12), 0.07)), 2)
-    save("ui_move", tone(0.04, 880, 0.012) * 0.8)
-    save("ui_select", mix(tone(0.07, 660, 0.03), late(tone(0.065, 990, 0.05), 0.035)))
+    save("pickup", mix(tick(0.05, 4500, 0.015), late(tick(0.05, 6000, 0.015), 0.04)) * 0.9, 0.6)
+    save("level_up", mix(rise(0.35, 250, 2600, 0.8), late(thump(0.25, 160, 50), 0.28), late(tick(0.15, 2500, 0.06), 0.3)))
+    variants("buy", lambda k: mix(tick(0.05, 3000, 0.02), late(tick(0.07, 5200 + k * 600, 0.03), 0.05), late(tick(0.12, 7000, 0.05) * 0.6, 0.1)), 2)
+    save("ui_move", tick(0.03, 2500, 0.01) * 0.8)
+    save("ui_select", mix(tick(0.04, 1800, 0.015), late(thump(0.08, 300, 150), 0.02)))
     save("wave_horn", lp(mix(saw(0.5, 196), saw(0.5, 294) * 0.7, saw(0.5, 147) * 0.5), 1800) * np.minimum(np.arange(int(SR * 0.5)) / (SR * 0.06), 1.0) * np.exp(-3.2 * t(0.5)))
     save("dash", swoosh(0.18, 300, 3000, 1.0) + glide(0.18, 160, 420) * 0.15 * env(int(SR * 0.18), 0.01, 0.08))
     n = int(SR * 0.8)
     save("death", lp(saw(0.8, 380, 55), 900) * env(n, 0.004, 0.45, 2.0) + glide(0.8, 90, 30) * env(n, 0.002, 0.5) * 0.7)
-    save("win", arp([C5, E5, G5, C6, G5, C6, E6, G6], 0.09, "sq", 0.2))
+    save("win", mix(thump(0.3, 150, 50), late(thump(0.3, 150, 50), 0.22), late(thump(0.5, 140, 40), 0.44), late(rise(0.5, 400, 3000, 0.7), 0.44), late(tick(0.4, 1800, 0.2), 0.44)))
     save("combo", glide(0.3, 600, 1900, 1.5) * env(int(SR * 0.3), 0.005, 0.2) * 0.6 + glide(0.3, 1200, 3800, 1.5) * env(int(SR * 0.3), 0.005, 0.15) * 0.3)
     n = int(SR * 0.6)
     save("explosion", lp(noise(0.6), 900) * env(n, 0.001, 0.25, 3.0) + glide(0.6, 100, 30) * env(n, 0.001, 0.3) * 1.2 + hp(noise(0.6), 2000) * env(n, 0.0005, 0.03) * 0.4)
@@ -185,12 +201,12 @@ def build():
     n = int(SR * 0.3)
     save("lightning", hp(noise(0.3), 1500) * env(n, 0.0005, 0.12, 4.0) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 60 * t(0.3)))))
     save("truck_horn", lp(mix(saw(0.45, 330), saw(0.45, 415)), 1500) * np.minimum(np.arange(int(SR * 0.45)) / (SR * 0.02), 1.0) * np.exp(-2.5 * t(0.45)))
-    save("roulette_tick", tone(0.03, 1200, 0.01))
-    save("roulette_win", arp([G5, C6, E6, G6], 0.07, "sq", 0.12))
+    save("roulette_tick", tick(0.025, 3000, 0.01))
+    save("roulette_win", mix(rise(0.25, 400, 2800, 0.7), late(tick(0.2, 4000, 0.08), 0.22)))
     save("streak_break", glide(0.25, 520, 140) * env(int(SR * 0.25), 0.002, 0.14) * 0.8)
-    save("jackpot", arp([C5, E5, G5, C6, E6, G6, C6, G6, C6, E6, G6], 0.065, "sq", 0.14))
-    save("item", arp([E5, G5, C6], 0.06, "sq", 0.1))
-    save("coins", mix(*[np.concatenate([np.zeros(int(SR * 0.05 * i)), tone(0.1, 1500 + 160 * (i % 3), 0.04)]) for i in range(5)]))
+    save("jackpot", mix(*[late(tick(0.08, 4000 + 400 * (i % 4), 0.03), 0.06 * i) for i in range(10)], rise(0.6, 300, 3000, 0.5)))
+    save("item", mix(tick(0.05, 3500, 0.02), late(rise(0.18, 600, 2600, 0.6), 0.04)))
+    save("coins", mix(*[late(tick(0.06, 4500 + 500 * (i % 3), 0.02), 0.05 * i) for i in range(5)]))
     save("splat_pile", pop(0.18, 160, 50, 0.7, 0.06, 0.09))
     save("scratch", hp(noise(0.12), 2500) * env(int(SR * 0.12), 0.002, 0.05))
     save("slip", glide(0.22, 900, 250) * env(int(SR * 0.22), 0.005, 0.12) * 0.7)

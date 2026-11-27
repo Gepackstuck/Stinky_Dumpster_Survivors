@@ -102,6 +102,10 @@ static func icon(perk_id: StringName) -> Texture2D:
 	return TEX.load_tex(_ICONS[perk_id])
 
 
+static func icon_ui(perk_id: StringName) -> Texture2D:
+	return icon(perk_id) if ArtStyle.is_hd() else icon_small(perk_id)
+
+
 static func icon_small(perk_id: StringName) -> Texture2D:
 	return TEX.load_tex(String(_ICONS[perk_id]).replace(".png", "_s.png"))
 

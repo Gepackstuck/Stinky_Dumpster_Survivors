@@ -38,6 +38,7 @@ func _ready() -> void:
 	_lock.hide()
 	add_child(_lock)
 	pressed.connect(func() -> void: chosen.emit(_perk_id))
+	focus_entered.connect(func() -> void: _hover_style = randi() % 5)
 	focus_entered.connect(_refresh_highlight)
 	focus_exited.connect(_refresh_highlight)
 	_refresh_highlight()
@@ -80,6 +81,10 @@ func setup_offer(offer: Dictionary, hotkey_index: int, frame_variant: int) -> vo
 	_price.show()
 	_lock.visible = offer.get("locked", false)
 	_fit_text(true)
+	var why: String = ShopLibrary.why_not(offer) if not offer.get("sold", false) else ""
+	if why != "" and affordable:   # деньги есть, а купить нельзя: пишем почему прямо на карточке
+		_price.text = "МЕСТА НЕТ" if offer["kind"] == &"weapon" else "МАКСИМУМ"
+		_price.add_theme_color_override(&"font_color", Color(1.0, 0.5, 0.1))
 
 
 ## Карточка стата: иконка, название цветом тира, «ТИР I..IV» и описание.
@@ -155,21 +160,35 @@ func _frame_texture(variant: int, row: int) -> AtlasTexture:
 	return atlas
 
 
+var _hover_style: int = 0
+
+
 func _draw() -> void:
 	if not has_focus():
 		return
 	var t: float = Time.get_ticks_msec() * 0.001
-	var c: Color = Color(1.0, 1.0, 0.4, 0.85)
-	var arm: float = 10.0 + 2.0 * sin(t * 8.0)
-	for corner: Vector2 in [Vector2(2, 2), Vector2(FRAME_SIZE.x - 2.0, 2), Vector2(2, FRAME_SIZE.y - 2.0), Vector2(FRAME_SIZE.x - 2.0, FRAME_SIZE.y - 2.0)]:
-		var sx: float = 1.0 if corner.x < 10.0 else -1.0
-		var sy: float = 1.0 if corner.y < 10.0 else -1.0
-		draw_line(corner, corner + Vector2(arm * sx, 0.0), c, 1.5)
-		draw_line(corner, corner + Vector2(0.0, arm * sy), c, 1.5)
-	for i: int in 6:
-		var a: float = t * 1.7 + i * 1.047
-		var p: Vector2 = Vector2(FRAME_SIZE.x * 0.5 + cos(a) * FRAME_SIZE.x * 0.5, FRAME_SIZE.y * 0.5 + sin(a * 0.8) * FRAME_SIZE.y * 0.5)
-		draw_circle(p, 1.4 + sin(t * 9.0 + i), Color(1.0, 0.95, 0.5, 0.8))
+	match _hover_style:
+		0:   # угловые скобки
+			var c: Color = Color(1.0, 1.0, 0.4, 0.85)
+			var arm: float = 10.0 + 2.0 * sin(t * 8.0)
+			for corner: Vector2 in [Vector2(2, 2), Vector2(FRAME_SIZE.x - 2.0, 2), Vector2(2, FRAME_SIZE.y - 2.0), Vector2(FRAME_SIZE.x - 2.0, FRAME_SIZE.y - 2.0)]:
+				var sx: float = 1.0 if corner.x < 10.0 else -1.0
+				var sy: float = 1.0 if corner.y < 10.0 else -1.0
+				draw_line(corner, corner + Vector2(arm * sx, 0.0), c, 1.5)
+				draw_line(corner, corner + Vector2(0.0, arm * sy), c, 1.5)
+		1:   # пульсирующий контур
+			var k: float = 0.5 + 0.5 * sin(t * 7.0)
+			draw_rect(Rect2(Vector2(1.0, 1.0), FRAME_SIZE - Vector2(2.0, 2.0)), Color(0.4, 1.0, 0.9, 0.35 + 0.5 * k), false, 1.0 + k)
+		2:   # сканирующая полоса
+			var y: float = fposmod(t * 90.0, FRAME_SIZE.y)
+			draw_rect(Rect2(Vector2(4.0, y), Vector2(FRAME_SIZE.x - 8.0, 2.0)), Color(1.0, 0.4, 0.9, 0.55))
+		3:   # мигающие уголки-клёпки
+			for corner2: Vector2 in [Vector2(3, 3), Vector2(FRAME_SIZE.x - 3.0, 3), Vector2(3, FRAME_SIZE.y - 3.0), Vector2(FRAME_SIZE.x - 3.0, FRAME_SIZE.y - 3.0)]:
+				if int(t * 6.0) % 2 == 0:
+					draw_rect(Rect2(corner2 - Vector2(2, 2), Vector2(4, 4)), Color(1.0, 0.9, 0.2, 0.9))
+		_:   # растекающаяся вспышка сверху
+			var f: float = fposmod(t * 1.4, 1.0)
+			draw_rect(Rect2(Vector2(3.0, 3.0), Vector2(FRAME_SIZE.x - 6.0, 6.0 + f * 40.0)), Color(1.0, 1.0, 0.5, 0.18 * (1.0 - f)))
 
 
 func _process(_delta: float) -> void:

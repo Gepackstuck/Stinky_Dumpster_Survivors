@@ -78,7 +78,9 @@ func _ready() -> void:
 	var arena: float = Balance.ARENA_SIZE
 	var thickness: float = Balance.ARENA_BORDER_THICKNESS
 	var road_left: bool = _rng.randf() < 0.5
-	_themes.assign([Zone.GRAVEYARD, Zone.SWAMP, Zone.ROAD if road_left else Zone.HOUSES, Zone.HOUSES if road_left else Zone.ROAD])
+	var all_themes: Array[int] = [Zone.GRAVEYARD, Zone.SWAMP, Zone.ROAD, Zone.HOUSES]   # стороны света каждый забег разные
+	all_themes.shuffle()
+	_themes.assign(all_themes)
 	_add_backdrop(arena, thickness)
 	# Контейнер стороны: локальный +x идёт вдоль стороны, локальный -y — наружу от арены.
 	# Верх и низ - ровно по длине арены; левая и правая стороны тянутся через углы (дорога идёт от края до края).
@@ -124,7 +126,7 @@ func _build_side(origin: Vector2, angle: float, from_along: float, to_along: flo
 		wire_at += WIRE_SIZE.x
 	var along: float = from_along
 	while along < to_along:
-		for row: int in (1 if theme == Zone.HOUSES else Balance.BORDER_DECOR_ROWS):   # перед домами одного ряда хлама хватает
+		for row: int in (1 if theme == Zone.HOUSES else (2 if theme == Zone.GRAVEYARD else Balance.BORDER_DECOR_ROWS)):   # перед домами одного ряда хлама хватает
 			_fill_cell(side, along + WIRE_SIZE.x * 0.5, theme)
 		along += WIRE_SIZE.x
 	if theme == Zone.ROAD:

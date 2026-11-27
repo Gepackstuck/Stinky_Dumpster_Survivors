@@ -287,14 +287,16 @@ func _open_inventory() -> void:
 	_inventory_text.text = "\n".join(lines)
 	for child: Node in _inventory_items.get_children():
 		child.queue_free()
-	var compact: bool = GameState.items.size() > 20   # много хлама: сетка значков с числом, а не список (иначе за экран)
+	var compact: bool = GameState.items.size() > 14   # много хлама: сетка значков с числом, а не список (иначе за экран)
 	_inventory_items.columns = 9 if compact else 2
 	for item_id: StringName in GameState.items:
 		if compact:
 			var cell: TextureRect = TextureRect.new()
-			cell.texture = ItemLibrary.icon_small(item_id)
-			cell.custom_minimum_size = Vector2(28.0, 18.0)
-			cell.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			cell.texture = ItemLibrary.icon_ui(item_id)
+			cell.custom_minimum_size = Vector2(28.0, 20.0)
+			cell.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			cell.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			cell.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			cell.modulate = Color.WHITE.lerp(StatLibrary.tier_color(ItemLibrary.tier(item_id)), 0.25)
 			var count: int = GameState.items[item_id]
 			if count > 1:
@@ -307,29 +309,55 @@ func _open_inventory() -> void:
 			_inventory_items.add_child(cell)
 			continue
 		var row: HBoxContainer = HBoxContainer.new()
-		row.custom_minimum_size = Vector2(148.0, 14.0)
+		row.custom_minimum_size = Vector2(150.0, 22.0)
 		var icon: TextureRect = TextureRect.new()
-		icon.texture = ItemLibrary.icon_small(item_id)
-		icon.custom_minimum_size = Vector2(14.0, 14.0)
+		icon.texture = ItemLibrary.icon_ui(item_id)
+		icon.custom_minimum_size = Vector2(20.0, 20.0)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		row.add_child(icon)
+		var box: VBoxContainer = VBoxContainer.new()
+		box.add_theme_constant_override(&"separation", -2)
 		var label: Label = Label.new()
 		var count: int = GameState.items[item_id]
 		label.text = ItemLibrary.title(item_id) + (" (%d)" % count if count > 1 else "")
 		label.add_theme_color_override(&"font_color", StatLibrary.tier_color(ItemLibrary.tier(item_id)))
-		row.add_child(label)
+		box.add_child(label)
+		var what: Label = Label.new()   # что предмет делает: строки описания через « · », мелко
+		what.text = ItemLibrary.description(item_id).replace("\n", " · ")
+		what.add_theme_font_size_override(&"font_size", 6)
+		what.add_theme_color_override(&"font_color", Color(0.75, 0.75, 0.8))
+		what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		what.custom_minimum_size = Vector2(128.0, 0.0)
+		what.max_lines_visible = 2
+		box.add_child(what)
+		row.add_child(box)
 		_inventory_items.add_child(row)
 	for child: Node in _inventory_weapons.get_children():
 		child.queue_free()
 	for entry: Dictionary in GameState.weapons:
+		var weapon_box: VBoxContainer = VBoxContainer.new()
+		weapon_box.add_theme_constant_override(&"separation", -1)
 		var weapon_icon: TextureRect = TextureRect.new()
-		weapon_icon.texture = PerkLibrary.icon_small(ShopLibrary.perk_id_of(entry["id"]))
-		weapon_icon.custom_minimum_size = Vector2(20.0, 20.0)
+		weapon_icon.texture = PerkLibrary.icon_ui(ShopLibrary.perk_id_of(entry["id"]))
+		weapon_icon.custom_minimum_size = Vector2(22.0, 22.0)
 		weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		weapon_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		weapon_icon.modulate = Color.WHITE.lerp(StatLibrary.tier_color(entry["tier"]), 0.4)
-		_inventory_weapons.add_child(weapon_icon)
+		weapon_box.add_child(weapon_icon)
+		var total: float = 0.0
+		for v: Variant in GameState.damage_by_source.values():
+			total += float(v)
+		var dealt: float = float(GameState.damage_by_source.get(entry["id"], 0.0))
+		var share: Label = Label.new()   # доля урона забега: видно, кто тащит, а кого пора переработать
+		share.text = "%d%%" % roundi(100.0 * dealt / maxf(total, 1.0))
+		share.add_theme_font_size_override(&"font_size", 6)
+		share.add_theme_color_override(&"font_color", Color(0.4, 1.0, 0.4) if dealt / maxf(total, 1.0) > 0.12 else Color(1.0, 0.4, 0.3))
+		share.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		weapon_box.add_child(share)
+		_inventory_weapons.add_child(weapon_box)
 	for child: Node in _inventory_sets.get_children():
 		child.queue_free()
 	var counts: Dictionary = WeaponLibrary.class_counts(GameState.weapons, true)

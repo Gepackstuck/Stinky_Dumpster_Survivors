@@ -3,10 +3,10 @@ extends Node
 ## Autoload: Balance. Числа не хардкодить в сценах — брать отсюда.
 
 # --- Арена (Шаг 1) ---
-const ARENA_SIZE: float = 960.0        # квадрат ARENA_SIZE x ARENA_SIZE, старт в центре
+const ARENA_SIZE: float = 1400.0        # квадрат ARENA_SIZE x ARENA_SIZE, старт в центре
 
 # --- Игрок (Шаг 1; в GDD чисел нет — стартовые значения) ---
-const PLAYER_MOVE_SPEED: float = 100.0
+const PLAYER_MOVE_SPEED: float = 125.0
 const PLAYER_MAX_HP: float = 18.0
 const PLAYER_HURT_COOLDOWN_SEC: float = 0.7  # неуязвимость после попадания
 
@@ -67,7 +67,9 @@ const WAVE_ENEMIES_LATE: float = 7.0        # + это * (волна - LATE_STAR
 const WAVE_HP_QUAD: float = 1.3           # + это * (волна-1)^2 к множителю HP
 const WAVE_DAMAGE_QUAD: float = 0.15       # + это * (волна-1)^2 к множителю урона
 const BOSS_HP_MULT: float = 1.3                   # боссы последней волны крепче обычного роста
-const ELITE_HP_MULT: float = 2.0
+const ELITE_HP_MULT: float = 3.5
+const ENEMY_SPEED_GLOBAL: float = 1.2             # игра быстрее целиком: герой +25%, враги +20% (уворот, манёвр)
+const REGEN_OFFER_SKIP: float = 0.6               # шанс выкинуть «заживление» из предложений (раньше падало слишком часто)
 const WAVE_HP_GROWTH: float = 0.75  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
 const PLAYER_MAX_HIT_FRACTION: float = 0.34   # один удар не снимает больше трети максимума HP (нет ваншотов)
 const WAVE_DAMAGE_GROWTH: float = 0.32  # рост урона врагов за волну
@@ -86,7 +88,7 @@ const WAVE_ENEMY_UNLOCK: Dictionary = {     # с какой волны тип м
 	&"blinker": 7, &"shield_bearer": 8, &"mirror": 10,
 }
 const WAVE_ENEMY_WEIGHTS: Dictionary = {    # вес в взвешенном рандоме
-	&"squid_gopnik": 14, &"chaser": 10, &"microbe": 7, &"charger": 8, &"npc_bot": 6, &"spitter": 8,   # ближников больше (плейтест)
+	&"squid_gopnik": 14, &"chaser": 10, &"microbe": 7, &"charger": 10, &"npc_bot": 6, &"spitter": 12,   # ближников больше (плейтест)
 	&"looter": 1, &"cockroach": 4, &"bruiser": 4, &"wifi_ghost": 3,
 	&"healer": 3, &"glutton": 3, &"egg": 2, &"mamka": 2,
 	&"blinker": 3, &"shield_bearer": 3, &"mirror": 2,

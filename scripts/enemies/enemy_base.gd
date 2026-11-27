@@ -108,13 +108,15 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 	_apply_size(float(stats.get("radius", BASE_RADIUS)) * mod_size, maxf(float(stats.get("radius", BASE_RADIUS)) * mod_size, frame_w * Balance.ENEMY_BODY_FILL), frame_w)
 	_revived = false
 	modulate = Color.WHITE
+	if stats.has("anim_rows") and ArtStyle.is_hd():   # элита и боссы светятся тревожным красным: видно, кто опасен
+		ArtStyle.add_halo(_sprite, Color(1.0, 0.1, 0.15), 70.0)
 	if not _neutral:
 		_pop_in()
 	_bounce_t = randf() * TAU
 	# летающие проходят сквозь наземных (и наоборот): тело на своём слое, сталкивается только со стеной
 	collision_layer = Balance.FLYER_BODY_LAYER if stats.get("flying", false) else Balance.GROUND_BODY_LAYER
 	collision_mask = Balance.FLYER_BODY_MASK if stats.get("flying", false) else Balance.GROUND_BODY_MASK
-	_speed = stats["speed"] * WaveRules.speed_mult(GameState.wave)
+	_speed = stats["speed"] * WaveRules.speed_mult(GameState.wave) * Balance.ENEMY_SPEED_GLOBAL
 	speed_mult = 1.0
 	_burn_left = 0.0
 	_slow_left = 0.0

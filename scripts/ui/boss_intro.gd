@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Выход босса: чёрные полосы кино, замедление, спрайт босса крупно, имя с трясущимся зумом и подпись. Длится ~2 секунды реального времени.
 
 const SLOW_SCALE: float = 0.2
-const HOLD_SEC: float = 1.7
+const HOLD_SEC: float = 4.8
 
 var _root: Control = null
 
@@ -71,8 +71,8 @@ func show_boss(boss_id: StringName) -> void:
 	tw.tween_property(title, "scale", Vector2.ONE * 1.6, 0.35).set_delay(0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(sub, "modulate:a", 1.0, 0.3).set_delay(0.6)
 	if sprite != null:
-		tw.tween_property(sprite, "modulate", Color.WHITE, 0.6).set_delay(0.3)
-		tw.tween_property(sprite, "scale", sprite.scale * 2.4, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(sprite, "modulate", Color.WHITE, 0.5).set_delay(0.1)
+		tw.tween_property(sprite, "scale", sprite.scale * 2.6, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await get_tree().create_timer(HOLD_SEC, true, false, true).timeout
 	if is_equal_approx(Engine.time_scale, SLOW_SCALE):
 		Engine.time_scale = prev_scale

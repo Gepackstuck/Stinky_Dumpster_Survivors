@@ -22,6 +22,7 @@ var _camp_warned: bool = false
 
 
 var _last_mod: StringName = &""
+var _boss_cleanup: bool = false
 
 
 func _ready() -> void:
@@ -72,6 +73,14 @@ func _process(delta: float) -> void:
 	_camp_raid(delta)
 	if GameState.wave_kind != &"boss" and GameState.wave_time_left <= 0.0:
 		_end_wave()
+	elif GameState.wave_kind == &"boss" and GameState.wave_time_left <= 0.0 and not _boss_cleanup:
+		_boss_cleanup = true   # время вышло: рядовые враги лопаются, остаются только боссы - добей и победа
+		_spawn_times.clear()
+		for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+			var foe: EnemyBase = node as EnemyBase
+			if foe != null and not Balance.FINAL_BOSS_POOL.has(foe.enemy_id):
+				foe.vanish()
+		HitFx.popup(get_tree(), player.global_position + Vector2(0.0, -30.0), "ВРЕМЯ ВЫШЛО. ДОБЕЙ БОССА!", Color(1.0, 0.1, 0.2), 20.0, 3.0, true)
 
 
 ## Анти-кемпинг: пока игрок стоит, вокруг него появляются новые группы — стоять нельзя, надо маневрировать.
@@ -110,6 +119,7 @@ func _start_wave(wave: int) -> void:
 	_elite_spawned = false
 	_thief_at = randf_range(Balance.THIEF_SPAWN_AT.x, Balance.THIEF_SPAWN_AT.y) if GameState.wave_kind == &"normal" and wave >= Balance.THIEF_FROM_WAVE and randf() < Balance.THIEF_CHANCE else -1.0
 	_bosses_spawned = false
+	_boss_cleanup = false
 	_bosses_alive = 0
 	_fighting = true
 	@warning_ignore("integer_division")

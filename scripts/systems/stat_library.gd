@@ -81,6 +81,8 @@ static func _guaranteed_tier(level: int) -> int:
 ## `count` разных статов с тирами для уровня: массив {id, tier}.
 static func pick_offers(count: int, level: int) -> Array[Dictionary]:
 	var pool: Array[StringName] = IDS.duplicate()
+	if randf() < Balance.REGEN_OFFER_SKIP:
+		pool.erase(&"regen")
 	pool.shuffle()
 	var offers: Array[Dictionary] = []
 	for i: int in mini(count, pool.size()):
