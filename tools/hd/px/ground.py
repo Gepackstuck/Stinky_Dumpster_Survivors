@@ -13,7 +13,7 @@ import bake
 import rig2
 from ground import seamless
 
-SRC = "tools/_hd_raw/px4/ground_201.png"
+SRC = "tools/_hd_raw/fx/ground_4.png"
 T = 256
 a = np.asarray(Image.open(SRC).convert("RGB")).astype(np.float32) / 255.0
 a = seamless(a)

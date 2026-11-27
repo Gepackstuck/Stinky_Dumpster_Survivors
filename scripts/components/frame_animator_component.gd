@@ -66,6 +66,19 @@ func play_once(once_row: int, frames: int) -> void:
 	restart()
 
 
+## Идёт ли сейчас разовый ряд (жест героя).
+func is_playing_once() -> bool:
+	return _once
+
+
+## Оборвать разовый ряд и вернуться к основному (герой пошёл или получил удар во время жеста).
+func cancel_once() -> void:
+	if _once:
+		_once = false
+		row = _back_row
+		row_frames = _back_frames
+
+
 ## Сбросить разовые ряды (враг из пула).
 func reset() -> void:
 	_once = false

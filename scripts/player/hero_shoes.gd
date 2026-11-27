@@ -22,6 +22,7 @@ var _owned: int = 0
 var _barefoot_note_left: float = 0.0
 var _sprite: Sprite2D = null
 var _animator: Node = null
+var hd_bottom: float = -1.0   # новая рисовка: низ ступней героя от центра спрайта (мировые единицы); босые герои надевают купленные ботинки
 
 
 func _ready() -> void:
@@ -95,7 +96,8 @@ func _process(delta: float) -> void:
 		lift = [[2, 1, 0, 0][phase], [0, 0, 2, 1][phase]]
 	var side: bool = row == 0
 	var toe_left: bool = side and not _sprite.flip_h   # герои нарисованы лицом влево
-	var bottom: float = HeroFeet.bottom(_hero, row) + 1.0
+	var bottom: float = (hd_bottom if hd_bottom > 0.0 else HeroFeet.bottom(_hero, row)) + 1.0
+	var k: float = Balance.HD_SHOE_SCALE if hd_bottom > 0.0 else 1.0
 	var shake: float = 0.0
 	if _deny_left > 0.0:
 		_deny_left -= delta
@@ -103,17 +105,19 @@ func _process(delta: float) -> void:
 	modulate = Color(1.0, 0.3, 0.3) if _deny_left > 0.0 else Color.WHITE
 	for i: int in 2:
 		var gap: float = SIDE_GAP if side else FRONT_GAP
-		var x: float = (-gap if i == 0 else gap)
+		var x: float = (-gap if i == 0 else gap) * k
 		var fwd: float = (float(lift[i]) * (-1.0 if toe_left else 1.0)) if side else 0.0
-		var top_left: Vector2 = Vector2(x + fwd - CW * 0.5 + shake, bottom - CH - lift[i]).round()
+		var top_left: Vector2 = Vector2(x + fwd - CW * 0.5 * k + shake, bottom - CH * k - lift[i]).round()
 		var cell: int = 0 if side else 1
 		_grey[i].region_rect = Rect2((cell + 2) * CW, 0, CW, CH)
 		_grey[i].position = top_left
+		_grey[i].scale = Vector2.ONE * k
+		_color[i].scale = Vector2.ONE * k
 		_grey[i].flip_h = toe_left
 		var h: int = roundi(CH * clampf(_part[i], 0.0, 1.0))
 		_color[i].visible = h > 0
 		_color[i].region_rect = Rect2(cell * CW, CH - h, CW, h)   # заливка снизу вверх
-		_color[i].position = top_left + Vector2(0.0, CH - h)
+		_color[i].position = top_left + Vector2(0.0, (CH - h) * k)
 		_color[i].flip_h = toe_left
 		# в профиль дальний ботинок - за ближним
 		_grey[i].z_index = (0 if (i == 0) != toe_left else 1) if side else 0

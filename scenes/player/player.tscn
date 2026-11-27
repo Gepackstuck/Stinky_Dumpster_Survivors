@@ -20,7 +20,7 @@ size = Vector2(16, 16)
 radius = 36.0
 
 [node name="Player" type="CharacterBody2D" groups=["player"]]
-collision_mask = 32
+collision_mask = 160
 motion_mode = 1
 script = ExtResource("1_ctrl")
 

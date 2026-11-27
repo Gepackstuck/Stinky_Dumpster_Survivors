@@ -1,4 +1,6 @@
 extends Node
+
+const TEX: GDScript = preload("res://scripts/systems/tex.gd")
 ## Стиль рисовки: «pixel» (как было) или «real» (детальная мрачная отрисовка из assets/hd/).
 ## Картинка нового стиля лежит по тому же пути под assets/hd/ и описана в assets/hd/manifest.json:
 ## {"sprites/enemy_x.png": {"h": 12, "v": 1, "scale": 0.25, "fps": 12, "rows": {...}}}.
@@ -10,6 +12,7 @@ const HD_THEME: String = "res://assets/hd/ui/theme_hd.tres"
 const MANIFEST: String = "res://assets/hd/manifest.json"
 
 var _manifest: Dictionary = {}
+var _grade_mat: ShaderMaterial = null
 var _pending: Array[WeakRef] = []
 var _grade: CanvasLayer = null
 var _pixel_theme: Theme = null   # копия пиксельной темы, чтобы вернуть её при переключении
@@ -42,6 +45,72 @@ func apply_ui() -> void:
 
 
 ## Мрачная цветокоррекция всего экрана (игра и интерфейс) в новом стиле; в классике убирается.
+## Мягкий ореол вокруг спрайта (снаряд, XP, вспышка): радиальное пятно со сложением цвета, без динамического света.
+func add_halo(host: Sprite2D, color: Color, size: float) -> void:
+	if host.get_node_or_null(^"Halo") != null:
+		return
+	var halo: Sprite2D = Sprite2D.new()
+	halo.name = "Halo"
+	halo.texture = HdAtmosphere.light_texture()
+	halo.show_behind_parent = true
+	halo.scale = Vector2.ONE * size / 8.0
+	var mat: CanvasItemMaterial = CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	halo.material = mat
+	halo.modulate = Color(color, Balance.HD_HALO_ALPHA)
+	host.add_child(halo)
+
+
+## Светящееся кольцо под ногами героя: в толпе сразу видно, где он.
+func add_hero_ring(host: Node2D, foot: float, width: float) -> void:
+	if host.get_node_or_null(^"HeroRing") != null:
+		return
+	var img: Image = Image.create(64, 32, false, Image.FORMAT_RGBA8)
+	for y: int in 32:
+		for x: int in 64:
+			var r: float = sqrt(pow((x - 31.5) / 32.0, 2.0) + pow((y - 15.5) / 16.0, 2.0))
+			var ring: float = clampf(1.0 - absf(r - 0.86) / 0.13, 0.0, 1.0)
+			var fill: float = clampf(1.0 - r, 0.0, 1.0) * 0.18
+			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, clampf(ring + fill, 0.0, 1.0)))
+	var ring_sprite: Sprite2D = Sprite2D.new()
+	ring_sprite.name = "HeroRing"
+	ring_sprite.texture = ImageTexture.create_from_image(img)
+	ring_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ring_sprite.z_as_relative = false   # кольцо лежит на земле: враги, стоящие на герое, закрывают его
+	ring_sprite.z_index = Balance.HD_HERO_RING_Z
+	ring_sprite.position = Vector2(0.0, foot - 1.0)
+	ring_sprite.scale = Vector2.ONE * width / 64.0
+	var mat: CanvasItemMaterial = CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	ring_sprite.material = mat
+	ring_sprite.modulate = Color(Balance.HD_HERO_RING_COLOR, Balance.HD_HERO_RING_ALPHA)
+	host.add_child(ring_sprite)
+	host.move_child(ring_sprite, 0)
+	var aura: Sprite2D = Sprite2D.new()
+	aura.name = "HeroAura"
+	aura.texture = HdAtmosphere.light_texture()
+	aura.show_behind_parent = true
+	aura.position = Vector2(0.0, foot * 0.2)
+	aura.scale = Vector2.ONE * Balance.HD_HERO_AURA_SIZE / 256.0
+	aura.material = mat
+	aura.modulate = Color(Balance.HD_HERO_RING_COLOR, Balance.HD_HERO_AURA_ALPHA)
+	host.add_child(aura)
+	host.move_child(aura, 0)
+	var tw: Tween = ring_sprite.create_tween().set_loops()
+	tw.tween_property(ring_sprite, "modulate:a", Balance.HD_HERO_RING_ALPHA * 0.55, 0.6)
+	tw.tween_property(ring_sprite, "modulate:a", Balance.HD_HERO_RING_ALPHA, 0.6)
+
+
+## Короткая хроматическая вспышка всего кадра (урон по герою, взрыв).
+func pulse_aberration(amount: float) -> void:
+	if _grade_mat == null:
+		return
+	var tw: Tween = create_tween()
+	tw.tween_method(func(v: float) -> void: _grade_mat.set_shader_parameter(&"aberration", v), amount, 0.0005, 0.28)
+
+
 func _apply_grade() -> void:
 	if is_hd() and _grade == null:
 		_grade = CanvasLayer.new()
@@ -53,6 +122,7 @@ func _apply_grade() -> void:
 		var mat: ShaderMaterial = ShaderMaterial.new()
 		mat.shader = load("res://assets/shaders/horror_grade.gdshader") as Shader
 		rect.material = mat
+		_grade_mat = mat
 		_grade.add_child(rect)
 		get_tree().root.add_child.call_deferred(_grade)
 	elif not is_hd() and _grade != null:
@@ -91,8 +161,26 @@ func _reskin(n: Node) -> void:
 	if cur != null:
 		var swapped: Texture2D = _swap(cur)
 		if swapped != cur or cur is AtlasTexture:
+			if n is Sprite2D and swapped != cur and cur.resource_path.get_file().begins_with("player_"):
+				_fit_hero_sheet(n as Sprite2D, cur, swapped)
 			n.set(&"texture", swapped)
 			(n as CanvasItem).texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+## Лист героя в меню, кладбище, комментаторе и заставках режется под пиксельную сетку (4x3). У нового листа своя сетка:
+## ставим её, берём кадр «стоит, лицом» и подгоняем масштаб, чтобы герой был того же роста, что и раньше.
+func _fit_hero_sheet(sp: Sprite2D, old_tex: Texture2D, new_tex: Texture2D) -> void:
+	var d: Dictionary = info(old_tex.resource_path)
+	var hf: int = int(d.get("h", 1))
+	var vf: int = int(d.get("v", 1))
+	var old_cell_h: float = float(old_tex.get_height()) / float(maxi(sp.vframes, 1))
+	var new_cell_h: float = float(new_tex.get_height()) / float(maxi(vf, 1))
+	var rows: Dictionary = d.get("rows", {})
+	var row: int = int(rows.get("idle_front", rows.get("front", [0, 1]))[0])
+	sp.hframes = hf
+	sp.vframes = vf
+	sp.frame = row * hf
+	sp.scale *= old_cell_h / new_cell_h
 
 
 func _swap(t: Texture2D) -> Texture2D:
@@ -112,6 +200,15 @@ func _swap(t: Texture2D) -> Texture2D:
 
 func is_hd() -> bool:
 	return Settings.art_style == "new"
+
+
+func big_icon(name: String) -> Texture2D:
+	if not is_hd():
+		return null
+	var path: String = "res://assets/hd/icons/%s.png" % name
+	if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
+		return null
+	return TEX.load_tex(path)
 
 
 ## Описание картинки нового стиля ({} - её нет или включён пиксельный стиль).

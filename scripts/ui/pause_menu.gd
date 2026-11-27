@@ -36,7 +36,7 @@ var _settings: SettingsPanel = null   # активные наборы оружи
 func _ready() -> void:
 	_root.hide()
 	_resume.pressed.connect(_close)
-	_restart.pressed.connect(_on_restart)
+	_restart.pressed.connect(func() -> void: _ask("НАЧАТЬ ЗАНОВО?\nВЕСЬ ПРОГРЕСС ЗАБЕГА\nПРОПАДЁТ.", "ДА, ЗАНОВО", _on_restart))
 	_inventory_button.pressed.connect(_open_inventory)
 	_build_inventory()
 	_quit.pressed.connect(func() -> void: _ask("ТОЧНО ВЫЙТИ ИЗ ИГРЫ?\nВСЁ ЗАКРОЕТСЯ, ПРОГРЕСС ЗАБЕГА\nПРОПАДЁТ.", "ДА, ВАЛЮ ОТСЮДА", func() -> void: get_tree().quit()))
@@ -94,7 +94,7 @@ func _ask(question: String, yes_text: String, action: Callable) -> void:
 	_confirm_text.text = question
 	_confirm_yes.text = yes_text
 	_confirm_action = action
-	_confirm_return = _menu_button if _menu_button.has_focus() else _quit
+	_confirm_return = _restart if _restart.has_focus() else (_menu_button if _menu_button.has_focus() else _quit)
 	_confirm.show()
 	_confirm_no.grab_focus()
 

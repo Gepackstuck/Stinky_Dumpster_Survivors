@@ -14,11 +14,10 @@ import bake
 import rig as rig1
 import rig2
 
-PICK = {}
-# (имя, ширина в мировых единицах, свет: None или (цвет rgb, энергия, радиус))
-PROPS = [("dumpster", 56, None), ("container", 90, None), ("car", 100, None), ("tires", 46, None), ("lamp", 30, ((1.0, 0.82, 0.45), 1.1, 150.0)),
-         ("barrel_fire", 24, ((1.0, 0.5, 0.15), 1.3, 120.0)), ("fence", 80, None), ("trashpile", 70, None), ("wall", 96, None), ("fridge", 52, None),
-         ("mattress", 50, None), ("gravestone", 30, None)]
+PICK = {"lamp": 2, "toilet": 2, "sofa": 2}
+PROPS = [("dumpster", 46, None), ("container", 108, None), ("car_wreck", 112, None), ("tires", 26, None), ("lamp", 26, ((1.0, 0.82, 0.45), 1.1, 150.0)),
+         ("barrel_fire", 16, ((1.0, 0.5, 0.15), 1.3, 120.0)), ("fence", 54, None), ("trash_pile", 40, None), ("fridge", 19, None),
+         ("mattress", 50, None), ("gravestone", 16, None), ("toilet", 13, None), ("corpse", 44, None), ("bones", 24, None), ("sofa", 52, None), ("bathtub", 44, None)]
 
 
 def main():
@@ -26,10 +25,9 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     meta = {}
     for name, w_world, light in PROPS:
-        files = sorted(glob.glob("tools/_hd_raw/px9/%s_[0-9]*.png" % name))
-        if not files:
+        src = "tools/_hd_raw/fx/prop_%s_%d.png" % (name, PICK.get(name, 1))
+        if not os.path.exists(src):
             continue
-        src = PICK.get(name, files[0])
         cut = rig1.cutout(src, 512, 0.02)
         ys, xs = np.where(cut[..., 3] > 0.5)
         cut = cut[ys.min():ys.max() + 1, xs.min():xs.max() + 1]

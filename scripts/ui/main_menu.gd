@@ -15,6 +15,7 @@ const GREY: Color = Color(0.55, 0.55, 0.6)
 
 var _time: float = 0.0
 var _hero: Sprite2D
+var _continue: Button
 var _start: Button
 var _quit: Button
 var _bestiary_button: Button
@@ -56,14 +57,29 @@ func _ready() -> void:
 	_hero.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_hero.position = Vector2(SCREEN.x * 0.5, 112.0)
 	add_child(_hero)
-	_start = _button(tr("MENU_PLAY"), 124.0)
-	_daily_button = _button(tr("MENU_DAILY"), 145.0)
-	_seed_button = _button(tr("РЕЖИМЫ"), 166.0)
-	_bestiary_button = _button(tr("MENU_BESTIARY"), 187.0)
-	_settings_button = _button(tr("MENU_SETTINGS"), 208.0)
-	_quit = _button(tr("MENU_QUIT"), 229.0)
-	for b: Button in [_start, _daily_button, _seed_button, _bestiary_button, _settings_button, _quit]:
-		b.size.y = 20.0
+	var has_save: bool = GameState.has_saved_run()
+	var top: float = 116.0 if has_save else 124.0
+	var step: float = 19.0 if has_save else 21.0
+	var slot: int = 0
+	var focus_order: Array[Button] = []
+	if has_save:
+		_continue = _button(tr("MENU_CONTINUE"), top)
+		slot = 1
+		focus_order.append(_continue)
+	_start = _button(tr("MENU_PLAY"), top + step * slot)
+	_daily_button = _button(tr("MENU_DAILY"), top + step * (slot + 1))
+	_seed_button = _button(tr("РЕЖИМЫ"), top + step * (slot + 2))
+	_bestiary_button = _button(tr("MENU_BESTIARY"), top + step * (slot + 3))
+	_settings_button = _button(tr("MENU_SETTINGS"), top + step * (slot + 4))
+	_quit = _button(tr("MENU_QUIT"), top + step * (slot + 5))
+	focus_order.append_array([_start, _daily_button, _seed_button, _bestiary_button, _settings_button, _quit])
+	for b: Button in focus_order:
+		b.size.y = 17.0 if has_save else 20.0
+	if has_save:
+		UI_BUTTONS.skin(_continue, 1)
+		_continue.pressed.connect(func() -> void:
+			if GameState.begin_resume():
+				SceneFlow.go("res://scenes/levels/main.tscn", Vector2.DOWN))
 	UI_BUTTONS.skin(_seed_button, 5)
 	_seed_button.pressed.connect(_open_modes)
 	UI_BUTTONS.skin(_daily_button, 1)
@@ -82,8 +98,8 @@ func _ready() -> void:
 		GameState.mode = &""
 		SceneFlow.go(GRAVEYARD_SCENE, Vector2.DOWN))
 	_quit.pressed.connect(func() -> void: get_tree().quit())
-	UI_BUTTONS.add_focus_arrows([_start, _daily_button, _seed_button, _bestiary_button, _settings_button, _quit])
-	_start.grab_focus()
+	UI_BUTTONS.add_focus_arrows(focus_order)
+	focus_order[0].grab_focus()
 	_title(tr("MENU_HINT"), 254.0, GREY, Color.BLACK)
 
 
@@ -190,6 +206,8 @@ func _input(event: InputEvent) -> void:
 	if step != 0:
 		get_viewport().set_input_as_handled()
 		var order: Array[Button] = [_start, _daily_button, _seed_button, _bestiary_button, _settings_button, _quit]
+		if _continue != null:
+			order.push_front(_continue)
 		var at: int = 0
 		for i: int in order.size():
 			if order[i].has_focus():

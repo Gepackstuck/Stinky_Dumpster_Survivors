@@ -14,12 +14,13 @@ S = 48
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 IDS = ["blowtorch", "bottle", "condensed_milk", "crossbow", "extension_cord", "frying_pan", "laser_pointer", "lighter", "mop", "mosin", "pipe_gun", "plunger",
        "rolling_pin", "rotten_cheese", "shiv", "shovel", "slingshot", "slipper", "sock", "spray_can", "syringe", "tin_bomb"]
-PICK = {"mop": (0, False, -90.0), "slingshot": (1, False, 0.0), "blowtorch": (1, False, 0.0)}   # id: (номер заготовки, отразить по горизонтали, доп. поворот в градусах)
+PICK_FX = {"blowtorch": 1, "bottle": 3, "condensed_milk": 1, "crossbow": 1, "extension_cord": 2, "frying_pan": 1, "laser_pointer": 2, "lighter": 1, "mop": 1, "mosin": 4, "pipe_gun": 1, "plunger": 2, "rolling_pin": 1, "rotten_cheese": 1, "shiv": 1, "shovel": 1, "slingshot": 3, "slipper": 1, "sock": 2, "spray_can": 1, "syringe": 1, "tin_bomb": 2}
+PICK = {}   # id: (номер заготовки, отразить по горизонтали, доп. поворот в градусах)
 
 
 def make(wid):
     n, flip, extra = PICK.get(wid, (0, False, 0.0))
-    cut = rig1.cutout(os.path.join(ROOT, "tools/_hd_raw/wp/%s_%d.png" % (wid, n)), 768, 0.02)
+    cut = rig1.cutout(os.path.join(ROOT, "tools/_hd_raw/fx/weapon_%s_%d.png" % (wid, PICK_FX[wid])), 768, 0.02)
     ys, xs = np.where(cut[..., 3] > 0.5)
     pts = np.stack([xs, ys], 1).astype(np.float32)
     c = pts.mean(0)

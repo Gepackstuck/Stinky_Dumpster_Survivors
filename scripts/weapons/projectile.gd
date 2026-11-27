@@ -28,6 +28,8 @@ func _ready() -> void:
 
 func set_texture(texture: Texture2D) -> void:
 	$Sprite2D.texture = texture
+	if ArtStyle.is_hd():
+		ArtStyle.add_halo($Sprite2D, Color(1.0, 0.85, 0.3), 1.5)
 
 
 func launch(from: Vector2, direction: Vector2, damage: float, speed: float, lifetime_sec: float) -> void:

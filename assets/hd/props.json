@@ -1,0 +1,100 @@
+{
+ "dumpster": {
+  "w": 115,
+  "h": 129,
+  "world_w": 46
+ },
+ "container": {
+  "w": 182,
+  "h": 237,
+  "world_w": 108
+ },
+ "car_wreck": {
+  "w": 200,
+  "h": 174,
+  "world_w": 112
+ },
+ "tires": {
+  "w": 94,
+  "h": 103,
+  "world_w": 26
+ },
+ "lamp": {
+  "w": 62,
+  "h": 184,
+  "world_w": 26,
+  "light": {
+   "color": [
+    1.0,
+    0.82,
+    0.45
+   ],
+   "energy": 1.1,
+   "radius": 150.0
+  }
+ },
+ "barrel_fire": {
+  "w": 49,
+  "h": 61,
+  "world_w": 16,
+  "light": {
+   "color": [
+    1.0,
+    0.5,
+    0.15
+   ],
+   "energy": 1.3,
+   "radius": 120.0
+  }
+ },
+ "fence": {
+  "w": 160,
+  "h": 142,
+  "world_w": 54
+ },
+ "trash_pile": {
+  "w": 143,
+  "h": 149,
+  "world_w": 40
+ },
+ "fridge": {
+  "w": 104,
+  "h": 95,
+  "world_w": 19
+ },
+ "mattress": {
+  "w": 100,
+  "h": 99,
+  "world_w": 50
+ },
+ "gravestone": {
+  "w": 62,
+  "h": 86,
+  "world_w": 16
+ },
+ "toilet": {
+  "w": 61,
+  "h": 77,
+  "world_w": 13
+ },
+ "corpse": {
+  "w": 100,
+  "h": 64,
+  "world_w": 44
+ },
+ "bones": {
+  "w": 100,
+  "h": 99,
+  "world_w": 24
+ },
+ "sofa": {
+  "w": 140,
+  "h": 129,
+  "world_w": 52
+ },
+ "bathtub": {
+  "w": 120,
+  "h": 114,
+  "world_w": 44
+ }
+}

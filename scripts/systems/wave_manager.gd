@@ -26,13 +26,21 @@ var _last_mod: StringName = &""
 
 func _ready() -> void:
 	EventBus.endless_requested.connect(_on_endless_requested)
-	_special = WaveRules.roll_special_waves()
-	GameState.special_waves = _special
+	if GameState.resume_wave > 0:
+		_special = GameState.special_waves
+	else:
+		_special = WaveRules.roll_special_waves()
+		GameState.special_waves = _special
 	EventBus.next_wave_requested.connect(_on_next_wave_requested)
 	EventBus.enemy_died.connect(_on_enemy_died)
 	EventBus.player_died.connect(func() -> void: _fighting = false)
 	# Первая волна стартует после выбора стартового оружия (первый perk_chosen).
-	EventBus.perk_chosen.connect(func(_id: StringName) -> void: _start_wave(1), CONNECT_ONE_SHOT)
+	if GameState.resume_wave > 0:   # продолжение из автосохранения: сразу следующая волна
+		var resumed: int = GameState.resume_wave
+		GameState.resume_wave = 0
+		_start_wave.call_deferred(resumed + 1)
+	else:
+		EventBus.perk_chosen.connect(func(_id: StringName) -> void: _start_wave(1), CONNECT_ONE_SHOT)
 
 
 ## Вид волны (normal/elite/horde/boss) — нужен экрану между волнами для превью следующей.

@@ -4,13 +4,14 @@ extends Node2D
 ## вспышки от выстрелов и взрывов, поверх - виньетка, зерно и ползущий туман. Интерфейс не затрагивается.
 ## Добавляется в уровень только при ArtStyle.is_hd(). Все числа - Balance.HD_*.
 
-const OVERLAY: Shader = preload("res://assets/shaders/hd_overlay.gdshader")
+const OVERLAY: Shader = preload("res://assets/shaders/post_valheim.gdshader")
 
 var _player: Node2D
 var _light: PointLight2D
 var _flash: PointLight2D
 var _flash_left: float = 0.0
 var _t: float = 0.0
+var _post: ShaderMaterial = null
 
 
 func setup(player: Node2D) -> void:
@@ -37,9 +38,18 @@ func setup(player: Node2D) -> void:
 	mat.set_shader_parameter(&"vignette", Balance.HD_VIGNETTE)
 	mat.set_shader_parameter(&"grain", Balance.HD_GRAIN)
 	mat.set_shader_parameter(&"fog", Balance.HD_FOG)
+	_post = mat
+	_apply_quality()
+	Settings.changed.connect(_apply_quality)
 	rect.material = mat
 	layer.add_child(rect)
 	EventBus.weapon_fired.connect(func(_k: StringName, _w: StringName) -> void: _flash_left = Balance.HD_FLASH_SEC)
+
+
+## Качество эффектов из настроек: 0 низкое, 1 среднее, 2 высокое.
+func _apply_quality() -> void:
+	if _post != null:
+		_post.set_shader_parameter(&"quality", Settings.fx_quality)
 
 
 static var _light_tex: GradientTexture2D = null

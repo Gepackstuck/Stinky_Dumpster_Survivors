@@ -1,5 +1,6 @@
 keys,ru,en
 MENU_PLAY,ПОГНАЛИ,LET'S GO
+MENU_CONTINUE,ПРОДОЛЖИТЬ ЗАБЕГ,CONTINUE RUN
 MENU_DAILY,ЕЖЕДНЕВКА,DAILY DUMP
 MENU_BESTIARY,БЕСТИАРИЙ,BESTIARY
 MENU_SETTINGS,НАСТРОЙКИ,SETTINGS
@@ -191,6 +192,10 @@ SET_ALL,ВСЕ,ALL
 "ПРОБЕЛ - БЫСТРЕЕ","ПРОБЕЛ - БЫСТРЕЕ","SPACE - FASTER"
 "A - БЫСТРЕЕ","A - БЫСТРЕЕ","A - FASTER"
 SET_ART,РИСОВКА,ART STYLE
+SET_FX,ЭФФЕКТЫ,EFFECTS
+SET_FX_LOW,НИЗКИЕ,LOW
+SET_FX_MID,СРЕДНИЕ,MEDIUM
+SET_FX_HIGH,ВЫСОКИЕ,HIGH
 SET_ART_PIXEL,КЛАССИКА,CLASSIC
 SET_ART_REAL,НОВАЯ ПИКСЕЛЬНАЯ,NEW PIXEL
 Захлебнулся собственной блевотиной. Красиво,Захлебнулся собственной блевотиной. Красиво,Choked on your own puke. Beautiful

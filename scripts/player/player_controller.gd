@@ -30,6 +30,10 @@ var _combo_stacks: int = 0
 var _combo_left: float = 0.0
 var _slow_tick: float = 0.0
 var _shoes: HeroShoes = null
+var _idle: HeroIdle = null
+var _view: StringName = &"side"
+var _turn: Tween = null
+var _base_scale_x: float = 1.0
 var terrain_mult: float = 1.0   # лужи, сугробы (погода волны) - ставит WeatherHazards каждый тик
 
 
@@ -57,8 +61,17 @@ func _ready() -> void:
 	var hd: Dictionary = ArtStyle.info(look_path)
 	if not hd.is_empty():   # детальный стиль: свой лист (те же ряды: бок, спина, лицо), больше кадров
 		_sprite.scale = Vector2.ONE * ArtStyle.apply(_sprite, look_path)
+		_base_scale_x = _sprite.scale.x
+		z_index = Balance.HD_HERO_Z
+		ArtStyle.add_hero_ring(self, float(hd.get("foot", 20.0)), Balance.HD_HERO_RING_WIDTH)
 		_animator.fps = float(hd.get("fps", 12))
-		_shoes.visible = false   # ботинки уже нарисованы на герое
+		_idle = HeroIdle.new()
+		add_child(_idle)
+		_idle.setup(_animator, hd.get("rows", {}))
+		if hd.get("barefoot", false):
+			_shoes.hd_bottom = float(hd.get("foot", 0.0))   # герой нарисован босиком: купленные ботинки надеваются поверх
+		else:
+			_shoes.visible = false   # ботинки уже нарисованы на герое
 		$ItemsVisual.visible = false   # пиксельные шапки на детального героя не надеваем (пока не перерисованы)
 		ArtStyle.shadow(self, float(hd.get("body_w", 16.0)), float(hd.get("foot", 12.0)), float(hd.get("cx", 0.0)))
 	EventBus.weapons_changed.connect(_sync_weapons)
@@ -104,16 +117,22 @@ func _physics_process(delta: float) -> void:
 		velocity = wanted
 	if not _dash.is_dashing() and GameState.run_active:
 		velocity += GameState.wind   # ветер с помойки (модификатор волны)
+	var want_flip: bool = _sprite.flip_h
 	if direction.x != 0.0:
-		_sprite.flip_h = direction.x > 0.0
+		want_flip = direction.x > 0.0
 	_animator.active = direction != Vector2.ZERO
 	if direction != Vector2.ZERO:
 		# ряды листа: 0 — бок, 1 — вверх (спиной), 2 — вниз (лицом)
 		if absf(direction.y) > absf(direction.x) + 0.01:
 			_animator.row = 1 if direction.y < 0.0 else 2
-			_sprite.flip_h = false
+			want_flip = false
+			_view = &"back" if direction.y < 0.0 else &"front"
 		else:
 			_animator.row = 0
+			_view = &"side"
+	_apply_flip(want_flip)
+	if _idle != null:
+		_idle.tick(delta, direction != Vector2.ZERO, _view)
 	move_and_slide()
 	global_position = global_position.clamp(Vector2.ZERO, _arena_max)
 	_update_shake(delta)
@@ -299,7 +318,44 @@ func _on_streak_changed(tier: int, bonus: float, broken: bool) -> void:
 		HitFx.popup(get_tree(), at, "СЕРИЯ +%d%% ГОВНА! %s" % [roundi(bonus * 100.0), FlavorText.random_streak_up()], Color(0.968627, 1.0, 0.0), 18.0, 1.2)
 
 
+## Разворот влево-вправо: прежний облик 0.1 с тает на месте, герой сразу смотрит в новую сторону (без сплющивания).
+func _apply_flip(want: bool) -> void:
+	if want == _sprite.flip_h:
+		return
+	if _turn != null and _turn.is_valid():
+		_turn.kill()
+	if not ArtStyle.is_hd():
+		_sprite.flip_h = want
+		return
+	if _view != &"side":
+		_sprite.flip_h = want
+		_sprite.scale.x = _base_scale_x
+		return
+	var ghost: Sprite2D = Sprite2D.new()   # прежний облик тает 0.1 с: поворот без сплющивания
+	ghost.texture = _sprite.texture
+	ghost.hframes = _sprite.hframes
+	ghost.vframes = _sprite.vframes
+	ghost.frame = _sprite.frame
+	ghost.flip_h = _sprite.flip_h
+	ghost.scale = _sprite.scale
+	ghost.position = _sprite.position
+	ghost.offset = _sprite.offset
+	ghost.centered = _sprite.centered
+	ghost.texture_filter = _sprite.texture_filter
+	ghost.z_index = _sprite.z_index
+	ghost.modulate.a = Balance.HD_TURN_GHOST_ALPHA
+	add_child(ghost)
+	_sprite.flip_h = want
+	_turn = create_tween()
+	_turn.tween_property(ghost, "modulate:a", 0.0, Balance.HD_TURN_SEC)
+	_turn.tween_callback(ghost.queue_free)
+
+
 func _on_hurt(raw_damage: float) -> void:
+	if _idle != null:
+		_idle.interrupt()
+	if ArtStyle.is_hd():
+		ArtStyle.pulse_aberration(Balance.HD_ABERRATION_HIT)
 	if not GameState.run_active and GameState.hp > 0.0:   # забег окончен (победа): мины и снаряды уже не бьют
 		return
 	if randf() * 100.0 < GameState.dodge_percent:

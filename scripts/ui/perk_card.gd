@@ -16,9 +16,12 @@ const FRAME_SIZE: Vector2 = Vector2(112.0, 150.0)
 const ARROW_BASE_Y: float = 156.0
 const FRAME_VARIANTS: int = 8  # столько рамок в листе card_frames.png
 const TITLE_TOP: float = 56.0
+const TITLE_TOP_BIG: float = 64.0
+const BIG_ICON_MIN: int = 48
 const PRICE_TOP: float = 126.0
 
 var _perk_id: StringName = &""
+var _title_top: float = TITLE_TOP
 var _lock: TextureRect  # значок замка справа сверху: предмет заморожен
 
 
@@ -43,6 +46,7 @@ func setup(perk_id: StringName, hotkey_index: int, frame_variant: int) -> void:
 	_price.hide()
 	_lock.hide()
 	_icon.texture = PerkLibrary.icon(perk_id)
+	_place_icon()
 	_hotkey.text = str(hotkey_index)
 	_title.text = PerkLibrary.title(perk_id)
 	_title.add_theme_color_override(&"font_color", Color(0.968627, 1, 0, 1))
@@ -59,6 +63,7 @@ func setup_offer(offer: Dictionary, hotkey_index: int, frame_variant: int) -> vo
 	texture_focused = _frame_texture(frame_variant, 1)
 	_perk_id = offer["id"]
 	_icon.texture = ShopLibrary.icon(offer)
+	_place_icon()
 	_hotkey.text = str(hotkey_index)
 	_title.text = ShopLibrary.title(offer) + "\nТИР " + StatLibrary.TIER_NAMES[offer["tier"] - 1]
 	_title.add_theme_color_override(&"font_color", StatLibrary.tier_color(offer["tier"]))
@@ -81,6 +86,7 @@ func setup_stat(stat_id: StringName, tier: int, hotkey_index: int, frame_variant
 	_price.hide()
 	_lock.hide()
 	_icon.texture = StatLibrary.icon(stat_id)
+	_place_icon()
 	_hotkey.text = str(hotkey_index)
 	_title.text = StatLibrary.title(stat_id) + "\nТИР " + StatLibrary.TIER_NAMES[tier - 1]
 	_title.add_theme_color_override(&"font_color", StatLibrary.tier_color(tier))
@@ -97,9 +103,9 @@ func _fit_text(has_price: bool) -> void:
 	var avail: int = 1
 	for attempt: int in 2:
 		var title_h: float = _title.get_line_count() * lh
-		_title.position.y = TITLE_TOP
+		_title.position.y = _title_top
 		_title.size.y = title_h
-		_description.position.y = TITLE_TOP + title_h + 3.0
+		_description.position.y = _title_top + title_h + 3.0
 		avail = maxi(int((bottom - _description.position.y) / lh), 1)
 		if _description.get_line_count() <= avail or not _title.text.contains("\n"):
 			break
@@ -113,6 +119,16 @@ func _fit_text(has_price: bool) -> void:
 			_description.text = " ".join(words).replace(" \n ", "\n").strip_edges() + "..."
 	_description.max_lines_visible = avail
 	_description.size.y = avail * lh
+
+
+func _place_icon() -> void:
+	var big: bool = _icon.texture != null and _icon.texture.get_width() >= BIG_ICON_MIN
+	_title_top = TITLE_TOP_BIG if big else TITLE_TOP
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if big else TextureRect.STRETCH_KEEP_CENTERED
+	_icon.offset_left = 28.0 if big else 40.0
+	_icon.offset_top = 6.0 if big else 10.0
+	_icon.offset_right = 84.0 if big else 72.0
+	_icon.offset_bottom = 62.0 if big else 50.0
 
 
 func _line_h(l: Label) -> float:
@@ -136,5 +152,8 @@ func _process(_delta: float) -> void:
 
 ## Невыбранные карточки затемнены, выбранная яркая и мигает — сразу видно, на какой стоишь.
 func _refresh_highlight() -> void:
-	modulate = Color.WHITE if has_focus() else Color(0.8, 0.8, 0.85)
+	modulate = Color.WHITE if has_focus() else Color(0.55, 0.55, 0.6)
+	pivot_offset = size * 0.5
+	scale = Vector2.ONE * (1.06 if has_focus() else 1.0)
+	z_index = 2 if has_focus() else 0
 	_arrow.visible = has_focus()

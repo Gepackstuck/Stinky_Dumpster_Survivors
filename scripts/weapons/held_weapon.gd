@@ -51,6 +51,8 @@ func _ready() -> void:
 		var hd_tex: Texture2D = ArtStyle.tex(held_path)
 		_held_scale = HELD_SCALE * float(held_tex.get_height()) / float(hd_tex.get_height())
 		held_tex = hd_tex
+		if ArtStyle.info(held_path).get("paint", false):
+			_held_scale = Balance.HD_HELD_SCALE
 	_build_frames(held_tex, get_parent().tier)
 	_sprite.texture = _frames[0] if not _frames.is_empty() else null
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

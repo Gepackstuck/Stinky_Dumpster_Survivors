@@ -18,7 +18,11 @@ var _buttons: Array[Button] = []
 static func roll() -> StringName:
 	if GameState.wave < Balance.EVENT_FROM_WAVE or GameState.wave >= Balance.WAVE_COUNT - 1 or randf() >= Balance.EVENT_CHANCE:
 		return &""
-	return KINDS[randi() % KINDS.size()]
+	var kinds: Array[StringName] = []
+	for k: StringName in KINDS:
+		if k != &"trader" or GameState.weapons.size() > 1:
+			kinds.append(k)
+	return kinds[randi() % kinds.size()]
 
 
 func setup(kind: StringName) -> void:
@@ -116,7 +120,9 @@ func choose(i: int) -> void:
 	var yes: bool = i == 0
 	match _kind:
 		&"trader":
-			if yes and GameState.weapons.size() > 1:
+			if yes and GameState.weapons.size() <= 1:
+				GameState.last_event_note = "МЕНЯЛА: С ОДНОЙ ПУШКОЙ НЕ МЕНЯЮ"
+			elif yes:
 				var worst: int = 0
 				for k: int in GameState.weapons.size():
 					if GameState.weapons[k]["tier"] < GameState.weapons[worst]["tier"]:

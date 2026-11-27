@@ -122,14 +122,15 @@ static func _place_ticket(offers: Array[Dictionary], fresh: Array[int], wave: in
 			"price": price(&"item", ItemLibrary.TICKET, 1, wave)}
 
 
-## Обувь героя (= рывок): пока босой - пара лежит на витрине всегда; вторая пара - с шансом.
+## Обувь героя (= рывок): первая пара - с шансом SHOES_FIRST_CHANCE, вторая - с шансом SHOES_SHOP_CHANCE.
 static func _place_shoes(offers: Array[Dictionary], fresh: Array[int], wave: int) -> void:
 	if fresh.is_empty() or not ItemLibrary.shoes_wanted():
 		return
 	for offer: Dictionary in offers:
 		if offer.get("id", &"") == ItemLibrary.SHOES and not offer["sold"]:
 			return
-	if GameState.item_count(ItemLibrary.SHOES) > 0 and randf() >= Balance.SHOES_SHOP_CHANCE:
+	var chance: float = Balance.SHOES_SHOP_CHANCE if GameState.item_count(ItemLibrary.SHOES) > 0 else Balance.SHOES_FIRST_CHANCE
+	if randf() >= chance:
 		return
 	var slot: int = fresh[0]
 	offers[slot] = {"locked": false, "sold": false, "kind": &"item", "id": ItemLibrary.SHOES, "tier": 1,

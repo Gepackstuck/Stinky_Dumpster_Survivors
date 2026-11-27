@@ -23,6 +23,7 @@ func _ready() -> void:
 		var glow: CanvasItemMaterial = CanvasItemMaterial.new()
 		glow.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		_sprite.material = glow
+		ArtStyle.add_halo(_sprite, Color(0.4, 1.0, 0.3), 1.3)
 		get_node(^"FrameAnimator").set_process(false)
 
 

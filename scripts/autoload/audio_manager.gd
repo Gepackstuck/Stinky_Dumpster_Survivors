@@ -6,9 +6,14 @@ extends Node
 ## Музыка: боевые треки сменяются от волны к волне, у элиты и боссов свой трек, в меню и на кладбище - свой.
 
 const VOICES: int = 16
-const LOW_FAMILIES: Array[StringName] = [&"fart", &"burp", &"puke", &"poop_splat", &"hiccup", &"wet_hit", &"bone_crack", &"gore_burst", &"weapon", &"hit", &"hit_crit", &"shoot", &"swing", &"enemy_death", &"pickup", &"explosion"]
-const LOW_BUDGET: int = 4          # частых звуков за окно LOW_WINDOW_SEC - не больше (много предметов = каша)
-const LOW_WINDOW_SEC: float = 0.1
+const CLASS_WINDOW_SEC: float = 1.0
+const CLASS_OF: Dictionary = {&"hit": &"impact", &"hit_crit": &"impact", &"wet_hit": &"impact", &"bone_crack": &"impact", &"weapon": &"weapon", &"shoot": &"weapon", &"swing": &"weapon",
+		&"pickup": &"pickup", &"enemy_death": &"death", &"kill_note": &"death", &"gore_burst": &"death", &"fart": &"gross", &"burp": &"gross", &"puke": &"gross", &"poop_splat": &"gross", &"hiccup": &"gross", &"explosion": &"boom"}
+const CLASS_CAP: Dictionary = {&"impact": 5, &"weapon": 8, &"pickup": 7, &"death": 6, &"gross": 2, &"boom": 4}   # звуков класса за секунду: больше - каша, лишние отбрасываем
+const PRIO_HIGH: Array[StringName] = [&"player_hurt", &"level_up", &"wave_horn", &"death", &"win", &"boss_roar", &"buy", &"combo", &"streak_break", &"warn", &"ui_select", &"ui_move", &"dash"]
+const PRIO_LOW: Array[StringName] = [&"hit", &"hit_crit", &"wet_hit", &"bone_crack", &"pickup", &"fart", &"burp", &"puke", &"poop_splat", &"hiccup", &"gore_burst"]
+const GORE_GAP_SEC: float = 0.2
+const GROSS_GAP_SEC: float = 1.5
 const MIN_GAP: Dictionary = {&"weapon": 0.08, &"w_mosin": 0.25, &"w_frying_pan": 0.15, &"w_shovel": 0.15, &"enemy_death": 0.05, &"kill_note": 0.045, &"hit": 0.09, &"hit_crit": 0.1, &"shoot": 0.05, &"swing": 0.07, &"pickup": 0.035, &"warn": 0.15}
 const DEFAULT_GAP: float = 0.03
 const VOLUME_DB: Dictionary = {&"fart": -12.0, &"burp": -12.0, &"puke": -11.0, &"poop_splat": -12.0, &"hiccup": -13.0, &"wet_hit": -13.0, &"bone_crack": -11.0, &"gore_burst": -11.0, &"kill_note": -8.0, &"pickup": -13.0, &"hit": -15.0, &"hit_crit": -12.0, &"shoot": -14.0, &"swing": -12.0, &"enemy_death": -9.0,
@@ -33,7 +38,11 @@ var _music: AudioStreamPlayer = null
 var _music_name: StringName = &""
 var _variants: Dictionary = {}   # имя звука -> сколько вариантов лежит в assets/sfx
 var _pickup_step: int = 0
-var _low_times: Array[float] = []
+var _class_times: Dictionary = {}
+var _voice_prio: Array[int] = []
+var _gore_last: float = -10.0
+var _gross_last: float = -10.0
+var stats: Dictionary = {"played": {}, "capped": {}, "stolen": 0, "dropped": 0}
 var _pickup_last: float = -10.0
 var _kill_step: int = 0
 var _kill_last: float = -10.0
@@ -45,6 +54,7 @@ func _ready() -> void:
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
+		_voice_prio.append(0)
 	_music = AudioStreamPlayer.new()
 	add_child(_music)
 	_amb = AudioStreamPlayer.new()   # новый стиль: фон ужаса поверх музыки (гул, ветер, редкие удары)
@@ -65,18 +75,26 @@ func _ready() -> void:
 			play_sfx(&"explosion")
 			play_sfx_or(StringName("r_" + String(id)), &"boss_roar", 0.0)
 		else:
-			play_sfx_or(StringName("e_" + String(id)), &"enemy_death")
 			if ArtStyle.is_hd():
+				if _stream(StringName("e_" + String(id)), "sfx") != null:
+					play_sfx(StringName("e_" + String(id)))
 				_play_kill_note()
-				play_sfx(&"gore_burst", 0.1)
-				if randf() < Balance.HD_DEATH_GROSS_CHANCE:
-					play_sfx([&"fart", &"poop_splat", &"burp", &"puke", &"hiccup"][randi() % 5], 0.12))
+				var now: float = Time.get_ticks_msec() / 1000.0
+				if now - _gore_last >= GORE_GAP_SEC:
+					_gore_last = now
+					play_sfx(&"gore_burst", 0.1)
+				if randf() < Balance.HD_DEATH_GROSS_CHANCE and now - _gross_last >= GROSS_GAP_SEC:
+					_gross_last = now
+					play_sfx([&"fart", &"poop_splat", &"burp", &"puke", &"hiccup"][randi() % 5], 0.12)
+			else:
+				play_sfx_or(StringName("e_" + String(id)), &"enemy_death"))
 	EventBus.player_hit.connect(func(_d: float) -> void: play_sfx(&"player_hurt"))
 	EventBus.xp_collected.connect(func(_a: int) -> void: _play_pickup())
 	EventBus.melee_hit.connect(func(weapon_id: StringName, _hits: int) -> void: play_sfx_or(StringName("w_" + String(weapon_id)), &"hit_crit", 0.06))
 	EventBus.enemy_hurt.connect(func(crit: bool) -> void:
-		if ArtStyle.is_hd():   # новый стиль: мокрые шлепки и хруст вместо мягких «туков»
-			play_sfx(&"bone_crack" if crit else &"wet_hit", 0.1)
+		if ArtStyle.is_hd():   # новый стиль: мокрые шлепки и хруст вместо мягких «туков»; не каждое попадание, иначе каша
+			if crit or randf() < 0.35:
+				play_sfx(&"bone_crack" if crit else &"wet_hit", 0.1)
 		else:
 			play_sfx(&"hit_crit" if crit else &"hit", 0.08))
 	EventBus.player_leveled_up.connect(func(_l: int) -> void: play_sfx(&"level_up"))
@@ -189,15 +207,26 @@ func play_sfx(sfx_name: StringName, pitch_var: float = 0.05, pitch: float = 1.0)
 	var stream: AudioStream = _stream(_variant(sfx_name), "sfx")
 	if stream == null:
 		return
-	if family in LOW_FAMILIES or sfx_name in LOW_FAMILIES:
-		while not _low_times.is_empty() and now - _low_times[0] > LOW_WINDOW_SEC:
-			_low_times.pop_front()
-		if _low_times.size() >= LOW_BUDGET:
+	var cls: StringName = CLASS_OF.get(sfx_name, CLASS_OF.get(family, &""))
+	if cls != &"":
+		var times: Array = _class_times.get(cls, [])
+		while not times.is_empty() and now - float(times[0]) > CLASS_WINDOW_SEC:
+			times.pop_front()
+		if times.size() >= int(CLASS_CAP[cls]):
+			stats["capped"][cls] = int(stats["capped"].get(cls, 0)) + 1
+			_class_times[cls] = times
 			return
-		_low_times.append(now)
+		times.append(now)
+		_class_times[cls] = times
+	var prio: int = 2 if sfx_name in PRIO_HIGH else (0 if sfx_name in PRIO_LOW or cls == &"weapon" else 1)
+	var idx: int = _free_voice(prio)
+	if idx < 0:
+		stats["dropped"] = int(stats["dropped"]) + 1
+		return
 	_last_play[gap_key] = now
-	var p: AudioStreamPlayer = _players[_next]
-	_next = (_next + 1) % _players.size()
+	stats["played"][cls if cls != &"" else sfx_name] = int(stats["played"].get(cls if cls != &"" else sfx_name, 0)) + 1
+	var p: AudioStreamPlayer = _players[idx]
+	_voice_prio[idx] = prio
 	p.stream = stream
 	if ArtStyle.is_hd() and _tuned(sfx_name):
 		p.pitch_scale = pitch * pow(2.0, TUNED_STEPS[randi() % TUNED_STEPS.size()] / 12.0)
@@ -205,6 +234,36 @@ func play_sfx(sfx_name: StringName, pitch_var: float = 0.05, pitch: float = 1.0)
 		p.pitch_scale = pitch * randf_range(1.0 - pitch_var, 1.0 + pitch_var)
 	p.volume_db = linear_to_db(Settings.sfx_volume) + float(VOLUME_DB.get(sfx_name, VOLUME_DB.get(family, 0.0)))
 	p.play()
+
+
+## Свободный голос; если все заняты - перебиваем самый тихий по важности, но только ниже по приоритету, и не новее 0.15 с.
+func _free_voice(prio: int) -> int:
+	for k: int in _players.size():
+		var i: int = (_next + k) % _players.size()
+		if not _players[i].playing:
+			_next = (i + 1) % _players.size()
+			return i
+	var best: int = -1
+	var best_pos: float = 0.15
+	for i: int in _players.size():
+		if _voice_prio[i] < prio and _players[i].get_playback_position() > best_pos:
+			best = i
+			best_pos = _players[i].get_playback_position()
+	if best >= 0:
+		stats["stolen"] = int(stats["stolen"]) + 1
+	return best
+
+
+## Счётчики звука за прошедший интервал (для журнала забега).
+func take_stats() -> Dictionary:
+	var out: Dictionary = stats.duplicate(true)
+	stats = {"played": {}, "capped": {}, "stolen": 0, "dropped": 0}
+	var busy: int = 0
+	for p: AudioStreamPlayer in _players:
+		if p.playing:
+			busy += 1
+	out["busy"] = busy
+	return out
 
 
 ## Запустить музыкальный луп по имени (тот же - не перезапускает).
@@ -261,7 +320,7 @@ func _horror_start() -> void:
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		stream.loop_end = int(stream.get_length() * stream.mix_rate)
 		_amb.stream = stream
-		_amb.volume_db = linear_to_db(maxf(Settings.music_volume, 0.001)) - 3.0
+		_amb.volume_db = linear_to_db(maxf(Settings.music_volume, 0.001)) - 14.0
 		_amb.play()
 	_scare_timer.start(randf_range(5.0, 9.0))
 

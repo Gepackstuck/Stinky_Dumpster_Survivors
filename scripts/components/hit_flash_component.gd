@@ -19,7 +19,10 @@ func _ready() -> void:
 ## Цвет внешней обводки (игрок и враги разные, чтобы читались на земле).
 func set_outline(color: Color) -> void:
 	if ArtStyle.is_hd():
-		color.a = 0.0 if get_parent().is_in_group(&"enemies") else Balance.HD_PLAYER_RIM_ALPHA   # у врагов своя тёмная обводка; герою - тёплый ободок, чтобы не терялся
+		if get_parent().is_in_group(&"enemies"):
+			color.a = 0.0   # у врагов своя тёмная обводка
+		else:
+			color = Balance.HD_PLAYER_RIM_COLOR   # герою - яркая кислотная обводка, чтобы не потеряться в толпе
 	_material.set_shader_parameter(&"outline_color", color)
 
 

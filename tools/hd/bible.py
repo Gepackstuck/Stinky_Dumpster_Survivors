@@ -20,7 +20,7 @@ LOOK = ("Grotesque caricature: oversized head, small body, bulging bloodshot eye
 ONE = "One single figure, full body from head to feet, centered, isolated on a plain flat mid-grey background, no text, no scenery, no ground shadow."
 SHEET = ("Character turnaround sheet: exactly three full-body views of the SAME character standing side by side in a row, same size, same clothes, same colors: "
          "FRONT view facing the viewer, SIDE view in profile facing left, BACK view from behind. ")
-SHEET_END = "Three separate figures in a row with gaps between them, full body from head to feet, plain flat mid-grey background, no text, no labels, no scenery, no ground shadow."
+SHEET_END = "Exactly three separate figures in a row with wide gaps between them, full body from head to feet, each figure fully visible and not cropped, plain flat pure white background, no floor, no cast shadow, no ground shadow, no props lying on the ground, no text, no labels, no scenery."
 OBJ = ("Dark grimy palette of rot, rust and mold; only the vomit glows acid green, the blood is bright red, the diarrhea is glossy brown. "
        "Thick black outline, crisp chunky pixels, dramatic rim light. One single object, centered, isolated on a plain flat mid-grey background, no text, no scenery, no ground shadow.")
 
@@ -90,15 +90,15 @@ WEAPON_END = "The object lies horizontally, its business end points to the RIGHT
 WEAPONS = {
     "lighter": "A battered cheap plastic cigarette lighter with a sparking flint wheel and a tall crooked flame, a naked lady sticker peeling off, greasy fingerprints, a burnt fly stuck to it.",
     "sock": "A stiff stinking week-old sock full of holes, standing on its own, with a big toe hole like a screaming mouth, green toxic stink fumes rising from it, flies falling dead around it, mold spots.",
-    "slingshot": "A crude wooden Y-shaped slingshot made of a chewed branch and a condom-colored rubber band, loaded with a tooth, electrical tape on the handle, a dried blood stain.",
+    "slingshot": "A crude wooden slingshot shaped like the capital letter Y, one thick forked branch with exactly two prongs, a pink rubber band stretched between the two prongs, made of a chewed branch and a condom-colored rubber band, loaded with a tooth, electrical tape on the handle, a dried blood stain.",
     "mop": "A filthy mop on a long wooden stick, its head is a mass of grey rotten rags like wet hair with a staring eyeball and worms tangled in it, dripping brown water.",
-    "bottle": "A broken green glass vodka bottle held by the neck, a jagged 'rose' edge with blood and a piece of skin on it, the label half torn, a drop of vodka inside.",
+    "bottle": "A single green glass vodka bottle with exactly one neck at one end and one flat round bottom at the other end, the bottom is smashed into a jagged rose edge, a jagged 'rose' edge with blood and a piece of skin on it, the label half torn, a drop of vodka inside.",
     "condensed_milk": "A dented blue and white tin can of condensed milk with a jagged opened lid, thick yellowish milk oozing out with ants and a cockroach drowning in it, a bent spoon stuck inside.",
     "crossbow": "A homemade crossbow built from a chair leg, a bicycle spring and wire, loaded with a rusty rebar bolt that has a pigeon skewered on it, electrical tape everywhere.",
     "extension_cord": "A coiled dirty white extension cord with a power strip at the end, bare sparking wires, a burnt rat stuck in one socket, blue electric sparks jumping.",
     "frying_pan": "A heavy black cast iron frying pan with burnt fried eggs stuck to it that look like two terrified eyes, a dent shaped like a face, blood and hair on the edge, grease dripping.",
     "laser_pointer": "A cheap keychain laser pointer shooting a thin bright red beam, the beam burns a smoking hole, a cat hair ball and a tiny burnt eye hang on its chain.",
-    "mosin": "An old Mosin rifle with a cracked wooden stock wrapped with tape, a rusty bayonet with a dried sausage on it, carved tally marks, a spider web in the sight.",
+    "mosin": "A Mosin-Nagant bolt-action rifle lying diagonally: a very long thin barrel, a long plain wooden stock running the whole length, a bolt handle sticking out on the side, NO magazine, NO pistol grip, NO curved clip, a rusty bayonet on the muzzle, a sausage tied to the stock with string, blood on the butt.",
     "pipe_gun": "A homemade sawn-off pipe shotgun made of two rusty water pipes, duct tape and a door bolt, smoke curling from the barrels, a nail and a tooth sticking out of the muzzle.",
     "plunger": "A dirty toilet plunger with a cracked red rubber cup dripping brown sludge, a tangle of hair and a goldfish skeleton stuck to it, the wooden handle chewed.",
     "rolling_pin": "A heavy wooden rolling pin stained with blood and dough, a tooth embedded in it, flour hand prints, a hair curler stuck to one handle.",
@@ -138,6 +138,111 @@ GROUND = ("Top-down seamless texture of the ground at a stinking garbage dump at
           "no characters, flat view straight from above, uniform lighting, tileable.")
 
 
+# ---------------------------------------------------------------- ПРЕДМЕТЫ (иконки, один предмет)
+ITEMS = {
+    "lottery_ticket": "a crumpled scratch-off lottery ticket smeared with brown poop, torn corner, scratched gold patches",
+    "cigarette": "a soggy cigarette butt with a long ash and a lipstick stain, a white maggot crawling out of it",
+    "sandwich": "a rotten sandwich with green mold, wilted lettuce, one bite taken out, a fly on it",
+    "holey_sock": "a single filthy grey sock full of holes, green stink fumes rising from it",
+    "pot": "a rusty dented cooking pot with a bent handle and a burnt black crust inside",
+    "energy_can": "a crushed energy drink can leaking glowing toxic green liquid, veiny and sticky",
+    "poop_wallet": "a leather wallet bulging with brown poop oozing out of the seams, one coin sticking out",
+    "old_milk": "a dented tin of condensed milk with a blue label, sour yellow goo oozing out, a spoon stuck in it",
+    "nail_knuckles": "a block of wood with rusty bent nails driven through it, used as brass knuckles",
+    "dirty_glasses": "round cracked eyeglasses smeared with dirt, one lens missing, tape on the bridge",
+    "junk_magnet": "a large horseshoe magnet covered with rusty nails, bottle caps, spoons and keys stuck to it",
+    "stinky_pants": "a pair of filthy brown stained trousers with a green stink cloud and flies",
+    "foil_hat": "a conical tinfoil hat crinkled and dented with a bent antenna wire on top",
+    "shawarma": "a rotten shawarma wrap leaking brown sauce, a hair and a rat tail sticking out of it",
+    "coupon": "a crumpled stained paper coupon ticket for free soup with a smudged stamp",
+    "barbed_wire": "a coil of rusty barbed wire with blood and scraps of cloth",
+    "diarrhea": "a roll of toilet paper exploding with brown splatter and a burning fuse",
+    "bloody_rag": "a bloody torn dirty rag twisted like a bandage",
+    "dead_rat": "a stiff dead rat lying on its back with X eyes and a tiny party hat tied with a string",
+    "bucket_turret": "a rusty bucket with a gun barrel sticking out of it and a blinking red light, turret",
+    "ghost_drunk": "a translucent pale green ghost of a drunk man with a glowing bottle, floating",
+    "ghost_granny": "a translucent pale blue ghost of an old granny in a polka-dot headscarf with an evil grin, floating",
+    "golden_toilet": "a shining golden toilet with brown poop inside",
+    "bottle_cap": "a huge crushed beer bottle cap with sharp serrated edges, rusty",
+    "gum": "a chewed pink bubblegum stuck on a chunk of asphalt with hairs and dirt",
+    "ushanka": "a torn fur ushanka hat with dangling ear flaps and moth holes",
+    "lighter": "a cheap disposable lighter with a lit flame, covered in grime",
+    "plastic_bag": "a dirty plastic grocery bag stuffed with garbage, knotted and leaking",
+    "rubber_boot": "a worn rubber boot full of green sludge with a hole in the toe",
+    "vodka": "a bottle of cheap moonshine vodka with a handwritten label and a cork stopper, cloudy liquid",
+    "hot_dog": "a rotten hot dog in a bun with green mold, mustard and a worm",
+    "binoculars": "improvised binoculars made of two rusty pipes taped together",
+    "scarf": "a long scarf stitched from filthy multicolored rags, frayed ends",
+    "skateboard": "a broken skateboard with a skull graphic and mismatched wheels",
+    "dried_fish": "a dried salted fish with bared teeth and one eye, hanging by a string",
+    "helmet": "a dented yellow construction helmet with cracks and blood stains",
+    "bandage": "a dirty used bandage roll stained yellow and red",
+    "crowbar": "a rusty crowbar with blood on the hooked end",
+    "gold_tooth": "a single shiny gold tooth with bits of flesh and blood on the root",
+    "battery": "a worn out AA battery from a remote control leaking green acid, wrapped with tape",
+    "crown": "a crown assembled from beer bottle caps and tin can scraps",
+    "junk_backpack": "an old tattered backpack stuffed with junk, a bottle neck, a boot and a bone sticking out",
+    "bone_club": "a club made from a big thigh bone with nails driven in",
+    "stray_dog": "a scruffy one-eared mangy stray dog sitting, sad eyes, a bone in its mouth",
+    "bomber_pigeon": "a fat pigeon in a tiny pilot helmet carrying a small round bomb with a lit fuse",
+    "bottle_mine": "a landmine made of bottle caps and a tin can with a blinking red button",
+    "stink_lamp": "a rusty street lantern emitting thick green stink fumes",
+    "cart_mortar": "a rusty shopping cart with a mortar tube mounted on it",
+    "chef_apron": "a greasy stained chef apron splattered with blood and sauce",
+    "work_gloves": "a pair of tattered work gloves stiff with dirt and blood",
+    "bottle_silencer": "a glass bottle with the bottom cut off, taped onto a gun barrel as a silencer",
+    "gas_can": "a dented red gasoline canister with a leaking nozzle",
+    "week_socks": "seven mismatched dirty socks tied in a bundle with weekday tags",
+    "prison_tattoo": "a patch of skin with a crude blue prison tattoo of a heart pierced by a dagger",
+    "pigeon_loft": "a crooked wooden pigeon coop with a few pigeons on it",
+    "dog_house": "a crooked wooden dog kennel with a bone and a dented bowl",
+    "cursed_cigcase": "a dead man's silver cigarette case engraved with a skull, glowing purple curse",
+    "cursed_teeth": "a set of foreign dentures with gold teeth grinning, purple curse glow",
+    "cursed_chain": "a heavy rusty chain with a padlock, glowing purple curse",
+    "cursed_wallet": "a moldy wallet from a graveyard with grave soil and a worm, purple curse glow",
+    "cursed_voodoo": "a voodoo doll stitched from rags with pins stuck in it and button eyes",
+    "cursed_shawarma": "a shawarma pulled from the trash with bite marks, glowing purple curse",
+    "cursed_mirror": "a cracked shard of a mirror reflecting a screaming face, purple glow",
+    "cursed_rat_crown": "a crown of the rat king made of tiny rat skulls and gold, tails dangling",
+    "combo_smoke": "a cigarette stuck into a lighter with a thick cloud of smoke around",
+    "combo_rotten_lunch": "an open lunch box with a rotten sandwich, a moldy shawarma and flies",
+    "combo_stink_set": "a gift box with filthy trousers and socks inside and green fumes",
+    "combo_double_head": "a dented pot and a yellow hard hat fused together into one helmet",
+    "combo_golden_poop": "a gleaming golden swirl of poop on a plate",
+    "combo_russian_winter": "a fur ushanka hat covered with snow and icicles beside a frozen vodka bottle",
+    "combo_dacha_defense": "a pitchfork with a rusty bucket on top of it like a scarecrow helmet",
+    "combo_friendship": "two vodka bottles clinking together in a cheer with sparks",
+}
+ITEM_END = "A game inventory item icon, three-quarter view, single object, no hands, no person. "
+
+
+PROJ_END = "A small game projectile sprite for a top-down shooter, single object, centered, simple readable silhouette, side view, no hands. "
+PROJ = {
+    "proj_bottle": "a thrown green glass bottle spinning, one neck, a drop of vodka",
+    "proj_stone": "a small jagged grey stone with a blood speck",
+    "proj_seed": "a sunflower seed husk, striped black and white, wet with spit",
+    "proj_spit": "a glob of glowing acid green spit with a drip tail",
+    "proj_poison": "a glowing toxic green poison drop",
+    "proj_poop": "a flying brown poop turd with a swirl and a fly",
+    "proj_dung": "a small round dung ball with a fly",
+    "proj_flame": "a small orange flame fireball with a smoke tail",
+    "proj_glass": "a sharp shard of broken green glass with blood",
+    "proj_milk": "a blob of thick yellow sour condensed milk",
+    "proj_slipper": "a flying checkered house slipper seen from the side",
+    "proj_wrench": "a rusty pipe wrench",
+    "proj_bill": "a crumpled banknote with a skull on it",
+    "proj_carrot": "a rotten orange carrot with a green top and a bite",
+    "proj_tin_bomb": "a small tin can bomb with blue tape and a lit fuse",
+    "xp_poop": "a small shiny brown poop pile pickup with a golden sparkle, coin-like loot",
+    "pet_dog": "a scruffy mangy one-eared stray dog standing, side view",
+    "pet_rat": "a fat grey rat with a party hat standing, side view",
+    "pet_pigeon": "a fat grey pigeon in a tiny pilot helmet, side view",
+    "pet_ghost_drunk": "a translucent green ghost of a drunk man holding a bottle, floating",
+    "pet_ghost_granny": "a translucent blue ghost of an angry granny in a headscarf, floating",
+    "mascot": "the main menu mascot: a grinning filthy garbage bin monster with a lid like a mouth, tentacles of slime, one big and one tiny eye, flies, rotten food, front view",
+}
+
+
 def jobs(group):
     out = []
     root = "tools/_hd_raw/fx/"
@@ -159,6 +264,13 @@ def jobs(group):
         for i, (name, d) in enumerate(WEAPONS.items()):
             for sd in (1, 2):
                 out.append({"out": "%sweapon_%s_%d.png" % (root, name, sd), "seed": 700 + i * 2 + sd, "w": 768, "h": 768, "prompt": PRE + WEAPON_END + d + " " + OBJ})
+    if group in ("items", "all"):
+        for i, (name, d) in enumerate(ITEMS.items()):
+            out.append({"out": "%sitem_%s.png" % (root, name), "seed": 1100 + i, "w": 512, "h": 512, "prompt": PRE + ITEM_END + d + " " + OBJ})
+    if group in ("proj", "all"):
+        for i, (name, d) in enumerate(PROJ.items()):
+            for sd in (1, 2):
+                out.append({"out": "%s%s_%d.png" % (root, name, sd), "seed": 1500 + i * 2 + sd, "w": 512, "h": 512, "prompt": PRE + PROJ_END + d + " " + OBJ})
     if group in ("props", "all"):
         for i, (name, d) in enumerate(PROPS.items()):
             for sd in (1, 2):

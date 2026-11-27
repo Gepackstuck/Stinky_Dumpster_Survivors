@@ -16,9 +16,13 @@ var _taken: Dictionary = {}          # кто сколько снял с гер�
 var _hits: int = 0
 var _hp_min: float = 0.0
 var _wave_t0: int = 0
+var events: RunEvents = null
 
 
 func _ready() -> void:
+	events = RunEvents.new()
+	events.dir = dir
+	add_child(events)
 	EventBus.run_started.connect(_on_run_started)
 	EventBus.wave_started.connect(_on_wave_started)
 	EventBus.wave_ended.connect(_on_wave_ended)
@@ -41,6 +45,8 @@ func _on_run_started() -> void:
 	_shop.clear()
 	_write({"ev": "run", "hero": GameState.character, "danger": GameState.danger, "mode": GameState.mode, "seed": GameState.seed_word,
 		"coin_per_xp": Balance.COIN_PER_XP, "enemy_hp_mult": Balance.ENEMY_HP_MULT, "hp_growth": Balance.WAVE_HP_GROWTH})
+	events.dir = dir
+	events.begin(_run_id)
 
 
 func _on_wave_started(wave: int) -> void:
@@ -69,6 +75,9 @@ func _finish(result: String) -> void:
 	d["damage_by_source"] = GameState.damage_by_source.duplicate()
 	d["time"] = snappedf(GameState.time, 0.1)
 	_write(d)
+	events.event("end", {"result": result, "killer": GameState.last_damage_source, "time": snappedf(GameState.time, 0.1), "kills": GameState.kills,
+		"level": GameState.level, "hp_max": snappedf(GameState.max_hp, 0.1), "damage_by_source": GameState.damage_by_source.duplicate()})
+	events.end()
 	_run_id = ""
 
 

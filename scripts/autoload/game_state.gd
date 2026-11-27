@@ -123,10 +123,13 @@ var clean_waves: int = 0             # чистых волн за забег (с
 var nohit_sec: float = 0.0           # серия без урона
 var streak_tier: int = 0
 var best_streak_sec: float = 0.0
+var resume_data: Dictionary = {}       # снимок забега из user://run_save.json, применится в reset_run
+var resume_wave: int = 0               # волна, после которой снят снимок (WaveManager начнёт со следующей)
 var shop_offers: Array[Dictionary] = []  # витрина Ларька (замороженные переходят на след. волну)
 
 
 func _ready() -> void:
+	EventBus.run_won.connect(clear_saved_run)
 	EventBus.enemy_died.connect(_on_enemy_died)
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.xp_collected.connect(_on_xp_collected)
@@ -144,7 +147,8 @@ func _ready() -> void:
 		truck_kills = 0
 		wave_damage_taken = 0.0
 		wave_hit_coins = 0
-		hp_wave_marks.append(hp_history.size()))
+		hp_wave_marks.append(hp_history.size())
+		save_run())
 	EventBus.wave_ended.connect(_on_wave_ended_clean)   # бонусы наборов зависят от оружия в слотах
 
 
@@ -180,6 +184,7 @@ func reset_run() -> void:
 	roulette_pending = false
 	pending_mod = &""
 	lottery_tickets = 0
+	last_tickets.clear()
 	card_spent = 0
 	card_stamps = 0
 	card_ready = false
@@ -213,7 +218,10 @@ func reset_run() -> void:
 		weapons.append({"id": start_weapon, "tier": 1})
 	if mode == &"closed":   # Н33: Ларька нет - обувь (рывок) выдают сразу
 		items[ItemLibrary.SHOES] = ItemLibrary.shoes_max()
+	var resumed_hp: float = _apply_resume_data()
 	_recompute_perk_stats()
+	if resumed_hp > 0.0:
+		hp = minf(resumed_hp, max_hp)
 	EventBus.run_started.emit()
 
 
@@ -592,6 +600,7 @@ func _on_xp_collected(amount: int) -> void:
 
 func _on_player_died() -> void:
 	run_active = false
+	clear_saved_run()
 	EventBus.run_ended.emit()
 
 
@@ -697,3 +706,92 @@ func closed_gift() -> String:
 		return ""
 	add_item(item)
 	return TranslationServer.translate("НАХОДКА: %s") % ItemLibrary.title(item)
+
+
+const SAVE_PATH: String = "user://run_save.json"
+const _SAVE_FIELDS: Array[String] = ["wave", "coins", "xp", "xp_to_next", "level", "hp", "max_hp", "kills", "time", "run_coins_earned", "run_spent", "card_spent",
+		"card_stamps", "card_ready", "free_rerolls", "piles_this_run", "clean_waves", "endless", "daily", "daily_seed", "seed_word", "danger"]
+
+
+func has_saved_run() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+func clear_saved_run() -> void:
+	if has_saved_run():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+
+
+## Автосохранение: в начале каждой волны (после Ларька), чтобы вылет не стирал забег.
+func save_run() -> void:
+	if wave < 2 or mode == &"duel" or not run_active:
+		return
+	var data: Dictionary = {"version": 1, "character": String(character), "mode": String(mode), "wave": wave - 1}
+	for field: String in _SAVE_FIELDS:
+		if field != "wave":
+			data[field] = get(field)
+	var perks: Dictionary = {}
+	for id: StringName in perk_stacks:
+		perks[String(id)] = perk_stacks[id]
+	data["perk_stacks"] = perks
+	var bag: Dictionary = {}
+	for id: StringName in items:
+		bag[String(id)] = items[id]
+	data["items"] = bag
+	var weapon_list: Array = []
+	for w: Dictionary in weapons:
+		weapon_list.append({"id": String(w["id"]), "tier": w["tier"]})
+	data["weapons"] = weapon_list
+	var specials: Dictionary = {}
+	for w: Variant in special_waves:
+		specials[str(w)] = String(special_waves[w])
+	data["special_waves"] = specials
+	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(data))
+
+
+## Подготовить продолжение из сохранения: герой, режим, сид; остальное применит reset_run. false - сохранения нет или оно битое.
+func begin_resume() -> bool:
+	if not has_saved_run():
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("weapons") or not Balance.CHARACTERS.has(StringName(parsed.get("character", ""))):
+		clear_saved_run()
+		return false
+	resume_data = parsed
+	character = StringName(parsed["character"])
+	mode = StringName(parsed.get("mode", ""))
+	daily = bool(parsed.get("daily", false))
+	daily_seed = int(parsed.get("daily_seed", 0))
+	seed_word = String(parsed.get("seed_word", ""))
+	danger = int(parsed.get("danger", 0))
+	return true
+
+
+## Применить снимок поверх свежего reset_run. Возвращает сохранённое ХП (0 - продолжения нет).
+func _apply_resume_data() -> float:
+	if resume_data.is_empty():
+		return 0.0
+	var data: Dictionary = resume_data
+	resume_data = {}
+	for field: String in _SAVE_FIELDS:
+		if data.has(field) and field != "hp":
+			set(field, data[field])
+	level = int(data.get("level", 1))
+	xp = int(data.get("xp", 0))
+	coins = int(data.get("coins", 0))
+	perk_stacks.clear()
+	for id: String in data.get("perk_stacks", {}):
+		perk_stacks[StringName(id)] = int(data["perk_stacks"][id])
+	items.clear()
+	for id: String in data.get("items", {}):
+		items[StringName(id)] = int(data["items"][id])
+	weapons.clear()
+	for w: Dictionary in data["weapons"]:
+		weapons.append({"id": StringName(w["id"]), "tier": int(w["tier"])})
+	special_waves = {}
+	for w: String in data.get("special_waves", {}):
+		special_waves[int(w)] = StringName(data["special_waves"][w])
+	resume_wave = int(data["wave"])
+	return maxf(float(data.get("hp", 1.0)), 1.0)

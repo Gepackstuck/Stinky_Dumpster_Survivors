@@ -12,6 +12,7 @@ var _lights: Array[PointLight2D] = []
 var _t: float = 0.0
 var _flick: Array[float] = []
 var _bases: Array[float] = []
+var _tall: Array[Dictionary] = []   # высокие декорации: становятся полупрозрачными, когда герой стоит за ними
 
 
 func _ready() -> void:
@@ -27,42 +28,50 @@ func _ready() -> void:
 	rng.seed = hash(GameState.seed_word) if GameState.seed_word != "" else randi()
 	var solid: Array = names.filter(func(n: String) -> bool: return not meta[n].has("light"))
 	var lamps: Array = names.filter(func(n: String) -> bool: return meta[n].has("light"))
-	var placed: Array[Vector2] = []
+	var placed: Array[Vector3] = []
 	for i: int in Balance.HD_PROPS_EDGE:
 		var side: int = i % 4
 		var along: float = rng.randf_range(20.0, arena - 20.0)
 		var inset: float = rng.randf_range(4.0, Balance.HD_PROPS_EDGE_DEPTH)
 		var p: Vector2 = [Vector2(along, inset), Vector2(along, arena - inset), Vector2(inset, along), Vector2(arena - inset, along)][side]
-		_place(meta, solid[rng.randi() % solid.size()], p, placed, rng)
+		_place(meta, solid[rng.randi() % solid.size()], p, placed, rng, true)
 	for i: int in Balance.HD_PROPS_INNER:
 		var p2: Vector2 = Vector2(rng.randf_range(60.0, arena - 60.0), rng.randf_range(60.0, arena - 60.0))
 		if p2.distance_to(Vector2(arena, arena) * 0.5) < Balance.HD_PROPS_CLEAR_RADIUS:
 			continue
-		_place(meta, solid[rng.randi() % solid.size()], p2, placed, rng)
+		_place(meta, solid[rng.randi() % solid.size()], p2, placed, rng, false)
 	if not lamps.is_empty():
 		for i: int in Balance.HD_PROPS_LIGHTS:
 			var p3: Vector2 = Vector2(rng.randf_range(50.0, arena - 50.0), rng.randf_range(50.0, arena - 50.0))
 			if p3.distance_to(Vector2(arena, arena) * 0.5) < 50.0:
 				continue
-			_place(meta, lamps[rng.randi() % lamps.size()], p3, placed, rng)
+			_place(meta, lamps[rng.randi() % lamps.size()], p3, placed, rng, false)
 
 
-func _place(meta: Dictionary, name: String, at: Vector2, placed: Array[Vector2], rng: RandomNumberGenerator) -> void:
-	for q: Vector2 in placed:
-		if q.distance_to(at) < Balance.HD_PROPS_MIN_GAP:
-			return
-	placed.append(at)
+func _place(meta: Dictionary, name: String, at: Vector2, placed: Array[Vector3], rng: RandomNumberGenerator, solid: bool) -> void:
 	var info: Dictionary = meta[name]
+	var radius: float = float(info["world_w"]) * 0.5
+	for q: Vector3 in placed:
+		if Vector2(q.x, q.y).distance_to(at) < maxf(Balance.HD_PROPS_MIN_GAP, (q.z + radius) * 0.85):
+			return
+	placed.append(Vector3(at.x, at.y, radius))
 	var node: Node2D = Node2D.new()
 	node.position = at
 	var sp: Sprite2D = Sprite2D.new()
 	sp.texture = load(DIR + name + ".png") as Texture2D
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sp.scale = Vector2.ONE * 0.5
+	var k: float = float(info["world_w"]) / float(info["w"])   # реальный размер: ширина в мировых единицах относительно роста героя (46)
+	sp.scale = Vector2.ONE * k
 	sp.centered = true
-	sp.offset = Vector2(0.0, -float(info["h"]) * 0.5)    # подошва на точке узла: сортировка по низу
+	sp.offset = Vector2(0.0, -float(info["h"]) * 0.5)
+	node.modulate = Balance.HD_PROPS_TINT    # подошва на точке узла: сортировка по низу
 	sp.flip_h = rng.randf() < 0.5
 	node.add_child(sp)
+	var h_world: float = float(info["h"]) * k
+	if h_world >= Balance.HD_PROPS_FADE_MIN_H:
+		_tall.append({"node": node, "half_w": float(info["world_w"]) * 0.5, "h": h_world})
+	if solid:
+		_add_collider(node, name, float(info["world_w"]))
 	ArtStyle.shadow(node, float(info["world_w"]) * 0.9, 0.0)
 	if info.has("light"):
 		var l: Dictionary = info["light"]
@@ -72,7 +81,7 @@ func _place(meta: Dictionary, name: String, at: Vector2, placed: Array[Vector2],
 		light.color = Color(c[0], c[1], c[2])
 		light.energy = float(l["energy"])
 		light.texture_scale = float(l["radius"]) * 2.0 / 256.0
-		light.position = Vector2(0.0, -float(info["h"]) * 0.35)
+		light.position = Vector2(0.0, -float(info["h"]) * 0.35 * k)
 		node.add_child(light)
 		_lights.append(light)
 		_flick.append(rng.randf() * TAU)
@@ -80,8 +89,36 @@ func _place(meta: Dictionary, name: String, at: Vector2, placed: Array[Vector2],
 	add_child(node)
 
 
+## Твёрдые декорации: основание (след на земле) не пускает героя и наземных врагов, ходить по машине и матрасу нельзя.
+## Лежащие тела и кости - не преграда (это пол).
+func _add_collider(node: Node2D, name: String, world_w: float) -> void:
+	if name in Balance.HD_PROPS_WALKABLE:
+		return
+	var depth: float = Balance.HD_PROPS_DEPTH.get(name, Balance.HD_PROPS_DEPTH_DEFAULT)
+	var width: float = world_w * Balance.HD_PROPS_FOOT_WIDTH
+	if name == "lamp":
+		width = Balance.HD_PROPS_LAMP_POLE
+	var body: StaticBody2D = StaticBody2D.new()
+	body.collision_layer = Balance.PROP_BODY_LAYER
+	body.collision_mask = 0
+	var shape: RectangleShape2D = RectangleShape2D.new()
+	shape.size = Vector2(width, depth)
+	var collision: CollisionShape2D = CollisionShape2D.new()
+	collision.shape = shape
+	collision.position = Vector2(0.0, -depth * 0.5)
+	body.add_child(collision)
+	node.add_child(body)
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
+	if player != null:
+		for entry: Dictionary in _tall:
+			var prop: Node2D = entry["node"]
+			var d: Vector2 = player.global_position - prop.global_position
+			var behind: bool = absf(d.x) < float(entry["half_w"]) and d.y < Balance.HD_PROPS_FADE_BELOW and d.y > -float(entry["h"]) - 6.0
+			prop.modulate.a = move_toward(prop.modulate.a, Balance.HD_PROPS_FADE_ALPHA if behind else 1.0, delta * 5.0)
 	for i: int in _lights.size():
 		var f: float = 1.0 + 0.12 * sin(_t * 9.0 + _flick[i]) + 0.08 * sin(_t * 23.0 + _flick[i] * 2.0)   # огонь живой, лампа с перебоями
 		_lights[i].energy = _bases[i] * f

@@ -96,6 +96,9 @@ static func title(perk_id: StringName) -> String:
 
 
 static func icon(perk_id: StringName) -> Texture2D:
+	var big: Texture2D = ArtStyle.big_icon(String(_ICONS[perk_id]).get_file().get_basename())
+	if big != null:
+		return big
 	return TEX.load_tex(_ICONS[perk_id])
 
 

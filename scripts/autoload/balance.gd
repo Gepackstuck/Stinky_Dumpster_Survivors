@@ -3,7 +3,7 @@ extends Node
 ## Autoload: Balance. Числа не хардкодить в сценах — брать отсюда.
 
 # --- Арена (Шаг 1) ---
-const ARENA_SIZE: float = 680.0        # квадрат ARENA_SIZE x ARENA_SIZE, старт в центре
+const ARENA_SIZE: float = 960.0        # квадрат ARENA_SIZE x ARENA_SIZE, старт в центре
 
 # --- Игрок (Шаг 1; в GDD чисел нет — стартовые значения) ---
 const PLAYER_MOVE_SPEED: float = 100.0
@@ -60,9 +60,9 @@ const WAVE_END_COLLECT_SEC: float = 1.5           # время на авто-с�
 const ENEMY_HP_MULT: float = 0.45                 # общий множитель HP врагов (под Brotato: на 1-й волне 1-2 удара; было 0.8 - на 5-й волне кальмар 120 ХП против зажигалки 9)
 # Поздние волны растут быстрее (как в Brotato: к 10-й волне экран уже забит, к 15-й это настоящая орда).
 const WAVE_LATE_START: int = 7
-const WAVE_ENEMIES_LATE: float = 5.0        # + это * (волна - LATE_START)^2 врагов за волну
-const WAVE_HP_QUAD: float = 1.0           # + это * (волна-1)^2 к множителю HP
-const WAVE_DAMAGE_QUAD: float = 0.1       # + это * (волна-1)^2 к множителю урона
+const WAVE_ENEMIES_LATE: float = 7.0        # + это * (волна - LATE_START)^2 врагов за волну
+const WAVE_HP_QUAD: float = 1.3           # + это * (волна-1)^2 к множителю HP
+const WAVE_DAMAGE_QUAD: float = 0.15       # + это * (волна-1)^2 к множителю урона
 const BOSS_HP_MULT: float = 1.3                   # боссы последней волны крепче обычного роста
 const ELITE_HP_MULT: float = 2.0
 const WAVE_HP_GROWTH: float = 0.75  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
@@ -71,7 +71,8 @@ const WAVE_DAMAGE_GROWTH: float = 0.32  # рост урона врагов за 
 const WAVE_SPEED_GROWTH: float = 0.045       # +4.5% скорости за волну (было 3%: почти все враги медленнее героя, от них уходили пешком)
 const WAVE_SPEED_MAX_MULT: float = 1.55
 const GROUND_BODY_LAYER: int = 2                 # тела наземных врагов толкаются друг с другом и со стеной
-const GROUND_BODY_MASK: int = 32   # только стена: друг друга враги мягко расталкивают (жёсткие тела вставали пробкой)
+const PROP_BODY_LAYER: int = 128                       # слой 8: твёрдые декорации арены (новая рисовка), стоят на пути героя и наземных врагов
+const GROUND_BODY_MASK: int = 160   # только стена: друг друга враги мягко расталкивают (жёсткие тела вставали пробкой)
 const FLYER_BODY_LAYER: int = 64                 # летающие: свой слой, сталкиваются только со стеной (бит 6)
 const FLYER_BODY_MASK: int = 32
 const ENEMY_DAMAGE_MULT: float = 1.0   # общий множитель урона врагов по игроку
@@ -321,7 +322,8 @@ const NOHIT_STREAK_TIERS: Array = [[10.0, 0.05], [20.0, 0.15], [40.0, 0.30], [60
 # fx - фишка: knock (отпихнуть вокруг в конце), sweep (урон по пути), slow (тормозит врагов у старта), trail (тормозит по пути),
 # blink (телепорт), drunk (кривой, но дольше неуязвим), heal (+ХП), fly (неуязвим весь полёт и чуть дольше).
 const DASH_BASE: Dictionary = {"dist": 70.0, "sec": 0.16, "cd": 1.5, "charges": 1, "iframe_extra": 0.08, "fx": &""}
-const SHOES_SHOP_CHANCE: float = 0.3     # шанс второй пары на витрине (первая лежит всегда, пока герой босой)
+const SHOES_FIRST_CHANCE: float = 0.35    # шанс первой пары на витрине (раньше лежала всегда)
+const SHOES_SHOP_CHANCE: float = 0.15     # шанс второй пары на витрине (первая лежит всегда, пока герой босой)
 const SHOES_NAMES: Dictionary = {        # как называется обувь героя в Ларьке
 	&"hobo": "РВАНЫЕ БОТИНКИ", &"squid": "РОЗОВЫЕ КАЛОШИ", &"clerk": "ЛАКОВЫЕ ТУФЛИ", &"janitor": "РАБОЧИЕ САПОГИ",
 	&"uncle_vitya": "ШЛЁПКИ+НОСКИ", &"blogger": "НЕОНОВЫЕ КРОССЫ", &"granny": "ВАЛЕНКИ", &"courier": "КРОССЫ КУРЬЕРА",
@@ -873,9 +875,9 @@ const BOTTLE_SELF_DAMAGE: float = 3.0
 
 # --- Н12: лотерея. Шансы исходов: пусто / мелочь / предмет / джекпот ---
 const TICKET_FROM_WAVE: int = 2
-const TICKET_SHOP_CHANCE: float = 0.25
+const TICKET_SHOP_CHANCE: float = 0.07
 const TICKET_PRICE_FIXED: bool = true         # цена 5 говна не растёт с волной
-const TICKET_ODDS: Array[float] = [0.45, 0.40, 0.13, 0.02]   # пусто, мелочь, предмет, джекпот (было 60% пусто - игрок не видел толку)
+const TICKET_ODDS: Array[float] = [0.62, 0.30, 0.07, 0.01]   # пусто, мелочь, предмет, джекпот (было 60% пусто - игрок не видел толку)
 const TICKET_SMALL: Vector2i = Vector2i(5, 15)
 const TICKET_JACKPOT: int = 100
 
@@ -957,7 +959,7 @@ const BOSS_BLUE_WHALE_TEARS_COUNT: int = 5  # веер снарядов
 
 # --- Оружие: damage, cooldown (GDD) ---
 const WEAPONS: Dictionary = {
-	&"lighter": {"damage": 9.0, "cooldown": 0.35, "burn_dps": 2.0, "burn_duration": 3.0, "tag": "ПОДЖИГАЕТ"},
+	&"lighter": {"projectile": "res://assets/sprites/proj_spark.png", "damage": 9.0, "cooldown": 0.35, "burn_dps": 2.0, "burn_duration": 3.0, "tag": "ПОДЖИГАЕТ"},
 	&"sock": {"damage": 15.0, "cooldown": 1.0, "radius": 66.0, "tag": "ВОНЬ ВОКРУГ"},
 	&"slingshot": {"damage": 9.5, "cooldown": 0.6, "ricochets": 2, "ricochet_range": 110.0, "tag": "ОТСКОКИ"},
 	&"laser_pointer": {"damage": 3.0, "cooldown": 0.2, "beam_half_width": 5.0, "tag": "ПРОБИВАЕТ"},
@@ -970,14 +972,14 @@ const WEAPONS: Dictionary = {
 	&"cart_mortar": {"damage": 24.0, "cooldown": 2.4, "aoe_radius": 42.0, "flight_sec": 0.6, "range": 230.0,
 			"projectile": "res://assets/sprites/proj_tin_bomb.png", "tag": "МИНОМЁТ", "structure": true},   # структура: стоит на месте, стреляет сама
 	# --- Пачка 2: pellets/spread_deg/jitter_deg/proj_speed/proj_life/pierce - у стрелков; reach/arc_deg/knockback - у ближних; radius - у аур
-	&"pipe_gun": {"damage": 6.0, "cooldown": 1.0, "pellets": 5, "spread_deg": 9.0, "proj_life": 0.45, "tag": "ДРОБЬ"},
-	&"crossbow": {"damage": 17.0, "cooldown": 1.2, "pierce": 3, "proj_speed": 300.0, "tag": "ПРОБИВАЕТ"},
+	&"pipe_gun": {"projectile": "res://assets/sprites/proj_pellet.png", "damage": 6.0, "cooldown": 1.0, "pellets": 5, "spread_deg": 9.0, "proj_life": 0.45, "tag": "ДРОБЬ"},
+	&"crossbow": {"projectile": "res://assets/sprites/proj_bolt.png", "damage": 17.0, "cooldown": 1.2, "pierce": 3, "proj_speed": 300.0, "tag": "ПРОБИВАЕТ"},
 	&"frying_pan": {"damage": 29.0, "cooldown": 0.95, "knockback": 420.0, "reach": 38.0, "arc_deg": 100.0, "tag": "ОТБРОС"},
 	&"rolling_pin": {"damage": 9.0, "cooldown": 0.3, "knockback": 90.0, "reach": 40.0, "arc_deg": 90.0, "tag": "БЫСТРАЯ"},
 	&"rotten_cheese": {"damage": 5.0, "cooldown": 0.5, "radius": 85.0, "tag": "ВОНЬ ВОКРУГ"},
-	&"spray_can": {"damage": 2.0, "cooldown": 0.1, "jitter_deg": 12.0, "proj_life": 0.32, "burn_dps": 1.5, "burn_duration": 2.0, "tag": "ПОДЖИГАЕТ"},
+	&"spray_can": {"projectile": "res://assets/sprites/proj_paint.png", "damage": 2.0, "cooldown": 0.1, "jitter_deg": 12.0, "proj_life": 0.32, "burn_dps": 1.5, "burn_duration": 2.0, "tag": "ПОДЖИГАЕТ"},
 	&"bottle": {"damage": 10.0, "cooldown": 1.0, "ricochets": 4, "ricochet_range": 140.0, "projectile": "res://assets/sprites/proj_bottle.png", "tag": "ОТСКОКИ"},
-	&"mosin": {"damage": 48.0, "cooldown": 2.1, "pierce": 2, "proj_speed": 520.0, "proj_life": 1.2, "tag": "СНАЙПЕР"},
+	&"mosin": {"projectile": "res://assets/sprites/proj_slug.png", "damage": 48.0, "cooldown": 2.1, "pierce": 2, "proj_speed": 520.0, "proj_life": 1.2, "tag": "СНАЙПЕР"},
 	# --- Пачка 3: range - дальность прицела (меньше общей), chain_* - цепная молния
 	&"plunger": {"damage": 22.0, "cooldown": 0.8, "knockback": 340.0, "reach": 44.0, "arc_deg": 90.0, "tag": "ОТБРОС"},
 	&"shiv": {"damage": 6.0, "cooldown": 0.2, "knockback": 40.0, "reach": 30.0, "arc_deg": 70.0, "tag": "ОЧЕНЬ БЫСТРАЯ"},
@@ -1085,17 +1087,17 @@ const CHARACTERS: Dictionary = {
 
 
 # --- Реалистичный стиль (ArtStyle "real"): свет и воздух ---
-const HD_AMBIENT: Color = Color(0.46, 0.44, 0.46)            # тьма вокруг: что не освещено, видно тускло
+const HD_AMBIENT: Color = Color(0.74, 0.72, 0.8)            # тьма вокруг: что не освещено, видно тускло
 const HD_PLAYER_LIGHT_RADIUS: float = 230.0                  # радиус света героя, мировые единицы
 const HD_PLAYER_LIGHT_COLOR: Color = Color(1.0, 0.74, 0.5)
-const HD_PLAYER_LIGHT_ENERGY: float = 1.7
+const HD_PLAYER_LIGHT_ENERGY: float = 0.75
 const HD_FLASH_RADIUS: float = 150.0                         # вспышка от выстрела
 const HD_FLASH_COLOR: Color = Color(1.0, 0.7, 0.35)
 const HD_FLASH_ENERGY: float = 0.6
 const HD_FLASH_SEC: float = 0.08
-const HD_VIGNETTE: float = 0.6
+const HD_VIGNETTE: float = 0.5
 const HD_GRAIN: float = 0.05
-const HD_FOG: float = 0.2
+const HD_FOG: float = 0.12
 const HD_CORPSE_FADE_SEC: float = 0.7                       # тело после анимации смерти тает
 const HD_SPLAT_SCALE: float = 0.9                            # лужа крови от убитого врага относительно декали пола
 const HD_DECAL_AREA_PX2: float = 17000.0                     # одна декаль (кровь, потроха) на столько квадратных единиц арены
@@ -1104,18 +1106,41 @@ const HD_DROP_SCALE: float = 0.075                          # размер ка�
 const HD_SHADOW_WIDTH: float = 1.15                          # ширина тени относительно ширины тела
 const HD_SHADOW_ALPHA: float = 0.6
 const HD_MOON_COLOR: Color = Color(0.55, 0.7, 0.9)          # холодный «лунный» свет сбоку: рельеф виден везде, не только у героя
-const HD_MOON_ENERGY: float = 0.3
+const HD_MOON_ENERGY: float = 0.12
 const HD_MOON_HEIGHT: float = 0.45                           # 0 - свет стелется по земле, 1 - прямо сверху
 const HD_MOON_ANGLE_DEG: float = -35.0
 const HD_PLAYER_LIGHT_HEIGHT: float = 26.0                   # высота фонаря героя над землёй (рельеф от него)
 const HD_FLASH_AMOUNT: float = 0.22                           # сила цветовой вспышки спрайта в новом стиле (1 - сплошная заливка)
-const HD_PLAYER_RIM_ALPHA: float = 0.55                      # ободок героя в новом стиле
-const HD_ZOOM_MULT: float = 0.88                             # камера в новом стиле дальше (спрайты крупнее)
+const HD_PLAYER_RIM_COLOR: Color = Color(0.45, 1.0, 0.2, 0.55)   # обводка героя в новом стиле (читается в толпе)
+const HD_HERO_RING_COLOR: Color = Color(0.45, 1.0, 0.2)         # кольцо под героем
+const HD_HERO_RING_ALPHA: float = 0.5
+const HD_HELD_SCALE: float = 0.58                              # оружие в руках у Paint-героев (картинка 32 px)
+const HD_HERO_RING_WIDTH: float = 50.0
+const HD_HERO_AURA_SIZE: float = 86.0                          # мягкое свечение вокруг героя
+const HD_HERO_AURA_ALPHA: float = 0.16
+const HD_HERO_RING_Z: int = -1                                  # кольцо под врагами (они у слоя 0)
+const HD_HERO_Z: int = 4                                        # герой рисуется выше врагов и декораций
+const HD_SHOE_SCALE: float = 1.6                              # ботинки на Paint-героях (картинка 8x6 px слишком мала для кадра героя)
+const HD_ZOOM_MULT: float = 0.68                             # камера в новом стиле дальше (спрайты крупнее)
 const HD_HEARTBEAT_HP: float = 0.35                          # ниже этой доли здоровья слышно сердцебиение (новый стиль)
-const HD_PROPS_EDGE: int = 34                                 # декораций по периметру арены (новая рисовка)
+const HD_TURN_GHOST_ALPHA: float = 0.55                      # яркость прежнего облика в начале поворота
+const HD_TURN_SEC: float = 0.10                              # разворот героя влево-вправо
+const HD_PROPS_WALKABLE: Array = ["corpse", "bones"]          # лежат на полу: можно наступать
+const HD_PROPS_DEPTH: Dictionary = {"container": 26.0, "car_wreck": 24.0, "fence": 5.0, "lamp": 5.0, "barrel_fire": 9.0, "toilet": 8.0, "gravestone": 7.0, "fridge": 9.0, "tires": 12.0}
+const HD_PROPS_DEPTH_DEFAULT: float = 14.0
+const HD_PROPS_FOOT_WIDTH: float = 0.82                      # ширина преграды относительно ширины картинки
+const HD_PROPS_LAMP_POLE: float = 5.0
+const HD_PROPS_SCALE: float = 0.6                            # декорации мельче: игрок и враги крупнее фона
+const HD_PROPS_TINT: Color = Color(0.7, 0.68, 0.76)           # приглушены и холодные: сразу видно, что это фон, а не враг
+const HD_PROPS_FADE_MIN_H: float = 30.0                      # выше этого декорация просвечивает, когда герой за ней
+const HD_PROPS_FADE_ALPHA: float = 0.4
+const HD_PROPS_FADE_BELOW: float = 4.0
+const HD_HALO_ALPHA: float = 0.22                           # сила ореола вокруг снарядов и XP
+const HD_ABERRATION_HIT: float = 0.006                       # хроматическая вспышка при уроне
+const HD_PROPS_EDGE: int = 48                                 # декораций по периметру арены (новая рисовка)
 const HD_PROPS_EDGE_DEPTH: float = 46.0                      # насколько вглубь от края
-const HD_PROPS_INNER: int = 16                               # декораций внутри
+const HD_PROPS_INNER: int = 30                               # декораций внутри
 const HD_PROPS_CLEAR_RADIUS: float = 110.0                   # вокруг центра (старт героя) пусто
-const HD_PROPS_LIGHTS: int = 7                               # фонарей и бочек с огнём на арене
+const HD_PROPS_LIGHTS: int = 10                               # фонарей и бочек с огнём на арене
 const HD_PROPS_MIN_GAP: float = 34.0                         # минимальное расстояние между декорациями
 const HD_DEATH_GROSS_CHANCE: float = 0.22                    # шанс, что смерть врага сопровождается пердежом, отрыжкой, рвотой или хлюпом (новый стиль)

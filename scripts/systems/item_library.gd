@@ -186,6 +186,9 @@ static func tier(item_id: StringName) -> int:
 static func icon(item_id: StringName) -> Texture2D:
 	if item_id == SHOES:
 		return TEX.load_tex("res://assets/ui/item_shoes_%s.png" % GameState.character)
+	var big: Texture2D = ArtStyle.big_icon("item_%s" % item_id)
+	if big != null:
+		return big
 	return TEX.load_tex("res://assets/ui/item_%s.png" % item_id)
 
 

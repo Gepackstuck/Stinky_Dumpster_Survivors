@@ -20,6 +20,14 @@ static func skin(button: Button, variant: int) -> void:
 	for key: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color"]:
 		button.add_theme_color_override(key, Color.WHITE)
 	button.add_theme_color_override(&"font_shadow_color", Color(1.0, 0.0627451, 0.941176))
+	var refresh: Callable = func() -> void:
+		var lit: bool = button.has_focus() or button.is_hovered()
+		button.self_modulate = Color(1.35, 1.35, 1.35) if lit else Color(0.6, 0.6, 0.65)
+		button.pivot_offset = button.size * 0.5
+		button.scale = Vector2.ONE * (1.04 if lit else 1.0)
+	for signal_name: StringName in [&"focus_entered", &"focus_exited", &"mouse_entered", &"mouse_exited"]:
+		button.connect(signal_name, refresh)
+	refresh.call()
 
 
 ## Опасная кнопка: красная рамка, красный текст (выход из игры).
