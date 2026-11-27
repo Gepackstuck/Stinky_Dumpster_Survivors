@@ -115,8 +115,13 @@ func _on_boss_spawned(boss_id: StringName) -> void:
 
 func _show(variant: int, title: String, subtitle: String, color: Color, preview: Texture2D = null) -> void:
 	var atlas: AtlasTexture = AtlasTexture.new()
-	atlas.atlas = FRAMES
-	atlas.region = Rect2(Vector2(variant * BANNER_SIZE.x, 0.0), BANNER_SIZE)
+	var sheet_tex: Texture2D = ArtStyle.tex("res://assets/ui/banners.png")
+	atlas.atlas = sheet_tex
+	var k: float = sheet_tex.get_width() / (BANNER_SIZE.x * 2.0)   # лист в высоком разрешении (2 плашки подряд)
+	atlas.region = Rect2(Vector2(variant * BANNER_SIZE.x * k, 0.0), BANNER_SIZE * k)
+	_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_frame.stretch_mode = TextureRect.STRETCH_SCALE
+	_frame.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_frame.texture = atlas
 	_title.text = title
 	_title.add_theme_color_override(&"font_color", color)

@@ -185,6 +185,10 @@ def build():
     save("scratch", hp(noise(0.12), 2500) * env(int(SR * 0.12), 0.002, 0.05))
     save("slip", glide(0.22, 900, 250) * env(int(SR * 0.22), 0.005, 0.12) * 0.7)
     save("pipe", mix(glide(0.25, 180, 90) * env(int(SR * 0.25), 0.003, 0.12), lp(noise(0.25), 800) * env(int(SR * 0.25), 0.002, 0.05) * 0.5))
+    n = int(SR)
+    buzz = saw(1.0, 190) * 0.5 * (0.7 + 0.3 * np.sin(2 * np.pi * 7 * t(1.0))) + lp(noise(1.0), 1800) * 0.4
+    save("flies_loop", lp(buzz, 2500) * 0.6, 0.5)
+    save("fart", lp(saw(0.24, 118, 66), 700) * (0.7 + 0.3 * np.sign(np.sin(2 * np.pi * 38 * t(0.24)))) * env(int(SR * 0.24), 0.01, 0.2, 2.0) + lp(noise(0.24), 600) * env(int(SR * 0.24), 0.005, 0.15) * 0.3)
     weapons = {
         "pipe_gun": gun(0.28, 150, 45, 1.0, 0.1, 4000), "mosin": delay(gun(0.3, 260, 50, 1.2, 0.09, 7000), 0.06, 0.25), "crossbow": mix(tone(0.15, 140, 0.05, "saw") * 0.6, swoosh(0.12, 1200, 3000, 0.5)),
         "slingshot": mix(glide(0.12, 900, 300) * env(int(SR * 0.12), 0.002, 0.04) * 0.7, swoosh(0.1, 800, 2000, 0.4)), "lighter": mix(hp(noise(0.05), 3000) * env(int(SR * 0.05), 0.0005, 0.015) * 0.7, swoosh(0.12, 300, 900, 0.5)),

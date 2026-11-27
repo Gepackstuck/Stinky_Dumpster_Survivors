@@ -188,7 +188,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _open() -> void:
 	var panel: AtlasTexture = AtlasTexture.new()
 	panel.atlas = ArtStyle.tex("res://assets/ui/death_panels.png")
-	panel.region = Rect2(Vector2(randi_range(0, PANEL_VARIANTS - 1) * PANEL_SIZE.x, 0.0), PANEL_SIZE)
+	var k: float = panel.atlas.get_width() / (PANEL_SIZE.x * PANEL_VARIANTS)   # рамка в высоком разрешении: сжимается под игровой размер
+	panel.region = Rect2(Vector2(randi_range(0, PANEL_VARIANTS - 1) * PANEL_SIZE.x * k, 0.0), PANEL_SIZE * k)
+	_panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_panel.stretch_mode = TextureRect.STRETCH_SCALE
+	_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_panel.texture = panel
 	_root.show()
 	get_tree().paused = true
