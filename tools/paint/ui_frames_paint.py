@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(__file__))
 from frames_paint import value_noise
 import frames_paint as fp
+import gross_paint as gp
 
 K = 4
 PANEL = (30, 12, 42)
@@ -38,7 +39,7 @@ def drip_sdf(W, H, x, y0, ln, r0, r1, rb):
     return np.minimum(cone, blob)
 
 
-def frame(wu, hu, col, ru, bu, drips, rivets, focused=False, seed=1, panel_col=PANEL, drip_len=(10, 30)):
+def frame(wu, hu, col, ru, bu, drips, rivets, focused=False, seed=1, panel_col=PANEL, drip_len=(10, 30), gross=()):
     local = np.random.default_rng(seed)
     fp.rng = np.random.default_rng(seed + 5)
     W, H = int(wu * K), int(hu * K)
@@ -47,10 +48,12 @@ def frame(wu, hu, col, ru, bu, drips, rivets, focused=False, seed=1, panel_col=P
     inner = sdf(W, H, max(R - B * 0.6, 2)) + B   # внутренний край каймы: контур панели сдвинут внутрь на B
     inner_sdf = np.maximum(outer, -inner)
     S = inner_sdf
-    xs = np.sort(local.uniform(B + 10 * K, W - B - 10 * K, drips)) if drips else []
+    mg = min(10 * K, W * 0.22)
+    xs = np.sort(local.uniform(B + mg, W - B - mg, drips)) if drips else []
+    ds = min(1.0, hu / 40.0)
     for x in xs:
-        r0 = local.uniform(3.6, 6.2) * K
-        ln = local.uniform(*drip_len) * K
+        r0 = local.uniform(3.6, 6.2) * K * ds
+        ln = local.uniform(*drip_len) * K * ds
         d = drip_sdf(W, H, x, B * 0.5, ln, r0, r0 * 0.42, r0 * 0.85)
         S = smin(S, d, 3.2 * K)
     S = np.maximum(S, outer)   # слизь не вылезает за внешний контур
@@ -61,7 +64,7 @@ def frame(wu, hu, col, ru, bu, drips, rivets, focused=False, seed=1, panel_col=P
     base = np.array(col, np.float32)
     if focused:
         base = np.minimum(base * 1.18 + 25, 255)
-    OUT = 2 * K
+    OUT = min(2 * K, B * 0.3)
     depth = np.clip((inside - OUT) / (min(B * 0.5, 4.5 * K)), 0, 1)
     shade = 0.55 + 0.6 * np.sin(depth * np.pi / 2) + 0.28 * light * (1 - depth * 0.4)
     body = base[None, None, :] * (shade * (0.8 + 0.45 * n1))[..., None]
@@ -87,6 +90,8 @@ def frame(wu, hu, col, ru, bu, drips, rivets, focused=False, seed=1, panel_col=P
     img[outer >= 0] = 0
     img[..., 3] *= np.clip(-outer * 2 + 1, 0, 1)
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGBA")
+    for (fx, fy, rg, sg) in gross:
+        gp.splat(im, fx * W, fy * H, rg * K, sg, drips=2, chunks=6)
     mid = B / 2 + OUT * 0.3
     rr = min(2.8 * K, B * 0.3)
     pts = [(mid + R * 0.2, mid + R * 0.2), (W - mid - R * 0.2, mid + R * 0.2), (mid + R * 0.2, H - mid - R * 0.2), (W - mid - R * 0.2, H - mid - R * 0.2)] if (rivets or drips) else []
@@ -144,11 +149,11 @@ def build():
     cards = Image.new("RGBA", (112 * K * 8, 150 * K * 2), (0, 0, 0, 0))
     for i, c in enumerate(COLORS):
         for row in (0, 1):
-            cards.alpha_composite(frame(112, 150, c, 9, 12, 6, 30, bool(row), 100 + i * 7 + row, PANEL, (5, 15)), (i * 112 * K, row * 150 * K))
+            cards.alpha_composite(frame(112, 150, c, 9, 12, 6, 30, bool(row), 100 + i * 7 + row, PANEL, (5, 15), ((0.78, 0.1, 11.0, 200 + i), (0.2, 0.93, 12.0, 300 + i))), (i * 112 * K, row * 150 * K))
     items["card_frames"] = cards
     pc = [COLORS[0], COLORS[1], COLORS[3], COLORS[6]]
-    items["death_panels"] = sheet_cols([frame(360, 160, c, 16, 14, 12, 60, False, 60 + i, PANEL, (5, 14)) for i, c in enumerate(pc)])
-    items["banners"] = sheet_cols([frame(320, 52, COLORS[2], 9, 8, 8, 0, False, 80, (24, 10, 34), (3, 7)), frame(320, 52, COLORS[5], 9, 8, 8, 0, False, 81, (36, 8, 20), (3, 7))])
+    items["death_panels"] = sheet_cols([frame(360, 160, c, 16, 14, 12, 60, False, 60 + i, PANEL, (5, 14), ((0.08, 0.14, 15.0, 400 + i), (0.93, 0.9, 17.0, 500 + i), (0.6, 0.05, 8.0, 600 + i))) for i, c in enumerate(pc)])
+    items["banners"] = sheet_cols([frame(320, 52, COLORS[2], 9, 8, 8, 0, False, 80, (24, 10, 34), (3, 7), ((0.04, 0.45, 8.0, 700), (0.97, 0.6, 7.0, 701))), frame(320, 52, COLORS[5], 9, 8, 8, 0, False, 81, (36, 8, 20), (3, 7), ((0.04, 0.45, 8.0, 710), (0.97, 0.6, 7.0, 711)))])
     return items
 
 

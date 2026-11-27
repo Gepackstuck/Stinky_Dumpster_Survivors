@@ -3,6 +3,7 @@ extends CanvasLayer
 ## HUD: HP и XP полоски с цифрами и «грязным» цветом, значок уровня, таймер, волна.
 ## Обновляется только при изменении значений.
 
+const TEX: GDScript = preload("res://scripts/systems/tex.gd")
 const URINE: Color = Color(1.0, 0.93, 0.0)       # мало HP — ярко-жёлтый, как моча
 const HP_CURVE: float = 2.0                      # >1: жёлтый держится дольше, красный только у почти полного HP
 const HP_FULL: Color = Color(1.0, 0.0, 0.2)      # много HP — красный
@@ -29,6 +30,40 @@ var _last_wave: int = -1
 var _boss_bars: Array = []   # [{root, fill, label}]
 var _boss_scan: float = 0.0
 var _beat_clock: float = 0.0
+
+
+## Новый стиль: полоски, сердце и значок уровня в высоком разрешении (x4 от игровых единиц), сжимаются под экран.
+func _apply_hires() -> void:
+	_hires_bar(_hp_bar, "hud_hp_under", "hud_hp_fill", Vector2(72.0, 10.0), Vector2(2.0, 2.0))
+	_hires_bar(_xp_bar, "hud_xp_under", "hud_xp_fill", Vector2(72.0, 10.0), Vector2(2.0, 2.0))
+	_hires_rect(_heart, "hud_heart")
+	_hires_rect($Root/LevelBadge as TextureRect, "hud_badge")
+
+
+static func hires_tex(name: String) -> Texture2D:
+	return TEX.load_tex("res://assets/hd/ui/%s.png" % name)
+
+
+func _hires_bar(bar: TextureProgressBar, under: String, fill: String, units: Vector2, fill_offset: Vector2) -> void:
+	var under_tex: Texture2D = hires_tex(under)
+	if under_tex == null:
+		return
+	var k: float = under_tex.get_width() / units.x
+	bar.texture_under = under_tex
+	bar.texture_progress = hires_tex(fill)
+	bar.texture_progress_offset = fill_offset * k
+	bar.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	bar.scale = Vector2.ONE / k
+
+
+func _hires_rect(rect: TextureRect, name: String) -> void:
+	var tex: Texture2D = hires_tex(name)
+	if tex == null:
+		return
+	rect.texture = tex
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func _process(delta: float) -> void:
@@ -76,6 +111,8 @@ static func _thump(t: float, at: float) -> float:
 
 
 func _ready() -> void:
+	if ArtStyle.is_hd():
+		_apply_hires()
 	for i: int in 2:
 		var root: Control = Control.new()
 		root.position = Vector2(80.0, 236.0 - 17.0 * i)
