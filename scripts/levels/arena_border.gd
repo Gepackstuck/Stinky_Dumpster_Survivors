@@ -117,7 +117,7 @@ func _build_side(origin: Vector2, angle: float, from_along: float, to_along: flo
 		wire_at += WIRE_SIZE.x
 	var along: float = from_along
 	while along < to_along:
-		for row: int in Balance.BORDER_DECOR_ROWS:
+		for row: int in (1 if theme == Zone.HOUSES else Balance.BORDER_DECOR_ROWS):   # перед домами одного ряда хлама хватает
 			_fill_cell(side, along + WIRE_SIZE.x * 0.5, theme)
 		along += WIRE_SIZE.x
 	if theme == Zone.ROAD:
