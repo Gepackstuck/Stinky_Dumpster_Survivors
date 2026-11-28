@@ -3,6 +3,7 @@ extends Control
 ## Главное меню: «Погнали» ведёт на кладбище, «Я ливаю» закрывает игру.
 
 const GRAVEYARD_SCENE: String = "res://scenes/ui/graveyard.tscn"
+const CASSETTE_SCENE: String = "res://scenes/ui/cassette_select.tscn"
 const BESTIARY: GDScript = preload("res://scripts/ui/bestiary.gd")
 const UI_BUTTONS: GDScript = preload("res://scripts/ui/ui_buttons.gd")
 const SCREEN: Vector2 = Vector2(480.0, 270.0)
@@ -98,7 +99,7 @@ func _ready() -> void:
 		GameState.seed_word = ""
 		GameState.mode = &""
 		AudioManager.play_sfx(&"console_grab", 0.0)
-		SceneFlow.go(GRAVEYARD_SCENE, Vector2.DOWN))
+		SceneFlow.go(CASSETTE_SCENE, Vector2.DOWN))
 	_quit.pressed.connect(func() -> void: get_tree().quit())
 	UI_BUTTONS.add_focus_arrows(focus_order)
 	focus_order[0].grab_focus()
