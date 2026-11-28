@@ -14,6 +14,8 @@ const RED: Color = Color(1.0, 0.1, 0.2)
 const ARROW: Texture2D = preload("res://assets/ui/select_arrow.png")
 
 var _ids: Array[StringName] = []
+var _frames: Array[int] = []
+var _big_frames: int = 4
 var _sprites: Array[Sprite2D] = []
 var _selected: int = 0
 var _time: float = 0.0
@@ -71,17 +73,31 @@ func _rows(id: StringName) -> int:
 	return int(Balance.ENEMIES[id].get("anim_rows", 1))
 
 
+func _dress(sprite: Sprite2D, id: StringName, target: float) -> int:
+	var path: String = "res://assets/sprites/enemy_%s.png" % id
+	var hd: Dictionary = ArtStyle.info(path)
+	if hd.is_empty():
+		var tex: Texture2D = load(path) as Texture2D
+		sprite.texture = tex
+		sprite.hframes = 4
+		sprite.vframes = _rows(id)
+		var frame: Vector2 = tex.get_size() / Vector2(4.0, float(_rows(id)))
+		sprite.scale = Vector2.ONE * minf(1.0, target / maxf(frame.x, frame.y))
+		return 4
+	sprite.texture = ArtStyle.tex(path)
+	sprite.hframes = int(hd.get("h", 1))
+	sprite.vframes = int(hd.get("v", 1))
+	var cell: Vector2 = sprite.texture.get_size() / Vector2(float(sprite.hframes), float(sprite.vframes))
+	sprite.scale = Vector2.ONE * target / maxf(cell.x, cell.y)
+	var rows: Dictionary = hd.get("rows", {})
+	return int(rows.get("walk", [0, 4])[1])
+
+
 func _build_cell(i: int) -> void:
 	var id: StringName = _ids[i]
-	var tex: Texture2D = load("res://assets/sprites/enemy_%s.png" % id) as Texture2D
 	var sprite: Sprite2D = Sprite2D.new()
-	sprite.texture = tex
-	sprite.hframes = 4
-	sprite.vframes = _rows(id)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var frame: Vector2 = tex.get_size() / Vector2(4.0, float(_rows(id)))
-	var k: float = minf(1.0, 30.0 / maxf(frame.x, frame.y))
-	sprite.scale = Vector2.ONE * (1.0 if k >= 1.0 else k)
+	_frames.append(_dress(sprite, id, 30.0))
 	if Profile.killed(id) <= 0:
 		sprite.modulate = Color(0.0, 0.0, 0.0, 1.0)
 	sprite.position = _cell_pos(i) + CELL * 0.5 + Vector2(0.0, 2.0)
@@ -99,12 +115,7 @@ func _select(index: int) -> void:
 	var id: StringName = _ids[_selected]
 	_arrow.position = _cell_pos(_selected) + Vector2((CELL.x - ARROW.get_width()) * 0.5, -6.0)
 	var known: bool = Profile.killed(id) > 0
-	var tex: Texture2D = load("res://assets/sprites/enemy_%s.png" % id) as Texture2D
-	_big.texture = tex
-	_big.hframes = 4
-	_big.vframes = _rows(id)
-	var frame: Vector2 = tex.get_size() / Vector2(4.0, float(_rows(id)))
-	_big.scale = Vector2.ONE * maxf(1.0, floorf(46.0 / maxf(frame.x, frame.y)))
+	_big_frames = _dress(_big, id, 80.0)
 	_big.modulate = Color.WHITE if known else Color(0.0, 0.0, 0.0, 1.0)
 	if known:
 		var data: Dictionary = Balance.ENEMIES[id]
@@ -136,9 +147,9 @@ func _num(value: float) -> String:
 func _process(delta: float) -> void:
 	_time += delta
 	for i: int in _sprites.size():
-		_sprites[i].frame = int(_time * (5.0 if i == _selected else 0.0)) % 4
+		_sprites[i].frame = int(_time * (5.0 if i == _selected else 0.0)) % maxi(_frames[i], 1)
 	_arrow.position.y = _cell_pos(_selected).y - 6.0 + roundf(sin(_time * 6.0) * 1.5)
-	_big.frame = int(_time * 5.0) % 4
+	_big.frame = int(_time * 5.0) % maxi(_big_frames, 1)
 
 
 func _input(event: InputEvent) -> void:

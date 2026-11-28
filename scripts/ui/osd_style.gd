@@ -25,7 +25,7 @@ static func box(bg: Color, line: Color, border: int = 1) -> StyleBoxFlat:
 
 
 static func panel() -> StyleBoxFlat:
-	return box(BG, LINE, 2)
+	return box(Color(BG.r, BG.g, BG.b, 1.0), LINE, 2)
 
 
 static func skin_button(button: Button, danger: bool = false) -> void:

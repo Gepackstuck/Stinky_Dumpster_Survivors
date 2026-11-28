@@ -108,10 +108,14 @@ func _show_small(title: String, subtitle: String, color: Color) -> void:
 
 
 func _on_boss_spawned(boss_id: StringName) -> void:
-	var sheet: Texture2D = load("res://assets/sprites/enemy_%s.png" % boss_id) as Texture2D
-	var texture: AtlasTexture = AtlasTexture.new()   # лист из 4 кадров: в баннере только первый
+	var sheet_path: String = "res://assets/sprites/enemy_%s.png" % boss_id
+	var hd: Dictionary = ArtStyle.info(sheet_path)
+	var sheet: Texture2D = ArtStyle.tex(sheet_path) if not hd.is_empty() else load(sheet_path) as Texture2D
+	var cols: float = float(hd.get("h", 4)) if not hd.is_empty() else 4.0
+	var rows: float = float(hd.get("v", 1)) if not hd.is_empty() else float(Balance.ENEMIES[boss_id].get("anim_rows", 1))
+	var texture: AtlasTexture = AtlasTexture.new()
 	texture.atlas = sheet
-	texture.region = Rect2(0.0, 0.0, sheet.get_width() / 4.0, sheet.get_height() / float(Balance.ENEMIES[boss_id].get("anim_rows", 1)))
+	texture.region = Rect2(0.0, 0.0, sheet.get_width() / cols, sheet.get_height() / rows)
 	var intro: BossIntro = BossIntro.new()
 	get_tree().root.add_child(intro)
 	intro.show_boss(boss_id)
