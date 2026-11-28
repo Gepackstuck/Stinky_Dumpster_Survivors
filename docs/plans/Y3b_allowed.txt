@@ -1,0 +1,15 @@
+scripts/autoload/art_style.gd
+scripts/autoload/balance.gd
+scripts/ui/room_props.gd
+scripts/ui/room_props.gd.uid
+tools/paint/room.py
+tools/paint/room_props.py
+tools/paint/cassettes.py
+tools/smoke/room_shots.*
+tools/_preview/room/*
+assets/hd/ui/room.png
+assets/hd/ui/room.png.import
+assets/hd/ui/room/*
+assets/hd/ui/cassettes/*
+docs/plans/*
+docs/BLOCK_Y.md
