@@ -384,6 +384,7 @@ func _show_next() -> void:
 		return
 	_toast_label.text = _queue.pop_front()
 	_toast.visible = true
+	_toast.position.x = SafeFrame.rect(get_viewport()).position.x + 140.0
 	AudioManager.play_sfx(&"combo")
 	var tw: Tween = create_tween()
 	tw.tween_property(_toast, "position:y", 4.0, 0.2)

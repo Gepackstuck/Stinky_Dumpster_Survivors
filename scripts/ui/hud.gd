@@ -156,6 +156,7 @@ static func _thump(t: float, at: float) -> float:
 
 
 func _ready() -> void:
+	SafeFrame.attach($Root)
 	EventBus.kill_chain.connect(_on_kill_chain)
 	EventBus.kill_chain_broken.connect(_on_kill_chain_broken)
 	_chain_label = Label.new()
@@ -168,7 +169,7 @@ func _ready() -> void:
 	_chain_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_chain_label.add_theme_constant_override(&"outline_size", 3)
 	_chain_label.visible = false
-	add_child(_chain_label)
+	$Root.add_child(_chain_label)
 	EventBus.run_started.connect(func() -> void: _chain_label.visible = false)
 	EventBus.player_died.connect(func() -> void: _chain_label.visible = false)
 	EventBus.run_won.connect(func() -> void: _chain_label.visible = false)

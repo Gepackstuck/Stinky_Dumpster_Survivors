@@ -35,6 +35,7 @@ var _settings: SettingsPanel = null   # активные наборы оружи
 
 
 func _ready() -> void:
+	SafeFrame.attach(_root)
 	_root.hide()
 	_resume.pressed.connect(_close)
 	_restart.pressed.connect(func() -> void: _ask("НАЧАТЬ ЗАНОВО?\nВЕСЬ ПРОГРЕСС ЗАБЕГА\nПРОПАДЁТ.", "ДА, ЗАНОВО", _on_restart))

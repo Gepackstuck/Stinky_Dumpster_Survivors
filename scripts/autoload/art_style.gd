@@ -21,6 +21,8 @@ var _pixel_theme: Theme = null   # копия пиксельной темы, ч�
 var _cache: Dictionary[String, Texture2D] = {}
 var sheet_suffix: String = "d64"
 var _requested: Dictionary = {}
+var _wide: float = 1.0
+var _room_tex: Texture2D = null
 
 
 func _ready() -> void:
@@ -32,6 +34,7 @@ func _ready() -> void:
 	apply_ui()
 	get_tree().node_added.connect(_on_node_added)
 	Settings.changed.connect(_apply_crt_params)
+	get_window().size_changed.connect(_sync_wide)
 
 
 ## Шрифт и цвета интерфейса текущего стиля (вызывать после смены стиля в настройках). Меняем саму тему проекта:
@@ -145,6 +148,11 @@ func _apply_crt_params() -> void:
 	_grade_mat.set_shader_parameter(&"scan_lines", Balance.CRT_SCAN_LINES)
 	_grade_mat.set_shader_parameter(&"roll_period", Balance.CRT_ROLL_PERIOD)
 	_grade_mat.set_shader_parameter(&"roll_sec", Balance.CRT_ROLL_SEC)
+	_grade_mat.set_shader_parameter(&"bezel", Balance.CRT_BEZEL)
+	if _room_tex == null:
+		_room_tex = TEX.load_tex("res://assets/hd/ui/room.png")
+	_grade_mat.set_shader_parameter(&"room_tex", _room_tex)
+	_grade_mat.set_shader_parameter(&"use_room", _room_tex != null)
 	match Settings.fx_quality:
 		0:
 			_grade_mat.set_shader_parameter(&"barrel", 0.0)
@@ -170,6 +178,26 @@ func crt_flat() -> float:
 	return _crt_flat
 
 
+func wide() -> float:
+	return _wide
+
+
+func _sync_wide() -> void:
+	var win: Window = get_window()
+	var aspect: float = win.size.aspect() if win.size.y > 0 else (16.0 / 9.0)
+	var is_arena: bool = false
+	var scene: Node = get_tree().current_scene
+	if scene != null and scene.scene_file_path == ARENA_SCENE:
+		is_arena = true
+	var expand: bool = is_arena and aspect > (16.0 / 9.0) + Balance.WIDE_ASPECT_EPS
+	var mode: int = Window.CONTENT_SCALE_ASPECT_EXPAND if expand else Window.CONTENT_SCALE_ASPECT_KEEP
+	if win.content_scale_aspect != mode:
+		win.content_scale_aspect = mode
+	_wide = maxf(aspect / (16.0 / 9.0), 1.0)
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"wide", _wide)
+
+
 ## Подмена картинок в новом стиле «на лету»: любой узел с текстурой, у которой есть версия в assets/hd/, получает её.
 ## Так интерфейс, оружие в руках и снаряды меняются без правки сцен (картинка - тот же путь внутри assets/hd/).
 func _on_node_added(n: Node) -> void:
@@ -180,6 +208,7 @@ func _on_node_added(n: Node) -> void:
 
 
 func _process(delta: float) -> void:
+	_sync_wide()
 	if _grade_mat != null:
 		var target: float = 1.0
 		var scene: Node = get_tree().current_scene

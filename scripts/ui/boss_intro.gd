@@ -15,6 +15,7 @@ func show_boss(boss_id: StringName) -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
+	SafeFrame.attach(_root)
 	var vignette: ColorRect = ColorRect.new()
 	vignette.color = Color(0.25, 0.0, 0.04, 0.0)
 	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)

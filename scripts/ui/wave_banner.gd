@@ -96,6 +96,8 @@ func _show_small(title: String, subtitle: String, color: Color) -> void:
 		_small_tween.kill()
 	_mini.modulate.a = 1.0
 	_mini_sub.modulate.a = 1.0 if subtitle != "" else 0.0
+	_mini.position.x = SafeFrame.rect(get_viewport()).position.x
+	_mini_sub.position.x = SafeFrame.rect(get_viewport()).position.x
 	_mini.position.y = 44.0
 	_small_tween = create_tween()
 	_small_tween.tween_property(_mini, "position:y", 54.0, 0.18)
@@ -144,7 +146,7 @@ func _show(variant: int, title: String, subtitle: String, color: Color, preview:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_root.modulate.a = 1.0
-	_root.position = Vector2(roundf((480.0 - BANNER_SIZE.x) * 0.5), -BANNER_SIZE.y)  # по центру экрана
+	_root.position = Vector2(SafeFrame.rect(get_viewport()).position.x + roundf((480.0 - BANNER_SIZE.x) * 0.5), -BANNER_SIZE.y)
 	var hold: float = HOLD_SEC + (1.2 if preview != null else 0.0)
 	_tween = create_tween()
 	_tween.tween_property(_root, "position:y", SHOWN_Y, SLIDE_SEC)

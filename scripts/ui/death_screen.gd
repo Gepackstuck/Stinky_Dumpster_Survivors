@@ -48,6 +48,7 @@ var _endless_button: Button = null
 
 
 func _ready() -> void:
+	SafeFrame.attach(_root)
 	_root.hide()
 	_retry.pressed.connect(_on_retry)
 	_build_killer()

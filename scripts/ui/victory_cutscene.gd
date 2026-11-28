@@ -21,6 +21,7 @@ var _leaving: bool = false
 
 func _ready() -> void:
 	size = Vector2(480.0, 270.0)
+	SafeFrame.attach(self)
 	_layer(SKY, Vector2.ZERO)
 	_far = _layer(FAR, Vector2(0.0, 120.0))
 	_layer(YARD, Vector2(180.0, 140.0))   # кладбище посреди помойки: ближние кучи его частично закрывают

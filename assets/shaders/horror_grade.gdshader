@@ -19,6 +19,10 @@ uniform float roll_period = 12.0;
 uniform float roll_sec = 2.5;
 uniform float flicker = 0.0;
 uniform float glare = 0.0;
+uniform float wide = 1.0;
+uniform float bezel = 0.012;
+uniform sampler2D room_tex;
+uniform bool use_room = false;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
@@ -26,6 +30,7 @@ float hash(vec2 p) {
 
 void fragment() {
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
+	float w = max(wide, 1.0);
 	float k = 1.0 - crt_flat;
 	float inset_e = mix(1.0, inset, k);
 	float barrel_e = barrel * k;
@@ -34,17 +39,23 @@ void fragment() {
 	float roll_e = roll * k;
 	float glare_e = glare * k;
 	vec2 pos = (SCREEN_UV - 0.5) * 2.0 / inset_e;
+	pos.x *= w;
 	pos *= vec2(1.0 + pos.y * pos.y * barrel_e, 1.0 + pos.x * pos.x * barrel_e);
-	vec2 uv = pos * 0.5 + 0.5;
-	vec2 pa = pos * vec2(aspect, 1.0);
-	vec2 hs = vec2(aspect, 1.0);
+	vec2 uv = vec2(pos.x / w, pos.y) * 0.5 + 0.5;
+	vec2 pa = pos * vec2(aspect / w, 1.0);
+	vec2 hs = vec2(aspect / w, 1.0);
 	vec2 d = abs(pa) - hs + vec2(corner_e);
 	float sdf = length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0) - corner_e;
 	bool inside = sdf < 0.0 && uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0;
 	if (!inside) {
-		vec3 col = mix(vec3(0.10, 0.095, 0.085), vec3(0.04, 0.04, 0.035), SCREEN_UV.y);
-		col += 0.06 * smoothstep(0.6, 0.0, distance(SCREEN_UV, vec2(0.12, 0.10)));
-		col *= 1.0 - 0.6 * (1.0 - smoothstep(0.0, 0.05, sdf));
+		float room_scale = (32.0 / 9.0) / aspect;
+		vec2 room_uv = vec2(0.5 + (SCREEN_UV.x - 0.5) / room_scale, SCREEN_UV.y);
+		vec3 room_col = use_room ? texture(room_tex, room_uv).rgb : mix(vec3(0.10, 0.095, 0.085), vec3(0.04, 0.04, 0.035), SCREEN_UV.y);
+		vec3 bezel_col = mix(vec3(0.08, 0.075, 0.07), vec3(0.03, 0.03, 0.03), SCREEN_UV.y);
+		bezel_col += 0.04 * smoothstep(0.5, 0.0, distance(SCREEN_UV, vec2(0.12, 0.10)));
+		float bezel_s = 2.0 * bezel * k / inset_e + 0.0001;
+		float to_bezel = k * (1.0 - smoothstep(0.0, bezel_s, sdf));
+		vec3 col = mix(room_col, bezel_col, to_bezel);
 		COLOR = vec4(col, 1.0);
 	} else {
 		float edge = pow(distance(uv, vec2(0.5)) * 1.4, 2.0);

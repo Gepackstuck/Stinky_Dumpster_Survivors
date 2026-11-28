@@ -46,6 +46,7 @@ const ITEM_GRID_MAX: int = 14
 
 
 func _ready() -> void:
+	SafeFrame.attach(_root)
 	_root.hide()
 	for i: int in _cards.size():
 		_cards[i].pressed.connect(_on_card_pressed.bind(i))

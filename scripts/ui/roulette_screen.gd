@@ -30,6 +30,7 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.visible = false
 	add_child(_root)
+	SafeFrame.attach(_root)
 	var solid: Panel = Panel.new()   # плотная подложка: мир под рулеткой не просвечивает
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = Color(0.05, 0.02, 0.05, 0.92)

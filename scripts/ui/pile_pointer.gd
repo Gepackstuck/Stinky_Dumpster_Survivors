@@ -20,14 +20,15 @@ func _process(delta: float) -> void:
 	if pile == null or get_tree().paused:
 		hide()
 		return
-	var at: Vector2 = get_viewport().get_canvas_transform() * pile.global_position
-	if Rect2(Vector2.ZERO, SCREEN).has_point(at):
+	var safe: Rect2 = SafeFrame.rect(get_viewport())
+	var at: Vector2 = get_viewport().get_canvas_transform() * pile.global_position - safe.position
+	if Rect2(Vector2.ZERO, safe.size).has_point(at):
 		hide()
 		return
 	show()
-	var center: Vector2 = SCREEN * 0.5
+	var center: Vector2 = safe.size * 0.5
 	var dir: Vector2 = (at - center).normalized()
-	var half: Vector2 = SCREEN * 0.5 - Vector2(EDGE_INSET, EDGE_INSET)
+	var half: Vector2 = safe.size * 0.5 - Vector2(EDGE_INSET, EDGE_INSET)
 	var k: float = minf(half.x / maxf(absf(dir.x), 0.001), half.y / maxf(absf(dir.y), 0.001))
 	position = center + dir * k
 	rotation = dir.angle()

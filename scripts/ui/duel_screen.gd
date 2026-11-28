@@ -25,6 +25,7 @@ func _on_round_over(survived: bool) -> void:
 	var root: Control = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
+	SafeFrame.attach(root)
 	var back: Panel = Panel.new()
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = Color(0.05, 0.03, 0.04, 0.97)

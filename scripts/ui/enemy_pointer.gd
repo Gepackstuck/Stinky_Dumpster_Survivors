@@ -24,15 +24,16 @@ func _process(delta: float) -> void:
 		_set_shown(false)
 		return
 	var xform: Transform2D = get_viewport().get_canvas_transform()
-	var center: Vector2 = SCREEN * 0.5
+	var safe: Rect2 = SafeFrame.rect(get_viewport())
+	var center: Vector2 = safe.size * 0.5
 	var best: float = INF
 	var best_pos: Vector2 = Vector2.ZERO
 	for child: Node in enemies.get_children():
 		var enemy: Node2D = child as Node2D
 		if enemy == null:
 			continue
-		var screen_pos: Vector2 = xform * enemy.global_position
-		if Rect2(Vector2.ZERO, SCREEN).has_point(screen_pos):
+		var screen_pos: Vector2 = xform * enemy.global_position - safe.position
+		if Rect2(Vector2.ZERO, safe.size).has_point(screen_pos):
 			_set_shown(false)
 			return
 		var d: float = screen_pos.distance_squared_to(center)
@@ -44,7 +45,7 @@ func _process(delta: float) -> void:
 		return
 	_set_shown(true)
 	var dir: Vector2 = (best_pos - center).normalized()
-	var half: Vector2 = SCREEN * 0.5 - Vector2(EDGE_INSET, EDGE_INSET)
+	var half: Vector2 = safe.size * 0.5 - Vector2(EDGE_INSET, EDGE_INSET)
 	var k: float = minf(half.x / maxf(absf(dir.x), 0.001), half.y / maxf(absf(dir.y), 0.001))
 	position = center + dir * k
 	rotation = dir.angle()
