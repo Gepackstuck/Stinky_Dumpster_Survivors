@@ -22,6 +22,7 @@ const BIG_ICON_MIN: int = 48
 const PRICE_TOP: float = 126.0
 
 var _perk_id: StringName = &""
+var _stripe: int = 0
 var _title_top: float = TITLE_TOP
 var _lock: TextureRect  # значок замка справа сверху: предмет заморожен
 
@@ -38,15 +39,14 @@ func _ready() -> void:
 	_lock.hide()
 	add_child(_lock)
 	pressed.connect(func() -> void: chosen.emit(_perk_id))
-	focus_entered.connect(func() -> void: _hover_style = randi() % 5)
 	focus_entered.connect(_refresh_highlight)
 	focus_exited.connect(_refresh_highlight)
 	_refresh_highlight()
 
 
 func setup(perk_id: StringName, hotkey_index: int, frame_variant: int) -> void:
-	texture_normal = _frame_texture(frame_variant, 1)
-	texture_focused = _frame_texture(frame_variant, 1)
+	_stripe = frame_variant
+	queue_redraw()
 	_perk_id = perk_id
 	_price.hide()
 	_lock.hide()
@@ -54,7 +54,7 @@ func setup(perk_id: StringName, hotkey_index: int, frame_variant: int) -> void:
 	_place_icon()
 	_hotkey.text = str(hotkey_index)
 	_title.text = PerkLibrary.title(perk_id)
-	_title.add_theme_color_override(&"font_color", Color(0.968627, 1, 0, 1))
+	_title.add_theme_color_override(&"font_color", OsdStyle.HILITE)
 	var stacks: int = GameState.get_perk_stacks(perk_id)
 	_description.text = PerkLibrary.description(perk_id)
 	if stacks > 0:
@@ -64,8 +64,8 @@ func setup(perk_id: StringName, hotkey_index: int, frame_variant: int) -> void:
 
 ## Карточка товара Ларька: цена, тир (цветом), заморозка.
 func setup_offer(offer: Dictionary, hotkey_index: int, frame_variant: int) -> void:
-	texture_normal = _frame_texture(frame_variant, 1)
-	texture_focused = _frame_texture(frame_variant, 1)
+	_stripe = frame_variant
+	queue_redraw()
 	_perk_id = offer["id"]
 	_icon.texture = ShopLibrary.icon(offer)
 	_place_icon()
@@ -77,7 +77,7 @@ func setup_offer(offer: Dictionary, hotkey_index: int, frame_variant: int) -> vo
 	_description.text = ShopLibrary.description(offer)
 	var affordable: bool = GameState.coins >= offer["price"]
 	_price.text = "%d ГОВНА" % offer["price"]
-	_price.add_theme_color_override(&"font_color", Color(0.968627, 1, 0, 1) if affordable else Color(1.0, 0.1, 0.2))
+	_price.add_theme_color_override(&"font_color", OsdStyle.HILITE if affordable else Color(1.0, 0.1, 0.2))
 	_price.show()
 	_lock.visible = offer.get("locked", false)
 	_fit_text(true)
@@ -89,8 +89,8 @@ func setup_offer(offer: Dictionary, hotkey_index: int, frame_variant: int) -> vo
 
 ## Карточка стата: иконка, название цветом тира, «ТИР I..IV» и описание.
 func setup_stat(stat_id: StringName, tier: int, hotkey_index: int, frame_variant: int) -> void:
-	texture_normal = _frame_texture(frame_variant, 1)
-	texture_focused = _frame_texture(frame_variant, 1)
+	_stripe = frame_variant
+	queue_redraw()
 	_perk_id = stat_id
 	_price.hide()
 	_lock.hide()
@@ -152,43 +152,20 @@ func _line_h(l: Label) -> float:
 	return l.get_line_height() + l.get_theme_constant(&"line_spacing")
 
 
-func _frame_texture(variant: int, row: int) -> AtlasTexture:
-	var atlas: AtlasTexture = AtlasTexture.new()
-	atlas.atlas = ArtStyle.tex("res://assets/ui/card_frames.png")   # новый стиль: рамки в высоком разрешении (x4 от игровых единиц)
-	var k: float = atlas.atlas.get_width() / (FRAME_SIZE.x * FRAME_COLS)
-	atlas.region = Rect2(Vector2((variant % FRAME_COLS) * FRAME_SIZE.x, ((variant / FRAME_COLS) * 2 + row) * FRAME_SIZE.y) * k, FRAME_SIZE * k)
-	return atlas
-
-
-var _hover_style: int = 0
-
-
 func _draw() -> void:
-	if not has_focus():
+	var lit: bool = has_focus()
+	var line: Color = OsdStyle.HILITE if lit else OsdStyle.LINE
+	draw_style_box(OsdStyle.box(Color(OsdStyle.BG.r, OsdStyle.BG.g, OsdStyle.BG.b, 1.0), line, 2), Rect2(Vector2.ZERO, size))
+	draw_rect(Rect2(Vector2(2.0, 2.0), Vector2(size.x - 4.0, 3.0)), OsdStyle.BARS[_stripe % OsdStyle.BARS.size()])
+	if not lit:
 		return
 	var t: float = Time.get_ticks_msec() * 0.001
-	match _hover_style:
-		0:   # угловые скобки
-			var c: Color = Color(1.0, 1.0, 0.4, 0.85)
-			var arm: float = 10.0 + 2.0 * sin(t * 8.0)
-			for corner: Vector2 in [Vector2(2, 2), Vector2(FRAME_SIZE.x - 2.0, 2), Vector2(2, FRAME_SIZE.y - 2.0), Vector2(FRAME_SIZE.x - 2.0, FRAME_SIZE.y - 2.0)]:
-				var sx: float = 1.0 if corner.x < 10.0 else -1.0
-				var sy: float = 1.0 if corner.y < 10.0 else -1.0
-				draw_line(corner, corner + Vector2(arm * sx, 0.0), c, 1.5)
-				draw_line(corner, corner + Vector2(0.0, arm * sy), c, 1.5)
-		1:   # пульсирующий контур
-			var k: float = 0.5 + 0.5 * sin(t * 7.0)
-			draw_rect(Rect2(Vector2(1.0, 1.0), FRAME_SIZE - Vector2(2.0, 2.0)), Color(0.4, 1.0, 0.9, 0.35 + 0.5 * k), false, 1.0 + k)
-		2:   # сканирующая полоса
-			var y: float = fposmod(t * 90.0, FRAME_SIZE.y)
-			draw_rect(Rect2(Vector2(4.0, y), Vector2(FRAME_SIZE.x - 8.0, 2.0)), Color(1.0, 0.4, 0.9, 0.55))
-		3:   # мигающие уголки-клёпки
-			for corner2: Vector2 in [Vector2(3, 3), Vector2(FRAME_SIZE.x - 3.0, 3), Vector2(3, FRAME_SIZE.y - 3.0), Vector2(FRAME_SIZE.x - 3.0, FRAME_SIZE.y - 3.0)]:
-				if int(t * 6.0) % 2 == 0:
-					draw_rect(Rect2(corner2 - Vector2(2, 2), Vector2(4, 4)), Color(1.0, 0.9, 0.2, 0.9))
-		_:   # растекающаяся вспышка сверху
-			var f: float = fposmod(t * 1.4, 1.0)
-			draw_rect(Rect2(Vector2(3.0, 3.0), Vector2(FRAME_SIZE.x - 6.0, 6.0 + f * 40.0)), Color(1.0, 1.0, 0.5, 0.18 * (1.0 - f)))
+	var arm: float = 9.0 + 2.0 * sin(t * 8.0)
+	for corner: Vector2 in [Vector2(2, 2), Vector2(size.x - 2.0, 2), Vector2(2, size.y - 2.0), Vector2(size.x - 2.0, size.y - 2.0)]:
+		var sx: float = 1.0 if corner.x < 10.0 else -1.0
+		var sy: float = 1.0 if corner.y < 10.0 else -1.0
+		draw_line(corner, corner + Vector2(arm * sx, 0.0), Color.WHITE, 1.5)
+		draw_line(corner, corner + Vector2(0.0, arm * sy), Color.WHITE, 1.5)
 
 
 func _process(_delta: float) -> void:

@@ -17,7 +17,7 @@ const SCREEN: Vector2 = Vector2(480.0, 270.0)
 const PANEL_RECT: Rect2 = Rect2(60.0, 55.0, 360.0, 160.0)
 
 @onready var _decor: Node2D = $Root/Decor
-@onready var _panel: TextureRect = $Root/Panel
+@onready var _panel: Panel = $Root/Panel
 @onready var _root: Control = $Root
 @onready var _title: Label = $Root/Title
 @onready var _stats: Label = $Root/Stats
@@ -45,17 +45,21 @@ var _graph_label: Label = null
 var _damage_box: VBoxContainer = null
 var _won: bool = false
 var _endless_button: Button = null
+var _header_died: int = -1
 
 
 func _ready() -> void:
 	SafeFrame.attach(_root)
+	_panel.add_theme_stylebox_override(&"panel", OsdStyle.panel())
+	preload("res://scripts/ui/ui_buttons.gd").skin(_retry, 1)
 	_root.hide()
 	_retry.pressed.connect(_on_retry)
 	_build_killer()
 	_graph_label = Label.new()
 	_graph_label.text = "ТВОИ ХП ЗА ЗАБЕГ:"
 	_graph_label.position = Vector2(76.0, 140.0)
-	_graph_label.add_theme_color_override(&"font_color", Color(0.7, 0.7, 0.75))
+	_graph_label.add_theme_color_override(&"font_color", OsdStyle.LINE)
+	_graph_label.add_theme_color_override(&"font_shadow_color", Color.BLACK)
 	_root.add_child(_graph_label)
 	_graph = HpGraph.new()
 	_graph.position = Vector2(76.0, 151.0)
@@ -83,13 +87,13 @@ func _ready() -> void:
 	_extra_label.size = Vector2(124.0, 18.0)
 	_extra_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_extra_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_extra_label.add_theme_color_override(&"font_color", Color(0.75, 0.75, 0.8))
+	_extra_label.add_theme_color_override(&"font_color", OsdStyle.LINE)
 	_extra_label.add_theme_color_override(&"font_shadow_color", Color.BLACK)
 	_extra_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_extra_label)
 	_hint_label.size = Vector2(440.0, 40.0)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint_label.add_theme_color_override(&"font_color", Color(0.2235, 1.0, 0.0784))
+	_hint_label.add_theme_color_override(&"font_color", OsdStyle.HILITE)
 	_hint_label.add_theme_color_override(&"font_shadow_color", Color.BLACK)
 	_hint_label.add_theme_constant_override(&"shadow_offset_x", 1)
 	_hint_label.add_theme_constant_override(&"shadow_offset_y", 1)
@@ -218,6 +222,7 @@ func _show_result(title: String, died: bool = false) -> void:
 	if died:
 		lines.append_array(HINTS.death_lines())
 	_hint_label.text = "\n".join(lines.slice(0, 3))
+	_show_header(died)
 	_scatter_decor()
 	_root.show()
 	_retry.focus_neighbor_right = _retry.get_path_to(_endless_button)   # стрелками между «К ВОРОТАМ» и «БЕСКОНЕЧНО»
@@ -226,13 +231,32 @@ func _show_result(title: String, died: bool = false) -> void:
 	get_tree().paused = true
 
 
+func _show_header(died: bool) -> void:
+	var state: int = 1 if died else 0
+	if state == _header_died:
+		return
+	_header_died = state
+	for child: Node in _panel.get_children():
+		_panel.remove_child(child)
+		child.queue_free()
+	var line: Color = OsdStyle.DANGER_LINE if died else OsdStyle.HILITE
+	var stripe: Panel = Panel.new()
+	stripe.add_theme_stylebox_override(&"panel", OsdStyle.box(line, line, 0))
+	stripe.position = Vector2.ZERO
+	stripe.size = Vector2(_panel.size.x, 3.0)
+	stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(stripe)
+	OsdStyle.header(_panel, "", "NO SIGNAL" if died else "STOP", 3.0, _panel.size.x)
+
+
 ## Урон по источникам: топ-5 полосками с иконками (кто реально тащил забег).
 func _fill_damage() -> void:
 	for child: Node in _damage_box.get_children():
 		child.queue_free()
 	var head: Label = Label.new()
 	head.text = "КТО ТАЩИЛ (УРОН):"
-	head.add_theme_color_override(&"font_color", Color(0.7, 0.7, 0.75))
+	head.add_theme_color_override(&"font_color", OsdStyle.LINE)
+	head.add_theme_color_override(&"font_shadow_color", Color.BLACK)
 	_damage_box.add_child(head)
 	var src: Dictionary = GameState.damage_by_source
 	var keys: Array = src.keys()
@@ -269,7 +293,8 @@ func _fill_damage() -> void:
 		row.add_child(bar_holder)
 		var num: Label = Label.new()
 		num.text = "%d %s" % [roundi(src[key]), _source_title(key)]
-		num.add_theme_color_override(&"font_color", Color(0.95, 0.95, 0.95))
+		num.add_theme_color_override(&"font_color", OsdStyle.TEXT)
+		num.add_theme_color_override(&"font_shadow_color", Color.BLACK)
 		row.add_child(num)
 		_damage_box.add_child(row)
 
@@ -305,19 +330,12 @@ func _on_retry() -> void:
 	SceneFlow.go("res://scenes/ui/cassette_select.tscn", Vector2.DOWN)
 
 
-## Каждая смерть — новый фон: случайная рамка и случайные декорации с границы арены, кроме зоны панели.
+## Каждая смерть — новый фон: случайные декорации с границы арены, кроме зоны панели.
 func _scatter_decor() -> void:
 	for child: Node in _decor.get_children():
 		child.queue_free()
-	var panel: AtlasTexture = AtlasTexture.new()
-	panel.atlas = ArtStyle.tex("res://assets/ui/death_panels.png")
-	var k: float = panel.atlas.get_width() / (PANEL_SIZE.x * PANEL_COLS)   # рамка в высоком разрешении: сжимается под игровой размер
-	var variant: int = randi_range(0, PANEL_VARIANTS - 1)
-	panel.region = Rect2(Vector2((variant % PANEL_COLS) * PANEL_SIZE.x, (variant / PANEL_COLS) * PANEL_SIZE.y) * k, PANEL_SIZE * k)
-	_panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_panel.stretch_mode = TextureRect.STRETCH_SCALE
-	_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_panel.texture = panel
+	if ArtStyle.is_hd():
+		return
 	var decal_kinds: int = int(GROUND_DECALS.get_width() / DECAL_CELL)
 	for i: int in DECAL_COUNT:
 		var decal_pos: Vector2 = _random_point_outside_panel()

@@ -1,8 +1,6 @@
 class_name MenuShowcase
 extends Control
 
-const TEX: GDScript = preload("res://scripts/systems/tex.gd")
-const LOGO_PATH: String = "res://assets/hd/ui/logo.png"
 const GROUND: Texture2D = preload("res://assets/sprites/ground_tile.png")
 const HERO_SCALE: float = 1.3
 const ENEMY_SCALE: float = 1.4
@@ -28,14 +26,9 @@ func setup(rect: Rect2) -> void:
 	frame.size = size
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(frame)
-	var logo: Texture2D = TEX.load_tex(LOGO_PATH)
-	if logo != null:
-		var logo_rect: TextureRect = TextureRect.new()
-		logo_rect.texture = logo
-		logo_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		logo_rect.position = Vector2(roundf((size.x - logo.get_width()) * 0.5), 8.0)
-		logo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(logo_rect)
+	var logo: LogoAnim = LogoAnim.new()
+	logo.position = Vector2(roundf((size.x - LogoAnim.LOGO_SIZE.x) * 0.5), 8.0)
+	add_child(logo)
 	var ground_y: float = size.y - 8.0
 	var ground: TextureRect = TextureRect.new()
 	ground.texture = GROUND

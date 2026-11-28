@@ -11,7 +11,7 @@ const HD_ROOT: String = "res://assets/hd/"
 const HD_THEME: String = "res://assets/hd/ui/theme_hd.tres"
 const MANIFEST: String = "res://assets/hd/manifest.json"
 const ARENA_SCENE: String = "res://scenes/levels/main.tscn"
-const TV_SCENES: Array[String] = [ARENA_SCENE, "res://scenes/ui/main_menu.tscn", "res://scenes/ui/cassette_select.tscn"]
+const TV_SCENES: Array[String] = [ARENA_SCENE, "res://scenes/ui/main_menu.tscn", "res://scenes/ui/cassette_select.tscn", "res://scenes/ui/victory.tscn"]
 
 var _manifest: Dictionary = {}
 var _grade_mat: ShaderMaterial = null

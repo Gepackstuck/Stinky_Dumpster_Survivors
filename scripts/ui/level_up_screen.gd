@@ -36,10 +36,11 @@ var _toast_id: int = 0
 var _menu: PanelContainer = null        # контекстное меню слота оружия
 var _menu_buttons: Array[Button] = []   # [объединить, переработать, назад]
 var _menu_slot: int = -1
-const COUNTER_COLOR: Color = Color(1.0, 0.78, 0.98)  # подпись под заголовком (после remove override она становилась тёмной)
+const COUNTER_COLOR: Color = OsdStyle.TEXT  # подпись под заголовком (после remove override она становилась тёмной)
 const BACKDROP_SHOP: Color = Color(0.32, 0.28, 0.3)
 const BACKDROP_LEVEL: Color = Color(0.3, 0.1, 0.34)
 var _counter_base: String = ""
+var _header: Control = null
 var _item_grid: GridContainer = null     # рюкзак предметов (слева внизу в Ларьке)
 const ITEM_GRID_COLUMNS: int = 7
 const ITEM_GRID_MAX: int = 14
@@ -48,12 +49,17 @@ const ITEM_GRID_MAX: int = 14
 func _ready() -> void:
 	SafeFrame.attach(_root)
 	_root.hide()
+	_header = Control.new()
+	_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_header)
 	for i: int in _cards.size():
 		_cards[i].pressed.connect(_on_card_pressed.bind(i))
 		_cards[i].mouse_entered.connect(_select_card.bind(i))  # мышь — запасной вариант
 	_build_slot_buttons()
 	_build_item_grid()
 	_build_slot_menu()
+	OsdStyle.skin_button(_next_button)
+	OsdStyle.skin_button(_reroll_button)
 	_next_button.pressed.connect(_on_next_pressed)
 	_reroll_button.pressed.connect(_on_reroll_pressed)
 	EventBus.player_leveled_up.connect(_on_leveled_up)
@@ -71,10 +77,7 @@ func _ready() -> void:
 
 func _build_slot_menu() -> void:
 	_menu = PanelContainer.new()
-	var panel_box: StyleBoxFlat = StyleBoxFlat.new()
-	panel_box.bg_color = Color(0.03, 0.02, 0.04)
-	panel_box.border_color = Color(1.0, 0.0627, 0.94)
-	panel_box.set_border_width_all(2)
+	var panel_box: StyleBoxFlat = OsdStyle.panel()
 	panel_box.set_content_margin_all(4.0)
 	_menu.add_theme_stylebox_override(&"panel", panel_box)
 	_menu.z_index = 20
@@ -86,22 +89,26 @@ func _build_slot_menu() -> void:
 		var button: Button = Button.new()
 		button.custom_minimum_size = Vector2(130.0, 14.0)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_color_override(&"font_color", Color(0.968627, 1.0, 0.0))
-		button.add_theme_color_override(&"font_hover_color", Color(0.968627, 1.0, 0.0))
-		button.add_theme_color_override(&"font_focus_color", Color(0.968627, 1.0, 0.0))
-		button.add_theme_color_override(&"font_pressed_color", Color(0.968627, 1.0, 0.0))
+		button.add_theme_color_override(&"font_color", OsdStyle.HILITE)
+		button.add_theme_color_override(&"font_hover_color", OsdStyle.HILITE)
+		button.add_theme_color_override(&"font_focus_color", OsdStyle.HILITE)
+		button.add_theme_color_override(&"font_pressed_color", OsdStyle.HILITE)
 		button.add_theme_color_override(&"font_disabled_color", Color(0.28, 0.28, 0.3))  # недоступно — тёмная надпись
 		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
-			var box: StyleBoxFlat = StyleBoxFlat.new()
-			box.bg_color = Color(0.13, 0.1, 0.0) if state == &"focus" else Color(0.03, 0.02, 0.04)
-			box.border_color = Color(0.968627, 1.0, 0.0) if state == &"focus" else Color(0.03, 0.02, 0.04)
-			box.set_border_width_all(1)
+			var focused: bool = state == &"focus"
+			var box: StyleBoxFlat = OsdStyle.box(OsdStyle.BG_DARK, OsdStyle.HILITE if focused else OsdStyle.LINE, 2 if focused else 1)
 			box.set_content_margin_all(2.0)
 			button.add_theme_stylebox_override(state, box)
 		button.pressed.connect(_on_menu_pressed.bind(index))
 		column.add_child(button)
 		_menu_buttons.append(button)
 	_root.add_child(_menu)
+
+
+func _draw_header(channel: String) -> void:
+	for child: Node in _header.get_children():
+		child.queue_free()
+	OsdStyle.header(_header, "", channel, 0.0, 360.0)
 
 
 func _build_item_grid() -> void:
@@ -141,7 +148,7 @@ func _refresh_items() -> void:
 			var label: Label = Label.new()
 			label.text = str(count)
 			label.position = Vector2(8.0, 6.0)
-			label.add_theme_color_override(&"font_color", Color(0.968627, 1.0, 0.0))
+			label.add_theme_color_override(&"font_color", OsdStyle.HILITE)
 			label.add_theme_color_override(&"font_shadow_color", Color.BLACK)
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			cell.add_child(label)
@@ -389,11 +396,12 @@ func _refresh_shop() -> void:
 	_coins.visible = not _start_mode
 	_toast_label.text = ""
 	_counter.add_theme_color_override(&"font_color", COUNTER_COLOR)
+	_draw_header("CH 11" if _shop_mode else "CH 10")
 	_refresh_slots()
 	_refresh_items()
 	if _start_mode:
 		_title.text = "ВЫБЕРИ СВОЙ ХЛАМ"
-		_title.add_theme_color_override(&"font_color", Color(0.968627, 1.0, 0.0))
+		_title.add_theme_color_override(&"font_color", OsdStyle.HILITE)
 		_backdrop.modulate = BACKDROP_SHOP
 		_counter_base = "ЭТИМ ТЫ БУДЕШЬ УБИВАТЬ"
 		_counter.text = _counter_base
@@ -414,7 +422,7 @@ func _refresh_shop() -> void:
 	var label: String = {&"elite": ": ЭЛИТА!", &"horde": ": ОРДА!", &"boss": ": БОССЫ!"}.get(kind, "")
 	if _shop_mode:
 		_title.text = "ЛАРЁК"
-		_title.add_theme_color_override(&"font_color", Color(0.968627, 1.0, 0.0))
+		_title.add_theme_color_override(&"font_color", OsdStyle.HILITE)
 		_backdrop.modulate = BACKDROP_SHOP
 		_counter_base = "ВОЛНА %d ПРОЙДЕНА. ТРАТЬ ГОВНО, ПОКА ЖИВОЙ" % GameState.wave
 		var advice: String = BuildAdvisor.top()
@@ -427,7 +435,7 @@ func _refresh_shop() -> void:
 		_next_button.disabled = false
 	else:
 		_title.text = "УРОВЕНЬ %d!" % _queue[0]
-		_title.add_theme_color_override(&"font_color", Color(1.0, 0.0627, 0.94))
+		_title.add_theme_color_override(&"font_color", OsdStyle.HILITE)
 		_backdrop.modulate = BACKDROP_LEVEL
 		_counter_base = "ВЫБЕРИ УЛУЧШЕНИЕ. ВСЕГО ВЫБОРОВ: %d" % _queue.size()
 		_hint.text = InputMode.hint(HINT_CARDS, PAD_CARDS)
@@ -442,7 +450,7 @@ func _refresh_slots() -> void:
 		var filled: bool = i < GameState.weapons.size()
 		button.disabled = not filled
 		button.focus_mode = Control.FOCUS_ALL if filled else Control.FOCUS_NONE
-		var border: Color = Color(0.25, 0.25, 0.3)
+		var border: Color = OsdStyle.LINE
 		if filled:
 			var entry: Dictionary = GameState.weapons[i]
 			button.icon = PerkLibrary.icon_ui(ShopLibrary.perk_id_of(entry["id"]))
@@ -452,10 +460,9 @@ func _refresh_slots() -> void:
 		else:
 			button.icon = null
 		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
-			var box: StyleBoxFlat = StyleBoxFlat.new()
-			box.bg_color = Color(0.04, 0.03, 0.05)
-			box.border_color = Color(0.97, 1.0, 0.0) if state == &"focus" else border
-			box.set_border_width_all(2 if state == &"focus" else 1)
+			var focused: bool = state == &"focus"
+			var box: StyleBoxFlat = OsdStyle.box(OsdStyle.BG_DARK, OsdStyle.HILITE if focused else border, 2 if focused else 1)
+			box.set_content_margin_all(0.0)
 			button.add_theme_stylebox_override(state, box)
 
 
@@ -658,5 +665,5 @@ func _flash_coins() -> void:
 	for i: int in 4:
 		tween.tween_callback(_coins.add_theme_color_override.bind(&"font_color", Color(1.0, 0.1, 0.2)))
 		tween.tween_interval(0.13)
-		tween.tween_callback(_coins.add_theme_color_override.bind(&"font_color", Color(0.85, 0.55, 0.2)))
+		tween.tween_callback(_coins.add_theme_color_override.bind(&"font_color", OsdStyle.HILITE))
 		tween.tween_interval(0.12)
