@@ -44,6 +44,7 @@ var _flies: Sprite2D
 var _flies_center: Vector2 = Vector2.ZERO
 var _console_state: StringName = &"idle"
 var _time: float = 0.0
+var _hum: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -55,11 +56,19 @@ func _ready() -> void:
 	add_child(_right)
 	_build_left()
 	_build_right()
+	_hum = AudioStreamPlayer.new()
+	var hum_stream: AudioStreamWAV = load("res://assets/sfx/tv_hum.wav")
+	hum_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	hum_stream.loop_end = hum_stream.data.size() / (4 if hum_stream.stereo else 2)
+	_hum.stream = hum_stream
+	_hum.volume_db = Balance.TV_HUM_DB
+	add_child(_hum)
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	_relayout()
+	_update_hum()
 	if not _left.visible and not _right.visible:
 		return
 	_animate_console()
@@ -76,6 +85,15 @@ func set_console_state(state: StringName) -> void:
 			AudioManager.play_sfx(&"tape_load", 0.0)
 		&"chew":
 			AudioManager.play_sfx(&"tape_chew", 0.0)
+
+
+func _update_hum() -> void:
+	var want: bool = props_visible() and Settings.sfx_volume > 0.0 and not Profile.sandbox
+	if want and not _hum.playing:
+		_hum.volume_db = Balance.TV_HUM_DB + linear_to_db(Settings.sfx_volume)
+		_hum.play()
+	elif not want and _hum.playing:
+		_hum.stop()
 
 
 func props_visible() -> bool:

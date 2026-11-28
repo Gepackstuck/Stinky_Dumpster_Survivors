@@ -182,7 +182,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_player_died() -> void:
 	if GameState.mode == &"duel":
 		return   # Н31: итог раунда показывает DuelScreen
+	await ArtStyle.play_death_fx(randi() % 2 == 0)
 	_show_result(FlavorText.random_death(), true)
+	ArtStyle.play_power_on()
 
 
 func _on_run_won() -> void:

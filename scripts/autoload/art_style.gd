@@ -146,6 +146,25 @@ func play_power_on() -> void:
 	_power_tween.tween_method(_apply_power_noise, snow, 0.0, Balance.TV_POWER_ON_SEC)
 
 
+func play_death_fx(chew: bool) -> void:
+	if _grade_mat == null or Profile.sandbox:
+		return
+	if _power_tween != null and _power_tween.is_valid():
+		_power_tween.kill()
+	var tw: Tween = create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	if chew:
+		AudioManager.play_sfx(&"tape_chew", 0.0)
+		pulse_aberration(0.012)
+		tw.tween_method(_apply_power_noise, 0.0, 1.0, Balance.TV_DEATH_CHEW_SEC)
+	else:
+		AudioManager.play_sfx(&"tv_off", 0.0)
+		tw.tween_method(_apply_power, 1.0, 0.0, Balance.TV_DEATH_OFF_SEC)
+	tw.tween_interval(Balance.TV_DEATH_HOLD_SEC)
+	_power_tween = tw
+	await tw.finished
+
+
 func _apply_power(value: float) -> void:
 	_power = value
 	if _grade_mat != null:

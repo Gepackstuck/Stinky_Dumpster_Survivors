@@ -138,6 +138,20 @@ PYEOF
     ! grep -n " as " scripts/systems/flavor_text.gd scripts/ui/commentator.gd
     check "нет as в flavor_text и commentator" "$?"
     ;;
+  y10)
+    grep -q "func play_death_fx" scripts/autoload/art_style.gd
+    check "ArtStyle.play_death_fx" "$?"
+    grep -q "play_death_fx" scripts/ui/death_screen.gd
+    check "экран смерти вызывает play_death_fx" "$?"
+    grep -q "tv_hum" scripts/ui/room_props.gd && grep -q "tv_off" scripts/autoload/art_style.gd
+    check "tv_hum и tv_off подключены" "$?"
+    for c in TV_DEATH_OFF_SEC TV_DEATH_CHEW_SEC TV_DEATH_HOLD_SEC TV_HUM_DB; do
+      grep -q "$c" scripts/autoload/balance.gd
+      check "Balance.$c" "$?"
+    done
+    ! grep -n " as " scripts/ui/room_props.gd
+    check "нет as в room_props" "$?"
+    ;;
 esac
 
 if [ "$full" = "--full" ]; then
