@@ -1,0 +1,16 @@
+scripts/autoload/scene_flow.gd
+scripts/autoload/balance.gd
+scripts/ui/death_screen.gd
+scripts/ui/victory_cutscene.gd
+scripts/levels/win_gate.gd
+scripts/ui/duel_screen.gd
+scripts/ui/cassette_select.gd
+scripts/ui/reject_shelf.gd
+scripts/ui/reject_shelf.gd.uid
+translations/ui.csv
+translations/ui.*.translation
+tools/test_stage.sh
+tools/smoke/*
+tools/_preview/*
+docs/plans/*
+docs/BLOCK_Y.md

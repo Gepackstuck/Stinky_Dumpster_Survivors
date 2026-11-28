@@ -91,13 +91,31 @@ PYEOF
     [ "$(git diff --name-only scripts/ui/graveyard.gd | wc -l)" -eq 0 ]
     check "graveyard.gd не изменён" "$?"
     ;;
+  y5c)
+    [ -f scripts/ui/reject_shelf.gd ]
+    check "есть reject_shelf.gd" "$?"
+    grep -q "return_kind" scripts/autoload/scene_flow.gd
+    check "SceneFlow.return_kind" "$?"
+    for f in scripts/ui/death_screen.gd scripts/ui/victory_cutscene.gd scripts/levels/win_gate.gd; do
+      ! grep -q "scenes/ui/graveyard.tscn" "$f"
+      check "$f не ведёт на graveyard" "$?"
+    done
+    for c in CASSETTE_RETURN_DEATH_SEC CASSETTE_RETURN_WIN_SEC CASSETTE_EJECT_SEC; do
+      grep -q "$c" scripts/autoload/balance.gd
+      check "Balance.$c" "$?"
+    done
+    ! grep -n " as " scripts/ui/reject_shelf.gd scripts/ui/cassette_select.gd
+    check "нет as в экранах кассет" "$?"
+    [ "$(git diff --name-only scripts/ui/graveyard.gd scenes/ui/graveyard.tscn | wc -l)" -eq 0 ]
+    check "graveyard не изменён" "$?"
+    ;;
 esac
 
 if [ "$full" = "--full" ]; then
   run_smoke power_on_shots "POWER DONE"
   run_smoke aspect_shots "ASPECT DONE"
   run_smoke room_shots "ROOM DONE"
-  [ "$stage" = "y5b" ] && run_smoke cassette_shots "CASSETTE DONE"
+  { [ "$stage" = "y5b" ] || [ "$stage" = "y5c" ]; } && run_smoke cassette_shots "CASSETTE DONE"
 fi
 
 echo "ИТОГ: $((total - fail)) из $total"
