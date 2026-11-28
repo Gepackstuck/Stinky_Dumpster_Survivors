@@ -29,7 +29,7 @@ func _ready() -> void:
 	back.position = Vector2(100.0, 56.0)
 	back.size = Vector2(280.0, 170.0)
 	add_child(back)
-	OsdStyle.header(back, tr("РЕЖИМЫ"), "CH 03", 2.0, back.size.x)
+	OsdStyle.header(back, tr("MODES_TITLE"), "CH 03", 2.0, back.size.x)
 	for i: int in MODES.size():
 		var b: Button = Button.new()
 		b.text = tr(TITLES[MODES[i]]) + _best(MODES[i])

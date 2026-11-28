@@ -17,7 +17,7 @@ func _ready() -> void:
 	back.position = Vector2(40.0, 24.0)
 	back.size = Vector2(400.0, 222.0)
 	add_child(back)
-	OsdStyle.header(back, tr("ЗАПИСКИ ОТ БОМЖЕЙ. ВЫПОЛНИШЬ - ДАДУТ КОСТЕЙ ПСУ"), "CH 06", 2.0, back.size.x)
+	OsdStyle.header(back, tr("TT_NOTES"), "P103", 2.0, back.size.x)
 	for i: int in Profile.quests.size():
 		var q: Dictionary = Profile.quests[i]
 		var y: float = 46.0 + i * 62.0

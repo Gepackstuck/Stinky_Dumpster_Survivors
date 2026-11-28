@@ -17,8 +17,8 @@ PAUSE_INVENTORY,ХЛАМ И СТАТЫ,JUNK & STATS
 PAUSE_RESTART,НАЧАТЬ ЗАНОВО,START OVER
 PAUSE_TO_MENU,В ГЛАВНОЕ МЕНЮ,MAIN MENU
 PAUSE_QUIT,! ВАЛИТЬ ОТСЮДА !,! GET ME OUT !
-SET_TITLE,НАСТРОЙКИ,SETTINGS
-SET_SFX,ЗВУКИ,SOUNDS
+SET_TITLE,НАСТРОЙКИ ТЕЛЕВИЗОРА,TV SETTINGS
+SET_SFX,ГРОМКОСТЬ,VOLUME
 SET_MUSIC,МУЗЫКА,MUSIC
 SET_FULLSCREEN,ПОЛНЫЙ ЭКРАН,FULLSCREEN
 SET_SHAKE,ТРЯСКА ЭКРАНА,SCREEN SHAKE
@@ -197,10 +197,10 @@ SET_ALL,ВСЕ,ALL
 ПРОБЕЛ - БЫСТРЕЕ,ПРОБЕЛ - БЫСТРЕЕ,SPACE - FASTER
 A - БЫСТРЕЕ,A - БЫСТРЕЕ,A - FASTER
 SET_ART,РИСОВКА,ART STYLE
-SET_FX,ЭФФЕКТЫ,EFFECTS
-SET_FX_LOW,НИЗКИЕ,LOW
-SET_FX_MID,СРЕДНИЕ,MEDIUM
-SET_FX_HIGH,ВЫСОКИЕ,HIGH
+SET_FX,КИНЕСКОП,PICTURE TUBE
+SET_FX_LOW,НИЗКИЙ,LOW
+SET_FX_MID,СРЕДНИЙ,MEDIUM
+SET_FX_HIGH,ВЫСОКИЙ,HIGH
 SET_IMPACT,ИМПАКТ,IMPACT
 SET_IMPACT_OFF,ВЫКЛ,OFF
 SET_IMPACT_MID,ОБЫЧНЫЙ,NORMAL
@@ -313,3 +313,9 @@ REJECT_EMPTY,ПОКА НИ ОДНОЙ ЗАБРАКОВАННОЙ,NO REJECTED TAP
 МЕНЮ (ESC),МЕНЮ (ESC),MENU (ESC)
 ОРУЖИЕ (TAB),ОРУЖИЕ (TAB),WEAPONS (TAB)
 BOOK_TITLE,КНИГА,BOOK
+TT_BESTIARY,ТЕЛЕТЕКСТ: БЕСТИАРИЙ,TELETEXT: BESTIARY
+TT_BOOK,ТЕЛЕТЕКСТ: ОРУЖИЕ,TELETEXT: WEAPONS
+TT_NOTES,ТЕЛЕТЕКСТ: ЗАПИСКИ,TELETEXT: NOTES
+MODES_TITLE,КАНАЛ: РЕЖИМЫ,CHANNEL: MODES
+SEED_TITLE,КАНАЛ: ШИЗОСИД,CHANNEL: SCHIZOSEED
+PAUSE_TITLE,ПАУЗА,PAUSE

@@ -38,7 +38,7 @@ func _ready() -> void:
 	back.size = size
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
-	OsdStyle.header(self, "БЕСТИАРИЙ. КТО ТЕБЯ ЖРАЛ", "CH 05", 2.0, size.x)
+	OsdStyle.header(self, tr("TT_BESTIARY"), "P101", 2.0, size.x)
 	for id: StringName in Balance.ENEMIES:
 		_ids.append(id)
 	for i: int in _ids.size():

@@ -27,6 +27,8 @@ var _inventory_items: GridContainer = null
 var _inventory_weapons: HBoxContainer = null
 var _inventory_sets: GridContainer = null
 var _settings_button: Button = null
+var _pause_icon: Control = null
+var _pause_timer: Label = null
 var _settings: SettingsPanel = null   # активные наборы оружия (классы) справа от оружия
 
 
@@ -41,7 +43,43 @@ func _ready() -> void:
 	_build_menu_button()
 	_build_confirm()
 	_panel.add_theme_stylebox_override(&"panel", OsdStyle.panel())
-	OsdStyle.header(_panel, "ПАУЗА", "AV 1", 2.0, _panel.size.x)
+	OsdStyle.header(_panel, "", "", 2.0, _panel.size.x)
+	_build_pause_header()
+
+
+func _build_pause_header() -> void:
+	_pause_icon = Control.new()
+	_pause_icon.position = Vector2(6.0, 8.0)
+	_pause_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i: int in 2:
+		var bar: Panel = Panel.new()
+		bar.add_theme_stylebox_override(&"panel", OsdStyle.box(OsdStyle.HILITE, OsdStyle.HILITE, 0))
+		bar.position = Vector2(i * 5.0, 0.0)
+		bar.size = Vector2(3.0, 9.0)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_pause_icon.add_child(bar)
+	_panel.add_child(_pause_icon)
+	var title: Label = Label.new()
+	title.text = tr("PAUSE_TITLE")
+	title.position = Vector2(20.0, 7.0)
+	title.add_theme_color_override(&"font_color", OsdStyle.TEXT)
+	title.add_theme_color_override(&"font_shadow_color", Color.BLACK)
+	title.add_theme_constant_override(&"shadow_offset_x", 1)
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(title)
+	_pause_timer = Label.new()
+	_pause_timer.position = Vector2(_panel.size.x - 60.0, 7.0)
+	_pause_timer.size = Vector2(54.0, 12.0)
+	_pause_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_pause_timer.add_theme_color_override(&"font_color", OsdStyle.HILITE)
+	_pause_timer.add_theme_color_override(&"font_shadow_color", Color.BLACK)
+	_pause_timer.add_theme_constant_override(&"shadow_offset_x", 1)
+	_pause_timer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(_pause_timer)
+	var blink: Tween = _pause_icon.create_tween().set_loops()
+	blink.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	blink.tween_property(_pause_icon, "modulate:a", 0.15, 0.5)
+	blink.tween_property(_pause_icon, "modulate:a", 1.0, 0.5)
 
 
 ## Пятая кнопка «В главное меню» (с подтверждением) - кнопки сдвигаются теснее.
@@ -186,6 +224,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _open() -> void:
+	var secs: int = GameState.hp_history.size()
+	_pause_timer.text = "%02d:%02d" % [secs / 60, secs % 60]
 	_root.show()
 	get_tree().paused = true
 	_resume.grab_focus()

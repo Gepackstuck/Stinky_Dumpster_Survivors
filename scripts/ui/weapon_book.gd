@@ -37,7 +37,7 @@ func _ready() -> void:
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
-	OsdStyle.header(self, tr("BOOK_TITLE"), "CH 08", 2.0, size.x)
+	OsdStyle.header(self, tr("TT_BOOK"), "P102", 2.0, size.x)
 	_show_tab(0)
 
 

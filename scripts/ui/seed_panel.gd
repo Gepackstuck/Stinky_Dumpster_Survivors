@@ -21,7 +21,7 @@ func _ready() -> void:
 	back.position = Vector2(100.0, 70.0)
 	back.size = Vector2(280.0, 130.0)
 	add_child(back)
-	OsdStyle.header(back, tr("ШИЗОСИД"), "CH 04", 2.0, back.size.x)
+	OsdStyle.header(back, tr("SEED_TITLE"), "CH 04", 2.0, back.size.x)
 	_label(tr("ВВЕДИ ЛЮБОЕ СЛОВО - ПОЛУЧИШЬ ОДИН И ТОТ ЖЕ ЗАБЕГ. ДАЙ СЛОВО ДРУГУ И СРАВНИТЕ, У КОГО ВОНЯЕТ СИЛЬНЕЕ."), Vector2(110.0, 92.0), 260.0, OsdStyle.TEXT)
 	_edit = LineEdit.new()
 	_edit.position = Vector2(140.0, 128.0)
