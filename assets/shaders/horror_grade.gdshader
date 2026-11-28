@@ -9,6 +9,7 @@ uniform vec3 tint = vec3(1.02, 1.0, 0.96);
 uniform float aberration = 0.0005;
 uniform float glitch = 0.25;
 uniform float crt_flat = 1.0;
+uniform float frame_flat = 1.0;
 uniform float inset = 0.93;
 uniform float barrel = 0.0;
 uniform float corner_radius = 0.10;
@@ -34,9 +35,10 @@ void fragment() {
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
 	float w = max(wide, 1.0);
 	float k = 1.0 - crt_flat;
-	float inset_e = mix(1.0, inset, k);
+	float kf = 1.0 - frame_flat;
+	float inset_e = mix(1.0, inset, kf);
 	float barrel_e = barrel * k;
-	float corner_e = corner_radius * k;
+	float corner_e = corner_radius * kf;
 	float scan_e = scan * k;
 	float roll_e = roll * k;
 	float glare_e = glare * k;
@@ -55,8 +57,8 @@ void fragment() {
 		vec3 room_col = use_room ? texture(room_tex, room_uv).rgb : mix(vec3(0.10, 0.095, 0.085), vec3(0.04, 0.04, 0.035), SCREEN_UV.y);
 		vec3 bezel_col = mix(vec3(0.08, 0.075, 0.07), vec3(0.03, 0.03, 0.03), SCREEN_UV.y);
 		bezel_col += 0.04 * smoothstep(0.5, 0.0, distance(SCREEN_UV, vec2(0.12, 0.10)));
-		float bezel_s = 2.0 * bezel * k / inset_e + 0.0001;
-		float to_bezel = k * (1.0 - smoothstep(0.0, bezel_s, sdf));
+		float bezel_s = 2.0 * bezel * kf / inset_e + 0.0001;
+		float to_bezel = kf * (1.0 - smoothstep(0.0, bezel_s, sdf));
 		vec3 col = mix(room_col, bezel_col, to_bezel);
 		COLOR = vec4(col, 1.0);
 	} else {
@@ -92,7 +94,7 @@ void fragment() {
 		c *= wx * wy * (1.0 + (1.0 - pw) * wy * 1.5 + 1.3 * pv * (1.0 - pv) * 4.0);
 		float snow = hash(uv * vec2(913.0, 517.0) + floor(TIME * 42.0) * vec2(7.0, 13.0));
 		c = mix(c, vec3(snow), clamp(power_noise, 0.0, 1.0) * 0.85 * mix(0.2, 1.0, wx * wy));
-		c *= mix(1.0, smoothstep(0.0, 0.006, -sdf), k);
+		c *= mix(1.0, smoothstep(0.0, 0.006, -sdf), kf);
 		COLOR = vec4(c, 1.0);
 	}
 }

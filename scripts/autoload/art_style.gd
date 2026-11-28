@@ -18,6 +18,7 @@ var _grade_mat: ShaderMaterial = null
 var _pending: Array[WeakRef] = []
 var _grade: CanvasLayer = null
 var _crt_flat: float = 1.0
+var _frame_flat: float = 1.0
 var _pixel_theme: Theme = null   # копия пиксельной темы, чтобы вернуть её при переключении
 var _cache: Dictionary[String, Texture2D] = {}
 var sheet_suffix: String = "d64"
@@ -216,6 +217,26 @@ func _apply_crt_params() -> void:
 			_grade_mat.set_shader_parameter(&"glare", Balance.CRT_GLARE)
 
 
+func frame_flat() -> float:
+	return _frame_flat
+
+
+func mouse_to_view(p: Vector2) -> Vector2:
+	var inset_e: float = lerpf(1.0, Balance.CRT_INSET, 1.0 - _frame_flat)
+	var c: Vector2 = get_viewport().get_visible_rect().size * 0.5
+	return c + (p - c) / inset_e
+
+
+func _input(event: InputEvent) -> void:
+	if _frame_flat >= 1.0:
+		return
+	if event is InputEventMouse:
+		var mouse: InputEventMouse = event
+		var mapped: Vector2 = mouse_to_view(mouse.position)
+		mouse.position = mapped
+		mouse.global_position = mapped
+
+
 func crt_flat() -> float:
 	return _crt_flat
 
@@ -263,6 +284,9 @@ func _process(delta: float) -> void:
 			target = 0.0
 		_crt_flat = move_toward(_crt_flat, target, delta / Balance.CRT_FLAT_SEC)
 		_grade_mat.set_shader_parameter(&"crt_flat", _crt_flat)
+		var frame_target: float = 0.0 if is_tv_scene() else 1.0
+		_frame_flat = move_toward(_frame_flat, frame_target, delta / Balance.CRT_FLAT_SEC)
+		_grade_mat.set_shader_parameter(&"frame_flat", _frame_flat)
 	if _pending.is_empty():
 		return
 	var batch: Array[WeakRef] = _pending
