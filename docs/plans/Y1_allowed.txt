@@ -1,0 +1,7 @@
+assets/shaders/horror_grade.gdshader
+scripts/autoload/art_style.gd
+scripts/autoload/balance.gd
+tools/smoke/perf_crowd.gd
+tools/smoke/crt_shots.*
+tools/_preview/crt/*
+docs/plans/*
