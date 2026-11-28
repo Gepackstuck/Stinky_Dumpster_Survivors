@@ -653,17 +653,114 @@ func _level_up() -> void:
 	var best: int = 0
 	var best_score: float = -1.0
 	for i: int in offers.size():
-		var score: float = STAT_WEIGHT.get(offers[i]["id"], 1.0) * (0.6 + 0.4 * offers[i]["tier"])
+		var score: float = _card_score(offers[i]["id"], offers[i]["tier"])
 		if score > best_score:
 			best_score = score
 			best = i
 	_ui.call("_on_card_pressed", best)
 
 
+## Цена карточки стата под текущий билд: стрелку нужен крит и темп, аурам и структурам - урон,
+## при низком ХП и с 9-й волны жизни важнее процентов урона.
+func _card_score(id: StringName, tier: int) -> float:
+	var base: float = STAT_WEIGHT.get(id, 1.0)
+	var p: Dictionary = _build_profile()
+	var safety: float = _safety_demand()
+	match id:
+		&"damage":
+			base = 4.4
+		&"attack_speed":
+			base = 3.0 + 0.9 * float(p["ranged"]) + 0.4 * float(p["fire"])
+		&"crit":
+			base = 1.4 + 2.6 * float(p["pellet"]) + 0.8 * float(p["ranged"])
+		&"max_hp":
+			base = 3.0 + 2.6 * safety
+		&"armor":
+			base = 2.6 + 3.0 * safety
+		&"regen":
+			base = 2.0 + 1.6 * safety
+		&"dodge":
+			base = 2.2 + 1.2 * safety
+		&"speed":
+			base = 2.0 + 0.6 * float(p["melee"])
+		&"pickup":
+			base = 0.8 + 0.6 * (1.0 - safety)
+	return base * (0.6 + 0.4 * float(tier))
+
+
+## Насколько боту нужна живучесть: 0 - всё в урон, 1 - спасать шкуру.
+func _safety_demand() -> float:
+	var ratio: float = 1.0
+	if GameState.max_hp > 0.0:
+		ratio = GameState.hp / GameState.max_hp
+	var demand: float = clampf(1.0 - ratio, 0.0, 1.0)
+	if GameState.wave >= 9:
+		demand += 0.15
+	if GameState.wave >= 12:
+		demand += 0.15
+	return clampf(demand, 0.0, 1.0)
+
+
+## Из чего собран билд: доли силы по стилям оружия (0..1, без нормировки на единицу - нужны именно веса).
+func _build_profile() -> Dictionary:
+	var p: Dictionary = {"melee": 0.0, "ranged": 0.0, "aura": 0.0, "structure": 0.0, "fire": 0.0, "pellet": 0.0, "chain": 0.0, "total": 0.0}
+	for w: Dictionary in GameState.weapons:
+		var id: StringName = w["id"]
+		var tier: int = w["tier"]
+		var data: Dictionary = Balance.WEAPONS.get(id, {})
+		var pw: float = _weapon_power(id, tier)
+		p["total"] = float(p["total"]) + pw
+		if data.has("reach"):
+			p["melee"] = float(p["melee"]) + pw
+		if data.has("projectile") or data.has("pellets") or data.has("pierce") or data.has("proj_life"):
+			p["ranged"] = float(p["ranged"]) + pw
+		if data.has("radius") and not data.has("reach"):
+			p["aura"] = float(p["aura"]) + pw
+		if data.get("structure", false):
+			p["structure"] = float(p["structure"]) + pw
+		if data.has("burn_dps"):
+			p["fire"] = float(p["fire"]) + pw
+		if int(data.get("pellets", 1)) > 1:
+			p["pellet"] = float(p["pellet"]) + pw
+		if data.has("chain_jumps"):
+			p["chain"] = float(p["chain"]) + pw
+	var total: float = maxf(float(p["total"]), 0.001)
+	for key: String in ["melee", "ranged", "aura", "structure", "fire", "pellet", "chain"]:
+		p[key] = float(p[key]) / total
+	return p
+
+
+## Сила оружия как настоящий урон в секунду по толпе: дробинки, пробитие, отскоки, площадь, огонь и цепь.
+## Раньше считалось «урон / кд», и дешёвый мусор выглядел лучше хорошей пушки.
 func _weapon_power(id: StringName, tier: int) -> float:
 	var data: Dictionary = Balance.WEAPONS.get(id, {})
-	var dmg: float = float(data.get("damage", 5.0)) * float(WeaponLibrary.stat(id, tier, "pellets", 1)) * Balance.WEAPON_TIER_DAMAGE[tier - 1]
-	return dmg / maxf(float(data.get("cooldown", 1.0)) * Balance.WEAPON_TIER_COOLDOWN[tier - 1], 0.05) * (1.15 if data.has("burn_dps") else 1.0)
+	if data.is_empty() or tier < 1:
+		return 0.0
+	var dmg: float = float(WeaponLibrary.stat(id, tier, "damage", 5.0)) * Balance.WEAPON_TIER_DAMAGE[clampi(tier, 1, 5) - 1]
+	var pellets: float = maxf(float(WeaponLibrary.stat(id, tier, "pellets", 1)), 1.0)
+	var cd: float = maxf(float(WeaponLibrary.stat(id, tier, "cooldown", 1.0)) * Balance.WEAPON_TIER_COOLDOWN[clampi(tier, 1, 5) - 1], 0.05)
+	var dps: float = dmg * pellets / cd
+	dps *= 1.0 + 0.35 * float(WeaponLibrary.stat(id, tier, "pierce", 0))       # пробитие бьёт несколько врагов за выстрел
+	dps *= 1.0 + 0.25 * float(WeaponLibrary.stat(id, tier, "ricochets", 0))    # отскоки - второй и третий враг
+	var aoe: float = float(WeaponLibrary.stat(id, tier, "aoe_radius", 0))
+	if aoe > 0.0:
+		dps *= 1.0 + 0.012 * aoe                                              # взрыв берёт пачку
+	var radius: float = float(WeaponLibrary.stat(id, tier, "radius", 0))
+	if radius > 0.0:
+		dps *= 1.0 + 0.010 * radius                                            # аура бьёт всех в круге
+	var reach: float = float(WeaponLibrary.stat(id, tier, "reach", 0))
+	var arc: float = float(WeaponLibrary.stat(id, tier, "arc_deg", 0))
+	if reach > 0.0 and arc > 0.0:
+		dps *= 1.0 + 0.006 * reach * (arc / 100.0)                             # широкий взмах - несколько целей
+	var burn: float = float(WeaponLibrary.stat(id, tier, "burn_dps", 0))
+	if burn > 0.0:
+		dps += burn * float(WeaponLibrary.stat(id, tier, "burn_duration", 1.0)) * 0.5
+	var chain: float = float(WeaponLibrary.stat(id, tier, "chain_jumps", 0))
+	if chain > 0.0:
+		dps *= 1.0 + 0.25 * chain
+	if data.get("structure", false):
+		dps *= 1.15                                                            # структура бьёт, пока ты бегаешь
+	return dps
 
 
 func _avg_power() -> float:
@@ -713,18 +810,49 @@ func _offer_score(offer: Dictionary) -> float:
 			return 6.0 + (power - worst_power) * 0.4 + synergy
 		return -50.0
 	if offer["kind"] == &"item":
-		if offer["id"] == ItemLibrary.SHOES:
-			return 60.0   # рывок - первое, что покупает любой живой человек
-		var data: Dictionary = Balance.ITEMS[offer["id"]]
-		var score: float = 3.0 + tier * 2.5
-		for stat: StringName in data.get("mods", {}):
-			var v: float = data["mods"][stat]
-			score += STAT_WEIGHT.get(stat, 1.0) * v * (0.3 if v > 0.0 else 0.2)
-		for key: StringName in [&"pets", &"turrets", &"dogs", &"pigeons", &"mines", &"lamps", &"mortars", &"ghost_granny", &"ghost_drunk"]:
-			if data.get("fx", {}).has(key):
-				score += 4.0
-		return score
+		return _item_score(offer["id"], tier)
 	return 4.0 + STAT_WEIGHT.get(offer["id"], 1.0) * 0.5
+
+
+## Цена предмета по его эффекту, а не по сумме статов: питомцы, лечение, шипы и эволюции оружия
+## важнее пары процентов скорости, а проклятия минусуются.
+func _item_score(id: StringName, tier: int) -> float:
+	if id == ItemLibrary.SHOES:
+		return 60.0   # рывок - первое, что покупает любой живой человек
+	var data: Dictionary = Balance.ITEMS.get(id, {})
+	if data.is_empty():
+		return 3.0
+	var score: float = 3.0 + tier * 2.5
+	var safety: float = _safety_demand()
+	for stat: StringName in data.get("mods", {}):
+		var v: float = float(data["mods"][stat])
+		var weight: float = STAT_WEIGHT.get(stat, 1.0)
+		if stat == &"max_hp" or stat == &"armor" or stat == &"regen" or stat == &"dodge":
+			weight += 2.4 * safety
+		score += weight * v * (0.35 if v > 0.0 else 0.45)   # минус больнее плюса: проклятое берём осознанно
+	var fx: Dictionary = data.get("fx", {})
+	for key: StringName in fx:
+		var amount: float = float(fx[key])
+		match key:
+			&"pets", &"turrets", &"dogs", &"pigeons", &"mines", &"lamps", &"mortars", &"ghost_granny", &"ghost_drunk":
+				score += 5.0 + minf(amount, 3.0) * 2.0          # компаньон - это урон, который не отвлекает
+			&"lifesteal":
+				score += 4.0 + 2.4 * safety
+			&"thorns", &"explode", &"bash", &"repel", &"slow_field":
+				score += 4.5
+			&"still_regen", &"bandage":
+				score += 3.0 + 2.0 * safety
+			&"coin_bonus", &"stash", &"discount":
+				score += 3.0
+			&"crit_coin", &"combo", &"burn", &"set_fire":
+				score += 3.0
+			&"dash_cost", &"hp_drain", &"no_regen", &"enemy_haste", &"diarrhea":
+				score -= 6.0
+	if WeaponLibrary.evolution_by_item(id) != "":
+		score += 25.0   # предмет доводит пушку IV тира до эволюции
+	if String(id).begins_with("cursed_"):
+		score -= 4.0
+	return score
 
 
 func _shop() -> void:
@@ -775,9 +903,16 @@ func _shop() -> void:
 	if locked_any:
 		_ui.call("_show_choices")
 		return
+	# Реролл - только когда на витрине нет ничего стоящего и денег явно с запасом:
+	# иначе бот «прокручивает» Ларёк и остаётся без слияния в тир.
 	var cost: int = _ui.call("_reroll_cost")
 	var reroll_cap: int = 60 if _skill["shop"] == &"sets" else 8
-	if _rerolls < reroll_cap and GameState.coins >= cost + 8:
+	var best_left: float = -1.0
+	for offer: Dictionary in offers:
+		if not offer["sold"]:
+			best_left = maxf(best_left, _offer_score(offer))
+	var want_reroll: bool = best_left < 9.0 and GameState.wave >= 2
+	if want_reroll and _rerolls < reroll_cap and GameState.coins >= cost * 4 + 10:
 		_rerolls += 1
 		_ui.call("_on_reroll_pressed")
 		return
