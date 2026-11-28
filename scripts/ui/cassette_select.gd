@@ -10,26 +10,26 @@ const GROUND: Texture2D = preload("res://assets/sprites/ground_tile.png")
 const PLAYER_TEX: Texture2D = preload("res://assets/sprites/player.png")
 const BOOK: GDScript = preload("res://scripts/ui/weapon_book.gd")
 
-const YELLOW: Color = Color(0.968627, 1.0, 0.0)
-const PINK: Color = Color(1.0, 0.0627451, 0.941176)
+const YELLOW: Color = OsdStyle.HILITE
+const PINK: Color = OsdStyle.LINE
 const GREEN: Color = Color(0.2235, 1.0, 0.0784)
 const RED: Color = Color(1.0, 0.1, 0.2)
-const WHITE: Color = Color(1.0, 1.0, 1.0)
-const GREY: Color = Color(0.55, 0.55, 0.6)
-const CYAN: Color = Color(0.0, 0.94, 1.0)
+const WHITE: Color = OsdStyle.TEXT
+const GREY: Color = OsdStyle.LINE
+const CYAN: Color = OsdStyle.LINE
 
 const BOX_X: float = 4.0
-const BOX_Y: float = 20.0
+const BOX_Y: float = 22.0
 const BOX_W: float = 268.0
-const BOX_H: float = 196.0
+const BOX_H: float = 186.0
 const GRID_X: float = 6.0
 const GRID_Y: float = 38.0
 const GRID_COL_STEP: float = 52.0
 const GRID_ROW_STEP: float = 44.0
 const CARD_X: float = 278.0
-const CARD_Y: float = 20.0
+const CARD_Y: float = 22.0
 const CARD_W: float = 198.0
-const CARD_H: float = 196.0
+const CARD_H: float = 186.0
 const PORTRAIT_SCALE: float = 1.5
 const PORTRAIT_ROW_H: float = 36.0
 
@@ -118,8 +118,9 @@ func _build_background() -> void:
 
 
 func _build_header() -> void:
-	var head: Label = _label(tr("CASSETTE_TITLE"), Vector2(0.0, 4.0), SCREEN.x, YELLOW, HORIZONTAL_ALIGNMENT_CENTER)
-	head.add_theme_color_override(&"font_shadow_color", PINK)
+	OsdStyle.header(self, "", "", 0.0, SCREEN.x)
+	var title: Label = _label(tr("CASSETTE_TITLE"), Vector2(0.0, 6.0), SCREEN.x, OsdStyle.HILITE, HORIZONTAL_ALIGNMENT_CENTER)
+	title.add_theme_color_override(&"font_shadow_color", Color.BLACK)
 
 
 func _build_box() -> void:
@@ -127,11 +128,7 @@ func _build_box() -> void:
 	panel.position = Vector2(BOX_X, BOX_Y)
 	panel.size = Vector2(BOX_W, BOX_H)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0.12, 0.08, 0.05, 0.92)
-	box.border_color = Color(0.42, 0.28, 0.13)
-	box.set_border_width_all(2)
-	panel.add_theme_stylebox_override(&"panel", box)
+	panel.add_theme_stylebox_override(&"panel", OsdStyle.panel())
 	add_child(panel)
 
 
@@ -173,14 +170,12 @@ func _build_card() -> void:
 	panel.position = Vector2(CARD_X, CARD_Y)
 	panel.size = Vector2(CARD_W, CARD_H)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.02, 0.02, 0.03)
+	var style: StyleBoxFlat = OsdStyle.panel()
 	style.border_color = GREEN
-	style.set_border_width_all(2)
 	panel.add_theme_stylebox_override(&"panel", style)
 	add_child(panel)
 	_title = _label("", Vector2(CARD_X + 8.0, CARD_Y + 8.0), CARD_W - 16.0, YELLOW)
-	_title.add_theme_color_override(&"font_shadow_color", PINK)
+	_title.add_theme_color_override(&"font_shadow_color", Color.BLACK)
 	_preview = Sprite2D.new()
 	_preview.centered = false
 	_preview.hframes = 4
@@ -203,22 +198,22 @@ func _build_card() -> void:
 func _build_danger() -> void:
 	if Profile.danger_unlocked <= 0:
 		return
-	_danger_label = _label("", Vector2(0.0, 222.0), SCREEN.x, YELLOW)
+	_danger_label = _label("", Vector2(0.0, 210.0), SCREEN.x, YELLOW)
 	_danger_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for d: int in Balance.DANGER_LEVELS.size():
 		var icon: TextureRect = TextureRect.new()
 		icon.texture = TEX.load_tex("res://assets/ui/danger_%d.png" % d)
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.scale = Vector2.ONE * 1.5
-		icon.position = Vector2(163.0 + d * 26.0, 234.0)
+		icon.scale = Vector2.ONE * 1.25
+		icon.position = Vector2(163.0 + d * 26.0, 222.0)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(icon)
 		_danger_nodes.append(icon)
 
 
 func _build_hint() -> void:
-	_hint2 = _label("", Vector2(8.0, 250.0), 370.0, GREY)
-	_hint = _label("", Vector2(8.0, 262.0), 370.0, GREY)
+	_hint2 = _label("", Vector2(8.0, 246.0), 370.0, GREY)
+	_hint = _label("", Vector2(8.0, 258.0), 370.0, GREY)
 	_update_hint()
 	InputMode.changed.connect(func(_pad: bool) -> void: _update_hint())
 
@@ -226,7 +221,7 @@ func _build_hint() -> void:
 func _build_shelf_button() -> void:
 	var button: Button = Button.new()
 	button.text = tr("CASSETTE_SHELF")
-	button.position = Vector2(8.0, 234.0)
+	button.position = Vector2(8.0, 226.0)
 	button.size = Vector2(56.0, 14.0)
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(_toggle_shelf)
@@ -269,7 +264,7 @@ func _build_marks() -> void:
 		mark.texture = TEX.load_tex("res://assets/ui/mark_empty.png")
 		mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mark.position = Vector2(CARD_X + 8.0 + d * 8.0, CARD_Y + CARD_H - 12.0)
+		mark.position = Vector2(CARD_X + 8.0 + d * 8.0, CARD_Y + CARD_H - 9.0)
 		add_child(mark)
 		_marks.append(mark)
 
@@ -284,7 +279,7 @@ func _refresh_marks(id: StringName, unlocked: bool) -> void:
 func _build_insert_button() -> void:
 	var button: Button = Button.new()
 	button.text = tr("CASSETTE_INSERT")
-	button.position = Vector2(382.0, 250.0)
+	button.position = Vector2(382.0, 244.0)
 	button.size = Vector2(90.0, 18.0)
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(_choose)
@@ -444,7 +439,7 @@ func _refresh_danger() -> void:
 		_danger_nodes[d].modulate = Color.WHITE if chosen else Color(0.65, 0.65, 0.68)
 		if not open:
 			_danger_nodes[d].modulate = Color(0.16, 0.16, 0.2)
-		_danger_nodes[d].position.y = 230.0 if chosen else 234.0
+		_danger_nodes[d].position.y = 219.0 if chosen else 222.0
 	var data: Dictionary = Balance.DANGER_LEVELS[_danger]
 	_danger_label.text = "ОПАСНОСТЬ %d: %s" % [_danger, data["name"]]
 

@@ -7,7 +7,6 @@ signal closed
 
 const UI_BUTTONS: GDScript = preload("res://scripts/ui/ui_buttons.gd")
 const STEP: float = 0.1
-const YELLOW: Color = Color(0.968627, 1.0, 0.0)
 
 var _rows: Array[Button] = []
 
@@ -16,22 +15,12 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	z_index = 110
-	var back: Panel = Panel.new()   # плотная плашка: под ней ничего не просвечивает
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0.05, 0.02, 0.06, 0.97)
-	box.border_color = Color(0.2235, 1.0, 0.0784)
-	box.set_border_width_all(2)
-	back.add_theme_stylebox_override(&"panel", box)
+	var back: Panel = Panel.new()
+	back.add_theme_stylebox_override(&"panel", OsdStyle.panel())
 	back.position = Vector2(110.0, 26.0)
 	back.size = Vector2(260.0, 218.0)
 	add_child(back)
-	var title: Label = Label.new()
-	title.text = tr("SET_TITLE")
-	title.position = Vector2(110.0, 32.0)
-	title.size = Vector2(260.0, 12.0)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override(&"font_color", YELLOW)
-	add_child(title)
+	OsdStyle.header(back, tr("SET_TITLE"), "CH 02", 2.0, back.size.x)
 	for i: int in 11:
 		var b: Button = Button.new()
 		b.position = Vector2(140.0, 46.0 + i * 16.0)
@@ -46,7 +35,7 @@ func _ready() -> void:
 	hint.position = Vector2(110.0, 230.0)
 	hint.size = Vector2(260.0, 10.0)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_color_override(&"font_color", Color(0.55, 0.55, 0.6))
+	hint.add_theme_color_override(&"font_color", OsdStyle.LINE)
 	add_child(hint)
 	_refresh()
 	_rows[0].grab_focus()

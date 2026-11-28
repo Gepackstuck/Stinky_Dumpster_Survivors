@@ -5,11 +5,8 @@ extends Control
 const COLUMNS: int = 6
 const CELL_W: float = 76.0
 const CELL_H_MAX: float = 70.0
-const TOP: float = 24.0
+const TOP: float = 38.0
 const BOTTOM: float = 246.0   # ниже - подсказка «назад»
-const YELLOW: Color = Color(0.968627, 1.0, 0.0)
-const GREEN: Color = Color(0.2235, 1.0, 0.0784)
-const GREY: Color = Color(0.55, 0.55, 0.6)
 const RED: Color = Color(1.0, 0.1, 0.2)
 
 
@@ -35,10 +32,12 @@ func _ready() -> void:
 	size = Vector2(480.0, 270.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 100
-	var back: ColorRect = ColorRect.new()
-	back.color = Color(0.03, 0.02, 0.04, 1.0)
-	back.size = Vector2(480.0, 270.0)
+	var back: Panel = Panel.new()
+	back.add_theme_stylebox_override(&"panel", OsdStyle.panel())
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
+	OsdStyle.header(self, tr("BOOK_TITLE"), "CH 08", 2.0, size.x)
 	_show_tab(0)
 
 
@@ -85,8 +84,8 @@ func _show_tab(tab: int) -> void:
 	add_child(_page)
 	var tab_w: float = 480.0 / TABS.size()
 	for i: int in TABS.size():   # текущая вкладка - жёлтая, остальные серые
-		_text(tr(TABS[i]), Vector2(i * tab_w, 4.0), tab_w, YELLOW if i == _tab else GREY, HORIZONTAL_ALIGNMENT_CENTER)
-	_text(InputMode.hint(tr("Q / E - ВКЛАДКИ   СТРЕЛКИ - ЛИСТАТЬ   TAB / ESC - НАЗАД"), tr("LB / RB - ВКЛАДКИ   B - НАЗАД")), Vector2(0.0, 255.0), 480.0, GREY, HORIZONTAL_ALIGNMENT_CENTER)
+		_text(tr(TABS[i]), Vector2(i * tab_w, 20.0), tab_w, OsdStyle.HILITE if i == _tab else OsdStyle.LINE, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(InputMode.hint(tr("Q / E - ВКЛАДКИ   СТРЕЛКИ - ЛИСТАТЬ   TAB / ESC - НАЗАД"), tr("LB / RB - ВКЛАДКИ   B - НАЗАД")), Vector2(0.0, 255.0), 480.0, OsdStyle.LINE, HORIZONTAL_ALIGNMENT_CENTER)
 	if _tab == 0:
 		_weapons_page()
 	else:
@@ -142,20 +141,20 @@ func _grid_page() -> void:
 		var icon: TextureRect = TextureRect.new()
 		icon.texture = TEX_LOAD.load_tex("res://assets/ui/mod_%s_s.png" % id) if _tab == 4 else ItemLibrary.icon_small(id)
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.position = Vector2(30.0 + (i % GRID_COLS) * GRID_STEP, 34.0 + floorf(float(i) / GRID_COLS) * step_y).round()
+		icon.position = Vector2(30.0 + (i % GRID_COLS) * GRID_STEP, 48.0 + floorf(float(i) / GRID_COLS) * step_y).round()
 		if not open:
 			icon.material = _silhouette()   # неоткрытое - серый силуэт формы
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_page.add_child(icon)
-	_text(tr("ОТКРЫТО %d / %d") % [found, _grid_ids.size()], Vector2(0.0, 18.0), 480.0, GREEN, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(tr("ОТКРЫТО %d / %d") % [found, _grid_ids.size()], Vector2(0.0, 34.0), 480.0, OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 	_cursor_rect = TextureRect.new()
 	_cursor_rect.texture = CURSOR
 	_cursor_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_cursor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page.add_child(_cursor_rect)
-	_info = _text("", Vector2(20.0, 192.0), 440.0, YELLOW, HORIZONTAL_ALIGNMENT_CENTER)
+	_info = _text("", Vector2(20.0, 192.0), 440.0, OsdStyle.HILITE, HORIZONTAL_ALIGNMENT_CENTER)
 	_info.size.y = 16.0
-	_info_sub = _text("", Vector2(20.0, 210.0), 440.0, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_info_sub = _text("", Vector2(20.0, 210.0), 440.0, OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 	_info_sub.size.y = 30.0   # длинное описание в 2-3 строки
 	_update_cursor()
 
@@ -165,7 +164,7 @@ func _update_cursor() -> void:
 		return
 	var rows: int = ceili(float(_grid_ids.size()) / float(GRID_COLS))
 	var step_y: float = minf(GRID_STEP, 150.0 / float(maxi(rows, 1)))
-	_cursor_rect.position = Vector2(30.0 + (_cursor % GRID_COLS) * GRID_STEP - 4.0, 34.0 + floorf(float(_cursor) / GRID_COLS) * step_y - 4.0).round()
+	_cursor_rect.position = Vector2(30.0 + (_cursor % GRID_COLS) * GRID_STEP - 4.0, 48.0 + floorf(float(_cursor) / GRID_COLS) * step_y - 4.0).round()
 	var id: StringName = _grid_ids[_cursor]
 	if not is_found(_tab, id):
 		_info.text = "???"
@@ -204,7 +203,7 @@ func _cell(id: StringName, pos: Vector2) -> void:
 	icon.modulate = Color.WHITE if open else Color(0.15, 0.15, 0.2)
 	_page.add_child(icon)
 	var title: String = PerkLibrary.title(StringName("w_" + String(id))) if open else "???"
-	_text(title, pos + Vector2(0.0, 17.0), CELL_W - 8.0, Color.WHITE if open else GREY, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(title, pos + Vector2(0.0, 17.0), CELL_W - 8.0, OsdStyle.TEXT if open else OsdStyle.LINE, HORIZONTAL_ALIGNMENT_CENTER)
 	if not open:   # открытое видно по белому имени - лишняя строка «ОТКРЫТО» только толкалась
 		var rule: Dictionary = Balance.WEAPON_UNLOCK[id]
 		_text("%s\n%d/%d" % [_rule_text(rule), mini(Profile.counter(rule["kind"]), rule["need"]), rule["need"]], pos + Vector2(0.0, 29.0), CELL_W - 8.0, RED, HORIZONTAL_ALIGNMENT_CENTER)

@@ -13,15 +13,11 @@ func _ready() -> void:
 	z_index = 120
 	Quests.ensure()
 	var back: Panel = Panel.new()
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0.05, 0.04, 0.03, 0.97)
-	box.border_color = Color(0.9, 0.85, 0.7)
-	box.set_border_width_all(2)
-	back.add_theme_stylebox_override(&"panel", box)
+	back.add_theme_stylebox_override(&"panel", OsdStyle.panel())
 	back.position = Vector2(40.0, 24.0)
 	back.size = Vector2(400.0, 222.0)
 	add_child(back)
-	_label(tr("ЗАПИСКИ ОТ БОМЖЕЙ. ВЫПОЛНИШЬ - ДАДУТ КОСТЕЙ ПСУ"), Vector2(40.0, 30.0), 400.0, Color(0.97, 1.0, 0.0))
+	OsdStyle.header(back, tr("ЗАПИСКИ ОТ БОМЖЕЙ. ВЫПОЛНИШЬ - ДАДУТ КОСТЕЙ ПСУ"), "CH 06", 2.0, back.size.x)
 	for i: int in Profile.quests.size():
 		var q: Dictionary = Profile.quests[i]
 		var y: float = 46.0 + i * 62.0
@@ -35,7 +31,7 @@ func _ready() -> void:
 		_label(Quests.text(q), Vector2(82.0 + (i % 2) * 8.0, y + 10.0), 320.0, Color(0.15, 0.1, 0.1), false)
 		var got: int = mini(int(q["got"]), int(q["need"]))
 		_label(tr("%d / %d      НАГРАДА: %d КОСТЕЙ") % [got, int(q["need"]), int(q["reward"])], Vector2(82.0 + (i % 2) * 8.0, y + 30.0), 320.0, Color(0.55, 0.2, 0.1), false)
-	_label(InputMode.hint(tr("ESC / N - НАЗАД"), tr("B - НАЗАД")), Vector2(40.0, 234.0), 400.0, Color(0.55, 0.55, 0.6))
+	_label(InputMode.hint(tr("ESC / N - НАЗАД"), tr("B - НАЗАД")), Vector2(40.0, 234.0), 400.0, OsdStyle.LINE)
 
 
 func _input(event: InputEvent) -> void:

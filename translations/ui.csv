@@ -270,3 +270,4 @@ REJECT_TITLE,ЗАБРАКОВАННЫЕ,REJECTED
 REJECT_EMPTY,ПОКА НИ ОДНОЙ ЗАБРАКОВАННОЙ,NO REJECTED TAPES YET
 МЕНЮ (ESC),МЕНЮ (ESC),MENU (ESC)
 ОРУЖИЕ (TAB),ОРУЖИЕ (TAB),WEAPONS (TAB)
+BOOK_TITLE,КНИГА,BOOK

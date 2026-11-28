@@ -4,13 +4,9 @@ extends CanvasLayer
 
 const BESTIARY: GDScript = preload("res://scripts/ui/bestiary.gd")
 const UI_BUTTONS: GDScript = preload("res://scripts/ui/ui_buttons.gd")
-const PANELS: Texture2D = preload("res://assets/ui/death_panels.png")
-const PANEL_SIZE: Vector2 = Vector2(360.0, 160.0)
-const PANEL_VARIANTS: int = 8
-const PANEL_COLS: int = 4
 
 @onready var _root: Control = $Root
-@onready var _panel: TextureRect = $Root/Panel
+@onready var _panel: Panel = $Root/Panel
 @onready var _resume: Button = $Root/Resume
 @onready var _inventory_button: Button = $Root/Inventory
 @onready var _restart: Button = $Root/Restart
@@ -44,6 +40,8 @@ func _ready() -> void:
 	_quit.pressed.connect(func() -> void: _ask("ТОЧНО ВЫЙТИ ИЗ ИГРЫ?\nВСЁ ЗАКРОЕТСЯ, ПРОГРЕСС ЗАБЕГА\nПРОПАДЁТ.", "ДА, ВАЛЮ ОТСЮДА", func() -> void: get_tree().quit()))
 	_build_menu_button()
 	_build_confirm()
+	_panel.add_theme_stylebox_override(&"panel", OsdStyle.panel())
+	OsdStyle.header(_panel, "ПАУЗА", "AV 1", 2.0, _panel.size.x)
 
 
 ## Пятая кнопка «В главное меню» (с подтверждением) - кнопки сдвигаются теснее.
@@ -188,15 +186,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _open() -> void:
-	var panel: AtlasTexture = AtlasTexture.new()
-	panel.atlas = ArtStyle.tex("res://assets/ui/death_panels.png")
-	var k: float = panel.atlas.get_width() / (PANEL_SIZE.x * PANEL_COLS)   # рамка в высоком разрешении: сжимается под игровой размер
-	var variant: int = randi_range(0, PANEL_VARIANTS - 1)
-	panel.region = Rect2(Vector2((variant % PANEL_COLS) * PANEL_SIZE.x, (variant / PANEL_COLS) * PANEL_SIZE.y) * k, PANEL_SIZE * k)
-	_panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_panel.stretch_mode = TextureRect.STRETCH_SCALE
-	_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_panel.texture = panel
 	_root.show()
 	get_tree().paused = true
 	_resume.grab_focus()

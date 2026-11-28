@@ -10,9 +10,6 @@ const CELL: Vector2 = Vector2(46.0, 40.0)   # 29 врагов = 5 рядов: п
 const GRID_POS: Vector2 = Vector2(10.0, 30.0)
 const PANEL_POS: Vector2 = Vector2(304.0, 28.0)
 const PANEL_W: float = 168.0
-const YELLOW: Color = Color(0.968627, 1.0, 0.0)
-const GREEN: Color = Color(0.2235, 1.0, 0.0784)
-const GREY: Color = Color(0.55, 0.55, 0.6)
 const RED: Color = Color(1.0, 0.1, 0.2)
 const ARROW: Texture2D = preload("res://assets/ui/select_arrow.png")
 
@@ -34,11 +31,12 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var back: ColorRect = ColorRect.new()
-	back.color = Color(0.03, 0.02, 0.04, 1.0)
+	var back: Panel = Panel.new()
+	back.add_theme_stylebox_override(&"panel", OsdStyle.panel())
 	back.size = size
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
-	_label("БЕСТИАРИЙ. КТО ТЕБЯ ЖРАЛ", Vector2(0.0, 8.0), 480.0, YELLOW, HORIZONTAL_ALIGNMENT_CENTER)
+	OsdStyle.header(self, "БЕСТИАРИЙ. КТО ТЕБЯ ЖРАЛ", "CH 05", 2.0, size.x)
 	for id: StringName in Balance.ENEMIES:
 		_ids.append(id)
 	for i: int in _ids.size():
@@ -54,13 +52,13 @@ func _ready() -> void:
 	_big.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_big.position = PANEL_POS + Vector2(PANEL_W * 0.5, 30.0)
 	add_child(_big)
-	_name = _label("", PANEL_POS + Vector2(0.0, 58.0), PANEL_W, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	_desc = _label("", PANEL_POS + Vector2(0.0, 72.0), PANEL_W, Color(0.91, 0.91, 0.91), HORIZONTAL_ALIGNMENT_LEFT)
+	_name = _label("", PANEL_POS + Vector2(0.0, 58.0), PANEL_W, OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+	_desc = _label("", PANEL_POS + Vector2(0.0, 72.0), PANEL_W, OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	_desc.size.y = 80.0
-	_stats = _label("", PANEL_POS + Vector2(0.0, 168.0), PANEL_W, GREEN, HORIZONTAL_ALIGNMENT_LEFT)
-	_kills = _label("", PANEL_POS + Vector2(0.0, 196.0), PANEL_W, YELLOW, HORIZONTAL_ALIGNMENT_LEFT)
-	_counter = _label("", Vector2(10.0, 236.0), 280.0, GREY, HORIZONTAL_ALIGNMENT_LEFT)
-	_label("A/D/W/S - ЛИСТАТЬ     ESC / ПРОБЕЛ - НАЗАД", Vector2(0.0, 254.0), 480.0, GREY, HORIZONTAL_ALIGNMENT_CENTER)
+	_stats = _label("", PANEL_POS + Vector2(0.0, 168.0), PANEL_W, OsdStyle.LINE, HORIZONTAL_ALIGNMENT_LEFT)
+	_kills = _label("", PANEL_POS + Vector2(0.0, 196.0), PANEL_W, OsdStyle.HILITE, HORIZONTAL_ALIGNMENT_LEFT)
+	_counter = _label("", Vector2(10.0, 236.0), 280.0, OsdStyle.LINE, HORIZONTAL_ALIGNMENT_LEFT)
+	_label("A/D/W/S - ЛИСТАТЬ     ESC / ПРОБЕЛ - НАЗАД", Vector2(0.0, 254.0), 480.0, OsdStyle.LINE, HORIZONTAL_ALIGNMENT_CENTER)
 	_select(0)
 
 
@@ -90,7 +88,7 @@ func _build_cell(i: int) -> void:
 	add_child(sprite)
 	_sprites.append(sprite)
 	if Profile.killed(id) <= 0:
-		var mark: Label = _label("?", _cell_pos(i) + Vector2(0.0, 13.0), CELL.x, GREY, HORIZONTAL_ALIGNMENT_CENTER)
+		var mark: Label = _label("?", _cell_pos(i) + Vector2(0.0, 13.0), CELL.x, OsdStyle.LINE, HORIZONTAL_ALIGNMENT_CENTER)
 		mark.z_index = 2
 
 
@@ -120,7 +118,7 @@ func _select(index: int) -> void:
 		_kills.text = "УБИТО ЗА ВСЁ ВРЕМЯ: %d" % Profile.killed(id)
 	else:
 		_name.text = "???"
-		_name.add_theme_color_override(&"font_color", GREY)
+		_name.add_theme_color_override(&"font_color", OsdStyle.LINE)
 		_desc.text = "Тебя ещё никто не убил, и ты никого из них тоже. Убей такого, и узнаешь, кто это."
 		_stats.text = ""
 		_kills.text = ""

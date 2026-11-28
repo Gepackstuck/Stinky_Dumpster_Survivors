@@ -9,9 +9,7 @@ const MUSHROOM: Texture2D = preload("res://assets/ui/grave_mushroom.png")
 const MONUMENT: Texture2D = preload("res://assets/ui/grave_monument.png")
 const FLY: Texture2D = preload("res://assets/sprites/fx_fly.png")
 
-const GREEN: Color = Color(0.2235, 1.0, 0.0784)
-const YELLOW: Color = Color(0.968627, 1.0, 0.0)
-const GREY: Color = Color(0.55, 0.55, 0.6)
+const GREY: Color = OsdStyle.LINE
 
 const PANEL_POS: Vector2 = Vector2(40.0, 24.0)
 const PANEL_SIZE: Vector2 = Vector2(400.0, 222.0)
@@ -38,13 +36,9 @@ func _ready() -> void:
 	panel.position = PANEL_POS
 	panel.size = PANEL_SIZE
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0.02, 0.02, 0.03, 0.97)
-	box.border_color = GREEN
-	box.set_border_width_all(2)
-	panel.add_theme_stylebox_override(&"panel", box)
+	panel.add_theme_stylebox_override(&"panel", OsdStyle.panel())
 	add_child(panel)
-	_label(tr("REJECT_TITLE"), Vector2(PANEL_POS.x, PANEL_POS.y + 6.0), PANEL_SIZE.x, YELLOW, HORIZONTAL_ALIGNMENT_CENTER)
+	OsdStyle.header(panel, tr("REJECT_TITLE"), "CH 09", 2.0, PANEL_SIZE.x)
 	_entries = _rejected()
 	if _entries.is_empty():
 		_label(tr("REJECT_EMPTY"), Vector2(PANEL_POS.x, PANEL_POS.y + 92.0), PANEL_SIZE.x, GREY, HORIZONTAL_ALIGNMENT_CENTER)

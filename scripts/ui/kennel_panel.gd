@@ -21,14 +21,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 120
 	var back: Panel = Panel.new()
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0.06, 0.04, 0.03, 0.98)
-	box.border_color = Color(1.0, 0.75, 0.35)
-	box.set_border_width_all(2)
-	back.add_theme_stylebox_override(&"panel", box)
+	back.add_theme_stylebox_override(&"panel", OsdStyle.panel())
 	back.position = Vector2(70.0, 30.0)
 	back.size = Vector2(340.0, 210.0)
 	add_child(back)
+	OsdStyle.header(back, tr("ПЁС"), "CH 07", 2.0, back.size.x)
 	var kennel: TextureRect = TextureRect.new()
 	kennel.texture = TEX.load_tex("res://assets/ui/kennel.png")
 	kennel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -48,7 +45,7 @@ func _ready() -> void:
 	_wear.scale = _dog.scale
 	_wear.position = _dog.position
 	add_child(_wear)
-	_info = _label("", Vector2(80.0, 38.0), 320.0, Color(1.0, 0.75, 0.35))
+	_info = _label("", Vector2(80.0, 220.0), 320.0, OsdStyle.HILITE)
 	if Profile.dog_pending_name or Profile.dog_name == "":
 		_ask_name()
 	else:
@@ -57,7 +54,7 @@ func _ready() -> void:
 
 
 func _ask_name() -> void:
-	_label(tr("ТЫ ПОДОБРАЛ ПСА. КАК НАЗОВЁШЬ?"), Vector2(80.0, 54.0), 320.0, Color.WHITE)
+	_label(tr("ТЫ ПОДОБРАЛ ПСА. КАК НАЗОВЁШЬ?"), Vector2(80.0, 54.0), 320.0, OsdStyle.TEXT)
 	_name_edit = LineEdit.new()
 	_name_edit.position = Vector2(262.0, 80.0)
 	_name_edit.size = Vector2(110.0, 18.0)

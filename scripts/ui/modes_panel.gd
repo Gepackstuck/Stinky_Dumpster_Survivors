@@ -25,15 +25,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 90
 	var back: Panel = Panel.new()
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0.05, 0.03, 0.04, 0.97)
-	box.border_color = Color(0.2235, 1.0, 0.0784)
-	box.set_border_width_all(2)
-	back.add_theme_stylebox_override(&"panel", box)
+	back.add_theme_stylebox_override(&"panel", OsdStyle.panel())
 	back.position = Vector2(100.0, 56.0)
 	back.size = Vector2(280.0, 170.0)
 	add_child(back)
-	_label(tr("РЕЖИМЫ"), Vector2(100.0, 62.0), Color(0.97, 1.0, 0.0))
+	OsdStyle.header(back, tr("РЕЖИМЫ"), "CH 03", 2.0, back.size.x)
 	for i: int in MODES.size():
 		var b: Button = Button.new()
 		b.text = tr(TITLES[MODES[i]]) + _best(MODES[i])
@@ -45,10 +41,10 @@ func _ready() -> void:
 		add_child(b)
 		_buttons.append(b)
 	UI_BUTTONS.add_focus_arrows(_buttons)
-	_line = _label("", Vector2(110.0, 168.0), Color(0.9, 0.9, 0.9))
+	_line = _label("", Vector2(110.0, 168.0), OsdStyle.TEXT)
 	_line.size = Vector2(260.0, 10.0)
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_label(InputMode.hint(tr("W/S - ВЫБОР   ПРОБЕЛ - ОК   ESC - НАЗАД"), tr("СТРЕЛКИ - ВЫБОР   A - ОК   B - НАЗАД")), Vector2(100.0, 210.0), Color(0.55, 0.55, 0.6))
+	_label(InputMode.hint(tr("W/S - ВЫБОР   ПРОБЕЛ - ОК   ESC - НАЗАД"), tr("СТРЕЛКИ - ВЫБОР   A - ОК   B - НАЗАД")), Vector2(100.0, 210.0), OsdStyle.LINE)
 	_buttons[0].grab_focus()
 
 

@@ -7,14 +7,12 @@ const BESTIARY: GDScript = preload("res://scripts/ui/bestiary.gd")
 const UI_BUTTONS: GDScript = preload("res://scripts/ui/ui_buttons.gd")
 const SCREEN: Vector2 = Vector2(480.0, 270.0)
 const GROUND: Texture2D = preload("res://assets/sprites/ground_tile.png")
-const PLAYER_TEX: Texture2D = preload("res://assets/sprites/player.png")
-const YELLOW: Color = Color(0.968627, 1.0, 0.0)
-const PINK: Color = Color(1.0, 0.0627451, 0.941176)
-const GREEN: Color = Color(0.2235, 1.0, 0.0784)
-const GREY: Color = Color(0.55, 0.55, 0.6)
+const COL_X: float = 22.0
+const COL_W: float = 170.0
+const COL_TOP: float = 26.0
+const COL_H: float = 224.0
+const SHOWCASE: Rect2 = Rect2(204.0, 24.0, 264.0, 226.0)
 
-var _time: float = 0.0
-var _hero: Sprite2D
 var _continue: Button
 var _start: Button
 var _quit: Button
@@ -46,21 +44,14 @@ func _ready() -> void:
 	ground.size = SCREEN
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ground)
-	_title("ПОМОЙКА", 26.0, YELLOW, PINK)
-	_title("SURVIVORS", 44.0, GREEN, Color.BLACK)
-	_title(tr("MENU_TAGLINE"), 66.0, GREY, Color.BLACK)
-	_hero = Sprite2D.new()
-	_hero.texture = PLAYER_TEX
-	_hero.hframes = 4
-	_hero.vframes = 3
-	_hero.frame = 8
-	_hero.scale = Vector2(2.0, 2.0)
-	_hero.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_hero.position = Vector2(SCREEN.x * 0.5, 112.0)
-	add_child(_hero)
+	OsdStyle.header(self, tr("MENU_TAGLINE"), "CH 01", 0.0, SCREEN.x)
+	var showcase: MenuShowcase = MenuShowcase.new()
+	add_child(showcase)
+	showcase.setup(SHOWCASE)
 	var has_save: bool = GameState.has_saved_run()
-	var top: float = 116.0 if has_save else 124.0
-	var step: float = 19.0 if has_save else 21.0
+	var count: int = 7 if has_save else 6
+	var top: float = COL_TOP
+	var step: float = minf(floorf(COL_H / count), 34.0)
 	var slot: int = 0
 	var focus_order: Array[Button] = []
 	if has_save:
@@ -75,7 +66,7 @@ func _ready() -> void:
 	_quit = _button(tr("MENU_QUIT"), top + step * (slot + 5))
 	focus_order.append_array([_start, _daily_button, _seed_button, _bestiary_button, _settings_button, _quit])
 	for b: Button in focus_order:
-		b.size.y = 17.0 if has_save else 20.0
+		b.size.y = minf(step - 4.0, 28.0)
 	if has_save:
 		UI_BUTTONS.skin(_continue, 1)
 		_continue.pressed.connect(func() -> void:
@@ -102,7 +93,7 @@ func _ready() -> void:
 	_quit.pressed.connect(func() -> void: get_tree().quit())
 	UI_BUTTONS.add_focus_arrows(focus_order)
 	focus_order[0].grab_focus()
-	_title(tr("MENU_HINT"), 254.0, GREY, Color.BLACK)
+	_title(tr("MENU_HINT"), 254.0, OsdStyle.TEXT, Color.BLACK)
 
 
 func _title(text: String, y: float, color: Color, shadow: Color) -> Label:
@@ -123,8 +114,8 @@ func _title(text: String, y: float, color: Color, shadow: Color) -> Label:
 func _button(text: String, y: float) -> Button:
 	var button: Button = Button.new()
 	button.text = text
-	button.position = Vector2((SCREEN.x - 180.0) * 0.5, y)
-	button.size = Vector2(180.0, 28.0)
+	button.position = Vector2(COL_X, y)
+	button.size = Vector2(COL_W, 28.0)
 	add_child(button)
 	return button
 
@@ -215,9 +206,3 @@ func _input(event: InputEvent) -> void:
 			if order[i].has_focus():
 				at = i
 		order[posmod(at + step, order.size())].grab_focus()
-
-
-func _process(delta: float) -> void:
-	_time += delta
-	_hero.position.y = 112.0 + roundf(sin(_time * 5.0))
-	_hero.frame = 8 + int(_time * 4.0) % 4
