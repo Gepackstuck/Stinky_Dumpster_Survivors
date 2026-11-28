@@ -19,7 +19,7 @@ var _grade: CanvasLayer = null
 var _crt_flat: float = 1.0
 var _pixel_theme: Theme = null   # копия пиксельной темы, чтобы вернуть её при переключении
 var _cache: Dictionary[String, Texture2D] = {}
-var sheet_suffix: String = ""
+var sheet_suffix: String = "d64"
 var _requested: Dictionary = {}
 
 
