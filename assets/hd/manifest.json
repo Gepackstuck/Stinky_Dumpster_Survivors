@@ -297,6 +297,48 @@
   "scale": 0.8103448275862069,
   "v": 7
  },
+ "sprites/enemy_boss_blue_whale_d64.png": {
+  "barefoot": false,
+  "body_w": 94.0,
+  "cx": 0.0,
+  "foot": 33.96,
+  "fps": 10,
+  "h": 14,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "act2": [
+    2,
+    8
+   ],
+   "act3": [
+    3,
+    8
+   ],
+   "act4": [
+    4,
+    8
+   ],
+   "attack": [
+    1,
+    8
+   ],
+   "death": [
+    6,
+    14
+   ],
+   "hurt": [
+    5,
+    4
+   ],
+   "walk": [
+    0,
+    12
+   ]
+  },
+  "scale": 0.6064516129032258,
+  "v": 7
+ },
  "sprites/enemy_boss_mega_hamster.png": {
   "barefoot": false,
   "body_w": 80.0,
@@ -337,6 +379,48 @@
    ]
   },
   "scale": 1.0126582278481013,
+  "v": 7
+ },
+ "sprites/enemy_boss_mega_hamster_d64.png": {
+  "barefoot": false,
+  "body_w": 80.0,
+  "cx": 0.0,
+  "foot": 36.79,
+  "fps": 10,
+  "h": 14,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "act2": [
+    2,
+    8
+   ],
+   "act3": [
+    3,
+    8
+   ],
+   "act4": [
+    4,
+    8
+   ],
+   "attack": [
+    1,
+    8
+   ],
+   "death": [
+    6,
+    14
+   ],
+   "hurt": [
+    5,
+    4
+   ],
+   "walk": [
+    0,
+    12
+   ]
+  },
+  "scale": 0.6015037593984962,
   "v": 7
  },
  "sprites/enemy_boss_minion.png": {
@@ -383,9 +467,9 @@
  },
  "sprites/enemy_boss_minion_d64.png": {
   "barefoot": false,
-  "body_w": 77.35,
+  "body_w": 80.0,
   "cx": 0.0,
-  "foot": 40.48,
+  "foot": 37.97,
   "fps": 10,
   "h": 14,
   "n": false,
@@ -420,7 +504,7 @@
     12
    ]
   },
-  "scale": 0.7228915662650602,
+  "scale": 0.6779661016949152,
   "v": 7
  },
  "sprites/enemy_boss_minion_d96.png": {
@@ -507,6 +591,48 @@
   "scale": 0.9347826086956522,
   "v": 7
  },
+ "sprites/enemy_boss_mother_in_law_d64.png": {
+  "barefoot": false,
+  "body_w": 86.0,
+  "cx": 0.0,
+  "foot": 45.87,
+  "fps": 10,
+  "h": 14,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "act2": [
+    2,
+    8
+   ],
+   "act3": [
+    3,
+    8
+   ],
+   "act4": [
+    4,
+    8
+   ],
+   "attack": [
+    1,
+    8
+   ],
+   "death": [
+    6,
+    14
+   ],
+   "hurt": [
+    5,
+    4
+   ],
+   "walk": [
+    0,
+    12
+   ]
+  },
+  "scale": 0.6370370370370371,
+  "v": 7
+ },
  "sprites/enemy_boss_pigeon_papa.png": {
   "barefoot": false,
   "body_w": 84.0,
@@ -547,6 +673,48 @@
    ]
   },
   "scale": 0.8155339805825242,
+  "v": 7
+ },
+ "sprites/enemy_boss_pigeon_papa_d64.png": {
+  "barefoot": false,
+  "body_w": 84.0,
+  "cx": 0.0,
+  "foot": 50.69,
+  "fps": 10,
+  "h": 14,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "act2": [
+    2,
+    8
+   ],
+   "act3": [
+    3,
+    8
+   ],
+   "act4": [
+    4,
+    8
+   ],
+   "attack": [
+    1,
+    8
+   ],
+   "death": [
+    6,
+    14
+   ],
+   "hurt": [
+    5,
+    4
+   ],
+   "walk": [
+    0,
+    12
+   ]
+  },
+  "scale": 0.6774193548387096,
   "v": 7
  },
  "sprites/enemy_boss_rat_queen.png": {
@@ -591,6 +759,48 @@
   "scale": 0.8421052631578947,
   "v": 7
  },
+ "sprites/enemy_boss_rat_queen_d64.png": {
+  "barefoot": false,
+  "body_w": 80.0,
+  "cx": 0.0,
+  "foot": 37.07,
+  "fps": 10,
+  "h": 14,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "act2": [
+    2,
+    8
+   ],
+   "act3": [
+    3,
+    8
+   ],
+   "act4": [
+    4,
+    8
+   ],
+   "attack": [
+    1,
+    8
+   ],
+   "death": [
+    6,
+    14
+   ],
+   "hurt": [
+    5,
+    4
+   ],
+   "walk": [
+    0,
+    12
+   ]
+  },
+  "scale": 0.6060606060606061,
+  "v": 7
+ },
  "sprites/enemy_boss_roach_king.png": {
   "barefoot": false,
   "body_w": 84.0,
@@ -631,6 +841,48 @@
    ]
   },
   "scale": 0.9655172413793104,
+  "v": 7
+ },
+ "sprites/enemy_boss_roach_king_d64.png": {
+  "barefoot": false,
+  "body_w": 84.0,
+  "cx": 0.0,
+  "foot": 46.52,
+  "fps": 10,
+  "h": 14,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "act2": [
+    2,
+    8
+   ],
+   "act3": [
+    3,
+    8
+   ],
+   "act4": [
+    4,
+    8
+   ],
+   "attack": [
+    1,
+    8
+   ],
+   "death": [
+    6,
+    14
+   ],
+   "hurt": [
+    5,
+    4
+   ],
+   "walk": [
+    0,
+    12
+   ]
+  },
+  "scale": 0.6461538461538462,
   "v": 7
  },
  "sprites/enemy_boss_trash_golem.png": {
@@ -675,6 +927,48 @@
   "scale": 0.8932038834951457,
   "v": 7
  },
+ "sprites/enemy_boss_trash_golem_d64.png": {
+  "barefoot": false,
+  "body_w": 92.0,
+  "cx": 0.0,
+  "foot": 56.79,
+  "fps": 10,
+  "h": 14,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "act2": [
+    2,
+    8
+   ],
+   "act3": [
+    3,
+    8
+   ],
+   "act4": [
+    4,
+    8
+   ],
+   "attack": [
+    1,
+    8
+   ],
+   "death": [
+    6,
+    14
+   ],
+   "hurt": [
+    5,
+    4
+   ],
+   "walk": [
+    0,
+    12
+   ]
+  },
+  "scale": 0.736,
+  "v": 7
+ },
  "sprites/enemy_boss_uk.png": {
   "barefoot": false,
   "body_w": 86.0,
@@ -715,6 +1009,48 @@
    ]
   },
   "scale": 1.075,
+  "v": 7
+ },
+ "sprites/enemy_boss_uk_d64.png": {
+  "barefoot": false,
+  "body_w": 86.0,
+  "cx": 0.0,
+  "foot": 49.16,
+  "fps": 10,
+  "h": 14,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "act2": [
+    2,
+    8
+   ],
+   "act3": [
+    3,
+    8
+   ],
+   "act4": [
+    4,
+    8
+   ],
+   "attack": [
+    1,
+    8
+   ],
+   "death": [
+    6,
+    14
+   ],
+   "hurt": [
+    5,
+    4
+   ],
+   "walk": [
+    0,
+    12
+   ]
+  },
+  "scale": 0.6370370370370371,
   "v": 7
  },
  "sprites/enemy_boss_zakhar.png": {
@@ -761,6 +1097,52 @@
    ]
   },
   "scale": 0.8958333333333334,
+  "v": 8
+ },
+ "sprites/enemy_boss_zakhar_d64.png": {
+  "barefoot": false,
+  "body_w": 86.0,
+  "cx": 0.0,
+  "foot": 44.87,
+  "fps": 10,
+  "h": 14,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "act2": [
+    2,
+    8
+   ],
+   "act3": [
+    3,
+    8
+   ],
+   "act4": [
+    4,
+    8
+   ],
+   "act5": [
+    5,
+    8
+   ],
+   "attack": [
+    1,
+    8
+   ],
+   "death": [
+    7,
+    14
+   ],
+   "hurt": [
+    6,
+    4
+   ],
+   "walk": [
+    0,
+    12
+   ]
+  },
+  "scale": 0.6231884057971014,
   "v": 8
  },
  "sprites/enemy_bruiser.png": {
