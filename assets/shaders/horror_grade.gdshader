@@ -26,6 +26,7 @@ uniform sampler2D room_tex;
 uniform bool use_room = false;
 uniform float power = 1.0;
 uniform float power_noise = 0.0;
+uniform float body = 1.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
@@ -59,7 +60,41 @@ void fragment() {
 		bezel_col += 0.04 * smoothstep(0.5, 0.0, distance(SCREEN_UV, vec2(0.12, 0.10)));
 		float bezel_s = 2.0 * bezel * kf / inset_e + 0.0001;
 		float to_bezel = kf * (1.0 - smoothstep(0.0, bezel_s, sdf));
-		vec3 col = mix(room_col, bezel_col, to_bezel);
+		vec3 col = room_col;
+		float body_e = body * kf;
+		if (body_e > 0.0) {
+			vec2 bp = (SCREEN_UV - 0.5) * 2.0 / inset_e * vec2(aspect, 1.0);
+			vec2 bc = vec2(0.085, 0.02);
+			vec2 bh = vec2(hs.x + 0.155, 1.12);
+			float br = 0.11;
+			vec2 db = abs(bp - bc) - bh + vec2(br);
+			float sdb = length(max(db, vec2(0.0))) + min(max(db.x, db.y), 0.0) - br;
+			float bmask = 1.0 - smoothstep(-0.003, 0.0, sdb);
+			vec3 pl = mix(vec3(0.50, 0.47, 0.40), vec3(0.28, 0.26, 0.22), clamp(bp.y * 0.45 + 0.5, 0.0, 1.0));
+			pl += 0.07 * smoothstep(0.6, 0.0, distance(bp, vec2(-hs.x * 0.7, -1.0)));
+			pl *= 1.0 - 0.55 * smoothstep(-0.025, 0.0, sdb);
+			pl *= 1.0 - 0.5 * (1.0 - smoothstep(0.0, 0.06, sdf));
+			float dirt = hash(floor(bp * vec2(70.0, 40.0))) * 0.07 + hash(vec2(floor(bp.x * 90.0), 1.0)) * 0.05;
+			pl *= 1.0 - dirt;
+			float px = hs.x + 0.155;
+			float knob1 = 1.0 - smoothstep(0.040, 0.046, distance(bp, vec2(px, -0.62)));
+			float knob2 = 1.0 - smoothstep(0.040, 0.046, distance(bp, vec2(px, -0.36)));
+			vec3 kc = vec3(0.16, 0.15, 0.14) + 0.12 * smoothstep(0.05, 0.0, distance(bp, vec2(px - 0.015, -0.64)));
+			pl = mix(pl, kc, max(knob1, knob2));
+			float mark1 = (1.0 - smoothstep(0.004, 0.008, abs(bp.x - px - 0.012))) * step(abs(bp.y + 0.62 + 0.02), 0.03) * knob1;
+			pl = mix(pl, vec3(0.9, 0.85, 0.7), mark1);
+			vec2 gq = abs(bp - vec2(px, 0.30)) - vec2(0.055, 0.24);
+			float grille = 1.0 - smoothstep(0.0, 0.006, max(gq.x, gq.y));
+			float slits = step(0.5, fract(bp.y * 46.0));
+			pl = mix(pl, mix(vec3(0.07), vec3(0.2, 0.19, 0.17), slits), grille);
+			float led = 1.0 - smoothstep(0.012, 0.016, distance(bp, vec2(px, 0.80)));
+			pl = mix(pl, vec3(1.0, 0.18, 0.15) * (0.7 + 0.3 * sin(TIME * 3.0)), led);
+			vec2 sq = abs(bp - vec2(px, 0.88)) - vec2(0.05, 0.015);
+			float label = 1.0 - smoothstep(0.0, 0.004, max(sq.x, sq.y));
+			pl = mix(pl, vec3(0.78, 0.72, 0.5), label * 0.8);
+			col = mix(col, pl, bmask * body_e);
+		}
+		col = mix(col, bezel_col, to_bezel);
 		COLOR = vec4(col, 1.0);
 	} else {
 		float edge = pow(distance(uv, vec2(0.5)) * 1.4, 2.0);

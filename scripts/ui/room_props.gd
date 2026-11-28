@@ -29,6 +29,8 @@ const TAPE_W: float = 50.0
 const TAPE_H: float = 14.0
 const CASSETTE_SCALE: float = 0.5
 
+const BODY_SIDE_UNITS: float = 22.0
+const MIN_GROUP_SCALE: float = 0.4
 const LEFT_GROUP_W: float = 216.0
 const RIGHT_GROUP_W: float = 70.0
 
@@ -202,10 +204,16 @@ func _cassette_sprite(pid: String) -> Sprite2D:
 func _relayout() -> void:
 	var in_arena: bool = ArtStyle.is_tv_scene()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var side: float = (vp.x - 480.0) / 2.0
-	_left.visible = in_arena and side >= LEFT_GROUP_W + Balance.ROOM_PROPS_MARGIN
-	_right.visible = in_arena and side >= RIGHT_GROUP_W + Balance.ROOM_PROPS_MARGIN
-	_right.position = Vector2(vp.x, 0.0)
+	var inset_e: float = lerpf(1.0, Balance.CRT_INSET, 1.0 - ArtStyle.frame_flat())
+	var side: float = (vp.x - 480.0 * inset_e) * 0.5 - BODY_SIDE_UNITS
+	var left_k: float = clampf((side - Balance.ROOM_PROPS_MARGIN) / LEFT_GROUP_W, 0.0, 1.0)
+	var right_k: float = clampf((side - Balance.ROOM_PROPS_MARGIN) / RIGHT_GROUP_W, 0.0, 1.0)
+	_left.visible = in_arena and left_k >= MIN_GROUP_SCALE
+	_right.visible = in_arena and right_k >= MIN_GROUP_SCALE
+	_left.scale = Vector2.ONE * left_k
+	_left.position = Vector2(0.0, FLOOR_Y * (1.0 - left_k))
+	_right.scale = Vector2.ONE * right_k
+	_right.position = Vector2(vp.x, FLOOR_Y * (1.0 - right_k))
 
 
 func _animate_console() -> void:
