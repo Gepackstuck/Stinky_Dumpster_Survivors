@@ -8,7 +8,11 @@ signal closed
 const UI_BUTTONS: GDScript = preload("res://scripts/ui/ui_buttons.gd")
 const STEP: float = 0.1
 
+const BAR_X: float = 96.0
+const BAR_W: float = 98.0
+
 var _rows: Array[Button] = []
+var _bars: Array[OsdBar] = []
 
 
 func _ready() -> void:
@@ -29,6 +33,14 @@ func _ready() -> void:
 		b.pressed.connect(_on_press.bind(i))
 		add_child(b)
 		_rows.append(b)
+	for i: int in 2:
+		var bar: OsdBar = OsdBar.new()
+		bar.position = Vector2(BAR_X, 3.0)
+		bar.size = Vector2(BAR_W, 10.0)
+		_rows[i].alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_rows[i].add_child(bar)
+		_rows[i].gui_input.connect(_on_slider_input.bind(i))
+		_bars.append(bar)
 	UI_BUTTONS.add_focus_arrows(_rows)
 	var hint: Label = Label.new()
 	hint.text = InputMode.hint(tr("SET_HINT"), "СТРЕЛКИ - СТРОКА/МЕНЯТЬ   B - НАЗАД")
@@ -42,8 +54,10 @@ func _ready() -> void:
 
 
 func _refresh() -> void:
-	_rows[0].text = "%s:  -  %d%%  +" % [tr("SET_SFX"), roundi(Settings.sfx_volume * 100.0)]
-	_rows[1].text = "%s:  -  %d%%  +" % [tr("SET_MUSIC"), roundi(Settings.music_volume * 100.0)]
+	_rows[0].text = tr("SET_SFX")
+	_rows[1].text = tr("SET_MUSIC")
+	_bars[0].set_value(roundi(Settings.sfx_volume * 10.0), 10)
+	_bars[1].set_value(roundi(Settings.music_volume * 10.0), 10)
 	_rows[2].text = "%s: %s" % [tr("SET_FULLSCREEN"), tr("SET_YES") if Settings.fullscreen else tr("SET_NO")]
 	_rows[3].text = "%s: %s" % [tr("SET_SHAKE"), tr("SET_YES") if Settings.screen_shake else tr("SET_NO")]
 	_rows[4].text = "%s: %s" % [tr("SET_LANGUAGE"), Settings.language.to_upper()]
@@ -87,6 +101,24 @@ func _change(row: int, dir: int) -> void:
 			Settings.fx_quality = posmod(Settings.fx_quality + (dir if dir != 0 else 1), 3)
 		9:
 			Settings.impact = posmod(Settings.impact + (dir if dir != 0 else 1), 3)
+	Settings.save()
+	_refresh()
+
+
+func _on_slider_input(event: InputEvent, row: int) -> void:
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	var bar: OsdBar = _bars[row]
+	var local_x: float = event.position.x - BAR_X
+	if local_x < -2.0 or local_x > BAR_W + 2.0:
+		return
+	_rows[row].accept_event()
+	var level: float = bar.step_at(local_x) / 10.0
+	if row == 0:
+		Settings.sfx_volume = level
+		AudioManager.play_sfx(&"pickup", 0.0)
+	else:
+		Settings.music_volume = level
 	Settings.save()
 	_refresh()
 
