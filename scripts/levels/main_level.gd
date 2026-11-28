@@ -4,6 +4,7 @@ extends ColorRect
 const ENTER_SEC: float = 0.8
 
 @onready var _player: Node2D = $Player
+@onready var _wave_manager: WaveManager = $WaveManager
 
 
 func _enter_tree() -> void:
@@ -27,12 +28,26 @@ func _ready() -> void:
 		$Enemies.y_sort_enabled = true
 		$Pickups.z_index = -1
 		add_child(ArenaProps.new())
-	ArtStyle.prewarm_enemies()
+	ArtStyle.prewarm_wave(1, _kinds_ahead(1))
+	EventBus.wave_started.connect(_prewarm_for_wave)
 	EventBus.run_won.connect(_open_gate)
 	if not GameState.weapons.is_empty():
 		# у персонажа своё стартовое оружие: выдаём его и запускаем 1-ю волну без выбора
 		EventBus.weapons_changed.emit()
 		EventBus.perk_chosen.emit(StringName("w_" + String(GameState.weapons[0]["id"])))
+
+
+func _kinds_ahead(wave: int) -> Array[StringName]:
+	var kinds: Array[StringName] = []
+	for w: int in range(wave, wave + Balance.PREWARM_WAVES_AHEAD + 1):
+		var kind: StringName = _wave_manager.wave_kind(w)
+		if (kind == &"elite" or kind == &"boss") and not kinds.has(kind):
+			kinds.append(kind)
+	return kinds
+
+
+func _prewarm_for_wave(wave: int) -> void:
+	ArtStyle.prewarm_wave(wave, _kinds_ahead(wave))
 
 
 ## Герой приходит сверху арены (с кладбища) и идёт к центру; пока идёт, управление заблокировано.

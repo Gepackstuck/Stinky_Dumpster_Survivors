@@ -19,6 +19,8 @@ var _grade: CanvasLayer = null
 var _crt_flat: float = 1.0
 var _pixel_theme: Theme = null   # копия пиксельной темы, чтобы вернуть её при переключении
 var _cache: Dictionary[String, Texture2D] = {}
+var sheet_suffix: String = ""
+var _requested: Dictionary = {}
 
 
 func _ready() -> void:
@@ -278,27 +280,46 @@ func big_icon(name: String) -> Texture2D:
 	return TEX.load_tex(path)
 
 
+func variant(path: String) -> String:
+	if sheet_suffix.is_empty():
+		return path
+	var candidate: String = path.trim_suffix(".png") + "_" + sheet_suffix + ".png"
+	return candidate if _manifest.has(candidate.trim_prefix(ROOT)) else path
+
+
 ## Описание картинки нового стиля ({} - её нет или включён пиксельный стиль).
 func info(path: String) -> Dictionary:
 	if not is_hd():
 		return {}
-	return _manifest.get(path.trim_prefix(ROOT), {})
+	return _manifest.get(variant(path).trim_prefix(ROOT), {})
 
 
 func has_hd(path: String) -> bool:
 	return not info(path).is_empty()
 
 
-## Фоновая подгрузка листов врагов: иначе первое появление нового врага тормозит кадр (чтение и распаковка PNG в основном потоке).
-func prewarm_enemies() -> void:
+func prewarm_wave(wave: int, kinds: Array[StringName]) -> void:
 	if not is_hd():
 		return
-	for id: StringName in Balance.ENEMIES:
+	var pool: Array[StringName] = WaveRules.enemy_pool(1, wave + Balance.PREWARM_WAVES_AHEAD)
+	for kind: StringName in kinds:
+		if kind == &"elite":
+			for id: StringName in Balance.ELITE_POOL:
+				if not pool.has(id):
+					pool.append(id)
+		elif kind == &"boss":
+			for id: StringName in Balance.FINAL_BOSS_POOL:
+				if not pool.has(id):
+					pool.append(id)
+	for id: StringName in pool:
 		var path: String = "res://assets/sprites/enemy_%s.png" % id
 		var d: Dictionary = info(path)
 		if d.is_empty():
 			continue
-		var real: String = HD_ROOT + path.trim_prefix(ROOT)
+		var real: String = HD_ROOT + variant(path).trim_prefix(ROOT)
+		if _requested.has(real):
+			continue
+		_requested[real] = true
 		ResourceLoader.load_threaded_request(real)
 		if d.get("n", false):
 			ResourceLoader.load_threaded_request(real.replace(".png", "_n.png"))
@@ -307,8 +328,9 @@ func prewarm_enemies() -> void:
 ## Текстура по пути пиксельной картинки: в новом стиле - её детальная версия, если нарисована.
 ## Если у детальной есть карта нормалей (<имя>_n.png, "n" в описании) - отдаётся CanvasTexture: свет ложится рельефно.
 func tex(path: String) -> Texture2D:
-	var d: Dictionary = info(path)
-	var real: String = HD_ROOT + path.trim_prefix(ROOT) if not d.is_empty() else path
+	var vpath: String = variant(path)
+	var d: Dictionary = info(vpath)
+	var real: String = HD_ROOT + vpath.trim_prefix(ROOT) if not d.is_empty() else vpath
 	if not _cache.has(real):
 		var base: Texture2D = load(real) as Texture2D
 		if d.get("n", false):

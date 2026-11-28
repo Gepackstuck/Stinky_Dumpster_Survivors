@@ -134,6 +134,19 @@ static func pick_enemy_id(wave: int) -> StringName:
 	return &"squid_gopnik"
 
 
+static func enemy_pool(from_wave: int, to_wave: int) -> Array[StringName]:
+	var pool: Array[StringName] = []
+	for id: StringName in Balance.WAVE_ENEMY_UNLOCK:
+		var unlock: int = int(Balance.WAVE_ENEMY_UNLOCK[id])
+		if unlock >= from_wave and unlock <= to_wave:
+			pool.append(id)
+	var extra: Array[StringName] = [&"thief", &"trash_bin"]
+	for id: StringName in extra:
+		if not pool.has(id):
+			pool.append(id)
+	return pool
+
+
 ## Вид каждой волны на этот забег: элиты/орды в окнах Brotato, боссы на последней.
 static func roll_special_waves() -> Dictionary:
 	var kinds: Dictionary = {}
