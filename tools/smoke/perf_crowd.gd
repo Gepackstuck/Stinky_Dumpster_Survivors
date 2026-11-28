@@ -1,5 +1,7 @@
 extends Node
-## Замер FPS под нагрузкой (как в бою: толпа, 6 стволов, предметы). PERF_OFF=post,lights,ysort,volume,shadows,impact,props,hud,border; ENEMIES=N.
+## Замер FPS под нагрузкой (как в бою: толпа, 6 стволов, предметы). PERF_OFF=post,lights,ysort,volume,shadows,impact,props,hud,border;
+## ENEMIES=N - сколько врагов, PERF_SEC=N - сколько секунд мерить (по умолчанию 12), PERF_VSYNC=1 - не отключать вертикальную синхронизацию.
+## По умолчанию синхронизация выключена: иначе FPS упирается в герцовку монитора и разница между настройками не видна.
 ## Результат в stdout строкой PERF: fps средний, p10, p1 (худшие), мс кадра. Оконный режим, нужен реальный экран.
 
 const MAIN: PackedScene = preload("res://scenes/levels/main.tscn")
@@ -7,9 +9,14 @@ const MAIN: PackedScene = preload("res://scenes/levels/main.tscn")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.get_environment("PERF_VSYNC") != "1":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)   # без синхронизации кадры идут подряд: замер честнее
 	Profile.sandbox = true
 	Settings.art_style = "new"
 	Settings.impact = 1
+	if OS.get_environment("PERF_FX") != "":
+		Settings.fx_quality = int(OS.get_environment("PERF_FX"))   # 0/1/2: сколько эффектов экрана считать
+		Settings.changed.emit()
 	_run.call_deferred()
 
 
@@ -42,27 +49,47 @@ func _run() -> void:
 		EnemyBase.spawn_enemy(holder, player, ids[k % ids.size()], player.global_position + Vector2.from_angle(k * 0.41) * randf_range(60.0, 260.0), 6.0)
 	await get_tree().create_timer(2.0).timeout
 	_apply_off(level, off)
-	var times: Array[float] = []
-	var t_end: float = Time.get_ticks_msec() / 1000.0 + 12.0
-	var last: float = Time.get_ticks_usec() / 1e6
-	while Time.get_ticks_msec() / 1000.0 < t_end:
-		await get_tree().process_frame
-		var now: float = Time.get_ticks_usec() / 1e6
-		times.append(now - last)
-		last = now
-		if holder.get_child_count() < count * 0.8:   # толпа не редеет: докидываем убитых
-			for k: int in 10:
-				EnemyBase.spawn_enemy(holder, player, ids[k % ids.size()], player.global_position + Vector2.from_angle(randf() * TAU) * randf_range(120.0, 260.0), 6.0)
-	times.sort()
-	var n: int = times.size()
-	var sum: float = 0.0
-	for x: float in times:
-		sum += x
-	var fps_avg: float = float(n) / sum
-	var p1: float = 1.0 / times[int(n * 0.99)]
-	var p10: float = 1.0 / times[int(n * 0.90)]
-	print("PERF off=%s enemies=%d objects=%d fps_avg=%.1f p10=%.1f p1=%.1f worst_ms=%.1f" % [",".join(off), count, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), fps_avg, p10, p1, times[n - 1] * 1000.0])
+	var sec: float = float(OS.get_environment("PERF_SEC")) if OS.get_environment("PERF_SEC") != "" else 12.0
+	var rounds: int = int(OS.get_environment("PERF_ROUNDS")) if OS.get_environment("PERF_ROUNDS") != "" else 1
+	var post_rect: ColorRect = _post_rect(level)
+	# В одном процессе раунды идут подряд: машина в одном состоянии, пост включается и выключается по очереди,
+	# разница между раундами - это и есть цена эффекта, без шума запусков.
+	for round_i: int in rounds:
+		var post_on: bool = rounds <= 1 or round_i % 2 == 0
+		if rounds > 1 and post_rect != null:
+			post_rect.visible = post_on
+			await get_tree().process_frame
+			await get_tree().process_frame
+		var times: Array[float] = []
+		var t_end: float = Time.get_ticks_msec() / 1000.0 + sec
+		var last: float = Time.get_ticks_usec() / 1e6
+		while Time.get_ticks_msec() / 1000.0 < t_end:
+			await get_tree().process_frame
+			var now: float = Time.get_ticks_usec() / 1e6
+			times.append(now - last)
+			last = now
+			if holder.get_child_count() < count * 0.8:   # толпа не редеет: докидываем убитых
+				for k: int in 10:
+					EnemyBase.spawn_enemy(holder, player, ids[k % ids.size()], player.global_position + Vector2.from_angle(randf() * TAU) * randf_range(120.0, 260.0), 6.0)
+		times.sort()
+		var n: int = times.size()
+		var sum: float = 0.0
+		for x: float in times:
+			sum += x
+		var fps_avg: float = float(n) / sum
+		var p1: float = 1.0 / times[int(n * 0.99)]
+		var p10: float = 1.0 / times[int(n * 0.90)]
+		print("PERF round=%d post=%d off=%s enemies=%d objects=%d fps_avg=%.1f p10=%.1f p1=%.1f worst_ms=%.1f" % [round_i, 1 if post_on else 0, ",".join(off), count, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), fps_avg, p10, p1, times[n - 1] * 1000.0])
 	get_tree().quit()
+
+
+## Экран постобработки мира (ColorRect с материалом в ветке уровня).
+func _post_rect(level: Node) -> ColorRect:
+	for n: Node in level.find_children("*", "ColorRect", true, false):
+		var r: ColorRect = n as ColorRect
+		if r.material != null:
+			return r
+	return null
 
 
 func _apply_off(level: Node, off: PackedStringArray) -> void:

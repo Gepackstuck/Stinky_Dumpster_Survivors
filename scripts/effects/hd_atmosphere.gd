@@ -12,6 +12,7 @@ var _flash: PointLight2D
 var _flash_left: float = 0.0
 var _t: float = 0.0
 var _post: ShaderMaterial = null
+static var _noise_tex: Texture2D = null
 
 
 func setup(player: Node2D) -> void:
@@ -38,6 +39,8 @@ func setup(player: Node2D) -> void:
 	mat.set_shader_parameter(&"vignette", Balance.HD_VIGNETTE)
 	mat.set_shader_parameter(&"grain", Balance.HD_GRAIN)
 	mat.set_shader_parameter(&"fog", Balance.HD_FOG)
+	mat.set_shader_parameter(&"aspect", float(get_viewport().get_visible_rect().size.aspect()))
+	mat.set_shader_parameter(&"noise_tex", noise_texture())
 	_post = mat
 	_apply_quality()
 	Settings.changed.connect(_apply_quality)
@@ -50,6 +53,24 @@ func setup(player: Node2D) -> void:
 func _apply_quality() -> void:
 	if _post != null:
 		_post.set_shader_parameter(&"quality", Settings.fx_quality)
+
+
+## Бесшовный шум для тумана, лучей и зерна: выборка текстуры дешевле синусов в каждом пикселе кадра.
+static func noise_texture() -> Texture2D:
+	if _noise_tex == null:
+		var fnl: FastNoiseLite = FastNoiseLite.new()
+		fnl.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		fnl.frequency = 0.035
+		fnl.fractal_type = FastNoiseLite.FRACTAL_FBM
+		fnl.fractal_octaves = 3
+		var nt: NoiseTexture2D = NoiseTexture2D.new()
+		nt.width = 256
+		nt.height = 256
+		nt.seamless = true
+		nt.noise = fnl
+		nt.generate_mipmaps = false
+		_noise_tex = nt
+	return _noise_tex
 
 
 static var _light_tex: GradientTexture2D = null
