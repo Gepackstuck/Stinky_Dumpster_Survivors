@@ -870,7 +870,7 @@ const ENEMIES: Dictionary = {
 # tint - цвет пола; fx - частицы; остальное - множители (1.0 = как обычно). Всё в меру: погода про настроение, не про смерть.
 const SEASON_ORDER: Array[StringName] = [&"summer", &"autumn", &"winter", &"spring"]
 const SEASONS: Dictionary = {
-	&"summer": {"name": "ЛЕТО: ЖАРИЩА", "line": "ВСЕ ПЛАВЯТСЯ И ТЕРЯЮТ ХП. ТЫ ТОЖЕ, ЛОХ",
+	&"summer": {"name": "ЛЕТО: ЖАРИЩА", "line": "ВСЕ ПЛАВЯТСЯ И ТЕРЯЮТ ХП. ТЫ ТОЖЕ",
 			"tint": Color(1.14, 0.95, 0.74), "fx": "heat", "world": Color(1.0, 0.92, 0.78), "enemy_speed": 0.93, "player_speed": 0.94},
 	&"autumn": {"name": "ОСЕНЬ: СЛЯКОТЬ", "line": "ЛЬЁТ ДОЖДЬ, В ЛУЖАХ ВСЕ ВЯЗНУТ",
 			"tint": Color(1.0, 0.84, 0.66), "fx": "rain", "world": Color(0.9, 0.9, 0.92)},

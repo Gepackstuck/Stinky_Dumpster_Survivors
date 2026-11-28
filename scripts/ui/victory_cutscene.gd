@@ -36,7 +36,7 @@ func _ready() -> void:
 	_hero.position = Vector2(240.0, 290.0)
 	_hero.scale = Vector2(3.0, 3.0)
 	add_child(_hero)
-	var texts: Array[String] = [tr("ТЫ ВЫБРАЛСЯ..."), tr("...ОБРАТНО НА КЛАДБИЩЕ."), tr("А ВОКРУГ ПОМОЙКА ДО ГОРИЗОНТА. ЭТО ТОЛЬКО НАЧАЛО.")]
+	var texts: Array[String] = [tr("ТЫ ВЫБРАЛСЯ..."), tr("...КАССЕТА ПЕРЕМОТАНА."), tr("А ВОКРУГ ПОМОЙКА ДО ГОРИЗОНТА. ЭТО ТОЛЬКО НАЧАЛО.")]
 	var colors: Array[Color] = [OsdStyle.HILITE, OsdStyle.TEXT, OsdStyle.LINE]
 	OsdStyle.header(self, "", "REW <<", 0.0, 480.0)
 	for i: int in texts.size():

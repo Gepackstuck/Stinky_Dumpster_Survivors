@@ -51,11 +51,11 @@ func _say(reason: StringName, force: bool = false) -> void:
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if not force and now - _last < Balance.COMMENT_GAP_SEC:
 		return
-	var lines: Array = FlavorText.COMMENTS.get(reason, [])
-	if lines.is_empty():
+	var line: String = FlavorText.comment_line(reason)
+	if line == "":
 		return
 	_last = now
-	_label.text = "ВАСЯ: " + String(lines[randi() % lines.size()])
+	_label.text = "ВАСЯ: " + line
 	var tw: Tween = create_tween()
 	tw.tween_property(self, "modulate:a", 1.0, 0.15)
 	tw.tween_interval(Balance.COMMENT_SHOW_SEC)

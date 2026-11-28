@@ -47,7 +47,7 @@ func _on_round_over(survived: bool) -> void:
 	root.add_child(button)
 	if round_no < 2:
 		_text(root, tr("ИГРОК 2, ТВОЯ ОЧЕРЕДЬ. ТОТ ЖЕ СИД, ВЫБЕРИ СВОЕГО ГЕРОЯ."), 130.0, Color(0.22, 1.0, 0.08))
-		button.text = tr("ИГРОК 2 - НА КЛАДБИЩЕ")
+		button.text = tr("ИГРОК 2 - К КАССЕТАМ")
 		button.pressed.connect(func() -> void:
 			SceneFlow.from_arena = true
 			SceneFlow.return_kind = &""

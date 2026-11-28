@@ -28,7 +28,7 @@ SET_YES,ДА,YEP
 SET_NO,НЕТ,NOPE
 SET_HINT,W/S - СТРОКА   A/D - МЕНЯТЬ   ESC - НАЗАД,W/S - ROW   A/D - CHANGE   ESC - BACK
 ЛЕТО: ЖАРИЩА,ЛЕТО: ЖАРИЩА,SUMMER: SCORCHER
-"ВСЕ ПЛАВЯТСЯ И ТЕРЯЮТ ХП. ТЫ ТОЖЕ, ЛОХ","ВСЕ ПЛАВЯТСЯ И ТЕРЯЮТ ХП. ТЫ ТОЖЕ, ЛОХ","EVERYONE MELTS AND LOSES HP. YOU TOO, LOSER"
+ВСЕ ПЛАВЯТСЯ И ТЕРЯЮТ ХП. ТЫ ТОЖЕ,ВСЕ ПЛАВЯТСЯ И ТЕРЯЮТ ХП. ТЫ ТОЖЕ,EVERYONE MELTS AND LOSES HP. YOU TOO
 ОСЕНЬ: СЛЯКОТЬ,ОСЕНЬ: СЛЯКОТЬ,AUTUMN: SLUSH
 "ЛЬЁТ ДОЖДЬ, В ЛУЖАХ ВСЕ ВЯЗНУТ","ЛЬЁТ ДОЖДЬ, В ЛУЖАХ ВСЕ ВЯЗНУТ",IT POURS. EVERYONE GETS STUCK IN PUDDLES
 ЗИМА: ДУБАК,ЗИМА: ДУБАК,WINTER: FREEZING
@@ -73,8 +73,8 @@ SET_HINT,W/S - СТРОКА   A/D - МЕНЯТЬ   ESC - НАЗАД,W/S - ROW   
 ГЛЮЧНЫЙ БОМЖ,ГЛЮЧНЫЙ БОМЖ,GLITCHY HOBO
 ГОПНИК С КРЫШКОЙ,ГОПНИК С КРЫШКОЙ,LID THUG
 ТРЮМО-МУТАНТ,ТРЮМО-МУТАНТ,MUTANT VANITY
-"Выпил «телепортину» и глючит. Прыгает через фиолетовую дыру. Дыра под ногами - беги, тормоз.","Выпил «телепортину» и глючит. Прыгает через фиолетовую дыру. Дыра под ногами - беги, тормоз.","Drank ""teleportine"" and glitches. Jumps through a purple hole. Hole under your feet - run, dummy."
-"Прикрывается крышкой от бака и лузгает семки. Спереди не пробить, а поворачивается он медленно. Зайди сбоку, если ноги не из задницы.","Прикрывается крышкой от бака и лузгает семки. Спереди не пробить, а поворачивается он медленно. Зайди сбоку, если ноги не из задницы.","Hides behind a trash can lid, cracking seeds. Can't hit him from the front, but he turns slowly. Flank him, if your legs work."
+Выпил «телепортину» и глючит. Прыгает через фиолетовую дыру. Дыра под ногами - беги.,Выпил «телепортину» и глючит. Прыгает через фиолетовую дыру. Дыра под ногами - беги.,"Drank ""teleportine"" and glitches. Jumps through a purple hole. Hole under your feet - run."
+"Прикрывается крышкой от бака и лузгает семки. Спереди не пробить, а поворачивается он медленно. Зайди сбоку.","Прикрывается крышкой от бака и лузгает семки. Спереди не пробить, а поворачивается он медленно. Зайди сбоку.","Hides behind a trash can lid, cracking seeds. Can't hit him from the front, but he turns slowly. Flank him."
 "Трюмо из бабкиной квартиры, отрастило щупальца. Когда блестит - бить бесполезно, швыряет осколки обратно. Жди, пока помутнеет.","Трюмо из бабкиной квартиры, отрастило щупальца. Когда блестит - бить бесполезно, швыряет осколки обратно. Жди, пока помутнеет.","Granny's old vanity mirror grew tentacles. While it shines, hitting is useless - it throws shards back. Wait till it fogs up."
 ОРУЖИЕ,ОРУЖИЕ,WEAPONS
 ХЛАМ,ХЛАМ,JUNK
@@ -85,11 +85,11 @@ Q / E - ВКЛАДКИ   СТРЕЛКИ - ЛИСТАТЬ   TAB / ESC - НАЗА�
 LB / RB - ВКЛАДКИ   B - НАЗАД,LB / RB - ВКЛАДКИ   B - НАЗАД,LB / RB - TABS   B - BACK
 ОТКРЫТО %d / %d,ОТКРЫТО %d / %d,FOUND %d / %d
 КУПИ В ЛАРЬКЕ ИЛИ НАЙДИ В ЗАНАЧКЕ,КУПИ В ЛАРЬКЕ ИЛИ НАЙДИ В ЗАНАЧКЕ,BUY IT AT THE STALL OR FIND IT IN A STASH
-"БЕРИ ЗЛОВОННОЕ В ЛАРЬКЕ, ЕСЛИ НЕ ТРУС","БЕРИ ЗЛОВОННОЕ В ЛАРЬКЕ, ЕСЛИ НЕ ССЫШЬ","BUY STINKY STUFF AT THE STALL, IF YOU DARE"
+"БЕРИ ЗЛОВОННОЕ В ЛАРЬКЕ, ЕСЛИ РЕШИШЬСЯ","БЕРИ ЗЛОВОННОЕ В ЛАРЬКЕ, ЕСЛИ РЕШИШЬСЯ","BUY STINKY STUFF AT THE STALL, IF YOU DARE"
 "СОБЕРИ ДВА ПРЕДМЕТА, КОТОРЫЕ СЛИПНУТСЯ","СОБЕРИ ДВА ПРЕДМЕТА, КОТОРЫЕ СЛИПНУТСЯ",GET TWO ITEMS THAT STICK TOGETHER
 НАСТУПИ В СВЕТЯЩУЮСЯ КУЧУ,НАСТУПИ В СВЕТЯЩУЮСЯ КУЧУ,STEP INTO THE GLOWING PILE
 ШИЗОСИД,ШИЗОСИД,SCHIZOSEED
-"ВВЕДИ ЛЮБОЕ СЛОВО - ПОЛУЧИШЬ ОДИН И ТОТ ЖЕ ЗАБЕГ. ДАЙ СЛОВО ДРУГУ И СРАВНИТЕ, КТО ЛОХ.","ВВЕДИ ЛЮБОЕ СЛОВО - ПОЛУЧИШЬ ОДИН И ТОТ ЖЕ ЗАБЕГ. ДАЙ СЛОВО ДРУГУ И СРАВНИТЕ, КТО ЛОХ.",TYPE ANY WORD - GET THE SAME RUN EVERY TIME. GIVE THE WORD TO A FRIEND AND SEE WHO'S THE LOSER.
+ВВЕДИ ЛЮБОЕ СЛОВО - ПОЛУЧИШЬ ОДИН И ТОТ ЖЕ ЗАБЕГ. ДАЙ СЛОВО ДРУГУ И СРАВНИТЕ ЗАПИСИ.,ВВЕДИ ЛЮБОЕ СЛОВО - ПОЛУЧИШЬ ОДИН И ТОТ ЖЕ ЗАБЕГ. ДАЙ СЛОВО ДРУГУ И СРАВНИТЕ ЗАПИСИ.,TYPE ANY WORD - GET THE SAME RUN EVERY TIME. GIVE THE WORD TO A FRIEND AND COMPARE YOUR TAPES.
 СЛОВО,СЛОВО,WORD
 ПОГНАЛИ,ПОГНАЛИ,LET'S GO
 СЛУЧАЙНОЕ,СЛУЧАЙНОЕ,RANDOM
@@ -100,13 +100,13 @@ SET_VICTORY,РОЛИК ПОБЕДЫ,VICTORY CUTSCENE
 ПНУЛ!,ПНУЛ!,KICK!
 АВТОГОЛ!,АВТОГОЛ!,OWN GOAL!
 СВОЯ ЖЕ БУТЫЛКА,СВОЯ ЖЕ БУТЫЛКА,YOUR OWN BOTTLE
-...ОБРАТНО НА КЛАДБИЩЕ.,...ОБРАТНО НА КЛАДБИЩЕ.,...BACK TO THE GRAVEYARD.
-"А ВОКРУГ ПОМОЙКА ДО ГОРИЗОНТА. ЭТО ТОЛЬКО НАЧАЛО, ЛОХ.","А ВОКРУГ ПОМОЙКА ДО ГОРИЗОНТА. ЭТО ТОЛЬКО НАЧАЛО, ЛОХ.","AND ALL AROUND - DUMP TO THE HORIZON. THIS IS JUST THE BEGINNING, LOSER."
+...КАССЕТА ПЕРЕМОТАНА.,...КАССЕТА ПЕРЕМОТАНА.,...THE TAPE IS REWOUND.
+А ВОКРУГ ПОМОЙКА ДО ГОРИЗОНТА. ЭТО ТОЛЬКО НАЧАЛО.,А ВОКРУГ ПОМОЙКА ДО ГОРИЗОНТА. ЭТО ТОЛЬКО НАЧАЛО.,AND ALL AROUND - DUMP TO THE HORIZON. THIS IS JUST THE BEGINNING.
 ГОВНОЛОТО,ГОВНОЛОТО,CRAPLOTTO
 СОТРЁШЬ В СЛЕДУЮЩЕМ ЛАРЬКЕ,СОТРЁШЬ В СЛЕДУЮЩЕМ ЛАРЬКЕ,SCRATCH IT AT THE NEXT STALL
 ДЖЕКПОТ 100 ГОВНА,ДЖЕКПОТ 100 ГОВНА,JACKPOT 100 CRAP
 ДЖЕКПОТ! +%d ГОВНА,ДЖЕКПОТ! +%d ГОВНА,JACKPOT! +%d CRAP
-БИЛЕТЫ: ПУСТО. ЛОХ.,БИЛЕТЫ: ПУСТО. ЛОХ.,TICKETS: NOTHING. LOSER.
+БИЛЕТЫ: ПУСТО.,БИЛЕТЫ: ПУСТО.,TICKETS: NOTHING.
 БИЛЕТЫ: %s,БИЛЕТЫ: %s,TICKETS: %s
 "КАРТА «ПОМОЙКА+» ПОЛНАЯ: РЕРОЛЛ БЕСПЛАТНО, ВСЁ -10%","КАРТА «ПОМОЙКА+» ПОЛНАЯ: РЕРОЛЛ БЕСПЛАТНО, ВСЁ -10%","DUMP+ CARD FULL: FREE REROLL, EVERYTHING -10%"
 ПОМОЙКА+ %d/%d,ПОМОЙКА+ %d/%d,DUMP+ %d/%d
@@ -121,7 +121,7 @@ SET_VICTORY,РОЛИК ПОБЕДЫ,VICTORY CUTSCENE
 БЕСКОНЕЧНАЯ ПОМОЙКА,БЕСКОНЕЧНАЯ ПОМОЙКА,ENDLESS DUMP
 ЛАРЁК ЗАКРЫТ,ЛАРЁК ЗАКРЫТ,STALL CLOSED
 ОДНО СЛОВО - ОДИН И ТОТ ЖЕ ЗАБЕГ. ГОНЯЙСЯ С ДРУГОМ.,ОДНО СЛОВО - ОДИН И ТОТ ЖЕ ЗАБЕГ. ГОНЯЙСЯ С ДРУГОМ.,ONE WORD - THE SAME RUN. RACE A FRIEND.
-"БЕЗ КОНЦА. БОСС КАЖДЫЕ 5 ВОЛН. СКОЛЬКО ПРОТЯНЕШЬ, ЛОХ?","БЕЗ КОНЦА. БОСС КАЖДЫЕ 5 ВОЛН. СКОЛЬКО ПРОТЯНЕШЬ, ЛОХ?","NO END. A BOSS EVERY 5 WAVES. HOW LONG WILL YOU LAST, LOSER?"
+БЕЗ КОНЦА. БОСС КАЖДЫЕ 5 ВОЛН. СКОЛЬКО ПРОТЯНЕШЬ?,БЕЗ КОНЦА. БОСС КАЖДЫЕ 5 ВОЛН. СКОЛЬКО ПРОТЯНЕШЬ?,NO END. A BOSS EVERY 5 WAVES. HOW LONG WILL YOU LAST?
 ЛАРЬКА НЕТ. ВСЁ ИЗ ЗАНАЧЕК И НАХОДОК ПОСЛЕ ВОЛНЫ.,ЛАРЬКА НЕТ. ВСЁ ИЗ ЗАНАЧЕК И НАХОДОК ПОСЛЕ ВОЛНЫ.,NO STALL. EVERYTHING FROM STASHES AND FINDS AFTER WAVES.
 W/S - ВЫБОР   ПРОБЕЛ - ОК   ESC - НАЗАД,W/S - ВЫБОР   ПРОБЕЛ - ОК   ESC - НАЗАД,W/S - SELECT   SPACE - OK   ESC - BACK
 СТРЕЛКИ - ВЫБОР   A - ОК   B - НАЗАД,СТРЕЛКИ - ВЫБОР   A - ОК   B - НАЗАД,ARROWS - SELECT   A - OK   B - BACK
@@ -129,10 +129,10 @@ W/S - ВЫБОР   ПРОБЕЛ - ОК   ESC - НАЗАД,W/S - ВЫБОР   П�
 БИТВА ГЕРОЕВ,БИТВА ГЕРОЕВ,HERO BATTLE
 "ИГРОК %d (%s): %d УБИЙСТВ, ВОЛНА %d","ИГРОК %d (%s): %d УБИЙСТВ, ВОЛНА %d","PLAYER %d (%s): %d KILLS, WAVE %d"
 "ИГРОК 2, ТВОЯ ОЧЕРЕДЬ. ТОТ ЖЕ СИД, ВЫБЕРИ СВОЕГО ГЕРОЯ.","ИГРОК 2, ТВОЯ ОЧЕРЕДЬ. ТОТ ЖЕ СИД, ВЫБЕРИ СВОЕГО ГЕРОЯ.","PLAYER 2, YOUR TURN. SAME SEED, PICK YOUR HERO."
-ИГРОК 2 - НА КЛАДБИЩЕ,ИГРОК 2 - НА КЛАДБИЩЕ,PLAYER 2 - TO THE GRAVEYARD
-ПОБЕДИЛ ИГРОК %d. ИГРОК %d - ЛОХ.,ПОБЕДИЛ ИГРОК %d. ИГРОК %d - ЛОХ.,PLAYER %d WINS. PLAYER %d IS A LOSER.
+ИГРОК 2 - К КАССЕТАМ,ИГРОК 2 - К КАССЕТАМ,PLAYER 2 - TO THE CASSETTES
+ПОБЕДИЛ ИГРОК %d. ИГРОК %d ПРОИГРАЛ.,ПОБЕДИЛ ИГРОК %d. ИГРОК %d ПРОИГРАЛ.,PLAYER %d WINS. PLAYER %d LOSES.
 В МЕНЮ,В МЕНЮ,TO MENU
-"ДВОЕ ПО ОЧЕРЕДИ, ОДИН СИД, 5 ВОЛН. У КОГО БОЛЬШЕ ТРУПОВ - ТОТ НЕ ЛОХ.","ДВОЕ ПО ОЧЕРЕДИ, ОДИН СИД, 5 ВОЛН. У КОГО БОЛЬШЕ ТРУПОВ - ТОТ НЕ ЛОХ.","TWO PLAYERS TAKE TURNS, ONE SEED, 5 WAVES. MOST CORPSES IS NOT THE LOSER."
+"ДВОЕ ПО ОЧЕРЕДИ, ОДИН СИД, 5 ВОЛН. У КОГО БОЛЬШЕ ТРУПОВ - ТОТ ПОБЕДИЛ.","ДВОЕ ПО ОЧЕРЕДИ, ОДИН СИД, 5 ВОЛН. У КОГО БОЛЬШЕ ТРУПОВ - ТОТ ПОБЕДИЛ.","TWO PLAYERS TAKE TURNS, ONE SEED, 5 WAVES. MOST CORPSES WINS."
 ТЁЩА,ТЁЩА,MOTHER-IN-LAW
 "Тёща. Халат в цветочек, бигуди, скалка. Орёт так, что слова летят и бьют. Читай, что летит, и уворачивайся.","Тёща. Халат в цветочек, бигуди, скалка. Орёт так, что слова летят и бьют. Читай, что летит, и уворачивайся.","Mother-in-law. Flowery robe, curlers, rolling pin. Yells so hard the words fly and hit. Read what's coming and dodge."
 УПРАВЛЯЮЩАЯ КОМПАНИЯ,УПРАВЛЯЮЩАЯ КОМПАНИЯ,MANAGEMENT COMPANY
@@ -185,17 +185,17 @@ SET_DMG_NUMBERS,ЦИФРЫ УРОНА,DAMAGE NUMBERS
 SET_CRITS,КРИТЫ,CRITS
 SET_ALL,ВСЕ,ALL
 "45% ПУСТО, 40% 5-15, 13% ПРЕДМЕТ, 2% ДЖЕКПОТ 100","45% ПУСТО, 40% 5-15, 13% ПРЕДМЕТ, 2% ДЖЕКПОТ 100","45% NOTHING, 40% 5-15, 13% ITEM, 2% JACKPOT 100"
-"%d ЖИЗНЕЙ: УДАР = МИНУС ЖИЗНЬ","%d ЖИЗНЕЙ: УДАР = МИНУС ЖИЗНЬ","%d LIVES: ONE HIT = ONE LIFE"
-"СПОРИМ НА %d ГОВНА: %s? ВЫИГРАЕШЬ - ВТРОЕ БОЛЬШЕ И ПРЕДМЕТ.","СПОРИМ НА %d ГОВНА: %s? ВЫИГРАЕШЬ - ВТРОЕ БОЛЬШЕ И ПРЕДМЕТ.","BET %d CRAP: %s? WIN - TRIPLE BACK AND AN ITEM."
-"ПРОЙДЁШЬ ВОЛНУ БЕЗ РЫВКОВ","ПРОЙДЁШЬ ВОЛНУ БЕЗ РЫВКОВ","YOU CLEAR THE WAVE WITHOUT DASHING"
-"УБЬЁШЬ %d ЗА ВОЛНУ","УБЬЁШЬ %d ЗА ВОЛНУ","YOU KILL %d THIS WAVE"
-"ПОЛУЧИШЬ НЕ БОЛЬШЕ 3 УДАРОВ","ПОЛУЧИШЬ НЕ БОЛЬШЕ 3 УДАРОВ","YOU TAKE NO MORE THAN 3 HITS"
-"ЗАКОНЧИШЬ ВОЛНУ, И ХП БУДЕТ НЕ МЕНЬШЕ ПОЛОВИНЫ","ЗАКОНЧИШЬ ВОЛНУ, И ХП БУДЕТ НЕ МЕНЬШЕ ПОЛОВИНЫ","YOU END THE WAVE WITH AT LEAST HALF HP"
-"БЕЗ ЦАРАПИН: +%d%% ГОВНА","БЕЗ ЦАРАПИН: +%d%% ГОВНА","UNTOUCHED: +%d%% CRAP"
-"БИЛЕТ %d ИЗ %d","БИЛЕТ %d ИЗ %d","TICKET %d OF %d"
-"ПУСТО. ЛОХ.","ПУСТО. ЛОХ.","NOTHING. LOSER."
-"ПРОБЕЛ - БЫСТРЕЕ","ПРОБЕЛ - БЫСТРЕЕ","SPACE - FASTER"
-"A - БЫСТРЕЕ","A - БЫСТРЕЕ","A - FASTER"
+%d ЖИЗНЕЙ: УДАР = МИНУС ЖИЗНЬ,%d ЖИЗНЕЙ: УДАР = МИНУС ЖИЗНЬ,%d LIVES: ONE HIT = ONE LIFE
+СПОРИМ НА %d ГОВНА: %s? ВЫИГРАЕШЬ - ВТРОЕ БОЛЬШЕ И ПРЕДМЕТ.,СПОРИМ НА %d ГОВНА: %s? ВЫИГРАЕШЬ - ВТРОЕ БОЛЬШЕ И ПРЕДМЕТ.,BET %d CRAP: %s? WIN - TRIPLE BACK AND AN ITEM.
+ПРОЙДЁШЬ ВОЛНУ БЕЗ РЫВКОВ,ПРОЙДЁШЬ ВОЛНУ БЕЗ РЫВКОВ,YOU CLEAR THE WAVE WITHOUT DASHING
+УБЬЁШЬ %d ЗА ВОЛНУ,УБЬЁШЬ %d ЗА ВОЛНУ,YOU KILL %d THIS WAVE
+ПОЛУЧИШЬ НЕ БОЛЬШЕ 3 УДАРОВ,ПОЛУЧИШЬ НЕ БОЛЬШЕ 3 УДАРОВ,YOU TAKE NO MORE THAN 3 HITS
+"ЗАКОНЧИШЬ ВОЛНУ, И ХП БУДЕТ НЕ МЕНЬШЕ ПОЛОВИНЫ","ЗАКОНЧИШЬ ВОЛНУ, И ХП БУДЕТ НЕ МЕНЬШЕ ПОЛОВИНЫ",YOU END THE WAVE WITH AT LEAST HALF HP
+БЕЗ ЦАРАПИН: +%d%% ГОВНА,БЕЗ ЦАРАПИН: +%d%% ГОВНА,UNTOUCHED: +%d%% CRAP
+БИЛЕТ %d ИЗ %d,БИЛЕТ %d ИЗ %d,TICKET %d OF %d
+БИЛЕТ ПУСТОЙ,БИЛЕТ ПУСТОЙ,EMPTY TICKET
+ПРОБЕЛ - БЫСТРЕЕ,ПРОБЕЛ - БЫСТРЕЕ,SPACE - FASTER
+A - БЫСТРЕЕ,A - БЫСТРЕЕ,A - FASTER
 SET_ART,РИСОВКА,ART STYLE
 SET_FX,ЭФФЕКТЫ,EFFECTS
 SET_FX_LOW,НИЗКИЕ,LOW
@@ -207,46 +207,47 @@ SET_IMPACT_MID,ОБЫЧНЫЙ,NORMAL
 SET_IMPACT_MAX,МАКСИМУМ,MAX
 SET_ART_PIXEL,КЛАССИКА,CLASSIC
 SET_ART_REAL,НОВАЯ ПИКСЕЛЬНАЯ,NEW PIXEL
-Захлебнулся собственной блевотиной. Красиво,Захлебнулся собственной блевотиной. Красиво,Choked on your own puke. Beautiful
-Тебя обосрали и съели. В таком порядке,Тебя обосрали и съели. В таком порядке,They pooped on you and ate you. In that order
-Помер от поноса. Это не метафора,Помер от поноса. Это не метафора,Died of diarrhea. Not a metaphor
-"Последнее, что ты почувствовал, был чей-то зуб","Последнее, что ты почувствовал, был чей-то зуб",The last thing you felt was somebody's tooth
-Ты проиграл помойке. Помойка пьёт за твоё здоровье,Ты проиграл помойке. Помойка пьёт за твоё здоровье,You lost to the dump. The dump drinks to your health
-"Бухал, блевал, сдох. Классика жанра","Бухал, блевал, сдох. Классика жанра","Drank, puked, died. A classic"
-Кальмар в кепке победил тебя. Живи теперь с этим. Хотя нет,Кальмар в кепке победил тебя. Живи теперь с этим. Хотя нет,"A squid in a cap beat you. Live with it. Oh wait, you can't"
-"Ты упал лицом в лужу чего-то тёплого. Не гляди, что это","Ты упал лицом в лужу чего-то тёплого. Не гляди, что это",You fell face first into a puddle of something warm. Do not look what it is
-От тебя остались ушанка и запах,От тебя остались ушанка и запах,All that is left of you is a hat and the smell
-"Тебя сожрали, а потом ещё и обкакали. Обидно","Тебя сожрали, а потом ещё и обкакали. Обидно",They ate you and then pooped you out. Insulting
-Выпил с тараканом на брудершафт. Таракан выжил,Выпил с тараканом на брудершафт. Таракан выжил,Shared a drink with a cockroach. The cockroach lived
-"Ты сдох, зато помойка сыта и довольна","Ты сдох, зато помойка сыта и довольна","You died, but the dump is full and happy"
-"Мамка звонила, а ты не взял. Теперь она сама придёт","Мамка звонила, а ты не взял. Теперь она сама придёт",Mom called and you did not pick up. Now she will come herself
-Из тебя вышло отличное удобрение,Из тебя вышло отличное удобрение,You make excellent fertilizer
-"Поскользнулся на блевотине, ударился об бутылку. Бывает","Поскользнулся на блевотине, ударился об бутылку. Бывает","Slipped on puke, hit a bottle. It happens"
-"Выжил! Теперь иди проблюйся, заслужил","Выжил! Теперь иди проблюйся, заслужил","You survived! Go puke now, you earned it"
-"Победа. Пахнешь как победитель, то есть ужасно","Победа. Пахнешь как победитель, то есть ужасно","Victory. You smell like a winner, meaning terrible"
-"Выбрался с помойки. Захвати с собой всё, что к тебе прилипло","Выбрался с помойки. Захвати с собой всё, что к тебе прилипло",Escaped the dump. Take along everything stuck to you
-Ты победил и обделался от счастья,Ты победил и обделался от счастья,You won and pooped from joy
-Ура. Нальём в честь победы. В грязный стакан,Ура. Нальём в честь победы. В грязный стакан,Hooray. Let us pour one for the win. Into a dirty glass
-"Они идут. По дороге они пукают, не обращай внимания","Они идут. По дороге они пукают, не обращай внимания","They are coming. They fart along the way, ignore it"
-Новая волна. Старая ещё не досыхает на стенах,Новая волна. Старая ещё не досыхает на стенах,A new wave. The last one has not dried on the walls yet
+Сигнал потерян. Экран гаснет,Сигнал потерян. Экран гаснет,Signal lost. The screen goes dark
+Плёнка зажёвана. Дальше только шорох,Плёнка зажёвана. Дальше только шорох,The tape is chewed. Only hiss from here
+Конец ленты. Тебя на ней больше нет,Конец ленты. Тебя на ней больше нет,End of tape. You are no longer on it
+Последним ты почувствовал чей-то зуб,Последним ты почувствовал чей-то зуб,The last thing you felt was somebody's tooth
+Помойка сыта. Кадр замер и поплыл,Помойка сыта. Кадр замер и поплыл,The dump is full. The frame froze and drifted
+От тебя остались ушанка и запах,От тебя остались ушанка и запах,All that is left of you is a hat and a smell
+"Ты упал лицом в лужу чего-то тёплого. Лучше не знать, чего","Ты упал лицом в лужу чего-то тёплого. Лучше не знать, чего",You fell face first into something warm. Better not to know what
+Кальмар в кепке дожил до конца записи. Ты нет,Кальмар в кепке дожил до конца записи. Ты нет,The squid in a cap lived to the end of the recording. You did not
+Запись оборвалась на самом мокром месте,Запись оборвалась на самом мокром месте,The recording cut off at the wettest spot
+"Мухи ползают по твоему лицу, и ты не смахиваешь","Мухи ползают по твоему лицу, и ты не смахиваешь",Flies crawl over your face and you do not brush them off
+Из тебя выйдет хорошее удобрение,Из тебя выйдет хорошее удобрение,You will make good fertilizer
+"Мамка звонила, а ты не взял. Теперь она придёт сама","Мамка звонила, а ты не взял. Теперь она придёт сама",Mom called and you did not pick up. Now she will come herself
+Кассету вынут и бросят обратно в коробку,Кассету вынут и бросят обратно в коробку,The tape will be pulled out and thrown back into the box
+"Поскользнулся на блевотине, ударился о бутылку","Поскользнулся на блевотине, ударился о бутылку","Slipped on puke, hit a bottle"
+"Лента лезет из щели. Помехи, помехи, тишина","Лента лезет из щели. Помехи, помехи, тишина","Tape spills from the slot. Static, static, silence"
+Конец ленты. Ты дошёл до конца записи,Конец ленты. Ты дошёл до конца записи,End of tape. You made it to the end of the recording
+Перемотка. Щелчок. Стоп,Перемотка. Щелчок. Стоп,Rewind. Click. Stop
+"Выбрался с помойки. Всё, что к тебе прилипло, поехало с тобой","Выбрался с помойки. Всё, что к тебе прилипло, поехало с тобой",Escaped the dump. Everything stuck to you came along
+"Победа. Запах остался, но кассета цела","Победа. Запах остался, но кассета цела","Victory. The smell stayed, but the tape is intact"
+Экран мигнул и показал титры. На помойке тихо,Экран мигнул и показал титры. На помойке тихо,The screen flickered and showed the credits. The dump is quiet
+Выжил. Помойка запомнит тебя и ещё долго будет искать,Выжил. Помойка запомнит тебя и ещё долго будет искать,You survived. The dump will remember you and keep looking
+Они идут. Экран уже дрожит,Они идут. Экран уже дрожит,They are coming. The screen is already shaking
+Новая волна. Старая ещё не высохла на стенах,Новая волна. Старая ещё не высохла на стенах,A new wave. The last one has not dried on the walls yet
 Слышишь хлюпанье? Это не лужа,Слышишь хлюпанье? Это не лужа,Hear the squelching? That is not a puddle
-Помойка хочет с тобой поздороваться. Всем телом,Помойка хочет с тобой поздороваться. Всем телом,The dump wants to say hello. With its whole body
-"Бегут, шлёпают, воняют. Приятного аппетита","Бегут, шлёпают, воняют. Приятного аппетита","Running, slapping, stinking. Bon appetit"
-"Налетели мухи, прилетели тараканы, пришёл понос","Налетели мухи, прилетели тараканы, пришёл понос","Flies arrived, roaches arrived, diarrhea arrived"
-"Держи нос, закрывай глаза, открывай огонь","Держи нос, закрывай глаза, открывай огонь","Hold your nose, close your eyes, open fire"
-Опять эти рожи. Чем-то они довольны. Плохой знак,Опять эти рожи. Чем-то они довольны. Плохой знак,Those faces again. Something pleases them. Bad sign
+Помойка хочет поздороваться. Всем телом,Помойка хочет поздороваться. Всем телом,The dump wants to say hello. With its whole body
+"Бегут, шлёпают, воняют","Бегут, шлёпают, воняют","Running, slapping, stinking"
+"Налетели мухи, приползли тараканы, пришло всё остальное","Налетели мухи, приползли тараканы, пришло всё остальное","Flies swarmed, roaches crawled in, and then everything else came"
+"Зажми нос, не закрывай глаза, открывай огонь","Зажми нос, не закрывай глаза, открывай огонь","Hold your nose, keep your eyes open, open fire"
+Опять эти рожи. Они чем-то довольны. Плохой знак,Опять эти рожи. Они чем-то довольны. Плохой знак,Those faces again. Something pleases them. Bad sign
 "Земля трясётся. Это не землетрясение, это он идёт","Земля трясётся. Это не землетрясение, это он идёт","The ground shakes. Not an earthquake, it is him coming"
-Бежать некуда. Блевать можно,Бежать некуда. Блевать можно,Nowhere to run. Puking is allowed
+Бежать некуда. Лента идёт только вперёд,Бежать некуда. Лента идёт только вперёд,Nowhere to run. The tape only goes forward
 "Оно большое, мокрое и очень голодное","Оно большое, мокрое и очень голодное","It is big, wet and very hungry"
-Помолись. Или хотя бы налей,Помолись. Или хотя бы налей,Pray. Or at least pour
+Картинка дрожит. Ему это нравится,Картинка дрожит. Ему это нравится,The picture trembles. It likes that
 Добро пожаловать на помойку. Не трогай ничего. Она всё равно трогает тебя,Добро пожаловать на помойку. Не трогай ничего. Она всё равно трогает тебя,Welcome to the dump. Touch nothing. It touches you anyway
 "Тут пахнет перегаром, смертью и чем-то ещё. Не нюхай","Тут пахнет перегаром, смертью и чем-то ещё. Не нюхай","Smells of booze, death and something else. Do not sniff"
+"Запись идёт. Это чья-то жизнь, и она не для слабонервных","Запись идёт. Это чья-то жизнь, и она не для слабонервных","Recording. This is somebody's life, and it is not for the faint of heart"
 Сегодня в меню ты. Гарнир из мух,Сегодня в меню ты. Гарнир из мух,Tonight's menu is you. Side dish of flies
-"Выжить просто: не блевать, не падать, не умирать. Удачи","Выжить просто: не блевать, не падать, не умирать. Удачи","Surviving is easy: do not puke, do not fall, do not die. Good luck"
-"Все вокруг пьяны, злы и воняют. Ты тоже. Вливайся","Все вокруг пьяны, злы и воняют. Ты тоже. Вливайся","Everyone here is drunk, angry and smelly. So are you. Fit in"
+"Если по экрану пошли полосы, значит, они уже близко","Если по экрану пошли полосы, значит, они уже близко","If stripes crawl across the screen, they are already close"
 "Если что-то тёплое капает сверху, не поднимай голову","Если что-то тёплое капает сверху, не поднимай голову","If something warm drips from above, do not look up"
-Не стой на месте. Стоячих тут обделывают,Не стой на месте. Стоячих тут обделывают,Do not stand still. The standing get pooped on
-"Оружие есть, мозгов нет. Самое то для помойки","Оружие есть, мозгов нет. Самое то для помойки",You have a weapon and no brains. Perfect for the dump
+Не стой на месте. Стоящих здесь съедают первыми,Не стой на месте. Стоящих здесь съедают первыми,Do not stand still. The standing are eaten first
+Оружие стреляет само. От тебя нужны только ноги,Оружие стреляет само. От тебя нужны только ноги,The weapon fires on its own. All you need are your legs
 "Это жирный, злой и недавно блевал. Берегись","Это жирный, злой и недавно блевал. Берегись","Fat, angry and recently puked. Beware"
 "Он съел троих таких, как ты, и закусил обувью","Он съел троих таких, как ты, и закусил обувью",He ate three of you and chased it with shoes
 У него повышенное здоровье и пониженная гигиена,У него повышенное здоровье и пониженная гигиена,"Increased health, decreased hygiene"
@@ -255,9 +256,50 @@ SET_ART_REAL,НОВАЯ ПИКСЕЛЬНАЯ,NEW PIXEL
 "Их слишком много, и все хотят тебя обнять","Их слишком много, и все хотят тебя обнять","Too many of them, and all want a hug"
 Земля кипит от тел. Некоторые ещё и поют,Земля кипит от тел. Некоторые ещё и поют,The ground boils with bodies. Some even sing
 Задели! Теперь ты пахнешь кровью. И не только,Задели! Теперь ты пахнешь кровью. И не только,Hit! Now you smell of blood. And not only
-Серия сдохла. Как и твоя гордость,Серия сдохла. Как и твоя гордость,Streak dead. Like your pride
+Серия оборвана. Лента порвалась,Серия оборвана. Лента порвалась,Streak over. The tape snapped
 Цел. Пока. Но вонять не перестал,Цел. Пока. Но вонять не перестал,Intact. For now. Still stinking though
-Ловко. Как для алкаша,Ловко. Как для алкаша,Nimble. For a drunk
+Ловко. Помехи не успевают за тобой,Ловко. Помехи не успевают за тобой,Nimble. The static cannot keep up
+"Морковь в руке, пинок в ноге, ярость в голове","Морковь в руке, пинок в ноге, ярость в голове","Carrot in hand, kick in leg, rage in head"
+Кидается ключами и оставляет лужи. Не спрашивай чем,Кидается ключами и оставляет лужи. Не спрашивай чем,Throws wrenches and leaves puddles. Do not ask what of
+Лопнет - и станет только хуже,Лопнет - и станет только хуже,"He will burst, and it only gets worse"
+Крысиная королева. Подданные уже бегут к тебе,Крысиная королева. Подданные уже бегут к тебе,The rat queen. Her subjects are already running to you
+"Рыдает, плюхается и топит. Плакать ему можно, тебе нет","Рыдает, плюхается и топит. Плакать ему можно, тебе нет","Sobs, flops and drowns. He may cry, you may not"
+"Качался на объедках. Бегает быстрее, чем ты думаешь","Качался на объедках. Бегает быстрее, чем ты думаешь",Worked out on leftovers. Runs faster than you think
+"Собран из мешков, которые никто не вынес","Собран из мешков, которые никто не вынес",Built from the bags nobody took out
+Отец всех голубей. И всего помёта на твоей куртке,Отец всех голубей. И всего помёта на твоей куртке,Father of all pigeons. And of all the droppings on your jacket
+Пришла в гости. Навсегда. И всё ей не так,Пришла в гости. Навсегда. И всё ей не так,Came to visit. For good. And nothing is right for her
+"Деньги взяла, трубы не починила. Теперь пришла за тобой","Деньги взяла, трубы не починила. Теперь пришла за тобой","Took the money, did not fix the pipes. Now she came for you"
+НИ ЦАРАПИНЫ. ЛЕНТА ЧИСТАЯ,НИ ЦАРАПИНЫ. ЛЕНТА ЧИСТАЯ,NOT A SCRATCH. THE TAPE IS CLEAN
+ВОЛНА БЕЗ ПОМЕХ. ТАК БЫВАЕТ РЕДКО,ВОЛНА БЕЗ ПОМЕХ. ТАК БЫВАЕТ РЕДКО,A WAVE WITHOUT STATIC. RARE
+ПОМОЙКА В ШОКЕ. ПЕРЕЖИВЁТ,ПОМОЙКА В ШОКЕ. ПЕРЕЖИВЁТ,THE DUMP IS SHOCKED. IT WILL SURVIVE
+НИ ОДНОЙ ДЫРЫ. ПОКА,НИ ОДНОЙ ДЫРЫ. ПОКА,NOT A SINGLE HOLE. FOR NOW
+ЧИСТО ПРОШЁЛ. ДАЛЬШЕ ГРЯЗНЕЕ,ЧИСТО ПРОШЁЛ. ДАЛЬШЕ ГРЯЗНЕЕ,A CLEAN RUN. IT GETS DIRTIER FROM HERE
+ДЕРЖИСЬ. ЕЩЁ НЕМНОГО,ДЕРЖИСЬ. ЕЩЁ НЕМНОГО,HOLD ON. JUST A BIT MORE
+ЭКРАН КРАСНЕЕТ. ЭТО НЕ ПОМЕХИ,ЭКРАН КРАСНЕЕТ. ЭТО НЕ ПОМЕХИ,THE SCREEN IS TURNING RED. THAT IS NOT STATIC
+"ОДНА НОГА В МОГИЛЕ, ВТОРАЯ В ГОВНЕ","ОДНА НОГА В МОГИЛЕ, ВТОРАЯ В ГОВНЕ","ONE FOOT IN THE GRAVE, THE OTHER IN CRAP"
+ПЛЁНКА ТРЕЩИТ. ДЕРЖИСЬ,ПЛЁНКА ТРЕЩИТ. ДЕРЖИСЬ,THE TAPE IS CRACKLING. HOLD ON
+"ОГО, ВОТ ЭТО ТУША. БЕГИ","ОГО, ВОТ ЭТО ТУША. БЕГИ","WOW, WHAT A CARCASS. RUN"
+ТЫ ЭТО ЖДАЛ? Я НЕТ,ТЫ ЭТО ЖДАЛ? Я НЕТ,WERE YOU EXPECTING THIS? I WASN'T
+СЕЙЧАС БУДЕТ БОЛЬНО,СЕЙЧАС БУДЕТ БОЛЬНО,THIS IS GOING TO HURT
+Я БЫ ЛИВНУЛ. НО МНЕ НЕКУДА,Я БЫ ЛИВНУЛ. НО МНЕ НЕКУДА,I WOULD BAIL. BUT I HAVE NOWHERE TO GO
+НЕ ЗАДЕЛИ? ВРАГИ СЛЕПЫЕ,НЕ ЗАДЕЛИ? ВРАГИ СЛЕПЫЕ,NOT HIT? THE ENEMIES ARE BLIND
+"СКОЛЬЗКИЙ, КАК ОБМЫЛОК","СКОЛЬЗКИЙ, КАК ОБМЫЛОК",SLIPPERY AS A SOAP BAR
+КРАСИВО БЕГАЕШЬ. ЛЕНТА НЕ ДЁРГАЕТСЯ,КРАСИВО БЕГАЕШЬ. ЛЕНТА НЕ ДЁРГАЕТСЯ,NICE RUNNING. THE TAPE DOES NOT JERK
+А ВОТ И ЦАРАПИНА,А ВОТ И ЦАРАПИНА,THERE IS THE SCRATCH
+КОНЧИЛОСЬ ВЕЗЕНИЕ,КОНЧИЛОСЬ ВЕЗЕНИЕ,THE LUCK IS OVER
+Я ЖЕ ГОВОРИЛ,Я ЖЕ ГОВОРИЛ,TOLD YOU SO
+ВЛЯПАЛСЯ! ЩАС БУДЕТ ВЕСЕЛО,ВЛЯПАЛСЯ! ЩАС БУДЕТ ВЕСЕЛО,STEPPED IN IT! THIS WILL BE FUN
+НОГУ НЕ ОТМОЕШЬ. ЗАТО РУЛЕТКА,НОГУ НЕ ОТМОЕШЬ. ЗАТО РУЛЕТКА,"THE FOOT WILL NEVER WASH OFF. BUT HEY, ROULETTE"
+ВОТ ЭТО Я ПОНИМАЮ - АЗАРТ,ВОТ ЭТО Я ПОНИМАЮ - АЗАРТ,NOW THAT IS WHAT I CALL THRILL
+ВОТ ЭТО ДА!,ВОТ ЭТО ДА!,WOW!
+"РАЗНЁС, КАК МУСОРОВОЗ","РАЗНЁС, КАК МУСОРОВОЗ",WRECKED IT LIKE A GARBAGE TRUCK
+А ТАК МОЖНО БЫЛО?,А ТАК МОЖНО БЫЛО?,YOU CAN DO THAT?
+ОТБИЛ. ЧИСТО,ОТБИЛ. ЧИСТО,PARRIED. CLEAN
+"ОГО, РЕФЛЕКСЫ","ОГО, РЕФЛЕКСЫ","WOW, REFLEXES"
+ПЛЕВОК ВЕРНУЛСЯ ХОЗЯИНУ,ПЛЕВОК ВЕРНУЛСЯ ХОЗЯИНУ,THE SPIT RETURNED TO ITS OWNER
+"ОГО, ВЫЖИЛ. НЕ ПРИВЫКАЙ","ОГО, ВЫЖИЛ. НЕ ПРИВЫКАЙ","WOW, SURVIVED. DO NOT GET USED TO IT"
+НА ЧЕСТНОМ СЛОВЕ И СОПЛЯХ,НА ЧЕСТНОМ СЛОВЕ И СОПЛЯХ,ON A PROMISE AND SNOT
+ЕЩЁ ЖИВ? НУ ТЫ ДАЁШЬ,ЕЩЁ ЖИВ? НУ ТЫ ДАЁШЬ,"STILL ALIVE? WELL, LOOK AT YOU"
 CASSETTE_TITLE,ВЫБЕРИ КАССЕТУ,PICK A CASSETTE
 CASSETTE_ERASED,СТЁРТО,ERASED
 CASSETTE_INSERT,ВСТАВИТЬ,INSERT

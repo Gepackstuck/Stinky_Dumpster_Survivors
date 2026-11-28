@@ -168,7 +168,7 @@ func _update_cursor() -> void:
 	var id: StringName = _grid_ids[_cursor]
 	if not is_found(_tab, id):
 		_info.text = "???"
-		_info_sub.text = tr(["", "КУПИ В ЛАРЬКЕ ИЛИ НАЙДИ В ЗАНАЧКЕ", "БЕРИ ЗЛОВОННОЕ В ЛАРЬКЕ, ЕСЛИ НЕ ТРУС", "СОБЕРИ ДВА ПРЕДМЕТА, КОТОРЫЕ СЛИПНУТСЯ", "НАСТУПИ В СВЕТЯЩУЮСЯ КУЧУ"][_tab])
+		_info_sub.text = tr(["", "КУПИ В ЛАРЬКЕ ИЛИ НАЙДИ В ЗАНАЧКЕ", "БЕРИ ЗЛОВОННОЕ В ЛАРЬКЕ, ЕСЛИ РЕШИШЬСЯ", "СОБЕРИ ДВА ПРЕДМЕТА, КОТОРЫЕ СЛИПНУТСЯ", "НАСТУПИ В СВЕТЯЩУЮСЯ КУЧУ"][_tab])
 		return
 	if _tab == 4:
 		_info.text = tr(Balance.WAVE_MOD_DATA[id]["title"])

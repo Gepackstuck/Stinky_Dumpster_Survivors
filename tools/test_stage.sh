@@ -120,6 +120,24 @@ PYEOF
     ! grep -rn "graveyard.tscn\|Graveyard" scripts tools/smoke translations project.godot
     check "нет ссылок на graveyard" "$?"
     ;;
+  y9)
+    ! grep -nEi "\bлох|\bлошар|\bурод|слабак|вонючк|неудачник|рукож|нытик|тормоз|\bтрус|ссыш|мудак|хуй|пизд|бляд|ебан" scripts/systems/flavor_text.gd translations/ui.csv
+    check "нет оскорблений и мата в текстах" "$?"
+    $PY -I - <<'PYEOF'
+import csv, re, sys
+src = open("scripts/systems/flavor_text.gd", encoding="utf-8").read()
+lines = re.findall(r'^\t(?:&"\w+": )?"([^"]+)"', src, re.M)
+rows = {r[0]: r for r in csv.reader(open("translations/ui.csv", encoding="utf-8", newline="")) if r}
+missing = [l for l in lines if l not in rows or not rows[l][2].strip() or rows[l][1] != l]
+counts = {n: len(re.findall(r'"', re.search(n + r'[^=]*= \[(.*?)\n\]', src, re.S).group(1))) // 2 for n in ["DEATH_LINES", "WIN_LINES", "WAVE_LINES", "BOSS_LINES", "INTRO_LINES"]}
+print("фраз:", len(lines), "без en:", missing, counts)
+ok = not missing and counts["DEATH_LINES"] >= 15 and counts["WIN_LINES"] >= 6 and counts["WAVE_LINES"] >= 8 and counts["BOSS_LINES"] >= 4 and counts["INTRO_LINES"] >= 8
+sys.exit(0 if ok else 1)
+PYEOF
+    check "у всех фраз есть en, число фраз не уменьшилось" "$?"
+    ! grep -n " as " scripts/systems/flavor_text.gd scripts/ui/commentator.gd
+    check "нет as в flavor_text и commentator" "$?"
+    ;;
 esac
 
 if [ "$full" = "--full" ]; then
