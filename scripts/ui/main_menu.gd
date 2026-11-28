@@ -26,6 +26,8 @@ var _seed_button: Button = null
 var _seed_panel: SeedPanel = null
 var _modes_panel: ModesPanel = null
 var _settings: SettingsPanel = null
+var _showcase: MenuShowcase = null
+var _hint: Label = null
 
 
 func _ready() -> void:
@@ -45,9 +47,9 @@ func _ready() -> void:
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ground)
 	OsdStyle.header(self, tr("MENU_TAGLINE"), "CH 01", 0.0, SCREEN.x)
-	var showcase: MenuShowcase = MenuShowcase.new()
-	add_child(showcase)
-	showcase.setup(SHOWCASE)
+	_showcase = MenuShowcase.new()
+	add_child(_showcase)
+	_showcase.setup(SHOWCASE)
 	var has_save: bool = GameState.has_saved_run()
 	var count: int = 7 if has_save else 6
 	var top: float = COL_TOP
@@ -93,7 +95,15 @@ func _ready() -> void:
 	_quit.pressed.connect(func() -> void: get_tree().quit())
 	UI_BUTTONS.add_focus_arrows(focus_order)
 	focus_order[0].grab_focus()
-	_title(tr("MENU_HINT"), 254.0, OsdStyle.TEXT, Color.BLACK)
+	_hint = _title(tr("MENU_HINT"), 254.0, OsdStyle.TEXT, Color.BLACK)
+
+
+func _show_menu(on: bool) -> void:
+	_showcase.visible = on
+	_hint.visible = on
+	for child: Node in get_children():
+		if child is Button:
+			child.visible = on
 
 
 func _title(text: String, y: float, color: Color, shadow: Color) -> Label:
@@ -132,6 +142,7 @@ func _start_daily() -> void:
 
 
 func _open_modes() -> void:
+	_show_menu(false)
 	_modes_panel = ModesPanel.new()
 	_modes_panel.closed.connect(_close_modes)
 	_modes_panel.chosen.connect(func(mode: StringName) -> void:
@@ -153,14 +164,17 @@ func _close_modes() -> void:
 	if _modes_panel != null:
 		_modes_panel.queue_free()
 		_modes_panel = null
+	_show_menu(true)
 	_seed_button.grab_focus()
 
 
 func _open_seed() -> void:
+	_show_menu(false)
 	_seed_panel = SeedPanel.new()
 	_seed_panel.closed.connect(func() -> void:
 		_seed_panel.queue_free()
 		_seed_panel = null
+		_show_menu(true)
 		_seed_button.grab_focus())
 	_seed_panel.chosen.connect(func(word: String) -> void:
 		GameState.daily = false
@@ -171,19 +185,23 @@ func _open_seed() -> void:
 
 
 func _open_settings() -> void:
+	_show_menu(false)
 	_settings = SettingsPanel.new()
 	_settings.closed.connect(func() -> void:
 		_settings.queue_free()
 		_settings = null
+		_show_menu(true)
 		_settings_button.grab_focus())
 	add_child(_settings)
 
 
 func _open_bestiary() -> void:
+	_show_menu(false)
 	_bestiary = BESTIARY.new()
 	_bestiary.closed.connect(func() -> void:
 		_bestiary.queue_free()
 		_bestiary = null
+		_show_menu(true)
 		_bestiary_button.grab_focus())
 	add_child(_bestiary)
 
