@@ -128,6 +128,7 @@ func power() -> float:
 
 
 func play_power_on() -> void:
+	AudioManager.play_sfx(&"tv_on", 0.0)
 	if _grade_mat == null:
 		return
 	if _power_tween != null and _power_tween.is_valid():

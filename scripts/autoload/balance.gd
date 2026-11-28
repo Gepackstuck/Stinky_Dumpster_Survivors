@@ -1182,6 +1182,7 @@ const CRT_FLICKER: float = 0.01
 const CRT_GLARE: float = 0.035
 const CRT_BEZEL: float = 0.012
 const TV_POWER_ON_SEC: float = 0.9
+const TV_HIT_SFX_GAP: float = 0.25
 const RUN_START_SEC: float = 1.0
 const TV_POWER_FLASH_AT: float = 0.45
 const RUN_FLASH_SEC: float = 0.25

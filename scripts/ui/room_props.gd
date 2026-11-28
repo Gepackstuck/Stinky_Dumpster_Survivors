@@ -69,7 +69,14 @@ func _process(delta: float) -> void:
 
 
 func set_console_state(state: StringName) -> void:
+	if state == _console_state:
+		return
 	_console_state = state
+	match state:
+		&"loading":
+			AudioManager.play_sfx(&"tape_load", 0.0)
+		&"chew":
+			AudioManager.play_sfx(&"tape_chew", 0.0)
 
 
 func props_visible() -> bool:

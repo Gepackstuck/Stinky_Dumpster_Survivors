@@ -34,6 +34,7 @@ var _idle: HeroIdle = null
 var _view: StringName = &"side"
 var _turn: Tween = null
 var _base_scale_x: float = 1.0
+var _tv_hit_ms: int = 0
 var terrain_mult: float = 1.0   # лужи, сугробы (погода волны) - ставит WeatherHazards каждый тик
 
 
@@ -388,6 +389,11 @@ func _on_hurt(raw_damage: float) -> void:
 		damage = 1.0
 		HitFx.popup(get_tree(), global_position + Vector2(0.0, -22.0), tr("МЯУ! ОСТАЛОСЬ %d") % maxi(int(_health.current_health) - 1, 0), Color(1.0, 0.8, 0.3), 14.0, 0.9)
 	EventBus.player_hit.emit(damage)
+	if Settings.fx_quality > 0:
+		var now_ms: int = Time.get_ticks_msec()
+		if now_ms - _tv_hit_ms >= int(Balance.TV_HIT_SFX_GAP * 1000.0):
+			_tv_hit_ms = now_ms
+			AudioManager.play_sfx(&"tv_hit", 0.0)
 	_flash.flash(Color(1.0, 0.0, 0.2))
 	HitFx.hitstop(get_tree(), Balance.HITSTOP_PLAYER_SEC)
 	HitFx.player_hit(get_tree(), global_position)

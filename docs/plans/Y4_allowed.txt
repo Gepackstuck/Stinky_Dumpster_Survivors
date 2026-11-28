@@ -1,0 +1,12 @@
+scripts/autoload/art_style.gd
+scripts/autoload/balance.gd
+scripts/ui/room_props.gd
+scripts/player/player_controller.gd
+tools/gen_audio_tv.py
+assets/sfx/tv_*
+assets/sfx/tape_*
+assets/sfx/console_grab*
+docs/plans/*
+docs/BLOCK_Y.md
+tools/smoke/*.uid
+tools/test_stage.sh

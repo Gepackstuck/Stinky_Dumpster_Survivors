@@ -1,0 +1,85 @@
+#!/bin/bash
+stage="$1"
+full="$2"
+if [ -z "$stage" ]; then
+  echo "Использование: tools/test_stage.sh <этап: y4|...> [--full]" >&2
+  exit 1
+fi
+cd "${0%/*}/.." || exit 1
+GODOT="$HOME/Library/Application Support/Steam/steamapps/common/Godot Engine/Godot.app/Contents/MacOS/Godot"
+PY=tools/_venv/py/bin/python
+fail=0
+total=0
+
+check() {
+  total=$((total + 1))
+  if [ "$2" = "0" ]; then
+    echo "ПРОШЛО  $1"
+  else
+    echo "НЕ ПРОШЛО  $1"
+    [ -n "$3" ] && echo "$3" | head -5 | sed 's/^/    /'
+    fail=$((fail + 1))
+  fi
+}
+
+run_smoke() {
+  out="$("$GODOT" --screen 0 --audio-driver Dummy "res://tools/smoke/$1.tscn" 2>&1)"
+  echo "$out" | grep -q "$2"
+  ok=$?
+  errs="$(echo "$out" | grep -E "ERROR|SCRIPT ERROR|Parse Error" | grep -v "still in use")"
+  [ -n "$errs" ] && ok=1
+  check "смоук $1 ($2)" "$ok" "$errs"
+}
+
+allow="docs/plans/Y${stage#y}_allowed.txt"
+if [ -f "$allow" ]; then
+  out="$(tools/check_stage.sh "$allow" 2>&1)"
+  echo "$out" | grep -q "ИТОГ: ПРОШЛО"
+  check "check_stage $allow" "$?" "$(echo "$out" | grep "НЕ ПРОШЛО")"
+fi
+
+out="$("$GODOT" --headless --quit 2>&1 | grep -E "ERROR|SCRIPT ERROR|Parse Error" | grep -v "still in use")"
+[ -z "$out" ]
+check "godot --headless --quit" "$?" "$out"
+
+case "$stage" in
+  y4)
+    names="tv_on tv_off tv_hit tv_hit_2 tv_hit_3 tv_hum tape_insert tape_load tape_chew tape_eject tape_rewind tape_stop tape_rattle tape_rattle_2 tape_rattle_3 console_grab"
+    out="$($PY -I - $names <<'PYEOF'
+import sys, wave
+import numpy as np
+bad = []
+for n in sys.argv[1:]:
+    try:
+        w = wave.open("assets/sfx/%s.wav" % n)
+        if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != (1, 2, 44100):
+            bad.append(n + " формат")
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2") / 32768.0
+        if np.sqrt(np.mean(x * x)) < 0.01:
+            bad.append(n + " тишина")
+        if np.max(np.abs(x)) > 0.95:
+            bad.append(n + " пик")
+    except Exception as e:
+        bad.append(n + " " + str(e))
+print("\n".join(bad))
+PYEOF
+)"
+    [ -z "$out" ]
+    check "16 WAV: формат, не тишина, пик" "$?" "$out"
+    for pat in 'tv_on' 'tape_load' 'tape_chew' 'tv_hit'; do
+      grep -rq "$pat" scripts
+      check "в scripts есть вызов $pat" "$?"
+    done
+    grep -q "TV_HIT_SFX_GAP" scripts/autoload/balance.gd
+    check "Balance.TV_HIT_SFX_GAP" "$?"
+    ;;
+esac
+
+if [ "$full" = "--full" ]; then
+  run_smoke power_on_shots "POWER DONE"
+  run_smoke aspect_shots "ASPECT DONE"
+  run_smoke room_shots "ROOM DONE"
+fi
+
+echo "ИТОГ: $((total - fail)) из $total"
+[ "$fail" -eq 0 ]
