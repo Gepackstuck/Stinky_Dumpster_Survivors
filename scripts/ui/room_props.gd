@@ -2,7 +2,6 @@ class_name RoomProps
 extends CanvasLayer
 
 const TEX: GDScript = preload("res://scripts/systems/tex.gd")
-const ARENA_SCENE: String = "res://scenes/levels/main.tscn"
 
 const PX_PER_UNIT: float = 4.0 / 3.0
 const FLOOR_Y: float = 190.0
@@ -182,8 +181,7 @@ func _cassette_sprite(pid: String) -> Sprite2D:
 
 
 func _relayout() -> void:
-	var scene: Node = get_tree().current_scene
-	var in_arena: bool = scene != null and scene.scene_file_path == ARENA_SCENE
+	var in_arena: bool = ArtStyle.is_tv_scene()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var side: float = (vp.x - 480.0) / 2.0
 	_left.visible = in_arena and side >= LEFT_GROUP_W + Balance.ROOM_PROPS_MARGIN

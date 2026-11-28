@@ -11,6 +11,7 @@ const HD_ROOT: String = "res://assets/hd/"
 const HD_THEME: String = "res://assets/hd/ui/theme_hd.tres"
 const MANIFEST: String = "res://assets/hd/manifest.json"
 const ARENA_SCENE: String = "res://scenes/levels/main.tscn"
+const TV_SCENES: Array[String] = [ARENA_SCENE, "res://scenes/ui/main_menu.tscn", "res://scenes/ui/graveyard.tscn"]
 
 var _manifest: Dictionary = {}
 var _grade_mat: ShaderMaterial = null
@@ -227,14 +228,15 @@ func room_props() -> RoomProps:
 	return _room_props
 
 
+func is_tv_scene() -> bool:
+	var scene: Node = get_tree().current_scene
+	return scene != null and TV_SCENES.has(scene.scene_file_path)
+
+
 func _sync_wide() -> void:
 	var win: Window = get_window()
 	var aspect: float = win.size.aspect() if win.size.y > 0 else (16.0 / 9.0)
-	var is_arena: bool = false
-	var scene: Node = get_tree().current_scene
-	if scene != null and scene.scene_file_path == ARENA_SCENE:
-		is_arena = true
-	var expand: bool = is_arena and aspect > (16.0 / 9.0) + Balance.WIDE_ASPECT_EPS
+	var expand: bool = is_tv_scene() and aspect > (16.0 / 9.0) + Balance.WIDE_ASPECT_EPS
 	var mode: int = Window.CONTENT_SCALE_ASPECT_EXPAND if expand else Window.CONTENT_SCALE_ASPECT_KEEP
 	if win.content_scale_aspect != mode:
 		win.content_scale_aspect = mode

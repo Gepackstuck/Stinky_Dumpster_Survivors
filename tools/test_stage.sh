@@ -73,12 +73,31 @@ PYEOF
     grep -q "TV_HIT_SFX_GAP" scripts/autoload/balance.gd
     check "Balance.TV_HIT_SFX_GAP" "$?"
     ;;
+  y5b)
+    for f in scenes/ui/cassette_select.tscn scripts/ui/cassette_select.gd; do
+      [ -f "$f" ]
+      check "есть $f" "$?"
+    done
+    grep -q "cassette_select.tscn" scripts/ui/main_menu.gd
+    check "меню ведёт на cassette_select" "$?"
+    grep -q "cassette_select.tscn" scripts/autoload/art_style.gd
+    check "cassette_select в TV_SCENES" "$?"
+    for c in CASSETTE_INSERT_SEC CASSETTE_GRID_COLS CASSETTE_SCALE CASSETTE_BOB_PX CASSETTE_BOB_PERIOD; do
+      grep -q "$c" scripts/autoload/balance.gd
+      check "Balance.$c" "$?"
+    done
+    ! grep -n " as " scripts/ui/cassette_select.gd
+    check "нет as в cassette_select.gd" "$?"
+    [ "$(git diff --name-only scripts/ui/graveyard.gd | wc -l)" -eq 0 ]
+    check "graveyard.gd не изменён" "$?"
+    ;;
 esac
 
 if [ "$full" = "--full" ]; then
   run_smoke power_on_shots "POWER DONE"
   run_smoke aspect_shots "ASPECT DONE"
   run_smoke room_shots "ROOM DONE"
+  [ "$stage" = "y5b" ] && run_smoke cassette_shots "CASSETTE DONE"
 fi
 
 echo "ИТОГ: $((total - fail)) из $total"

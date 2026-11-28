@@ -1,0 +1,14 @@
+scenes/ui/cassette_select.tscn
+scripts/ui/cassette_select.gd
+scripts/ui/cassette_select.gd.uid
+scripts/ui/main_menu.gd
+scripts/autoload/art_style.gd
+scripts/autoload/balance.gd
+translations/ui.csv
+translations/ui.*.translation
+tools/smoke/cassette_shots.*
+tools/smoke/*.uid
+tools/_preview/cassette/*
+tools/test_stage.sh
+docs/plans/*
+docs/BLOCK_Y.md

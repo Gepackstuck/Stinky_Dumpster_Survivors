@@ -31,6 +31,7 @@ var _settings: SettingsPanel = null
 
 
 func _ready() -> void:
+	SafeFrame.attach(self)
 	AudioManager.play_music(&"menu")
 	var back: ColorRect = ColorRect.new()
 	back.color = Color(0.05, 0.07, 0.05)
@@ -96,6 +97,7 @@ func _ready() -> void:
 		GameState.daily = false
 		GameState.seed_word = ""
 		GameState.mode = &""
+		AudioManager.play_sfx(&"console_grab", 0.0)
 		SceneFlow.go(GRAVEYARD_SCENE, Vector2.DOWN))
 	_quit.pressed.connect(func() -> void: get_tree().quit())
 	UI_BUTTONS.add_focus_arrows(focus_order)
