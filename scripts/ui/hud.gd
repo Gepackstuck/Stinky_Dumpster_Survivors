@@ -30,6 +30,8 @@ var _last_wave: int = -1
 var _boss_bars: Array = []   # [{root, fill, label}]
 var _boss_scan: float = 0.0
 var _beat_clock: float = 0.0
+var _chain_label: Label = null
+var _chain_timer: float = 0.0
 
 
 ## Новый стиль: полоски, сердце и значок уровня в высоком разрешении (x4 от игровых единиц), сжимаются под экран.
@@ -68,6 +70,10 @@ func _hires_rect(rect: TextureRect, name: String) -> void:
 
 func _process(delta: float) -> void:
 	_beat(delta)
+	if _chain_timer > 0.0:
+		_chain_timer -= delta
+		if _chain_timer <= 0.0 and _chain_label != null:
+			_chain_label.visible = false
 	if GameState.hp != _last_hp or GameState.max_hp != _last_max_hp:
 		_last_hp = GameState.hp
 		_last_max_hp = GameState.max_hp
@@ -94,6 +100,45 @@ func _process(delta: float) -> void:
 		_wave_label.text = ("ВОЛНА %d: БЕСКОНЕЧНО" % GameState.wave if GameState.endless else "ВОЛНА %d/%d" % [GameState.wave, Balance.WAVE_COUNT]) + ("  %s" % WaveRules.danger_v("name") if GameState.danger > 0 else "")
 
 
+## Серия убийств: одна надпись в HUD, а не пачка всплывашек над каждым трупом.
+## Вехи 3/5/8/12/20/30 задают текст, остальные убийства только продлевают надпись.
+func _on_kill_chain(count: int, at: Vector2) -> void:
+	if Settings.impact <= 0 or _chain_label == null:
+		return
+	if count < 5:
+		return
+	var tier: int = GameState.chain_tier()
+	var colors: Array[Color] = [Color(0.97, 1.0, 0.0), Color(1.0, 0.55, 0.05), Color(1.0, 0.08, 0.1), Color(1.0, 0.2, 0.9)]
+	var color: Color = colors[clampi(tier, 0, colors.size() - 1)]
+	# постоянная панель: что даёт серия и чем за это платишь; пока не получил урон, она держится
+	var text: String = "СЕРИЯ %d" % count
+	if tier > 0:
+		text += "   УРОН +%d%%   ГОВНО +%d%%   ВРАГИ +%d%%" % [roundi(GameState.chain_value(1) * 100.0), roundi(GameState.chain_value(2) * 100.0), roundi(GameState.chain_value(3) * 100.0)]
+	var milestone: String = FlavorText.kill_chain_text(count)
+	if milestone != "":
+		text = milestone
+	_chain_label.text = text
+	_chain_label.add_theme_color_override(&"font_color", color)
+	_chain_label.visible = true
+	_chain_label.pivot_offset = _chain_label.size * 0.5
+	_chain_label.scale = Vector2.ONE * (1.35 if milestone != "" else 1.08)
+	_chain_label.create_tween().tween_property(_chain_label, "scale", Vector2.ONE, 0.18)
+	_chain_timer = Balance.KILL_CHAIN_WINDOW
+	if milestone != "":
+		HitFx.burst(get_tree(), at, color, 8 if Settings.impact >= 2 else 4, 85.0, 3.0, 0.45, true, true)
+		EventBus.shake_requested.emit(2.2 if Settings.impact >= 2 else 1.2)
+		AudioManager.play_sfx(&"combo", 0.0, 1.0)
+
+
+func _on_kill_chain_broken(count: int) -> void:
+	if _chain_label == null:
+		return
+	_chain_label.text = "%s  (БЫЛО %d)" % [TranslationServer.translate("CHAIN_BROKEN"), count]
+	_chain_label.add_theme_color_override(&"font_color", Color(0.6, 0.85, 1.0))
+	_chain_label.visible = true
+	_chain_timer = 2.0
+
+
 ## Сердечко стучит: двойной удар «тук-тук», чем меньше HP, тем чаще.
 func _beat(delta: float) -> void:
 	var ratio: float = clampf(GameState.hp / maxf(GameState.max_hp, 1.0), 0.0, 1.0)
@@ -111,6 +156,23 @@ static func _thump(t: float, at: float) -> float:
 
 
 func _ready() -> void:
+	EventBus.kill_chain.connect(_on_kill_chain)
+	EventBus.kill_chain_broken.connect(_on_kill_chain_broken)
+	_chain_label = Label.new()
+	_chain_label.theme = preload("res://assets/ui/theme.tres")
+	_chain_label.position = Vector2(0.0, 64.0)
+	_chain_label.size = Vector2(480.0, 14.0)
+	_chain_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_chain_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chain_label.add_theme_color_override(&"font_shadow_color", Color.BLACK)
+	_chain_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_chain_label.add_theme_constant_override(&"outline_size", 3)
+	_chain_label.visible = false
+	add_child(_chain_label)
+	EventBus.run_started.connect(func() -> void: _chain_label.visible = false)
+	EventBus.player_died.connect(func() -> void: _chain_label.visible = false)
+	EventBus.run_won.connect(func() -> void: _chain_label.visible = false)
+	EventBus.wave_ended.connect(func(_w: int) -> void: _chain_label.visible = false)
 	if ArtStyle.is_hd():
 		_apply_hires()
 	for i: int in 2:

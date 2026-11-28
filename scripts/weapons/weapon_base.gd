@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 	_claims[target.get_instance_id()] = Engine.get_physics_frames() + CLAIM_FRAMES
 	_fire(target)
 	var fire_dir: Vector2 = global_position.direction_to(target.global_position)
-	HitFx.muzzle(get_tree(), _muzzle(target), fire_dir, Color(1.0, 0.5, 0.05) if _burn_dps > 0.0 else Color(1.0, 0.92, 0.25))
+	HitFx.muzzle(get_tree(), _muzzle(target), fire_dir, Color(1.0, 0.5, 0.05) if _burn_dps > 0.0 else Color(1.0, 0.92, 0.25), _muzzle_length(), _muzzle_kind())
 	fired.emit(global_position.direction_to(target.global_position))
 	EventBus.weapon_fired.emit(&"shoot", weapon_id)
 	_cooldown_left = GameState.cooldown_for(_cooldown_sec)
@@ -115,6 +115,31 @@ func _find_nearest_enemy() -> Node2D:
 	return nearest
 
 
+## Вспышка соответствует оружию: у мосинки грохот, у рогатки - только пыль, у зажигалки - пламя.
+func _muzzle_kind() -> StringName:
+	if _burn_dps > 0.0:
+		return &"fire"
+	match weapon_id:
+		&"crossbow", &"slingshot", &"bottle":
+			return &"mech"
+		&"syringe":
+			return &"needle"
+		&"condensed_milk":
+			return &"none"
+	return &"gun"
+
+
+func _muzzle_length() -> float:
+	match weapon_id:
+		&"mosin":
+			return 18.0
+		&"pipe_gun":
+			return 14.0
+		&"blowtorch", &"spray_can":
+			return 7.0
+	return 10.0
+
+
 ## Откуда вылетает снаряд: из кончика оружия в руках героя (а не из центра тела).
 func _muzzle(target: Node2D) -> Vector2:
 	for child: Node in get_children():
@@ -126,6 +151,8 @@ func _muzzle(target: Node2D) -> Vector2:
 
 func _fire(target: Node2D) -> void:
 	var origin: Vector2 = _muzzle(target)
+	if weapon_id == &"mosin" or weapon_id == &"pipe_gun":   # тяжёлый ствол бьёт в плечо: короткая тряска камеры
+		EventBus.shake_requested.emit(Balance.SHAKE_RECOIL_HEAVY * (1.0 if Settings.impact < 2 else 1.5))
 	var base_direction: Vector2 = origin.direction_to(target.global_position)
 	var count: int = _pellets + GameState.extra_projectiles
 	var damage: float = GameState.roll_damage(_damage)

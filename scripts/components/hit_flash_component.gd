@@ -14,6 +14,7 @@ var _tween: Tween = null
 func _ready() -> void:
 	_material.shader = FLASH_SHADER
 	sprite.material = _material
+	_material.set_shader_parameter(&"volume", 1.0 if ArtStyle.is_hd() else 0.0)
 
 
 ## Цвет внешней обводки (игрок и враги разные, чтобы читались на земле).

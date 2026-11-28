@@ -17,7 +17,7 @@ func _run() -> void:
 			for k: int in 3:
 				EventBus.enemy_died.emit(kills[randi() % kills.size()], Vector2.ZERO)
 			for h: int in 10:
-				EventBus.enemy_hurt.emit(randf() < 0.1)
+				EventBus.enemy_hurt.emit(randf() < 0.1, randf_range(0.6, 4.0))
 			for w: int in 6:
 				EventBus.weapon_fired.emit(&"shoot", [&"mosin", &"pipe_gun", &"slingshot", &"mop"][randi() % 4])
 			for x: int in 3:

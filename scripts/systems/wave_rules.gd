@@ -36,12 +36,12 @@ static func _late(wave: int) -> float:
 
 static func hp_mult(wave: int) -> float:
 	var n: float = float(maxi(wave, 1) - 1)
-	return (1.0 + n * Balance.WAVE_HP_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_HP_QUAD) * Balance.ENEMY_HP_MULT * mod_f("enemy_hp", 1.0) * danger_f("hp") * season_f("enemy_hp")
+	return (1.0 + n * Balance.WAVE_HP_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_HP_QUAD) * (1.0 + Balance.WAVE_INTRA_HP * GameState.wave_progress) * (1.0 + GameState.chain_value(3)) * Balance.ENEMY_HP_MULT * mod_f("enemy_hp", 1.0) * danger_f("hp") * season_f("enemy_hp")
 
 
 static func damage_mult(wave: int) -> float:
 	var n: float = float(maxi(wave, 1) - 1)
-	return (1.0 + n * Balance.WAVE_DAMAGE_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_DAMAGE_QUAD) * Balance.ENEMY_DAMAGE_MULT * mod_f("enemy_damage", 1.0) * danger_f("dmg") * season_f("enemy_damage")
+	return (1.0 + n * Balance.WAVE_DAMAGE_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_DAMAGE_QUAD) * (1.0 + GameState.chain_value(3) * 0.5) * Balance.ENEMY_DAMAGE_MULT * mod_f("enemy_damage", 1.0) * danger_f("dmg") * season_f("enemy_damage")
 
 
 ## Множитель погоды забега (Balance.SEASONS); нет ключа - 1.0.
@@ -61,7 +61,7 @@ static func roll_season(wave: int, kind: StringName) -> StringName:
 
 static func speed_mult(wave: int) -> float:
 	var mult: float = minf(1.0 + (maxi(wave, 1) - 1) * Balance.WAVE_SPEED_GROWTH, Balance.WAVE_SPEED_MAX_MULT)
-	return mult * season_f("enemy_speed") * mod_f("enemy_speed", 1.0) * (1.0 + GameState.enemy_haste / 100.0) * danger_f("speed")
+	return mult * (1.0 + Balance.WAVE_INTRA_SPEED * GameState.wave_progress) * (1.0 + GameState.chain_value(3) * 0.5) * season_f("enemy_speed") * mod_f("enemy_speed", 1.0) * (1.0 + GameState.enemy_haste / 100.0) * danger_f("speed")
 
 
 ## Модификатор волны: только на обычных волнах с WAVE_MOD_FROM. Берётся из «мешка» (Profile.mod_bag):
@@ -106,7 +106,8 @@ static func spawn_times(wave: int, kind: StringName) -> Array[float]:
 	var step: float = (last - Balance.WAVE_FIRST_GROUP_SEC) / float(maxi(count - 1, 1))
 	for i: int in range(1, count):
 		var centre: float = Balance.WAVE_FIRST_GROUP_SEC + step * i
-		times.append(clampf(centre + randf_range(-step, step) * 0.4, Balance.WAVE_FIRST_GROUP_SEC, last))
+		var skew: float = Balance.WAVE_FIRST_GROUP_SEC + (last - Balance.WAVE_FIRST_GROUP_SEC) * pow(float(i) / float(maxi(count - 1, 1)), 1.3)   # группы гуще к концу волны
+		times.append(clampf(skew + randf_range(-step, step) * 0.3, Balance.WAVE_FIRST_GROUP_SEC, last))
 	times.sort()
 	return times
 

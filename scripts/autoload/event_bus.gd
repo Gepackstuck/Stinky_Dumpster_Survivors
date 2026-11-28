@@ -39,7 +39,11 @@ signal enemy_died(enemy_id: StringName, position: Vector2)
 
 ## Враг получил урон (звук попадания; crit - крит).
 @warning_ignore("unused_signal")
-signal enemy_hurt(crit: bool)
+signal enemy_hurt(crit: bool, weight: float)
+## Серия убийств: count подряд, position последнего трупа.
+@warning_ignore("unused_signal")
+signal kill_chain(count: int, position: Vector2)
+signal kill_chain_broken(count: int)
 ## Оружие ближнего боя попало (звук удара именно этого оружия).
 @warning_ignore("unused_signal")
 signal melee_hit(weapon_id: StringName, hits: int)

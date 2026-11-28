@@ -22,19 +22,19 @@ func _ready() -> void:
 	box.border_color = Color(0.2235, 1.0, 0.0784)
 	box.set_border_width_all(2)
 	back.add_theme_stylebox_override(&"panel", box)
-	back.position = Vector2(110.0, 40.0)
-	back.size = Vector2(260.0, 208.0)
+	back.position = Vector2(110.0, 26.0)
+	back.size = Vector2(260.0, 218.0)
 	add_child(back)
 	var title: Label = Label.new()
 	title.text = tr("SET_TITLE")
-	title.position = Vector2(110.0, 47.0)
+	title.position = Vector2(110.0, 32.0)
 	title.size = Vector2(260.0, 12.0)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override(&"font_color", YELLOW)
 	add_child(title)
-	for i: int in 10:
+	for i: int in 11:
 		var b: Button = Button.new()
-		b.position = Vector2(140.0, 60.0 + i * 17.0)
+		b.position = Vector2(140.0, 46.0 + i * 16.0)
 		b.size = Vector2(200.0, 16.0)
 		UI_BUTTONS.skin(b, i)
 		b.pressed.connect(_on_press.bind(i))
@@ -43,7 +43,7 @@ func _ready() -> void:
 	UI_BUTTONS.add_focus_arrows(_rows)
 	var hint: Label = Label.new()
 	hint.text = InputMode.hint(tr("SET_HINT"), "СТРЕЛКИ - СТРОКА/МЕНЯТЬ   B - НАЗАД")
-	hint.position = Vector2(110.0, 234.0)
+	hint.position = Vector2(110.0, 230.0)
 	hint.size = Vector2(260.0, 10.0)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_color_override(&"font_color", Color(0.55, 0.55, 0.6))
@@ -62,7 +62,8 @@ func _refresh() -> void:
 	_rows[6].text = "%s: %s" % [tr("SET_DMG_NUMBERS"), tr(["SET_NO", "SET_CRITS", "SET_ALL"][Settings.damage_numbers])]
 	_rows[7].text = "%s: %s" % [tr("SET_ART"), tr("SET_ART_REAL") if Settings.art_style == "new" else tr("SET_ART_PIXEL")]
 	_rows[8].text = "%s: %s" % [tr("SET_FX"), tr(["SET_FX_LOW", "SET_FX_MID", "SET_FX_HIGH"][Settings.fx_quality])]
-	_rows[9].text = tr("SET_BACK")
+	_rows[9].text = "%s: %s" % [tr("SET_IMPACT"), tr(["SET_IMPACT_OFF", "SET_IMPACT_MID", "SET_IMPACT_MAX"][Settings.impact])]
+	_rows[10].text = tr("SET_BACK")
 
 
 func _focused() -> int:
@@ -95,12 +96,14 @@ func _change(row: int, dir: int) -> void:
 			ArtStyle.apply_ui()
 		8:
 			Settings.fx_quality = posmod(Settings.fx_quality + (dir if dir != 0 else 1), 3)
+		9:
+			Settings.impact = posmod(Settings.impact + (dir if dir != 0 else 1), 3)
 	Settings.save()
 	_refresh()
 
 
 func _on_press(row: int) -> void:
-	if row == 9:
+	if row == 10:
 		closed.emit()
 	else:
 		_change(row, 1 if row < 2 else 0)
@@ -117,9 +120,9 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"move_down") or event.is_action_pressed(&"ui_down"):
 		get_viewport().set_input_as_handled()
 		_rows[posmod(row + 1, _rows.size())].grab_focus()
-	elif (event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left")) and row < 9:
+	elif (event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left")) and row < 10:
 		get_viewport().set_input_as_handled()
 		_change(row, -1)
-	elif (event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right")) and row < 9:
+	elif (event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right")) and row < 10:
 		get_viewport().set_input_as_handled()
 		_change(row, 1)

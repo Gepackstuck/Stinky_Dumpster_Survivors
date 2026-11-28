@@ -6,6 +6,7 @@ const SHADER: Shader = preload("res://shaders/screen_fx.gdshader")
 
 var _rect: ColorRect
 var _hurt: float = 0.0
+var _alarm: float = 0.0
 
 
 func _ready() -> void:
@@ -19,10 +20,13 @@ func _ready() -> void:
 	_rect.material = mat
 	add_child(_rect)
 	EventBus.player_hit.connect(func(_d: float) -> void: _hurt = 1.0)
+	EventBus.boss_spawned.connect(func(_id: StringName) -> void: _alarm = 1.0)
 
 
 func _process(delta: float) -> void:
 	_hurt = move_toward(_hurt, 0.0, delta * 3.0)
+	_alarm = move_toward(_alarm, 0.0, delta / Balance.BOSS_ALARM_SEC)
 	var mat: ShaderMaterial = _rect.material as ShaderMaterial
 	mat.set_shader_parameter(&"hurt", _hurt)
+	mat.set_shader_parameter(&"alarm", _alarm)
 	mat.set_shader_parameter(&"screen_px", get_viewport().get_visible_rect().size)

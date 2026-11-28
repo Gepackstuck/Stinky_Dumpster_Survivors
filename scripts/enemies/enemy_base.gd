@@ -5,6 +5,7 @@ extends CharacterBody2D
 
 const BASE_RADIUS: float = 6.0
 const PUDDLE_SCENE: PackedScene = preload("res://scenes/hazards/poop_puddle.tscn")
+const FIRE_FX: GDScript = preload("res://scripts/effects/fire_fx.gd")
 const PIXEL_HFRAMES: int = 4
 const HD_DECALS: String = "res://assets/sprites/ground_decals.png"
 const SPLAT: Texture2D = preload("res://assets/sprites/fx_splat.png")
@@ -34,6 +35,13 @@ var _burn_left: float = 0.0
 var _burn_tick: float = 0.0
 var _slow_factor: float = 1.0
 var _slow_left: float = 0.0
+var _mass: float = 1.0               # вес: тяжёлый меньше отлетает и дольше держит удар
+var _last_impact: StringName = &"bullet"   # чем убили/ударили: пуля, дуга, огонь, молния...
+var _pending_frame: int = 0
+var _pending_push: Vector2 = Vector2.ZERO   # отброс добивающего удара: труп должен успеть его получить
+var _death_force: float = 1.0          # сила добивающего оружия (мосинка/взрыв ~1.8, швабра ~1.15)
+var _fire: Node2D = null             # огонь над горящим врагом
+static var _gore_colors: Dictionary = {}
 
 # Управление движением для «мозгов» боссов.
 var speed_mult: float = 1.0
@@ -49,6 +57,48 @@ func _ready() -> void:
 	_health.health_changed.connect(func(current: float, maximum: float) -> void: _flash.set_outline_by_health(current / maxf(maximum, 1.0)))
 
 
+## Насколько тяжёлый удар даёт оружие: для стоп-кадра, отброса и звука.
+func _impact_force(source: StringName) -> float:
+	return float(Balance.IMPACT_FORCE.get(source, 1.0))
+
+
+## Вид импакта по оружию: пуля не должна выглядеть как сюрикен, а швабра - как выстрел.
+func _impact_kind(source: StringName) -> StringName:
+	match source:
+		&"mosin":
+			return &"bullet"
+		&"pipe_gun":
+			return &"pellet"
+		&"crossbow", &"syringe":
+			return &"pierce"
+		&"laser_pointer", &"turret":
+			return &"beam"
+		&"slingshot", &"bottle", &"condensed_milk":
+			return &"stone"
+		&"mop", &"frying_pan", &"rolling_pin", &"plunger", &"shiv", &"shovel":
+			return &"slash"
+		&"lighter", &"spray_can", &"blowtorch":
+			return &"fire"
+		&"extension_cord":
+			return &"electric"
+		&"sock", &"rotten_cheese":
+			return &"stink"
+		&"slipper", &"tin_bomb", &"cart_mortar", &"ult":
+			return &"explosive"
+		&"pets", &"thorns":
+			return &"claw"
+		&"dash":
+			return &"slash"
+	return &"bullet"
+
+
+## Вес цели: мелкая муха отлетает, грузчик и босс почти стоят.
+func _compute_mass(stats: Dictionary) -> float:
+	var radius: float = float(stats.get("radius", BASE_RADIUS))
+	var hp: float = float(stats.get("hp", 20.0))
+	return clampf(0.55 + radius / 10.0 + hp / 450.0, 0.55, 6.0)
+
+
 ## Текущее и максимальное здоровье (для полоски элиты/босса в HUD).
 func health_pair() -> Vector2:
 	return Vector2(_health.current_health, _health.max_health)
@@ -62,6 +112,7 @@ func is_alive() -> bool:
 func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gopnik", hp_mult: float = 1.0) -> void:
 	enemy_id = id
 	var stats: Dictionary = Balance.ENEMIES[enemy_id]
+	_mass = float(stats.get("mass", _compute_mass(stats)))
 	_neutral = stats.get("neutral", false)
 	if _neutral:
 		remove_from_group(&"enemies")
@@ -135,6 +186,9 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 		_brain.setup(self, target)
 	_dead = false
 	_knockback = Vector2.ZERO
+	_pending_push = Vector2.ZERO
+	_death_force = 1.0
+	_stop_fire()
 	global_position = spawn_position
 	reset_physics_interpolation()
 
@@ -219,6 +273,7 @@ func vanish() -> void:
 	if _dead:
 		return
 	_dead = true
+	_stop_fire()
 	HitFx.burst(get_tree(), global_position, Color(0.2235, 1.0, 0.0784), 6, 60.0)
 	PoolManager.release(self)
 
@@ -243,6 +298,25 @@ func _bin_hit_fx(final: bool) -> void:
 func ignite(dps: float, sec: float) -> void:
 	_burn_dps = maxf(_burn_dps if _burn_left > 0.0 else 0.0, dps)
 	_burn_left = maxf(_burn_left, sec)
+	_start_fire()
+
+
+## Огонь над горящим врагом: живёт, пока горит; в стиле 0 эффектов его нет.
+func _start_fire() -> void:
+	if _fire != null or _dead or Settings.impact <= 0 or get_tree().get_nodes_in_group(&"fires").size() >= Balance.FIRE_FX_LIMIT:
+		return
+	_fire = FIRE_FX.new()
+	_fire.add_to_group(&"fires")
+	add_child(_fire)
+	_fire.set(&"z_index", 3)
+	_fire.position = Vector2(0.0, -5.0)
+	_fire.call(&"setup", clampf(_sep_radius / 7.0, 0.8, 2.3))
+
+
+func _stop_fire() -> void:
+	if _fire != null:
+		_fire.queue_free()
+		_fire = null
 
 
 ## Замедлить: множитель скорости на несколько секунд.
@@ -255,13 +329,16 @@ func _tick_status(delta: float) -> void:
 	if _slow_left > 0.0:
 		_slow_left -= delta
 	if _burn_left <= 0.0:
+		_stop_fire()
 		return
 	_burn_left -= delta
 	_burn_tick -= delta
+	if Settings.impact > 0 and _fire == null:
+		_start_fire()
 	if _burn_tick <= 0.0:
 		_burn_tick = 0.25
-		HitFx.burst(get_tree(), global_position + Vector2(0.0, -4.0), Color(1.0, 0.45, 0.0), 3, 30.0, 2.0, 0.4, true)
-		HitFx.burst(get_tree(), global_position + Vector2(0.0, -6.0), Color(1.0, 0.9, 0.2), 2, 24.0, 2.0, 0.35, true)
+		HitFx.burst(get_tree(), global_position + Vector2(0.0, -4.0), Color(1.0, 0.45, 0.0), 3, 30.0, 2.0, 0.4, true, true)
+		HitFx.burst(get_tree(), global_position + Vector2(0.0, -6.0), Color(1.0, 0.9, 0.2), 2, 24.0, 2.0, 0.35, true, true)
 		_health.take_damage(_burn_dps * 0.25)
 
 
@@ -284,6 +361,7 @@ func hatch_into(id: StringName) -> void:
 	if _dead:
 		return
 	_dead = true
+	_stop_fire()
 	HitFx.burst(get_tree(), global_position, Color(0.968627, 1.0, 0.0), 10, 80.0, 3.0, 0.5)
 	spawn_enemy.call_deferred(get_parent(), _target, id, global_position, WaveRules.hp_mult(GameState.wave))
 	PoolManager.release(self)
@@ -334,6 +412,19 @@ static func _texture_for(id: StringName) -> Texture2D:
 	return _textures[id]
 
 
+## Цвет ошмётков конкретного врага: средний цвет его спрайта, сдвинутый в мясо.
+## Считается один раз на тип, а не на каждого убитого.
+func _gore_color() -> Color:
+	if _gore_colors.is_empty():   # таблица посчитана заранее (tools/paint): чтение текстуры с видеокарты на первом ударе давало рывок
+		var table: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/hd/gore_colors.json")) if FileAccess.file_exists("res://assets/hd/gore_colors.json") else {}
+		if table is Dictionary:
+			for key: String in table:
+				var c: Array = table[key]
+				_gore_colors[StringName(key)] = Color(float(c[0]), float(c[1]), float(c[2]))
+		_gore_colors[&"__loaded"] = Color.WHITE
+	return _gore_colors.get(enemy_id, Color(0.6, 0.04, 0.06))
+
+
 ## Размер тела/хитбоксов под тип врага (общие ресурсы форм копируем один раз на экземпляр).
 ## radius - урон и попадания (как в балансе); body - тело для толкотни (по ширине спрайта, чтобы не налезали);
 ## frame_w - ширина видимого спрайта: по нему врага можно задеть (не промахиваешься по краю тушки).
@@ -357,10 +448,26 @@ func _apply_size(radius: float, body_radius: float = -1.0, frame_w: float = 0.0)
 func hit_by_weapon(damage: float, push: Vector2 = Vector2.ZERO, source: StringName = &"") -> void:
 	if _dead:
 		return
+	var force: float = _impact_force(source)
+	var k: float = maxf(pow(_mass, -Balance.KNOCKBACK_MASS_POWER), Balance.KNOCKBACK_MASS_MIN)
+	var applied: Vector2 = Vector2.ZERO
+	if push != Vector2.ZERO:
+		applied = push * k * force
+	elif is_instance_valid(_target):
+		# Выстрел не передаёт push, но мощное оружие всё равно отбрасывает цель.
+		var dir: Vector2 = _target.global_position.direction_to(global_position)
+		applied = dir * maxf(Balance.ENEMY_KNOCKBACK_SPEED * force / pow(_mass, Balance.KNOCKBACK_MASS_POWER), 6.0)
+	_pending_push = applied
+	_pending_frame = Engine.get_physics_frames()
 	if source != &"":
 		GameState.hit_source = source
-	if _hurtbox.receive_hit(damage) and push != Vector2.ZERO:
-		_knockback = push
+	var landed: bool = _hurtbox.receive_hit(damage)
+	if not landed:
+		_pending_push = Vector2.ZERO
+		return
+	if not _dead:
+		_knockback = applied
+		_pending_push = Vector2.ZERO
 
 
 ## Жара (погода волны): отъедает долю макс. ХП, но не добивает. Без цифр - иначе каша.
@@ -376,7 +483,8 @@ func weather_damage(fraction: float) -> void:
 ## Толчок без урона (вонь портков).
 func shove(push: Vector2) -> void:
 	if not _dead and not _neutral:
-		_knockback = push
+		var k: float = maxf(pow(_mass, -Balance.KNOCKBACK_MASS_POWER), Balance.KNOCKBACK_MASS_MIN)
+		_knockback = push * k
 
 
 func _on_hurt(damage: float) -> void:
@@ -390,18 +498,46 @@ func _on_hurt(damage: float) -> void:
 	play_hd(&"hurt")
 	_squash(Vector2(1.45, 0.7))   # сильнее сплющивает - видно, что попал
 	var crit: bool = GameState.is_crit_damage(damage)
+	var force: float = _impact_force(GameState.hit_source)
+	_death_force = force
+	var gore: Color = _gore_color()
 	if _neutral:
 		_bin_hit_fx(false)
 	if is_instance_valid(_target) and not _neutral:
-		_knockback = _target.global_position.direction_to(global_position) * Balance.ENEMY_KNOCKBACK_SPEED
+		_knockback = _target.global_position.direction_to(global_position) * maxf(Balance.ENEMY_KNOCKBACK_SPEED * force / pow(_mass, Balance.KNOCKBACK_MASS_POWER), 6.0)
 	if not _neutral:
 		var hit_dir: Vector2 = _knockback.normalized() if _knockback != Vector2.ZERO else Vector2.RIGHT
-		HitFx.impact(get_tree(), global_position - hit_dir * 4.0, hit_dir, crit)
-		HitFx.burst(get_tree(), global_position, Color(1.0, 0.0, 0.2), 7 if crit else 5, 90.0 if crit else 70.0, 2.5)
+		_last_impact = _impact_kind(GameState.hit_source)
+		var impact_color: Color = gore.lightened(0.35)
+		match _last_impact:
+			&"bullet", &"pellet", &"pierce", &"beam":
+				impact_color = Color(1.0, 0.86, 0.35)   # порох: золотая искра, не цвет врага
+			&"slash":
+				impact_color = Color(0.78, 0.94, 1.0)   # взмах - холодная сталь, чтобы не читался как огонь
+			&"fire":
+				impact_color = Color(1.0, 0.48, 0.05)
+			&"electric":
+				impact_color = Color(0.6, 0.95, 1.0)
+			&"stink":
+				impact_color = Color(0.35, 1.0, 0.15)
+			&"explosive":
+				impact_color = Color(1.0, 0.72, 0.18)
+			&"stone":
+				impact_color = Color(0.72, 0.66, 0.55)
+		HitFx.impact(get_tree(), global_position - hit_dir * 4.0, hit_dir, crit or force >= 1.5, impact_color, _last_impact)
+		HitFx.burst(get_tree(), global_position, gore, 8 if crit else 5, 95.0 if crit else 70.0, 2.5, 0.4, false, true)
+		if GameState.hit_source in Balance.MEAT_WEAPONS:
+			HitFx.meat(get_tree(), global_position, gore, hit_dir, maxi(roundi(force * 5.0), 2) + (3 if crit else 0))
+		if _mass >= 2.2:
+			HitFx.dust(get_tree(), global_position + Vector2(0.0, 5.0), 3, true)
 		_item_hit_effects()
-		EventBus.enemy_hurt.emit(crit)
+		EventBus.enemy_hurt.emit(crit, _mass * force)
+		var stop: float = Balance.HITSTOP_HIT_SEC * clampf(_mass / 1.3, 0.55, 2.4) * force
 		if crit:
-			HitFx.hitstop(get_tree(), Balance.HITSTOP_CRIT_SEC)
+			stop = maxf(stop, Balance.HITSTOP_CRIT_SEC)
+			HitFx.crit_ring(get_tree(), global_position, gore.lightened(0.5))
+		if crit or force >= Balance.HITSTOP_HEAVY_FORCE:   # стоп-кадр только на крит и тяжёлое оружие: на каждое попадание игра заикалась
+			HitFx.hitstop(get_tree(), stop)
 	# цифры урона: по настройке (0 - нет, 1 - только криты, 2 - все); криты обычного размера - иначе врагов не видно
 	if Settings.damage_numbers >= 1 and GameState.is_crit_damage(damage):
 		HitFx.popup(get_tree(), global_position + Vector2(0.0, -14.0), str(int(damage)) + "!", Color(1.0, 0.85, 0.0), 14.0, 0.5)
@@ -421,7 +557,8 @@ func _item_hit_effects() -> void:
 	if GameState.burn_percent > 0.0 and randf() * 100.0 < GameState.burn_percent:
 		ignite(Balance.ITEM_BURN_DPS, Balance.ITEM_BURN_SEC)
 	if GameState.bash_percent > 0.0 and randf() * 100.0 < GameState.bash_percent and is_instance_valid(_target):
-		_knockback = _target.global_position.direction_to(global_position) * Balance.ITEM_BASH_PUSH
+		var k: float = maxf(pow(_mass, -Balance.KNOCKBACK_MASS_POWER), Balance.KNOCKBACK_MASS_MIN)
+		_knockback = _target.global_position.direction_to(global_position) * Balance.ITEM_BASH_PUSH * k
 
 
 var _revived: bool = false
@@ -436,6 +573,8 @@ func _pop_in() -> void:
 	_flash.flash(Color.WHITE)
 	_squash_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_squash_tween.tween_property(_sprite, "scale", _base_scale, Balance.SPAWN_POP_SEC)
+	if Settings.impact >= 1:
+		HitFx.dust(get_tree(), global_position + Vector2(0.0, 5.0), 4)
 
 
 ## Сплющивание при ударе: читается, что попал (возврат за 0.12 с).
@@ -458,6 +597,7 @@ func _leave_splat() -> void:
 		splats[0].queue_free()
 	var splat: Sprite2D = Sprite2D.new()
 	var hd_decals: Dictionary = ArtStyle.info(HD_DECALS)
+	var target_scale: Vector2 = Vector2.ONE
 	splat.add_to_group(&"splats")
 	ground.add_child(splat)
 	if hd_decals.is_empty():
@@ -466,15 +606,17 @@ func _leave_splat() -> void:
 		splat.frame = randi() % 4
 		splat.flip_h = randf() < 0.5
 		splat.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		splat.scale = _base_scale
+		target_scale = _base_scale
 	else:   # детальный стиль: лужа крови из листа декалей (первые ячейки - кровь)
 		var k: float = ArtStyle.apply(splat, HD_DECALS)
 		var roll: float = randf()   # смерть оставляет кровь, чаще всего; иногда блевотину, а то и кучку
 		splat.frame = randi() % int(hd_decals.get("blood", 1)) if roll < 0.68 else (int(hd_decals["blood"]) + randi() % 2 if roll < 0.86 else int(hd_decals["blood"]) + 2 + randi() % 3)
 		splat.rotation = randf() * TAU
-		splat.global_scale = Vector2.ONE * k * Balance.HD_SPLAT_SCALE
+		target_scale = Vector2.ONE * k * Balance.HD_SPLAT_SCALE
 	splat.global_position = global_position + Vector2(0.0, 4.0)
+	splat.scale = target_scale * 0.22   # лужа расползается из точки, а не появляется готовой
 	var tw: Tween = splat.create_tween()
+	tw.tween_property(splat, "scale", target_scale, Balance.SPLAT_GROW_SEC).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(Balance.SPLAT_FADE_SEC * 0.6)
 	tw.tween_property(splat, "modulate:a", Balance.SPLAT_KEEP_ALPHA, Balance.SPLAT_FADE_SEC * 0.4)   # блёклый след остаётся: арена пачкается за забег
 var _bounce_t: float = 0.0
@@ -530,15 +672,20 @@ func _on_died() -> void:
 	if _dead:
 		return
 	_dead = true
+	_stop_fire()
+	var gore: Color = _gore_color()
 	if _neutral:
 		_bin_hit_fx(true)
 	else:
-		HitFx.burst(get_tree(), global_position, Color(1.0, 0.0625, 0.9412), 12, 120.0, 3.0, 0.45)
-		HitFx.burst(get_tree(), global_position, Color(0.2235, 1.0, 0.0784), 6, 90.0, 2.0, 0.45)
-		HitFx.burst(get_tree(), global_position, Color(0.55, 0.0, 0.05), 4, 70.0, 4.0, 0.7, true)   # ошмётки
-		HitFx.impact(get_tree(), global_position, Vector2.from_angle(randf() * TAU), true, Color(1.0, 0.3, 0.8))
+		HitFx.burst(get_tree(), global_position, gore, 12, 125.0, 3.0, 0.45, false, true)
+		HitFx.burst(get_tree(), global_position, gore.lightened(0.3), 6, 90.0, 2.0, 0.45, false, true)
+		HitFx.burst(get_tree(), global_position, gore.darkened(0.35), 5, 70.0, 4.0, 0.7, true, true)   # ошмётки
+		HitFx.impact(get_tree(), global_position, Vector2.from_angle(randf() * TAU), true, gore.lightened(0.45), _last_impact)
+		if Settings.impact >= 2:
+			HitFx.dust(get_tree(), global_position + Vector2(0.0, 5.0), 5, true)
 		if Balance.ENEMIES[enemy_id].has("anim_rows"):   # элита или босс
 			HitFx.hitstop(get_tree(), Balance.HITSTOP_BIG_KILL_SEC)
+			HitFx.fireworks(get_tree(), global_position)
 	if _revived:   # ачивка «ЗОМБИ-ОХОТНИК»
 		Profile.stat_add(&"zombie_kills", 1)
 		if Profile.stat(&"zombie_kills") >= 100:
@@ -549,8 +696,12 @@ func _on_died() -> void:
 		_leave_splat()
 		if Balance.ENEMIES[enemy_id].has("anim_rows"):
 			EventBus.shake_requested.emit(Balance.SHAKE_BOSS_SLAM * 1.5)
+	var fresh: bool = Engine.get_physics_frames() - _pending_frame <= 2   # толчок добивающего удара, а не залежавшийся от прошлого
+	var corpse_push: Vector2 = _pending_push if (_pending_push != Vector2.ZERO and fresh) else _knockback
+	if _death_force < Balance.CORPSE_FLY_FORCE:
+		corpse_push = Vector2.ZERO   # обычная смерть: тело не должно улетать, как от взрыва
 	if _hd_rows.has("death"):   # детальный стиль: тело доигрывает смерть и тает
-		HdCorpse.spawn(get_parent(), _sprite, global_position, int(_hd_rows["death"][0]), int(_hd_rows["death"][1]), _anim.fps, _knockback)
+		HdCorpse.spawn(get_parent(), _sprite, global_position, int(_hd_rows["death"][0]), int(_hd_rows["death"][1]), _anim.fps, corpse_push)
 	EventBus.enemy_died.emit(enemy_id, global_position)
 	if _brain != null:
 		_brain.on_death()

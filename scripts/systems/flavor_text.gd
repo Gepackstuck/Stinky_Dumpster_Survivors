@@ -105,6 +105,15 @@ const HD_STREAK_UP_LINES: Array[String] = [
 	"Ловко. Как для алкаша",
 ]
 
+## Серии убийств: только на круглых вехах, чтобы экран не тонул в надписях.
+const KILL_CHAIN_KEYS: Dictionary = {10: "KILL_CHAIN_10", 25: "KILL_CHAIN_25", 50: "KILL_CHAIN_50", 100: "KILL_CHAIN_100"}
+
+
+static func kill_chain_text(count: int) -> String:
+	var key: String = String(KILL_CHAIN_KEYS.get(count, ""))
+	return TranslationServer.translate(key) if key != "" else ""
+
+
 static var _last_death: int = -1
 static var _last_win: int = -1
 

@@ -123,6 +123,8 @@ var clean_waves: int = 0             # чистых волн за забег (с
 var nohit_sec: float = 0.0           # серия без урона
 var streak_tier: int = 0
 var best_streak_sec: float = 0.0
+var kill_chain: int = 0              # убийства подряд за KILL_CHAIN_WINDOW (надписи на экране)
+var kill_chain_left: float = 0.0
 var resume_data: Dictionary = {}       # снимок забега из user://run_save.json, применится в reset_run
 var resume_wave: int = 0               # волна, после которой снят снимок (WaveManager начнёт со следующей)
 var shop_offers: Array[Dictionary] = []  # витрина Ларька (замороженные переходят на след. волну)
@@ -147,6 +149,8 @@ func _ready() -> void:
 		truck_kills = 0
 		wave_damage_taken = 0.0
 		wave_hit_coins = 0
+		kill_chain = 0
+		kill_chain_left = 0.0
 		hp_wave_marks.append(hp_history.size())
 		save_run())
 	EventBus.wave_ended.connect(_on_wave_ended_clean)   # бонусы наборов зависят от оружия в слотах
@@ -210,6 +214,8 @@ func reset_run() -> void:
 	nohit_sec = 0.0
 	streak_tier = 0
 	best_streak_sec = 0.0
+	kill_chain = 0
+	kill_chain_left = 0.0
 	weapons.clear()
 	shop_offers.clear()
 	reroll_count = 0
@@ -417,8 +423,25 @@ func _recompute_items() -> void:
 
 
 ## Урон выстрела с учётом статов, перков и крита.
+## Ступень серии убийств (0 - нет): индекс последней достигнутой строки KILL_CHAIN_TIERS + 1.
+func chain_tier() -> int:
+	var tier: int = 0
+	for i: int in Balance.KILL_CHAIN_TIERS.size():
+		if kill_chain >= int(Balance.KILL_CHAIN_TIERS[i][0]):
+			tier = i + 1
+	return tier
+
+
+func chain_value(column: int) -> float:
+	var tier: int = chain_tier()
+	return float(Balance.KILL_CHAIN_TIERS[tier - 1][column]) if tier > 0 else 0.0
+
+
+var wave_progress: float = 0.0   # доля пройденного времени волны 0..1 (усложнение внутри волны)
+
+
 func roll_damage(base: float) -> float:
-	var result: float = floorf(base * projectile_damage_mult * damage_mult * WaveRules.mod_f("player_damage", 1.0) * hero_damage_mult() * 100.0) / 100.0
+	var result: float = floorf(base * (1.0 + chain_value(1)) * projectile_damage_mult * damage_mult * WaveRules.mod_f("player_damage", 1.0) * hero_damage_mult() * 100.0) / 100.0
 	if randf() * 100.0 < crit_percent:
 		result = floorf(result * Balance.CRIT_DAMAGE_MULT * 100.0) / 100.0 + CRIT_MARK
 		if randf() * 100.0 < crit_coin_percent:
@@ -480,9 +503,21 @@ func _recompute_perk_stats() -> void:
 	regen_hp = 0.0 if no_regen else (Balance.PERK_REGEN_HP * regen + Balance.REGEN_HP_PER_POINT * stat_total(&"regen")) * (1.0 + regen_bonus / 100.0)
 
 
-func _on_enemy_died(enemy_id: StringName, _position: Vector2) -> void:
-	if not Balance.ENEMIES.get(enemy_id, {}).get("neutral", false):
-		kills += 1
+func _process(delta: float) -> void:
+	if kill_chain_left <= 0.0:
+		return
+	kill_chain_left -= delta
+	if kill_chain_left <= 0.0:
+		kill_chain = 0
+
+
+func _on_enemy_died(enemy_id: StringName, position: Vector2) -> void:
+	if Balance.ENEMIES.get(enemy_id, {}).get("neutral", false):
+		return
+	kills += 1
+	kill_chain = kill_chain + 1 if kill_chain_left > 0.0 else 1
+	kill_chain_left = Balance.KILL_CHAIN_WINDOW
+	EventBus.kill_chain.emit(kill_chain, position)
 
 
 ## Очки забега (ежедневка, бесконечность): убийства + волны + чистые волны + победа.
@@ -556,6 +591,10 @@ func _on_player_hit(damage: float) -> void:
 	var had: int = streak_tier
 	nohit_sec = 0.0
 	streak_tier = 0
+	if kill_chain >= 10:
+		EventBus.kill_chain_broken.emit(kill_chain)
+	kill_chain = 0
+	kill_chain_left = 0.0
 	if had > 0:
 		EventBus.streak_changed.emit(0, 0.0, true)
 
@@ -586,7 +625,7 @@ func _on_xp_collected(amount: int) -> void:
 	amount = roundi(amount * (1.0 + xp_bonus / 100.0)) if xp_bonus > 0.0 else amount
 	amount = roundi(amount * WaveRules.season_f("xp"))
 	xp += amount
-	_coin_remainder += float(amount) * Balance.COIN_PER_XP * (1.0 + coin_bonus + streak_bonus()) * WaveRules.mod_f("coin", 1.0) * WaveRules.season_f("coin")  # деньги — доля от опыта, копить придётся
+	_coin_remainder += float(amount) * Balance.COIN_PER_XP * (1.0 + coin_bonus + streak_bonus() + chain_value(2)) * WaveRules.mod_f("coin", 1.0) * WaveRules.season_f("coin")  # деньги — доля от опыта, копить придётся
 	var whole: int = floori(_coin_remainder)
 	coins += whole
 	run_coins_earned += whole

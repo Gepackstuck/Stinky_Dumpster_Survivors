@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
 			hits += 1
 	if hits > 0:   # импакт ближнего боя: свой звук оружия, стоп-кадр, лёгкая тряска
 		EventBus.melee_hit.emit(weapon_id, hits)
-		HitFx.hitstop(get_tree(), Balance.HITSTOP_MELEE_SEC)
+		HitFx.hitstop(get_tree(), Balance.HITSTOP_MELEE_SEC * float(Balance.IMPACT_FORCE.get(weapon_id, 1.0)))
 		EventBus.shake_requested.emit(Balance.SHAKE_MELEE_HIT)
 
 

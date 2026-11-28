@@ -15,6 +15,7 @@ var _dash_left: float = 0.0
 var _dir: Vector2 = Vector2.RIGHT
 var _speed: float = 0.0
 var _start: Vector2 = Vector2.ZERO
+var _trail_from: Vector2 = Vector2.ZERO
 var _ghost_left: float = 0.0
 var _last_sent: Vector3 = Vector3(-1, -1, -1)
 const PIPE: Texture2D = preload("res://assets/sprites/fx_pipe.png")
@@ -82,6 +83,7 @@ func try_dash(move_dir: Vector2, facing: Vector2) -> bool:
 	elif fx == &"fly":
 		iframe += 0.15
 	_start = body.global_position
+	_trail_from = _start
 	if GameState.dash_hp_cost > 0.0 and body.has_method(&"pay_hp"):   # проклятье куклы вуду
 		body.call(&"pay_hp", GameState.dash_hp_cost)
 	hurtbox.grant_invulnerability(iframe)
@@ -102,7 +104,8 @@ func try_dash(move_dir: Vector2, facing: Vector2) -> bool:
 		_speed = float(_p["dist"]) / float(_p["sec"])
 		_dash_left = float(_p["sec"])
 		_ghost_left = 0.0
-	HitFx.burst(get_tree(), _start + Vector2(0.0, 6.0), Color(0.7, 0.6, 0.45), 6, 40.0, 2.0, 0.35, true)   # пыль из-под ног
+	HitFx.dust(get_tree(), _start + Vector2(0.0, 6.0), 6)   # пыль из-под ног
+	HitFx.dash_trail(get_tree(), _start, body.global_position + _dir * 10.0, _trail_color())
 	EventBus.dash_used.emit(_start)
 	return true
 
@@ -121,6 +124,8 @@ func _physics_process(delta: float) -> void:
 		if _ghost_left <= 0.0 and StringName(_p["fx"]) != &"pipe":
 			_ghost_left = 0.035
 			_spawn_ghost()
+			HitFx.dash_trail(get_tree(), _trail_from, body.global_position, _trail_color())
+			_trail_from = body.global_position
 		if _dash_left <= 0.0:
 			_finish()
 	var state: Vector3 = Vector3(_charges, int(_p["charges"]), snappedf(1.0 - _recharge / float(_p["cd"]) if _recharge > 0.0 else 1.0, 0.02))
@@ -216,6 +221,7 @@ func _pipe_travel(iframe: float) -> void:
 func _finish() -> void:
 	_dash_left = 0.0
 	var end: Vector2 = body.global_position
+	HitFx.dust(get_tree(), end + Vector2(0.0, 6.0), 5)
 	match StringName(_p["fx"]):
 		&"knock":
 			for enemy: EnemyBase in _enemies_near(end, Balance.DASH_FX_RADIUS):
@@ -301,6 +307,24 @@ func _enemies_on_path(a: Vector2, b: Vector2, half_width: float) -> Array[EnemyB
 		if closest.distance_to(enemy.global_position) <= half_width:
 			out.append(enemy)
 	return out
+
+
+## Цвет хвоста рывка: у каждого героя свой оттенок фишки.
+func _trail_color() -> Color:
+	match StringName(_p["fx"]):
+		&"ram":
+			return Color(1.0, 0.85, 0.1)
+		&"fly":
+			return Color(0.65, 0.8, 1.0)
+		&"blink":
+			return Color(0.0, 0.95, 1.0)
+		&"drunk":
+			return Color(1.0, 0.35, 0.85)
+		&"heal":
+			return Color(0.3, 1.0, 0.3)
+		&"track":
+			return Color(0.95, 0.75, 0.3)
+	return Color(0.22, 1.0, 0.08)
 
 
 ## Послеобраз: копия текущего кадра героя, кислотно-зелёная, тает.

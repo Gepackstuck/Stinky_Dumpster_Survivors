@@ -13,8 +13,9 @@ var screen_shake: bool = true
 var victory_cutscene: bool = true
 var damage_numbers: int = 1         # цифры урона: 0 - нет, 1 - только криты, 2 - все   # ролик победы за воротами (можно выключить)
 var fx_quality: int = 2             # эффекты: 0 низкое, 1 среднее, 2 высокое (постобработка, bloom, размытие, лучи)
+var impact: int = 1                 # импакт боя: 0 выкл, 1 обычный, 2 максимум (частицы, стоп-кадры, пыль, хвосты)
 var show_fps: bool = true        # счётчик FPS в углу экрана (F3 - вкл/выкл)
-var art_style: String = "pixel"   # pixel - классика, new - новая пиксельная (крупнее, детальнее, вид 3/4, свет; assets/hd)
+var art_style: String = "new"   # new - рабочая HD-рисовка; pixel - старая классика, заморожена и будет удалена
 const ART_STYLES: Array[String] = ["pixel", "new"]
 var language: String = "ru"     # ru / en (строки - translations/ui.csv, через tr())
 const LANGUAGES: Array[String] = ["ru", "en"]
@@ -31,6 +32,7 @@ func _ready() -> void:
 		damage_numbers = int(cfg.get_value("video", "damage_numbers", damage_numbers))
 		show_fps = bool(cfg.get_value("video", "show_fps", show_fps))
 		fx_quality = clampi(int(cfg.get_value("video", "fx_quality", fx_quality)), 0, 2)
+		impact = clampi(int(cfg.get_value("video", "impact", impact)), 0, 2)
 		language = str(cfg.get_value("general", "language", language))
 		art_style = str(cfg.get_value("video", "art_style", art_style))
 		if art_style == "real":   # старое имя убранного реалистичного стиля
@@ -49,6 +51,7 @@ func save() -> void:
 	cfg.set_value("video", "damage_numbers", damage_numbers)
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("video", "fx_quality", fx_quality)
+	cfg.set_value("video", "impact", impact)
 	cfg.set_value("general", "language", language)
 	cfg.set_value("video", "art_style", art_style)
 	TranslationServer.set_locale(language)

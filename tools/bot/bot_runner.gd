@@ -103,6 +103,8 @@ func _parse_args() -> void:
 	if args.has("art"):   # рисовка на время прогона (в настройки не пишется): у новой другие размеры тел
 		Settings.art_style = String(args["art"])
 		ArtStyle.apply_ui()
+	if args.has("impact"):
+		Settings.impact = int(args["impact"])
 	_seed = int(args.get("seed", "1"))
 	_out_dir = args.get("out", ProjectSettings.globalize_path("res://tools/_bot_runs/manual"))
 	_brain = BRAIN_DEFAULT.duplicate()

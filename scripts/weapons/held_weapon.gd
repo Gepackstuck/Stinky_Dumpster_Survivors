@@ -17,7 +17,8 @@ const SNAP_RAD: float = PI / 4.0    # поворот шагом 45 градус�
 const HELD_SCALE: float = 0.62      # спрайты 26x26, в руках делаем компактнее
 const FLASH: Texture2D = preload("res://assets/sprites/fx_muzzle.png")
 const CASING: Texture2D = preload("res://assets/sprites/fx_casing.png")
-const CASING_WEAPONS: Array[StringName] = [&"pipe_gun", &"mosin", &"crossbow", &"slingshot", &"syringe"]
+const CASING_WEAPONS: Array[StringName] = [&"pipe_gun", &"mosin"]   # гильзы только у порохового оружия
+const HEAVY_SMOKE: Array[StringName] = [&"pipe_gun", &"mosin", &"tin_bomb", &"slipper"]
 const KICK_LIFT: float = 0.35       # ствол задирается при выстреле (рад)
 const ANIM_STEP_SEC: float = 0.14   # смена кадров анимации (лист из 4 кадров)
 
@@ -35,6 +36,7 @@ var _range_sq: float = 0.0
 var _frames: Array[Texture2D] = []
 var _anim_clock: float = 0.0
 var _frame_idx: int = 0
+var _smoke_cd: float = 0.0
 
 
 func _ready() -> void:
@@ -78,9 +80,22 @@ func _on_fired(direction: Vector2) -> void:
 	_kick = 1.0
 	if _weapon_id in [&"mop", &"frying_pan", &"rolling_pin", &"plunger", &"shiv", &"shovel", &"sock", &"rotten_cheese"]:
 		return
-	_muzzle_flash()
+	match _weapon_id:
+		&"pipe_gun", &"mosin":
+			_muzzle_flash()
+		&"crossbow", &"slingshot", &"bottle":
+			_mech_puff()
+		&"syringe":
+			_needle_glint()
+		&"lighter", &"spray_can", &"blowtorch":
+			_flame_puff()
 	if _weapon_id in CASING_WEAPONS:
 		_eject_casing()
+		if _weapon_id == &"pipe_gun":   # дробовик выплёвывает две гильзы
+			_eject_casing()
+	if _weapon_id in HEAVY_SMOKE and Settings.impact >= 2 and _smoke_cd <= 0.0:
+		_smoke_cd = 0.09
+		HitFx.burst(get_tree(), sprite_global() + _aim * 4.0, Color(0.42, 0.4, 0.38, 0.7), 4, 28.0, 3.0, 0.5, true, true)
 
 
 ## Вспышка-звезда у дула: 3 кадра за 0.07 с.
@@ -95,6 +110,23 @@ func _muzzle_flash() -> void:
 	var tw: Tween = flash.create_tween()
 	tw.tween_property(flash, "frame", 2, 0.07)
 	tw.tween_callback(flash.queue_free)
+
+
+## Рогатка/арбалет/бутылка: никакой пороховой звезды, только пыль и щелчок.
+func _mech_puff() -> void:
+	HitFx.dust(get_tree(), sprite_global() + _aim * 3.0, 2)
+	HitFx.burst(get_tree(), sprite_global() + _aim * 3.0, Color(0.65, 0.55, 0.4), 2, 28.0, 1.5, 0.2, true, true)
+
+
+## Шприц: короткий блик на игле.
+func _needle_glint() -> void:
+	HitFx.burst(get_tree(), sprite_global() + _aim * 4.0, Color(0.85, 1.0, 0.95), 2, 40.0, 1.2, 0.12, true, true)
+
+
+## Огонь: язык пламени из ствола, без звёздочки.
+func _flame_puff() -> void:
+	HitFx.burst(get_tree(), sprite_global() + _aim * 4.0, Color(1.0, 0.5, 0.05), 3, 45.0, 2.0, 0.2, true, true)
+	HitFx.burst(get_tree(), sprite_global() + _aim * 5.0, Color(1.0, 0.85, 0.2), 1, 30.0, 1.5, 0.16, true, true)
 
 
 ## Гильза: вылетает вбок-вверх, падает, подпрыгивает и тает на полу.
@@ -120,6 +152,7 @@ func _eject_casing() -> void:
 
 
 func _process(delta: float) -> void:
+	_smoke_cd = maxf(_smoke_cd - delta, 0.0)
 	if _frames.size() > 1:
 		_anim_clock += delta
 		var idx: int = int(_anim_clock / ANIM_STEP_SEC) % _frames.size()

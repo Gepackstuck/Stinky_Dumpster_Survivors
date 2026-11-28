@@ -10,6 +10,7 @@ var _sprite: Sprite2D
 var _sound: AudioStreamPlayer2D
 var _t: float = 0.0
 var _done: bool = false
+var _progress: float = 0.0
 
 
 func _ready() -> void:
@@ -45,8 +46,24 @@ func _process(delta: float) -> void:
 	if _done:
 		return
 	var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
-	if player != null and player.global_position.distance_to(global_position) < Balance.PILE_RADIUS:
+	var inside: bool = player != null and player.global_position.distance_to(global_position) < Balance.PILE_RADIUS
+	_progress = clampf(_progress + (delta if inside else -delta * 1.5), 0.0, Balance.PILE_HOLD_SEC)
+	queue_redraw()
+	if _progress >= Balance.PILE_HOLD_SEC:
 		_step()
+
+
+## Круг на земле: видно, где встать; дуга заполняется, пока стоишь.
+func _draw() -> void:
+	if _done:
+		return
+	var r: float = Balance.PILE_RADIUS
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, Color(0.0, 0.0, 0.0, 0.55), 4.0)
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, Color(1.0, 0.86, 0.24, 0.55 + 0.25 * sin(_t * 6.0)), 2.0)
+	if _progress > 0.0:
+		var f: float = _progress / Balance.PILE_HOLD_SEC
+		draw_arc(Vector2.ZERO, r, -PI * 0.5, -PI * 0.5 + TAU * f, 40, Color(0.0, 0.0, 0.0, 0.8), 5.0)
+		draw_arc(Vector2.ZERO, r, -PI * 0.5, -PI * 0.5 + TAU * f, 40, Color(0.22, 1.0, 0.08), 3.0)
 
 
 func _step() -> void:

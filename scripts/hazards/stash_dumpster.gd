@@ -35,10 +35,16 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if _opened or _progress <= 0.0:
+	if _opened:
+		return
+	draw_arc(Vector2.ZERO, Balance.STASH_RADIUS, 0.0, TAU, 40, Color(0.0, 0.0, 0.0, 0.5), 4.0)   # круг виден всегда: встань в него
+	draw_arc(Vector2.ZERO, Balance.STASH_RADIUS, 0.0, TAU, 40, Color(0.97, 1.0, 0.0, 0.45), 2.0)
+	if _progress <= 0.0:
 		return
 	var t: float = _progress / Balance.STASH_OPEN_SEC
-	draw_arc(Vector2(0.0, -10.0), 16.0, -PI * 0.5, -PI * 0.5 + TAU * t, 24, Color(0.97, 1.0, 0.0), 2.0)
+	var r: float = Balance.STASH_RADIUS
+	draw_arc(Vector2.ZERO, r, -PI * 0.5, -PI * 0.5 + TAU * t, 40, Color(0.0, 0.0, 0.0, 0.8), 5.0)
+	draw_arc(Vector2.ZERO, r, -PI * 0.5, -PI * 0.5 + TAU * t, 40, Color(0.97, 1.0, 0.0), 3.0)
 
 
 func _open() -> void:

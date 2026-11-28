@@ -23,6 +23,7 @@ var _camp_warned: bool = false
 
 var _last_mod: StringName = &""
 var _boss_cleanup: bool = false
+var _heat_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -65,6 +66,8 @@ func _process(delta: float) -> void:
 	_wave_elapsed += delta
 	GameState.time += delta
 	GameState.wave_time_left = maxf(WaveRules.duration_sec(GameState.wave) - _wave_elapsed, 0.0)
+	GameState.wave_progress = clampf(_wave_elapsed / maxf(WaveRules.duration_sec(GameState.wave), 1.0), 0.0, 1.0)
+	_chain_heat(delta)
 	_spawn_due_groups()
 	if _thief_at >= 0.0 and _wave_elapsed >= _thief_at:
 		_thief_at = -1.0
@@ -81,6 +84,19 @@ func _process(delta: float) -> void:
 			if foe != null and not Balance.FINAL_BOSS_POOL.has(foe.enemy_id):
 				foe.vanish()
 		HitFx.popup(get_tree(), player.global_position + Vector2(0.0, -30.0), "ВРЕМЯ ВЫШЛО. ДОБЕЙ БОССА!", Color(1.0, 0.1, 0.2), 20.0, 3.0, true)
+
+
+## Серия убийств зовёт подкрепление: на 25+ каждые CHAIN_EXTRA_GROUP_SEC секунд лезет ещё одна группа.
+func _chain_heat(delta: float) -> void:
+	if GameState.chain_tier() < Balance.CHAIN_EXTRA_GROUP_FROM_TIER or GameState.wave_kind == &"boss":
+		_heat_timer = 0.0
+		return
+	_heat_timer += delta
+	if _heat_timer >= Balance.CHAIN_EXTRA_GROUP_SEC:
+		_heat_timer = 0.0
+		var enemy_id: StringName = WaveRules.pick_enemy_id(GameState.wave)
+		var size: int = maxi(roundi(WaveRules.group_size(GameState.wave) * float(Balance.ENEMIES[enemy_id].get("group_mult", 1.0))), 1)
+		spawner.spawn_group(enemy_id, size, WaveRules.hp_mult(GameState.wave))
 
 
 ## Анти-кемпинг: пока игрок стоит, вокруг него появляются новые группы — стоять нельзя, надо маневрировать.
@@ -120,6 +136,8 @@ func _start_wave(wave: int) -> void:
 	_thief_at = randf_range(Balance.THIEF_SPAWN_AT.x, Balance.THIEF_SPAWN_AT.y) if GameState.wave_kind == &"normal" and wave >= Balance.THIEF_FROM_WAVE and randf() < Balance.THIEF_CHANCE else -1.0
 	_bosses_spawned = false
 	_boss_cleanup = false
+	_heat_timer = 0.0
+	GameState.wave_progress = 0.0
 	_bosses_alive = 0
 	_fighting = true
 	@warning_ignore("integer_division")
@@ -127,6 +145,8 @@ func _start_wave(wave: int) -> void:
 	for i: int in bins:
 		spawner.spawn_single(&"trash_bin", 1.0)
 	EventBus.wave_started.emit(wave)
+	if GameState.wave_kind == &"boss":
+		AudioManager.silence_pre_boss(Balance.BOSS_SILENCE_SEC)
 
 
 func _spawn_due_groups() -> void:
@@ -208,10 +228,19 @@ func _end_wave() -> void:
 	GameState.season = &""
 	_fighting = false
 	spawner.clear_all()
+	var pickups: Array[XpPickup] = []
 	for node: Node in get_tree().get_nodes_in_group(&"pickups"):
 		var pickup: XpPickup = node as XpPickup
 		if pickup != null:
-			pickup.attract(player)
+			pickups.append(pickup)
+	pickups.sort_custom(func(a: XpPickup, b: XpPickup) -> bool:
+		return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))
+	var player_pos: Vector2 = player.global_position
+	for i: int in pickups.size():
+		var pickup: XpPickup = pickups[i]
+		pickup.attract(player, minf(float(i) * 0.018, 0.45))   # цепь: пикапы летят очередью, а не все сразу
+		if i < 24:
+			HitFx.chain(get_tree(), pickup.global_position, player_pos)
 	await get_tree().create_timer(Balance.WAVE_END_COLLECT_SEC, false).timeout
 	if GameState.run_active and GameState.mode == &"duel" and GameState.wave >= Balance.DUEL_WAVES:
 		EventBus.duel_round_over.emit()   # Н31: раунд пройден

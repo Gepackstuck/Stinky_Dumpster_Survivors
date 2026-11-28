@@ -56,6 +56,10 @@ func _ready() -> void:
 	_health.died.connect(_on_died)
 	_magnet.area_entered.connect(_on_magnet_area_entered)
 	EventBus.perk_chosen.connect(_on_perk_chosen)
+	EventBus.player_leveled_up.connect(func(_l: int) -> void:   # новый уровень: золотая волна от героя
+		HitFx.crit_ring(get_tree(), global_position, Color(1.0, 0.86, 0.1))
+		HitFx.burst(get_tree(), global_position, Color(1.0, 0.9, 0.3), 14, 120.0, 3.0, 0.6, true, true)
+		EventBus.shake_requested.emit(2.0))
 	var look: Texture2D = CharacterLibrary.sprite_sheet(GameState.character)   # у каждого героя свой внешний вид
 	if look != null:
 		_sprite.texture = look
@@ -385,6 +389,8 @@ func _on_hurt(raw_damage: float) -> void:
 		HitFx.popup(get_tree(), global_position + Vector2(0.0, -22.0), tr("МЯУ! ОСТАЛОСЬ %d") % maxi(int(_health.current_health) - 1, 0), Color(1.0, 0.8, 0.3), 14.0, 0.9)
 	EventBus.player_hit.emit(damage)
 	_flash.flash(Color(1.0, 0.0, 0.2))
+	HitFx.hitstop(get_tree(), Balance.HITSTOP_PLAYER_SEC)
+	HitFx.player_hit(get_tree(), global_position)
 	if Settings.screen_shake:
 		_shake = Balance.PLAYER_HIT_SHAKE
 	# «пердим»: зелёное облако вонючих пикселей (без надписей)

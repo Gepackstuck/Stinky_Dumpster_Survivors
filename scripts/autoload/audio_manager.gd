@@ -82,14 +82,23 @@ func _ready() -> void:
 				play_sfx([&"fart", &"burp", &"poop_splat"][randi() % 3], 0.05))
 	EventBus.player_hit.connect(func(_d: float) -> void: play_sfx(&"player_hurt"))
 	EventBus.xp_collected.connect(func(_a: int) -> void: _play_pickup())
-	EventBus.melee_hit.connect(func(weapon_id: StringName, _hits: int) -> void: play_sfx_or(StringName("w_" + String(weapon_id)), &"hit_crit", 0.06))
-	EventBus.enemy_hurt.connect(func(crit: bool) -> void: play_sfx(&"hit_crit" if crit else &"hit", 0.08))
+	EventBus.melee_hit.connect(func(weapon_id: StringName, _hits: int) -> void:
+		play_sfx_or(StringName("w_" + String(weapon_id)), &"hit_crit", 0.06)
+		if weapon_id in Balance.MEAT_WEAPONS:   # мясной слой: звонкий удар + мокрый хруст
+			play_sfx(&"wet_hit", 0.12))
+	EventBus.enemy_hurt.connect(func(crit: bool, weight: float) -> void:
+		play_sfx(&"hit_crit" if crit else &"hit", 0.08)
+		if weight >= 2.0:   # тяжёлая цель: низкий слой под ударом
+			play_sfx(&"wet_hit", 0.0, 0.72))
 	EventBus.player_leveled_up.connect(func(_l: int) -> void: play_sfx(&"level_up"))
 	EventBus.wave_started.connect(func(_w: int) -> void:
 		play_sfx(&"wave_horn")
 		play_music(battle_track()))
 	EventBus.wave_ended.connect(func(_w: int) -> void: play_music(_shop_track()))
-	EventBus.boss_spawned.connect(func(id: StringName) -> void: play_sfx_or(StringName("r_" + String(id)), &"boss_roar", 0.0))
+	EventBus.boss_spawned.connect(func(id: StringName) -> void:
+		_end_silence()
+		play_sfx(&"warn", 0.0)
+		play_sfx_or(StringName("r_" + String(id)), &"boss_roar", 0.0))
 	EventBus.dash_used.connect(func(_at: Vector2) -> void: play_sfx(&"dash"))
 	EventBus.player_died.connect(func() -> void:
 		stop_music()
@@ -119,6 +128,8 @@ func battle_track() -> StringName:
 
 
 var _last_shop: StringName = &""
+var _silenced: bool = false          # тишина перед боссом: музыка ушла, остаются только важные звуки
+var _silence_token: int = 0
 
 
 func _shop_track() -> StringName:
@@ -130,7 +141,7 @@ func _shop_track() -> StringName:
 func _play_pickup() -> void:
 	var now: float = Time.get_ticks_msec() / 1000.0
 	_pickup_last = now
-	play_sfx(&"pickup", 0.04)
+	play_sfx(&"pickup", 0.08)   # без мелодии: мягкий «плюх», лёгкий разброс высоты
 
 
 ## Новая рисовка: каждое убийство - нота костяной маримбы; убийства подряд идут вверх по ладу, пауза - серия начинается с тоники.
@@ -184,6 +195,8 @@ func play_sfx_or(sfx_name: StringName, fallback: StringName, pitch_var: float = 
 ## Проиграть короткий звук по имени (pitch_var - разброс высоты, чтобы повторы не резали ухо).
 func play_sfx(sfx_name: StringName, pitch_var: float = 0.05, pitch: float = 1.0) -> void:
 	if Settings.sfx_volume <= 0.0 or Profile.sandbox:   # тесты и боты - без звука
+		return
+	if _silenced and sfx_name not in PRIO_HIGH and sfx_name != &"boss_roar":
 		return
 	var now: float = Time.get_ticks_msec() / 1000.0
 	var family: StringName = _family(sfx_name)
@@ -252,9 +265,33 @@ func take_stats() -> Dictionary:
 	return out
 
 
+## Тишина перед боссом: музыка гаснет, лишние звуки замолкают. Длится не дольше BOSS_SILENCE_SEC,
+## а если босс вышел раньше - _end_silence() вернёт звук сразу.
+func silence_pre_boss(sec: float) -> void:
+	if Settings.impact <= 0 or Profile.sandbox:
+		return
+	_silenced = true
+	_silence_token += 1
+	var token: int = _silence_token
+	var tw: Tween = create_tween()
+	tw.tween_property(_music, "volume_db", -40.0, 0.2)
+	await get_tree().create_timer(sec, true, false, true).timeout
+	if token == _silence_token:
+		_end_silence()
+
+
+func _end_silence() -> void:
+	if not _silenced:
+		return
+	_silenced = false
+	_silence_token += 1
+	if _music.playing:
+		_music.volume_db = _music_db()
+
+
 ## Запустить музыкальный луп по имени (тот же - не перезапускает).
 func play_music(music_name: StringName) -> void:
-	if Profile.sandbox:
+	if Profile.sandbox or _silenced:
 		return
 	if music_name == _music_name and _music.playing:
 		return

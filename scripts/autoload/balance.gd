@@ -31,7 +31,7 @@ const WAVE_DURATION_FIRST_SEC: float = 20.0
 const WAVE_DURATION_STEP_SEC: float = 4.0
 const WAVE_DURATION_MAX_SEC: float = 70.0
 const WAVE_DURATION_FINAL_SEC: float = 120.0      # последняя волна (боссы)
-const WAVE_ENEMIES_BASE: int = 30   # врагов за 1-ю волну (баланс по Brotato: старт спокойный)
+const WAVE_ENEMIES_BASE: int = 38   # врагов за 1-ю волну (баланс по Brotato: старт спокойный)
 const WAVE_ENEMIES_PER_WAVE: int = 25   # + столько за каждую следующую (к 15-й волне ~136)
 const SPAWN_PER_FRAME: int = 3                          # сколько врагов за кадр выходит из-под красных крестов (пачка в 25 штук тормозила кадр)
 const SPAWN_POOL_WARM: int = 80                          # врагов создаётся заранее по одному за кадр в начале забега
@@ -64,13 +64,13 @@ const ENEMY_HP_MULT: float = 0.45                 # общий множител�
 # Поздние волны растут быстрее (как в Brotato: к 10-й волне экран уже забит, к 15-й это настоящая орда).
 const WAVE_LATE_START: int = 7
 const WAVE_ENEMIES_LATE: float = 7.0        # + это * (волна - LATE_START)^2 врагов за волну
-const WAVE_HP_QUAD: float = 1.3           # + это * (волна-1)^2 к множителю HP
+const WAVE_HP_QUAD: float = 0.8           # + это * (волна-1)^2 к множителю HP
 const WAVE_DAMAGE_QUAD: float = 0.15       # + это * (волна-1)^2 к множителю урона
 const BOSS_HP_MULT: float = 1.3                   # боссы последней волны крепче обычного роста
 const ELITE_HP_MULT: float = 3.5
 const ENEMY_SPEED_GLOBAL: float = 1.2             # игра быстрее целиком: герой +25%, враги +20% (уворот, манёвр)
 const REGEN_OFFER_SKIP: float = 0.6               # шанс выкинуть «заживление» из предложений (раньше падало слишком часто)
-const WAVE_HP_GROWTH: float = 0.75  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
+const WAVE_HP_GROWTH: float = 0.85  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
 const PLAYER_MAX_HIT_FRACTION: float = 0.34   # один удар не снимает больше трети максимума HP (нет ваншотов)
 const WAVE_DAMAGE_GROWTH: float = 0.32  # рост урона врагов за волну
 const WAVE_SPEED_GROWTH: float = 0.045       # +4.5% скорости за волну (было 3%: почти все враги медленнее героя, от них уходили пешком)
@@ -213,7 +213,8 @@ const PILE_CHANCE: float = 0.2
 const PILE_MAX_PER_RUN: int = 3
 const PILE_APPEAR_FRACTION: Vector2 = Vector2(0.15, 0.55)   # когда появляется (доля волны)
 const PILE_MIN_DIST: float = 140.0          # от героя: надо сходить
-const PILE_RADIUS: float = 14.0
+const PILE_RADIUS: float = 26.0            # встань в круг - куча начнёт заполняться
+const PILE_HOLD_SEC: float = 0.7           # сколько стоять в круге на куче
 const PILE_SOUND_DIST: float = 320.0        # дальше - не слышно мух
 const ROULETTE_SPIN_SEC: float = 3.6
 const ROULETTE_SEGMENTS: int = 8
@@ -326,6 +327,8 @@ const NOHIT_STREAK_TIERS: Array = [[10.0, 0.05], [20.0, 0.15], [40.0, 0.30], [60
 # --- Рывок (у всех героев, у каждого свой): dist - px, sec - длительность, cd - перезарядка, charges - зарядов,
 # fx - фишка: knock (отпихнуть вокруг в конце), sweep (урон по пути), slow (тормозит врагов у старта), trail (тормозит по пути),
 # blink (телепорт), drunk (кривой, но дольше неуязвим), heal (+ХП), fly (неуязвим весь полёт и чуть дольше).
+# Рывок по возрасту и сложению: старики (бомж, дворник, дядя Витя, бабка, охранник, дачник) - короткий и тяжёлый (44-56, 0.22 с, иногда пердят вместо рывка);
+# обычные взрослые 52-82; молодые и ловкие (курьер, скейтер, кот, голубь, плумбер) 90-100 и короче перезарядка.
 const DASH_BASE: Dictionary = {"dist": 70.0, "sec": 0.16, "cd": 1.5, "charges": 1, "iframe_extra": 0.08, "fx": &""}
 const SHOES_FIRST_CHANCE: float = 0.35    # шанс первой пары на витрине (раньше лежала всегда)
 const SHOES_SHOP_CHANCE: float = 0.15     # шанс второй пары на витрине (первая лежит всегда, пока герой босой)
@@ -352,21 +355,21 @@ const DASH_PIPE_SEC: float = 0.32        # сантехник: сколько с
 const DASH_BLOCK_PAD: float = 5.0        # рывок упирается во врага, если тот ближе (его радиус + это) прямо по курсу
 const DASH_BLOCK_DOT: float = 0.45       # «по курсу»: косинус угла между рывком и направлением на врага
 const HERO_DASH: Dictionary = {
-	&"hobo": {"name": "ПЕРЕКАТ ПО ЛУЖЕ", "dist": 30.0, "old": true, "fart": 0.3, "cd": 2.0, "fx": &"slow"},
+	&"hobo": {"name": "ПЕРЕКАТ ПО ЛУЖЕ", "dist": 52.0, "sec": 0.22, "old": true, "fart": 0.25, "cd": 1.8, "fx": &"slow"},
 	&"squid": {"name": "ЧЕРНИЛЬНЫЙ ПСИХ", "dist": 75.0, "cd": 1.4, "fx": &"slow"},
 	&"clerk": {"name": "НА ПЛАНЁРКУ", "dist": 62.0, "cd": 2.2, "charges": 2},
-	&"janitor": {"name": "РАЗМАХ МЕТЛОЙ", "dist": 28.0, "old": true, "fart": 0.3, "cd": 2.0, "fx": &"sweep"},
-	&"uncle_vitya": {"name": "ПЬЯНЫЙ КУВЫРОК", "dist": 32.0, "old": true, "fart": 0.35, "cd": 1.8, "fx": &"drunk"},
+	&"janitor": {"name": "РАЗМАХ МЕТЛОЙ", "dist": 50.0, "sec": 0.22, "old": true, "fart": 0.25, "cd": 1.8, "fx": &"sweep"},
+	&"uncle_vitya": {"name": "ПЬЯНЫЙ КУВЫРОК", "dist": 56.0, "sec": 0.22, "old": true, "fart": 0.3, "cd": 1.7, "fx": &"drunk"},
 	&"blogger": {"name": "ДЛЯ КОНТЕНТА", "dist": 80.0, "cd": 1.3},
-	&"granny": {"name": "КЛЮКОЙ ПО ХРЕБТУ", "dist": 24.0, "old": true, "fart": 0.4, "cd": 2.4, "fx": &"knock"},
+	&"granny": {"name": "КЛЮКОЙ ПО ХРЕБТУ", "dist": 44.0, "sec": 0.24, "old": true, "fart": 0.3, "cd": 2.2, "fx": &"knock"},
 	&"courier": {"name": "ОПАЗДЫВАЮ", "dist": 92.0, "cd": 1.1},
 	&"pigeon": {"name": "ВСПОРХ", "dist": 95.0, "sec": 0.3, "cd": 2.0, "fx": &"fly"},
 	&"punk": {"name": "ШМЫГ", "dist": 52.0, "cd": 0.9, "charges": 2},
 	&"shawarma": {"name": "ЖИРНЫЙ СКОЛЬЗ", "dist": 60.0, "cd": 1.7, "fx": &"trail"},
-	&"guard": {"name": "ТАРАН", "dist": 28.0, "old": true, "fart": 0.25, "cd": 2.0, "fx": &"sweep"},
+	&"guard": {"name": "ТАРАН", "dist": 54.0, "sec": 0.2, "old": true, "fart": 0.2, "cd": 1.9, "fx": &"sweep"},
 	&"student": {"name": "ПРОГУЛ", "dist": 82.0, "cd": 1.2},
 	&"plumber": {"name": "ПО ТРУБАМ", "dist": 95.0, "cd": 2.2, "fx": &"pipe"},
-	&"dacha": {"name": "ГРЯДКА ЛЕЧИТ", "dist": 26.0, "old": true, "fart": 0.3, "cd": 2.2, "fx": &"heal"},
+	&"dacha": {"name": "ГРЯДКА ЛЕЧИТ", "dist": 48.0, "sec": 0.22, "old": true, "fart": 0.25, "cd": 2.0, "fx": &"heal"},
 	&"skater": {"name": "ОЛЛИ", "dist": 100.0, "sec": 0.2, "cd": 1.6, "charges": 2},
 	&"slime": {"name": "ПОЛЗОК", "dist": 60.0, "cd": 1.5, "fx": &"trail"},
 	&"gopnik_jock": {"name": "ТАРАН", "dist": 70.0, "cd": 1.4, "fx": &"ram"},
@@ -385,8 +388,8 @@ const BET_WIN_MULT: int = 3
 # --- Заначка-контейнер: постой рядом STASH_OPEN_SEC под огнём - откроется (предмет или говно)
 const STASH_FROM_WAVE: int = 2
 const STASH_CHANCE: float = 0.3
-const STASH_OPEN_SEC: float = 2.0
-const STASH_RADIUS: float = 20.0
+const STASH_OPEN_SEC: float = 1.0
+const STASH_RADIUS: float = 28.0
 const STASH_COINS: int = 25                 # если предмета не выпало: + это x номер волны / 3
 # --- Пол пачкается: пятна не исчезают полностью
 const SPLAT_KEEP_ALPHA: float = 0.16   # (было 0.35 - к поздним волнам пол пестрел и спорил с врагами)
@@ -460,12 +463,29 @@ const PROJECTILE_BOSS_LIFETIME_SEC: float = 3.0
 
 # --- Отдача от попаданий ---
 const HITSTOP_MELEE_SEC: float = 0.035      # стоп-кадр при попадании ближним оружием
-const HITSTOP_CRIT_SEC: float = 0.025
+const HITSTOP_HIT_SEC: float = 0.018        # базовый стоп-кадр на любом попадании (умножается на вес цели)
+const HITSTOP_CRIT_SEC: float = 0.028
+const HITSTOP_PLAYER_SEC: float = 0.055     # герой получил удар: короткая заморозка, чтобы удар «дошёл»
 const HITSTOP_BIG_KILL_SEC: float = 0.12    # убил элиту или босса
-const HITSTOP_GAP_SEC: float = 0.12         # стоп-кадры не чаще (иначе игра «заикается»)
+const HITSTOP_HEAVY_FORCE: float = 1.5      # от такой силы оружия стоп-кадр даже без крита
+const FIRE_FX_LIMIT: int = 14              # одновременно горящих врагов с рисованным огнём
+const BURST_NODE_LIMIT: int = 70           # живых узлов-разлётов частиц (кроме бюджета самих частиц)
+const HITSTOP_GAP_SEC: float = 0.22          # стоп-кадры не чаще (иначе игра «заикается»)
 const HITSTOP_TIME_SCALE: float = 0.05
+const SHAKE_RECOIL_HEAVY: float = 1.1
 const SHAKE_MELEE_HIT: float = 1.2
 const ENEMY_KNOCKBACK_SPEED: float = 165.0   # импульс, который враг получает от попадания
+const KNOCKBACK_MASS_POWER: float = 0.68     # тяжёлый враг отлетает меньше: push / mass^это
+const KNOCKBACK_MASS_MIN: float = 0.18       # даже босса чуть-чуть, но сдвигает
+## Насколько сильно оружие толкает и «стоп-кадрит»: мосинка и взрыв - тяжело, шило и луч - почти ничего.
+const IMPACT_FORCE: Dictionary = {
+	&"mosin": 1.8, &"pipe_gun": 1.3, &"crossbow": 1.15, &"slingshot": 0.9, &"bottle": 1.25,
+	&"condensed_milk": 0.6, &"syringe": 0.5, &"laser_pointer": 0.35, &"spray_can": 0.35,
+	&"lighter": 0.5, &"blowtorch": 0.35, &"extension_cord": 0.7,
+	&"mop": 1.15, &"frying_pan": 1.25, &"rolling_pin": 0.75, &"plunger": 1.1, &"shiv": 0.45, &"shovel": 1.35,
+	&"sock": 0.7, &"rotten_cheese": 0.7, &"slipper": 1.6, &"tin_bomb": 1.8, &"cart_mortar": 1.8,
+	&"turret": 0.6, &"pets": 0.6, &"thorns": 0.5, &"dash": 1.1, &"ult": 2.0, &"parry": 1.2,
+}
 const KNOCKBACK_DECAY: float = 600.0         # px/с² — как быстро гаснет отдача
 const SHAKE_EXPLOSION: float = 2.5
 const SHAKE_BOSS_SLAM: float = 5.0
@@ -478,6 +498,7 @@ const CAMERA_LOOKAHEAD: float = 22.0             # камера чуть выр�
 const CAMERA_LOOKAHEAD_RATE: float = 3.0         # как быстро камера уходит вперёд и возвращается
 const SPAWN_POP_SEC: float = 0.22                # враг появляется из точки с отскоком, а не включается сразу
 const CORPSE_SLIDE_FRICTION: float = 520.0       # трупы отлетают по удару и тормозят (px/с²)
+const CORPSE_FLY_FORCE: float = 1.2             # от такой силы оружия тело выбивает из кадра
 const SHAKE_DECAY: float = 28.0              # px/с — затухание тряски
 
 # --- Арена и камера ---
@@ -751,6 +772,21 @@ const PERK_DOUBLE_SHOT_MAX_STACKS: int = 2   # было 3: +3 снаряда к 
 const COMPANION_CAPS: Dictionary = {&"pets": 3, &"dogs": 2, &"pigeons": 2, &"mines": 3, &"lamps": 2, &"mortars": 2, &"turrets": 2, &"ghost_drunk": 2}
 const LOOT_GOBLIN_MAX_STACKS: int = 3
 const PARTICLE_CROWD: int = 30             # врагов больше - брызги и ошмётки вдвое реже
+const PARTICLE_LIMIT: int = 300            # потолок живых частиц на экране (ползунок «Импакт» его не поднимает)
+const SPLAT_GROW_SEC: float = 0.22          # лужа расползается, а не появляется готовым пятном
+# Серия убийств живёт, пока не получил урон (или KILL_CHAIN_WINDOW секунд без убийств). Ступени: [убийств, +урон, +говно, враги сильнее (хп; скорость и урон вдвое меньше)].
+# Чем длиннее серия, тем выгоднее и тем злее враги: иногда стоит подставиться и сбросить её.
+const KILL_CHAIN_TIERS: Array = [[10, 0.10, 0.0, 0.08], [25, 0.20, 0.10, 0.18], [50, 0.35, 0.20, 0.32], [100, 0.50, 0.30, 0.50]]
+const CHAIN_EXTRA_GROUP_FROM_TIER: int = 2   # со 2-й ступени (25+) на поле лезет дополнительная группа
+const CHAIN_EXTRA_GROUP_SEC: float = 7.0
+const WAVE_INTRA_HP: float = 0.30           # к концу волны враги на 30% крепче, чем в начале (усложнение внутри волны)
+const WAVE_INTRA_SPEED: float = 0.10
+const KILL_CHAIN_WINDOW: float = 8.0      # убийства в этом окне складываются в серию с надписями
+const MEAT_WEAPONS: Array[StringName] = [&"mop", &"frying_pan", &"rolling_pin", &"plunger", &"shiv", &"shovel"]
+const BOSS_SILENCE_SEC: float = 1.15       # тишина перед выходом босса: музыка уходит, остаётся только рёв
+const BOSS_ALARM_SEC: float = 1.0           # красная тревога по краям экрана при выходе элиты/босса
+const PICKUP_ARC_STRENGTH: float = 0.85     # насколько сильно XP уходит в сторону дугой перед героем
+const FIRE_FLICKER_SPEED: float = 18.0
 const CHATTER_GAP_SEC: float = 1.2          # мелкие реплики в мире - не чаще
 const CHATTER_MAX_ENEMIES: int = 12        # больше врагов на поле - мелкие реплики молчат
 const POPUP_MAX_ALIVE: int = 14             # цифр урона на экране одновременно (было 45 - врагов не видно)

@@ -1,4 +1,9 @@
 keys,ru,en
+KILL_CHAIN_10,СЕРИЯ 10! УРОН +10%,STREAK 10! DAMAGE +10%
+KILL_CHAIN_25,СЕРИЯ 25! УРОН +20% ГОВНО +10% ВРАГИ ЗЛЕЕ,STREAK 25! DMG +20% LOOT +10% ENEMIES ANGRIER
+KILL_CHAIN_50,СЕРИЯ 50! УРОН +35% ГОВНО +20% ВРАГИ ЗЛЕЕ,STREAK 50! DMG +35% LOOT +20% ENEMIES ANGRIER
+KILL_CHAIN_100,СЕРИЯ 100! КОНВЕЙЕР ТРУПОВ,STREAK 100! CORPSE CONVEYOR
+CHAIN_BROKEN,СЕРИЯ СЛОМАНА: ВРАГИ ОСТЫЛИ,STREAK BROKEN: ENEMIES COOLED OFF
 MENU_PLAY,ПОГНАЛИ,LET'S GO
 MENU_CONTINUE,ПРОДОЛЖИТЬ ЗАБЕГ,CONTINUE RUN
 MENU_DAILY,ЕЖЕДНЕВКА,DAILY DUMP
@@ -196,6 +201,10 @@ SET_FX,ЭФФЕКТЫ,EFFECTS
 SET_FX_LOW,НИЗКИЕ,LOW
 SET_FX_MID,СРЕДНИЕ,MEDIUM
 SET_FX_HIGH,ВЫСОКИЕ,HIGH
+SET_IMPACT,ИМПАКТ,IMPACT
+SET_IMPACT_OFF,ВЫКЛ,OFF
+SET_IMPACT_MID,ОБЫЧНЫЙ,NORMAL
+SET_IMPACT_MAX,МАКСИМУМ,MAX
 SET_ART_PIXEL,КЛАССИКА,CLASSIC
 SET_ART_REAL,НОВАЯ ПИКСЕЛЬНАЯ,NEW PIXEL
 Захлебнулся собственной блевотиной. Красиво,Захлебнулся собственной блевотиной. Красиво,Choked on your own puke. Beautiful

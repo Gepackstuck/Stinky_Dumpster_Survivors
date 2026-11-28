@@ -6,6 +6,9 @@ var _stolen: int = 0
 var _left: float = 0.0
 var _fleeing: bool = false
 var _goal: Node2D = null
+var _wander: Vector2 = Vector2.ZERO   # куда бродит, пока нет добра
+var _last_pos: Vector2 = Vector2.ZERO
+var _stuck: float = 0.0
 
 
 func setup(owner_enemy: EnemyBase, player: Node2D) -> void:
@@ -14,6 +17,9 @@ func setup(owner_enemy: EnemyBase, player: Node2D) -> void:
 	_left = Balance.THIEF_STEAL_SEC
 	_fleeing = false
 	_goal = null
+	_wander = Vector2.ZERO
+	_stuck = 0.0
+	_last_pos = boss.global_position
 
 
 func physics_tick(delta: float) -> void:
@@ -21,20 +27,32 @@ func physics_tick(delta: float) -> void:
 	if not _fleeing and (_left <= 0.0 or _stolen >= Balance.THIEF_MAX_STEAL):
 		_fleeing = true
 		HitFx.chatter(boss.get_tree(), boss.global_position + Vector2(0.0, -18.0), TranslationServer.translate("СВАЛИВАЮ!"), Color(1.0, 0.6, 0.1))
-	var speed: float = float(Balance.ENEMIES[&"thief"]["speed"]) * WaveRules.speed_mult(GameState.wave)
+	var speed: float = float(Balance.ENEMIES[&"thief"]["speed"]) * WaveRules.speed_mult(GameState.wave) * Balance.ENEMY_SPEED_GLOBAL
+	if boss.global_position.distance_to(_last_pos) < speed * delta * 0.25:   # упёрся (угол, забор, мусор): копим время застревания
+		_stuck += delta
+	else:
+		_stuck = 0.0
+		_last_pos = boss.global_position
 	if _fleeing:
 		var exit: Vector2 = _nearest_edge()
 		boss.forced_velocity = boss.global_position.direction_to(exit) * speed * 1.3
 		boss.forced_sec = 0.12
-		if boss.global_position.distance_to(exit) < 8.0:
+		if boss.global_position.distance_to(exit) < 22.0 or _stuck > 0.7:   # стена арены не пускает дальше - считаем, что убежал
 			HitFx.popup(boss.get_tree(), boss.global_position + Vector2(0.0, -18.0), TranslationServer.translate("УНЁС %d!") % _stolen, Color(1.0, 0.2, 0.2), 16.0, 1.2)
 			boss.vanish()
 		return
 	if not is_instance_valid(_goal) or not _goal.is_inside_tree() or not _goal.visible:
 		_goal = _nearest_pickup()
 	if _goal == null:
-		boss.forced_velocity = -direction_to_target() * speed * 0.6   # добра нет - держится подальше от героя
+		if _wander == Vector2.ZERO or boss.global_position.distance_to(_wander) < 24.0 or _stuck > 0.4:
+			_wander = _pick_wander()   # добра нет - бродит по арене от точки к точке, а не жмётся в углу
+			_stuck = 0.0
+		boss.forced_velocity = boss.global_position.direction_to(_wander) * speed * 0.8
 		boss.forced_sec = 0.12
+		return
+	if _stuck > 0.8:
+		_goal = null   # до этой кучи не добраться - ищем другую
+		_stuck = 0.0
 		return
 	boss.forced_velocity = boss.global_position.direction_to(_goal.global_position) * speed
 	boss.forced_sec = 0.12
@@ -45,6 +63,19 @@ func physics_tick(delta: float) -> void:
 		PoolManager.release(p)
 		_goal = null
 		HitFx.chatter(boss.get_tree(), boss.global_position + Vector2(0.0, -14.0), TranslationServer.translate("СТЫРИЛ!"), Color(0.6, 1.0, 0.3), 10.0, 0.5)
+
+
+func _pick_wander() -> Vector2:
+	var a: float = Balance.ARENA_SIZE
+	var best: Vector2 = Vector2(a, a) * 0.5
+	var best_score: float = -1.0
+	for i: int in 6:
+		var p: Vector2 = Vector2(randf_range(80.0, a - 80.0), randf_range(80.0, a - 80.0))
+		var score: float = p.distance_to(target.global_position)
+		if score > best_score and p.distance_to(boss.global_position) > 120.0:
+			best_score = score
+			best = p
+	return best
 
 
 func _nearest_pickup() -> Node2D:

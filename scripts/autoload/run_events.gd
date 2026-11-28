@@ -58,7 +58,7 @@ func _ready() -> void:
 	EventBus.shake_requested.connect(func(a: float) -> void: _shake_max = maxf(_shake_max, a))
 	EventBus.telegraph_shown.connect(func() -> void: _telegraphs += 1)
 	EventBus.enemy_died.connect(_on_enemy_died)
-	EventBus.enemy_hurt.connect(func(crit: bool) -> void:
+	EventBus.enemy_hurt.connect(func(crit: bool, _weight: float) -> void:
 		_hurts += 1
 		if crit:
 			_crits += 1)
