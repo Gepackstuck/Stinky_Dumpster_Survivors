@@ -1896,6 +1896,74 @@
   "scale": 1.15,
   "v": 6
  },
+ "sprites/player_blogger_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 31.05,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 6
+ },
  "sprites/player_cat.png": {
   "barefoot": true,
   "body_w": 37.95,
@@ -1932,6 +2000,74 @@
    ]
   },
   "scale": 1.15,
+  "v": 6
+ },
+ "sprites/player_cat_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 39.67,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 6
  },
  "sprites/player_clerk.png": {
@@ -1972,6 +2108,74 @@
   "scale": 1.15,
   "v": 6
  },
+ "sprites/player_clerk_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 27.6,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 6
+ },
  "sprites/player_courier.png": {
   "barefoot": true,
   "body_w": 33.35,
@@ -2008,6 +2212,74 @@
    ]
   },
   "scale": 1.15,
+  "v": 6
+ },
+ "sprites/player_courier_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 34.5,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 6
  },
  "sprites/player_dacha.png": {
@@ -2048,6 +2320,74 @@
   "scale": 1.15,
   "v": 6
  },
+ "sprites/player_dacha_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 41.4,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 6
+ },
  "sprites/player_gopnik_jock.png": {
   "barefoot": true,
   "body_w": 34.5,
@@ -2084,6 +2424,74 @@
    ]
   },
   "scale": 1.15,
+  "v": 6
+ },
+ "sprites/player_gopnik_jock_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 35.36,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 6
  },
  "sprites/player_granny.png": {
@@ -2124,6 +2532,74 @@
   "scale": 1.15,
   "v": 6
  },
+ "sprites/player_granny_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 30.19,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 6
+ },
  "sprites/player_guard.png": {
   "barefoot": true,
   "body_w": 33.35,
@@ -2160,6 +2636,74 @@
    ]
   },
   "scale": 1.15,
+  "v": 6
+ },
+ "sprites/player_guard_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 33.64,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 6
  },
  "sprites/player_hobo.png": {
@@ -2374,6 +2918,74 @@
   "scale": 1.15,
   "v": 6
  },
+ "sprites/player_janitor_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 40.54,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 6
+ },
  "sprites/player_pigeon.png": {
   "barefoot": true,
   "body_w": 40.25,
@@ -2410,6 +3022,74 @@
    ]
   },
   "scale": 1.15,
+  "v": 6
+ },
+ "sprites/player_pigeon_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 41.4,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 6
  },
  "sprites/player_plumber.png": {
@@ -2450,6 +3130,74 @@
   "scale": 1.15,
   "v": 6
  },
+ "sprites/player_plumber_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 34.5,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 6
+ },
  "sprites/player_punk.png": {
   "barefoot": true,
   "body_w": 37.95,
@@ -2486,6 +3234,74 @@
    ]
   },
   "scale": 1.15,
+  "v": 6
+ },
+ "sprites/player_punk_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 38.81,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 6
  },
  "sprites/player_shawarma.png": {
@@ -2526,6 +3342,74 @@
   "scale": 1.15,
   "v": 6
  },
+ "sprites/player_shawarma_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 31.91,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 6
+ },
  "sprites/player_skater.png": {
   "barefoot": true,
   "body_w": 31.05,
@@ -2562,6 +3446,74 @@
    ]
   },
   "scale": 1.15,
+  "v": 6
+ },
+ "sprites/player_skater_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 32.77,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 6
  },
  "sprites/player_slime.png": {
@@ -2602,6 +3554,74 @@
   "scale": 1.15,
   "v": 6
  },
+ "sprites/player_slime_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 43.99,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 6
+ },
  "sprites/player_squid.png": {
   "barefoot": true,
   "body_w": 33.35,
@@ -2638,6 +3658,74 @@
    ]
   },
   "scale": 1.15,
+  "v": 6
+ },
+ "sprites/player_squid_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 35.36,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 6
  },
  "sprites/player_student.png": {
@@ -2678,6 +3766,74 @@
   "scale": 1.15,
   "v": 6
  },
+ "sprites/player_student_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 26.74,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 6
+ },
  "sprites/player_uncle_vitya.png": {
   "barefoot": true,
   "body_w": 35.65,
@@ -2714,6 +3870,74 @@
    ]
   },
   "scale": 1.15,
+  "v": 6
+ },
+ "sprites/player_uncle_vitya_d64.png": {
+  "anchors": {
+   "back": [
+    0.5,
+    0.54
+   ],
+   "chest": [
+    0.5,
+    0.56
+   ],
+   "face": [
+    0.5,
+    0.46
+   ],
+   "feet": [
+    0.5,
+    0.77
+   ],
+   "hand_l": [
+    0.32,
+    0.67
+   ],
+   "hand_r": [
+    0.68,
+    0.65
+   ],
+   "head": [
+    0.5,
+    0.44
+   ]
+  },
+  "barefoot": true,
+  "body_w": 36.22,
+  "cx": 0.0,
+  "foot": 26.31,
+  "fps": 10,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "back": [
+    1,
+    8
+   ],
+   "front": [
+    2,
+    8
+   ],
+   "idle_back": [
+    4,
+    8
+   ],
+   "idle_front": [
+    5,
+    8
+   ],
+   "idle_side": [
+    3,
+    8
+   ],
+   "side": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 6
  },
  "sprites/proj_bill.png": {
