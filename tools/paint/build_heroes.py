@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from PIL import Image
 
+import importlib
 import build_y2
 import gen_art
 import heroes
@@ -28,7 +29,18 @@ def rim_frame(im):
     return out
 
 
+def recipe_frames(hero):
+    path = os.path.join(os.path.dirname(__file__), "recipe_hero_%s.py" % hero)
+    if not os.path.exists(path):
+        return None
+    mod = importlib.import_module("recipe_hero_%s" % hero)
+    return mod.frames(K)
+
+
 def frames_for(hero):
+    rec = recipe_frames(hero)
+    if rec is not None:
+        return rec
     if hero == "slime":
         rows = [(v, [heroes.slime_walk(v, i) for i in range(8)]) for v in ("side", "back", "front")]
         rows += [("idle_" + v, [heroes.slime_idle(v, i) for i in range(8)]) for v in ("side", "back", "front")]
@@ -48,9 +60,10 @@ def build():
     total = 0.0
     for hero in ids:
         rows = frames_for(hero)
+        has_recipe = os.path.exists(os.path.join(os.path.dirname(__file__), "recipe_hero_%s.py" % hero))
         padded_rows = []
         for name, fr in rows:
-            padded_rows.append((name, [rim_frame(build_y2.padded(f)) for f in fr]))
+            padded_rows.append((name, [(build_y2.padded(f) if has_recipe else rim_frame(build_y2.padded(f))) for f in fr]))
         cols = max(len(r) for _, r in padded_rows)
         fw, fh = padded_rows[0][1][0].size
         img = Image.new("RGBA", (cols * fw, len(padded_rows) * fh), (0, 0, 0, 0))

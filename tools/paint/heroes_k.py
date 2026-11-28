@@ -10,6 +10,35 @@ import sprites
 import gen_art
 
 K = 1.0
+HL_CUT = 0.62
+
+
+def _light(color, f):
+    return tuple(min(255, int(v * f + (255 - v) * 0.12)) for v in color)
+
+
+def _hl_mask(mask):
+    bb = mask.getbbox()
+    if bb is None:
+        return None
+    x0, y0, x1, y1 = bb
+    w = x1 - x0
+    h = y1 - y0
+    if w < 6 or h < 6:
+        return None
+    m = gen_art.new_mask(mask.width, mask.height)
+    pts = [(x0, y0), (x0 + w * HL_CUT, y0), (x0, y0 + h * HL_CUT)]
+    gen_art.poly(m, pts)
+    return gen_art.inter(m, mask)
+
+
+def paint(img, mask, color):
+    gen_art.paint(img, mask, color)
+    if sum(color) < 90:
+        return
+    hl = _hl_mask(mask)
+    if hl is not None:
+        gen_art.paint(img, hl, _light(color, 1.0))
 
 
 def set_k(k):
@@ -86,3 +115,4 @@ def install(k):
         mod.new_img = new_img
         mod.px = px
         mod.eye = eye
+        mod.paint = paint
