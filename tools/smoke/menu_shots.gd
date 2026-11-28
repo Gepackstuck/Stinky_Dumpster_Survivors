@@ -1,6 +1,6 @@
 extends Node
 
-const SCREENS: Array[String] = ["res://scenes/ui/main_menu.tscn", "res://scenes/ui/graveyard.tscn"]
+const SCREENS: Array[String] = ["res://scenes/ui/main_menu.tscn", "res://scenes/ui/cassette_select.tscn"]
 
 
 func _ready() -> void:

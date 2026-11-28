@@ -14,3 +14,8 @@ tools/smoke/*
 tools/_preview/*
 docs/plans/*
 docs/BLOCK_Y.md
+scripts/ui/graveyard.gd
+scripts/ui/graveyard.gd.uid
+scenes/ui/graveyard.tscn
+scripts/ui/main_menu.gd
+scripts/autoload/art_style.gd

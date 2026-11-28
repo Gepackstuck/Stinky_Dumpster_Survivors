@@ -125,7 +125,7 @@ func _run() -> void:
 		await get_tree().process_frame
 	menu.queue_free()
 	await get_tree().process_frame
-	var yard: Node = load("res://scenes/ui/graveyard.tscn").instantiate()
+	var yard: Node = load("res://scenes/ui/cassette_select.tscn").instantiate()
 	get_tree().root.add_child(yard)
 	await get_tree().create_timer(0.5).timeout
 	for i: int in Balance.CHARACTER_ORDER.size():
@@ -166,10 +166,9 @@ func _run() -> void:
 	yard.call("_toggle_book")
 	await get_tree().process_frame
 	Profile.danger_unlocked = 5
-	yard.call("_open_picker")
 	for d: int in 6:
-		yard.set("_pick_danger", d)
-		yard.call("_refresh_picker")
+		yard.set("_danger", d)
+		yard.call("_refresh_danger")
 		await get_tree().process_frame
 		_check("опасность/%d" % d, yard)
 	yard.queue_free()

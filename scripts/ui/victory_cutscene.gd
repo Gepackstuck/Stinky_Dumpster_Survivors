@@ -3,7 +3,7 @@ extends Control
 ## а камера показывает, что вокруг - помойка до горизонта: арена была только её краем (тизер бесконечности).
 ## ~8 с, любая кнопка - пропустить. Выключается в настройках (Settings.victory_cutscene). Дальше - кладбище.
 
-const GRAVEYARD: String = "res://scenes/ui/graveyard.tscn"
+const CASSETTES: String = "res://scenes/ui/cassette_select.tscn"
 const SKY: Texture2D = preload("res://assets/ui/victory_sky.png")
 const FAR: Texture2D = preload("res://assets/ui/victory_far.png")
 const NEAR: Texture2D = preload("res://assets/ui/victory_near.png")
@@ -104,4 +104,5 @@ func _leave() -> void:
 		return
 	_leaving = true
 	SceneFlow.from_arena = true
-	SceneFlow.go(GRAVEYARD, Vector2.DOWN)
+	SceneFlow.return_kind = &"win"
+	SceneFlow.go(CASSETTES, Vector2.DOWN)

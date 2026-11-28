@@ -261,5 +261,12 @@ SET_ART_REAL,НОВАЯ ПИКСЕЛЬНАЯ,NEW PIXEL
 CASSETTE_TITLE,ВЫБЕРИ КАССЕТУ,PICK A CASSETTE
 CASSETTE_ERASED,СТЁРТО,ERASED
 CASSETTE_INSERT,ВСТАВИТЬ,INSERT
+CASSETTE_SHELF,ПОЛКА,SHELF
 CASSETTE_HINT_KB,WASD/СТРЕЛКИ - ВЫБОР   ПРОБЕЛ - ВСТАВИТЬ   ESC - НАЗАД,WASD/ARROWS - SELECT   SPACE - INSERT   ESC - BACK
-CASSETTE_HINT_PAD,СТРЕЛКИ - ВЫБОР   A - ВСТАВИТЬ   B - НАЗАД,ARROWS - SELECT   A - INSERT   B - BACK
+CASSETTE_HINT_KB2,N - ЗАПИСКИ   P - ПЁС   B - ПОЛКА   TAB - КНИГА,N - NOTES   P - DOG   B - SHELF   TAB - BOOK
+CASSETTE_HINT_PAD,СТРЕЛКИ - ВЫБОР   A - ВСТАВИТЬ   Y - КНИГА   B - НАЗАД,ARROWS - SELECT   A - INSERT   Y - BOOK   B - BACK
+CASSETTE_HINT_PAD2,,,
+REJECT_TITLE,ЗАБРАКОВАННЫЕ,REJECTED
+REJECT_EMPTY,ПОКА НИ ОДНОЙ ЗАБРАКОВАННОЙ,NO REJECTED TAPES YET
+МЕНЮ (ESC),МЕНЮ (ESC),MENU (ESC)
+ОРУЖИЕ (TAB),ОРУЖИЕ (TAB),WEAPONS (TAB)

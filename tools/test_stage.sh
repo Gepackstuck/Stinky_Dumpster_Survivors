@@ -23,10 +23,21 @@ check() {
 }
 
 run_smoke() {
-  out="$("$GODOT" --screen 0 --audio-driver Dummy "res://tools/smoke/$1.tscn" 2>&1)"
-  echo "$out" | grep -q "$2"
+  log="/tmp/test_stage_$1.log"
+  : > "$log"
+  "$GODOT" --screen 0 --audio-driver Dummy "res://tools/smoke/$1.tscn" > "$log" 2>&1 &
+  gpid=$!
+  waited=0
+  while kill -0 "$gpid" 2>/dev/null && ! grep -q "$2" "$log" && [ "$waited" -lt 240 ]; do
+    sleep 2
+    waited=$((waited + 2))
+  done
+  sleep 1
+  kill "$gpid" 2>/dev/null
+  wait "$gpid" 2>/dev/null
+  grep -q "$2" "$log"
   ok=$?
-  errs="$(echo "$out" | grep -E "ERROR|SCRIPT ERROR|Parse Error" | grep -v "still in use")"
+  errs="$(grep -E "ERROR|SCRIPT ERROR|Parse Error" "$log" | grep -v "still in use")"
   [ -n "$errs" ] && ok=1
   check "смоук $1 ($2)" "$ok" "$errs"
 }
@@ -88,8 +99,6 @@ PYEOF
     done
     ! grep -n " as " scripts/ui/cassette_select.gd
     check "нет as в cassette_select.gd" "$?"
-    [ "$(git diff --name-only scripts/ui/graveyard.gd | wc -l)" -eq 0 ]
-    check "graveyard.gd не изменён" "$?"
     ;;
   y5c)
     [ -f scripts/ui/reject_shelf.gd ]
@@ -106,8 +115,10 @@ PYEOF
     done
     ! grep -n " as " scripts/ui/reject_shelf.gd scripts/ui/cassette_select.gd
     check "нет as в экранах кассет" "$?"
-    [ "$(git diff --name-only scripts/ui/graveyard.gd scenes/ui/graveyard.tscn | wc -l)" -eq 0 ]
-    check "graveyard не изменён" "$?"
+    [ ! -e scripts/ui/graveyard.gd ] && [ ! -e scenes/ui/graveyard.tscn ]
+    check "graveyard удалён" "$?"
+    ! grep -rn "graveyard.tscn\|Graveyard" scripts tools/smoke translations project.godot
+    check "нет ссылок на graveyard" "$?"
     ;;
 esac
 

@@ -59,7 +59,7 @@ func _run() -> void:
 	menu.queue_free()
 	await get_tree().process_frame
 	# 2) кладбище и книга оружия
-	var yard: Node = load("res://scenes/ui/graveyard.tscn").instantiate()
+	var yard: Node = load("res://scenes/ui/cassette_select.tscn").instantiate()
 	get_tree().root.add_child(yard)
 	await get_tree().create_timer(1.0).timeout
 	await _shot("3_graveyard")

@@ -2,7 +2,6 @@ class_name MainMenu
 extends Control
 ## Главное меню: «Погнали» ведёт на кладбище, «Я ливаю» закрывает игру.
 
-const GRAVEYARD_SCENE: String = "res://scenes/ui/graveyard.tscn"
 const CASSETTE_SCENE: String = "res://scenes/ui/cassette_select.tscn"
 const BESTIARY: GDScript = preload("res://scripts/ui/bestiary.gd")
 const UI_BUTTONS: GDScript = preload("res://scripts/ui/ui_buttons.gd")
@@ -155,7 +154,7 @@ func _open_modes() -> void:
 		if mode == &"duel":   # Н31: общий сид на оба раунда
 			GameState.duel_scores = []
 			GameState.seed_word = SeedPanel.RANDOM_WORDS[randi() % SeedPanel.RANDOM_WORDS.size()] + str(randi() % 100)
-		SceneFlow.go(GRAVEYARD_SCENE, Vector2.DOWN))
+		SceneFlow.go(CASSETTE_SCENE, Vector2.DOWN))
 	add_child(_modes_panel)
 
 
@@ -176,7 +175,7 @@ func _open_seed() -> void:
 		GameState.daily = false
 		GameState.mode = &""
 		GameState.seed_word = word   # сид сработает в reset_run; героя и опасность выбираешь на кладбище
-		SceneFlow.go(GRAVEYARD_SCENE, Vector2.DOWN))
+		SceneFlow.go(CASSETTE_SCENE, Vector2.DOWN))
 	add_child(_seed_panel)
 
 

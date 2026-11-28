@@ -7,6 +7,7 @@ const SLIDE_SEC: float = 0.55
 
 var _busy: bool = false
 var from_arena: bool = false   # на кладбище пришли через ворота арены: герой входит оттуда
+var return_kind: StringName = &""
 
 
 func _ready() -> void:

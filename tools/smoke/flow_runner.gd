@@ -15,7 +15,7 @@ func _shot(label: String) -> void:
 func _run() -> void:
 	await get_tree().create_timer(1.0).timeout
 	_shot("menu")
-	SceneFlow.go("res://scenes/ui/graveyard.tscn", Vector2.DOWN)
+	SceneFlow.go("res://scenes/ui/cassette_select.tscn", Vector2.DOWN)
 	await get_tree().create_timer(1.0).timeout
 	print("FLOW graveyard: ", get_tree().current_scene.name)
 	_shot("graveyard")
@@ -25,7 +25,7 @@ func _run() -> void:
 	_shot("book")
 	book.queue_free()
 	var yard: Node = get_tree().current_scene
-	yard.set("_selected", 2)
+	yard.set("selected_index", 2)
 	yard.call("_refresh")
 	yard.call("_choose")
 	await get_tree().create_timer(0.5).timeout

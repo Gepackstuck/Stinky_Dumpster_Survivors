@@ -301,7 +301,8 @@ func _on_retry() -> void:
 		get_tree().paused = false
 		return
 	SceneFlow.from_arena = true
-	SceneFlow.go("res://scenes/ui/graveyard.tscn", Vector2.DOWN)
+	SceneFlow.return_kind = &"death"
+	SceneFlow.go("res://scenes/ui/cassette_select.tscn", Vector2.DOWN)
 
 
 ## Каждая смерть — новый фон: случайная рамка и случайные декорации с границы арены, кроме зоны панели.
