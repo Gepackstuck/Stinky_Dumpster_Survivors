@@ -1,0 +1,23 @@
+Базовый замер perf_crowd до работ над ЭЛТ.
+Дата: 2026-11-28 16:42 MSK
+Машина: Darwin MacBook-Pro-admin-2.local 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:20:40 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6020 arm64
+Godot: v4.7.2.stable.steam.ed1daf0bf (Metal 4.0 - Forward+ - Apple M2 Max)
+Коммит: eb80a5b
+Экран: --screen 0, внешний монитор "Mi monitor", 3440 x 1440, 180 Гц, основной экран.
+Режим окна: полноэкранный (по умолчанию, без --windowed), окно = весь монитор 3440 x 1440.
+Звук: --audio-driver Dummy. Вертикальная синхронизация выключена сценой (PERF_VSYNC не задан).
+
+FX=0
+ENEMIES=150 PERF_SEC=12 PERF_ROUNDS=2 PERF_FX=0 "$HOME/Library/Application Support/Steam/steamapps/common/Godot Engine/Godot.app/Contents/MacOS/Godot" --path /Users/zhuchkov_n/Documents/StinkyDumpsterSurvivors --screen 0 --audio-driver Dummy res://tools/smoke/perf_crowd.tscn
+PERF round=0 post=1 off= enemies=150 objects=2663 fps_avg=75.4 p10=59.7 p1=50.8 worst_ms=23.5
+PERF round=1 post=0 off= enemies=150 objects=2575 fps_avg=77.4 p10=61.9 p1=51.5 worst_ms=21.0
+
+FX=1
+ENEMIES=150 PERF_SEC=12 PERF_ROUNDS=2 PERF_FX=1 "$HOME/Library/Application Support/Steam/steamapps/common/Godot Engine/Godot.app/Contents/MacOS/Godot" --path /Users/zhuchkov_n/Documents/StinkyDumpsterSurvivors --screen 0 --audio-driver Dummy res://tools/smoke/perf_crowd.tscn
+PERF round=0 post=1 off= enemies=150 objects=2765 fps_avg=62.8 p10=55.9 p1=47.8 worst_ms=28.4
+PERF round=1 post=0 off= enemies=150 objects=2578 fps_avg=63.4 p10=55.1 p1=45.5 worst_ms=25.1
+
+FX=2
+ENEMIES=150 PERF_SEC=12 PERF_ROUNDS=2 PERF_FX=2 "$HOME/Library/Application Support/Steam/steamapps/common/Godot Engine/Godot.app/Contents/MacOS/Godot" --path /Users/zhuchkov_n/Documents/StinkyDumpsterSurvivors --screen 0 --audio-driver Dummy res://tools/smoke/perf_crowd.tscn
+PERF round=0 post=1 off= enemies=150 objects=2810 fps_avg=62.2 p10=54.7 p1=46.3 worst_ms=30.2
+PERF round=1 post=0 off= enemies=150 objects=2734 fps_avg=64.2 p10=56.2 p1=49.4 worst_ms=26.9

@@ -1,0 +1,20 @@
+Базовый замер perf_crowd до работ над ЭЛТ.
+Дата: 2026-11-28 16:39 MSK
+Машина: Darwin MacBook-Pro-admin-2.local 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:20:40 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6020 arm64
+Godot: v4.7.2.stable.steam.ed1daf0bf (Metal 4.0 - Forward+ - Apple M2 Max)
+Коммит: eb80a5b
+
+FX=0
+ENEMIES=150 PERF_SEC=12 PERF_ROUNDS=2 PERF_FX=0 "$HOME/Library/Application Support/Steam/steamapps/common/Godot Engine/Godot.app/Contents/MacOS/Godot" --path /Users/zhuchkov_n/Documents/StinkyDumpsterSurvivors --windowed --screen 1 --resolution 1280x720 --audio-driver Dummy res://tools/smoke/perf_crowd.tscn
+PERF round=0 post=1 off= enemies=150 objects=2873 fps_avg=201.9 p10=126.6 p1=99.1 worst_ms=27.5
+PERF round=1 post=0 off= enemies=150 objects=2688 fps_avg=186.0 p10=116.5 p1=92.5 worst_ms=13.7
+
+FX=1
+ENEMIES=150 PERF_SEC=12 PERF_ROUNDS=2 PERF_FX=1 "$HOME/Library/Application Support/Steam/steamapps/common/Godot Engine/Godot.app/Contents/MacOS/Godot" --path /Users/zhuchkov_n/Documents/StinkyDumpsterSurvivors --windowed --screen 1 --resolution 1280x720 --audio-driver Dummy res://tools/smoke/perf_crowd.tscn
+PERF round=0 post=1 off= enemies=150 objects=2879 fps_avg=176.2 p10=114.3 p1=90.1 worst_ms=22.9
+PERF round=1 post=0 off= enemies=150 objects=2744 fps_avg=172.9 p10=114.6 p1=85.4 worst_ms=21.9
+
+FX=2
+ENEMIES=150 PERF_SEC=12 PERF_ROUNDS=2 PERF_FX=2 "$HOME/Library/Application Support/Steam/steamapps/common/Godot Engine/Godot.app/Contents/MacOS/Godot" --path /Users/zhuchkov_n/Documents/StinkyDumpsterSurvivors --windowed --screen 1 --resolution 1280x720 --audio-driver Dummy res://tools/smoke/perf_crowd.tscn
+PERF round=0 post=1 off= enemies=150 objects=2816 fps_avg=153.1 p10=98.0 p1=72.3 worst_ms=41.4
+PERF round=1 post=0 off= enemies=150 objects=2567 fps_avg=156.4 p10=103.1 p1=82.5 worst_ms=31.1
