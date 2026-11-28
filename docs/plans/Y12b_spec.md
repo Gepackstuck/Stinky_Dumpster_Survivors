@@ -17,7 +17,7 @@
 ### 1. Раскладка (Balance)
 Добавить в `balance.gd` константы:
 - `TV_BODY_SIZE: Vector2 = Vector2(1920.0, 1080.0)`
-- `TV_MAIN_RECT: Rect2 = Rect2(60.0, 60.0, 1280.0, 720.0)`
+- `TV_MAIN_RECT: Rect2 = Rect2(48.0, 48.0, 1360.0, 764.0)`
 - `TV_TOP_RECT: Rect2 = Rect2(1420.0, 96.0, 376.0, 212.0)`
 - `TV_BOTTOM_RECT: Rect2 = Rect2(1420.0, 440.0, 376.0, 212.0)`
 - `TV_ZOOM_SEC: float = 0.6`

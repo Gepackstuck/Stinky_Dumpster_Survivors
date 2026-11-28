@@ -28,6 +28,10 @@ var _room_tex: Texture2D = null
 var _room_props: RoomProps = null
 var _power: float = 1.0
 var _power_tween: Tween = null
+var _body_tex: Texture2D = null
+var _frozen_tex: Texture2D = null
+var _view_rect: Rect2 = Rect2(0.0, 0.0, 1920.0, 928.0)
+var _live_target: int = 0
 
 
 func _ready() -> void:
@@ -205,12 +209,22 @@ func _apply_grade() -> void:
 func _apply_crt_params() -> void:
 	if _grade_mat == null:
 		return
-	_grade_mat.set_shader_parameter(&"inset", Balance.CRT_INSET)
-	_grade_mat.set_shader_parameter(&"corner_radius", Balance.CRT_CORNER_RADIUS)
 	_grade_mat.set_shader_parameter(&"scan_lines", Balance.CRT_SCAN_LINES)
 	_grade_mat.set_shader_parameter(&"roll_period", Balance.CRT_ROLL_PERIOD)
 	_grade_mat.set_shader_parameter(&"roll_sec", Balance.CRT_ROLL_SEC)
-	_grade_mat.set_shader_parameter(&"bezel", Balance.CRT_BEZEL)
+	_grade_mat.set_shader_parameter(&"rect_main", _rect4(Balance.TV_MAIN_RECT))
+	_grade_mat.set_shader_parameter(&"rect_top", _rect4(Balance.TV_TOP_RECT))
+	_grade_mat.set_shader_parameter(&"rect_bottom", _rect4(Balance.TV_BOTTOM_RECT))
+	_grade_mat.set_shader_parameter(&"body_size", Balance.TV_BODY_SIZE)
+	_grade_mat.set_shader_parameter(&"view_rect", _rect4(_view_rect))
+	_grade_mat.set_shader_parameter(&"live_target", _live_target)
+	_grade_mat.set_shader_parameter(&"monitor_idle", 1.0)
+	if _body_tex == null:
+		_body_tex = TEX.load_tex("res://assets/hd/ui/tv_body.png")
+	_grade_mat.set_shader_parameter(&"body_tex", _body_tex)
+	_grade_mat.set_shader_parameter(&"use_frozen", _frozen_tex != null)
+	if _frozen_tex != null:
+		_grade_mat.set_shader_parameter(&"frozen_tex", _frozen_tex)
 	if _room_tex == null:
 		_room_tex = TEX.load_tex("res://assets/hd/ui/room.png")
 	_grade_mat.set_shader_parameter(&"room_tex", _room_tex)
@@ -236,22 +250,104 @@ func _apply_crt_params() -> void:
 			_grade_mat.set_shader_parameter(&"glare", Balance.CRT_GLARE)
 
 
+static func _rect4(r: Rect2) -> Vector4:
+	return Vector4(r.position.x, r.position.y, r.size.x, r.size.y)
+
+
+func tv_view_rect() -> Rect2:
+	return _view_rect
+
+
+func set_tv_view(rect: Rect2) -> void:
+	_view_rect = rect
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"view_rect", _rect4(rect))
+
+
+func _monitor_view(rect: Rect2) -> Rect2:
+	var center: Vector2 = rect.get_center()
+	var aspect: float = rect.size.x / rect.size.y
+	var size: Vector2 = Vector2(rect.size.y * 16.0 / 9.0, rect.size.y) if aspect < 16.0 / 9.0 else Vector2(rect.size.x, rect.size.x * 9.0 / 16.0)
+	size *= 1.04
+	return Rect2(center - size * 0.5, size)
+
+
+func _set_live_target(target: int) -> void:
+	_live_target = target
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"live_target", target)
+
+
+func tv_zoom(target: StringName, sec: float = -1.0) -> Tween:
+	var dur: float = sec if sec >= 0.0 else Balance.TV_ZOOM_SEC
+	var from: Rect2 = _view_rect
+	var to: Rect2 = from
+	var live: int = _live_target
+	if target == &"main":
+		to = Rect2(Vector2.ZERO, Balance.TV_BODY_SIZE)
+		live = 0
+	elif target == &"top":
+		to = _monitor_view(Balance.TV_TOP_RECT)
+		live = 1
+	elif target == &"bottom":
+		to = _monitor_view(Balance.TV_BOTTOM_RECT)
+		live = 2
+	if live != 0:
+		_set_live_target(live)
+	var tw: Tween = create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_method(func(t: float) -> void: set_tv_view(Rect2(from.position.lerp(to.position, t), from.size.lerp(to.size, t))), 0.0, 1.0, dur).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if target == &"main":
+		tw.tween_callback(func() -> void: _set_live_target(0))
+	return tw
+
+
+func freeze_frame() -> void:
+	var image: Image = get_viewport().get_texture().get_image()
+	_frozen_tex = ImageTexture.create_from_image(image)
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"frozen_tex", _frozen_tex)
+		_grade_mat.set_shader_parameter(&"use_frozen", true)
+
+
+func unfreeze() -> void:
+	_frozen_tex = null
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"use_frozen", false)
+
+
 func frame_flat() -> float:
 	return _frame_flat
 
 
 func mouse_to_view(p: Vector2) -> Vector2:
-	var inset_e: float = lerpf(1.0, Balance.CRT_INSET, 1.0 - _frame_flat)
-	var c: Vector2 = get_viewport().get_visible_rect().size * 0.5
-	return c + (p - c) / inset_e
+	var win: Vector2 = Vector2(get_window().size)
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var win_aspect: float = win.x / win.y
+	var wide: float = maxf(win_aspect / (16.0 / 9.0), 1.0)
+	var view_aspect: float = _view_rect.size.x / _view_rect.size.y
+	var vs: float = (win.y / _view_rect.size.y) if win_aspect > view_aspect else (win.x / _view_rect.size.x)
+	var view_px: Vector2 = Vector2(_view_rect.size.x * vs, _view_rect.size.y * vs)
+	var view_off: Vector2 = Vector2((win.x - view_px.x) * 0.5, (win.y - view_px.y) * 0.5)
+	var bp: Vector2 = _view_rect.position + (p - view_off) / vs
+	var rect: Rect2 = Balance.TV_MAIN_RECT
+	if _live_target == 1:
+		rect = Balance.TV_TOP_RECT
+	elif _live_target == 2:
+		rect = Balance.TV_BOTTOM_RECT
+	var lp: Vector2 = (bp - rect.position) / rect.size
+	if lp.x < 0.0 or lp.x > 1.0 or lp.y < 0.0 or lp.y > 1.0:
+		return Vector2(-1000.0, -1000.0)
+	return Vector2(((lp.x - 0.5) / wide + 0.5) * vp.x, lp.y * vp.y)
 
 
 func _input(event: InputEvent) -> void:
-	if _frame_flat >= 1.0:
+	if _frame_flat >= 0.5:
 		return
 	if event is InputEventMouse:
 		var mouse: InputEventMouse = event
-		var mapped: Vector2 = mouse_to_view(mouse.position)
+		var k: float = float(get_window().size.y) / get_viewport().get_visible_rect().size.y
+		var mapped: Vector2 = mouse_to_view(mouse.position * k)
 		mouse.position = mapped
 		mouse.global_position = mapped
 
@@ -281,8 +377,6 @@ func _sync_wide() -> void:
 	if win.content_scale_aspect != mode:
 		win.content_scale_aspect = mode
 	_wide = maxf(aspect / (16.0 / 9.0), 1.0)
-	if _grade_mat != null:
-		_grade_mat.set_shader_parameter(&"wide", _wide)
 
 
 ## Подмена картинок в новом стиле «на лету»: любой узел с текстурой, у которой есть версия в assets/hd/, получает её.
