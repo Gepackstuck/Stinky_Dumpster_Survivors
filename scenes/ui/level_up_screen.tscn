@@ -60,7 +60,7 @@ offset_top = 40.0
 offset_right = 480.0
 offset_bottom = 49.0
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(1, 0.0627451, 0.941176, 1)
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 
 [node name="Empty" type="Label" parent="Root"]
@@ -71,7 +71,7 @@ offset_right = 480.0
 offset_bottom = 82.0
 text = "ЛАРЁК ПУСТ. ВСЁ РАЗОБРАЛ, ЖАДИНА."
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.2235, 1, 0.0784, 1)
+theme_override_colors/font_color = Color(0.55, 0.75, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 
 [node name="Title" type="Label" parent="Root"]
@@ -83,8 +83,8 @@ offset_bottom = 28.0
 scale = Vector2(2, 2)
 text = "ЛАРЁК"
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.968627, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0.0392157, 0.0392157, 0.0392157, 1)
+theme_override_colors/font_color = Color(1, 0.92, 0.12, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 
 [node name="Cards" type="HBoxContainer" parent="Root"]
 layout_mode = 0
@@ -115,7 +115,7 @@ offset_right = 480.0
 offset_bottom = 219.0
 text = "A/D - ВЫБОР   ПРОБЕЛ/E - ВЗЯТЬ   1-4 - БЫСТРО   W - РЕРОЛЛ"
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.909804, 0.909804, 0.909804, 1)
+theme_override_colors/font_color = Color(0.55, 0.75, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 
 [node name="NextButton" type="Button" parent="Root"]
@@ -129,7 +129,7 @@ theme_override_colors/font_color = Color(0.968627, 1, 0, 1)
 theme_override_colors/font_hover_color = Color(0.968627, 1, 0, 1)
 theme_override_colors/font_focus_color = Color(0.968627, 1, 0, 1)
 theme_override_colors/font_pressed_color = Color(0.968627, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(1, 0.0627451, 0.941176, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_colors/font_disabled_color = Color(0.3, 0.3, 0.3, 1)
 theme_override_styles/normal = SubResource("SB_n")
 theme_override_styles/hover = SubResource("SB_h")
@@ -148,7 +148,7 @@ theme_override_colors/font_color = Color(0.968627, 1, 0, 1)
 theme_override_colors/font_hover_color = Color(0.968627, 1, 0, 1)
 theme_override_colors/font_focus_color = Color(0.968627, 1, 0, 1)
 theme_override_colors/font_pressed_color = Color(0.968627, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(1, 0.0627451, 0.941176, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_colors/font_disabled_color = Color(0.3, 0.3, 0.3, 1)
 theme_override_styles/normal = SubResource("SB_rn")
 theme_override_styles/hover = SubResource("SB_rh")
@@ -164,7 +164,7 @@ offset_right = 114.0
 offset_bottom = 23.0
 text = "ГОВНА: 0"
 horizontal_alignment = 0
-theme_override_colors/font_color = Color(0.85, 0.55, 0.2, 1)
+theme_override_colors/font_color = Color(1, 0.92, 0.12, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 
 [node name="Stats" type="Label" parent="Root"]
@@ -174,7 +174,7 @@ offset_top = 90.0
 offset_right = 340.0
 offset_bottom = 215.0
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.909804, 0.909804, 0.909804, 1)
+theme_override_colors/font_color = Color(0.55, 0.75, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/line_spacing = 3
 
@@ -193,5 +193,5 @@ offset_top = 221.0
 offset_right = 474.0
 offset_bottom = 229.0
 horizontal_alignment = 2
-theme_override_colors/font_color = Color(0.968627, 1, 0, 1)
+theme_override_colors/font_color = Color(1, 0.92, 0.12, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
