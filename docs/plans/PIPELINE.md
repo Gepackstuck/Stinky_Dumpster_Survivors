@@ -79,3 +79,5 @@ orca orchestration worker-start --environment local --spec-file docs/plans/Yn_te
 3. `docs/BLOCK_Y.md`, раздел 0 (статус, следующий шаг, журнал).
 4. Этот файл (как работать).
 5. `docs/plans/PROGRESS.md` (таблица хода работ).
+
+- Решение пользователя 2026-11-29: deepseek-pro больше НЕ использовать совсем (дорого по токенам). Код и шейдеры пишет deepseek-flash малыми шагами (1-2 файла за запуск, подробное задание), либо Claude сам. Перекрывает все строки про Pro выше.
