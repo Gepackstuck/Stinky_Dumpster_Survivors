@@ -4,7 +4,7 @@ import random
 
 from PIL import Image, ImageChops, ImageDraw
 
-W, H = 480, 270
+W, H = 480, 232
 SCALE = 4
 
 BLACK = (14, 12, 14)
@@ -31,9 +31,9 @@ TAPE_M = (176, 168, 132)
 TAPE_L = (206, 198, 164)
 
 CUTOUTS = (
-    (15, 15, 320, 180, 12),
-    (355, 24, 94, 53, 6),
-    (355, 110, 94, 53, 6),
+    (12, 12, 340, 191, 10),
+    (366, 14, 90, 51, 5),
+    (366, 83, 90, 51, 5),
 )
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -174,96 +174,77 @@ def build_body(rng):
         zone = rng.randint(0, 99)
         if zone < 30:
             x = rng.randint(2, W - 3)
-            y = rng.randint(1, 4)
+            y = rng.randint(1, 3)
         elif zone < 40:
-            x = rng.randint(1, 4)
+            x = rng.randint(1, 3)
             y = rng.randint(2, H - 4)
         elif zone < 65:
             x = rng.randint(2, W - 3)
-            y = rng.randint(H - 6, H - 3)
+            y = rng.randint(H - 5, H - 3)
         elif zone < 95:
-            x = rng.randint(466, 478)
+            x = rng.randint(468, 478)
             y = rng.randint(2, H - 6)
         else:
-            x = rng.randint(462, 464)
+            x = rng.randint(465, 467)
             y = rng.randint(2, H - 6)
         ln = rng.randint(5, 12)
         td.line([(x, y), (x, y + ln)], fill=WOOD_D + (255,))
     overlay(body, tex)
 
-    panel(body, 6, 6, 456, 258, 4, PLASTIC_L, PLASTIC_M, PLASTIC_D)
+    panel(body, 4, 4, 462, 224, 4, PLASTIC_L, PLASTIC_M, PLASTIC_D)
 
-    side = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(side)
-    sd.line([(465, 2), (465, 267)], fill=WOOD_D + (255,))
-    overlay(body, side)
-
-    panel(body, 468, 110, 9, 34, 2, NICHE_L, NICHE_M, NICHE_D)
-
-    panel(body, 10, 10, 330, 190, 3, NICHE_L, NICHE_M, NICHE_D)
+    panel(body, 8, 8, 348, 200, 3, NICHE_L, NICHE_M, NICHE_D)
     arc = ImageDraw.Draw(body)
-    arc.line([(24, 12), (326, 12)], fill=GLINT + (255,))
-    arc.line([(20, 13), (23, 13)], fill=GLINT + (255,))
-    arc.line([(327, 13), (330, 13)], fill=GLINT + (255,))
-    arc.line([(18, 14), (19, 14)], fill=GLINT + (255,))
-    arc.line([(331, 14), (332, 14)], fill=GLINT + (255,))
+    arc.line([(22, 10), (342, 10)], fill=GLINT + (255,))
+    arc.line([(18, 11), (21, 11)], fill=GLINT + (255,))
+    arc.line([(343, 11), (346, 11)], fill=GLINT + (255,))
 
-    panel(body, 345, 10, 114, 190, 3, METAL_L, METAL_M, METAL_D)
+    panel(body, 359, 8, 103, 200, 3, METAL_L, METAL_M, METAL_D)
 
-    panel(body, 351, 16, 102, 70, 2, NICHE_L, NICHE_M, NICHE_D)
-    panel(body, 351, 102, 102, 70, 2, NICHE_L, NICHE_M, NICHE_D)
-
-    for py in (88, 174):
-        panel(body, 351, py, 102, 8, 2, NICHE_L, NICHE_M, NICHE_D)
-        for kx in (358, 368, 378):
+    for ny in (11, 80):
+        panel(body, 363, ny, 96, 56, 2, NICHE_L, NICHE_M, NICHE_D)
+    for py in (69, 138):
+        panel(body, 363, py, 96, 8, 2, NICHE_L, NICHE_M, NICHE_D)
+        for kx in (370, 380, 390):
             knob(body, kx, py + 4, 2)
-        for dx in (392, 397, 402, 407, 412):
+        for dx in (404, 409, 414, 419, 424, 429):
             for t in range(3):
                 pick(body, dx + t, py + 3, METAL_M)
             pick(body, dx + 1, py + 5, METAL_D)
 
-    panel(body, 12, 208, 86, 44, 2, METAL_L, METAL_M, METAL_D)
-    for j in range(214, 224):
-        for i in range(18, 58):
-            if j >= 222:
-                pick(body, i, j, ACC_PINK)
-            else:
-                pick(body, i, j, ACC_YELLOW)
-
-    panel(body, 18, 230, 74, 10, 1, NICHE_L, NICHE_M, NICHE_D)
-    for i in range(20, 90):
-        pick(body, i, 231, NICHE_L)
-        pick(body, i, 237, BLACK)
-
-    panel(body, 108, 208, 110, 44, 2, NICHE_L, NICHE_M, NICHE_D)
-    for y in range(211, 250, 2):
-        for x in range(110, 216):
+    panel(body, 363, 150, 96, 30, 2, NICHE_L, NICHE_M, NICHE_D)
+    for y in range(153, 178, 2):
+        for x in range(366, 457):
             pick(body, x, y, METAL_D)
 
-    knob(body, 240, 222, 9)
-    knob(body, 240, 242, 9)
-
-    panel(body, 262, 208, 120, 30, 2, METAL_L, METAL_M, METAL_D)
+    for kx in (376, 394, 412, 430):
+        knob(body, kx, 192, 4)
     accents = (ACC_PINK, ACC_YELLOW, ACC_CYAN)
-    for i in range(12):
-        accent = accents[(i // 5) % 3] if i % 5 == 0 else None
-        button(body, 266 + i * 9, 214, 8, 14, accent)
+    for i in range(8):
+        accent = accents[(i // 3) % 3] if i % 3 == 0 else None
+        button(body, 367 + i * 11, 199, 9, 7, accent)
 
-    disc(body, 402, 222, 3, BLACK)
-    disc(body, 402, 222, 2, ACC_RED)
-    pick(body, 401, 221, (255, 130, 110))
+    panel(body, 10, 211, 84, 14, 2, METAL_L, METAL_M, METAL_D)
+    for j in range(213, 218):
+        for i in range(14, 46):
+            pick(body, i, j, ACC_PINK if j >= 216 else ACC_YELLOW)
+    panel(body, 14, 219, 76, 4, 1, NICHE_L, NICHE_M, NICHE_D)
 
-    panel(body, 412, 214, 32, 16, 3, METAL_L, METAL_M, METAL_D)
-    for j in (227, 228):
-        for i in range(415, 441):
+    disc(body, 390, 218, 3, BLACK)
+    disc(body, 390, 218, 2, ACC_RED)
+    pick(body, 389, 217, (255, 130, 110))
+
+    panel(body, 416, 211, 38, 14, 3, METAL_L, METAL_M, METAL_D)
+    for j in (222, 223):
+        for i in range(419, 451):
             pick(body, i, j, ACC_RED)
 
-    panel(body, 14, 262, 452, 8, 2, PLASTIC_M, PLASTIC_D, BLACK)
+    panel(body, 14, 227, 452, 5, 2, PLASTIC_M, PLASTIC_D, BLACK)
 
     traces = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdraw = ImageDraw.Draw(traces)
 
-    for (sx, sy, sw, sh) in ((26, 238, 18, 12), (300, 232, 16, 10), (6, 250, 12, 8)):
+    for (sx, sy, sw, sh) in ((150, 211, 16, 9), (24, 213, 16, 9), (300, 213, 14, 8), (8, 195, 10, 12)):
         m = Image.new("L", (sw, sh), 0)
         md = ImageDraw.Draw(m)
         md.ellipse([0, 1, sw // 2 + 3, sh - 2], fill=255)
@@ -290,16 +271,12 @@ def build_body(rng):
         fill=TAPE_L + (255,),
     )
 
-    for _ in range(25):
+    for _ in range(30):
         x = rng.randint(10, 452)
-        y = rng.randint(10, 256)
+        y = rng.randint(10, 224)
         ln = rng.randint(3, 8)
         dx, dy = rng.choice(((1, 0), (1, 1), (0, 1), (1, -1), (-1, 1)))
         tdraw.line([(x, y), (x + dx * ln, y + dy * ln)], fill=KNOB + (255,))
-
-    for i in range(12):
-        bx = 266 + i * 9
-        tdraw.point((bx + rng.randint(2, 5), 214 + rng.randint(2, 4)), fill=METAL_L + (255,))
 
     overlay(body, traces)
 
@@ -380,7 +357,7 @@ def build_preview(body):
         plugs.paste(plug, (x, y), mask_round(w, h, r))
     prev.alpha_composite(plugs)
     prev.alpha_composite(body)
-    return prev.resize((960, 540), Image.NEAREST).convert("RGB")
+    return prev.resize((W * 2, H * 2), Image.NEAREST).convert("RGB")
 
 
 def main():
@@ -397,11 +374,9 @@ def main():
 
     colors = len(out.getcolors(1 << 20))
     print("tv_body", out.size, out.mode, "colors", colors)
-    print("alpha cut1", out.getpixel((175 * 4, 105 * 4))[3])
-    print("alpha cut2", out.getpixel((402 * 4, 51 * 4))[3])
-    print("alpha cut3", out.getpixel((402 * 4, 137 * 4))[3])
-    print("alpha panel", out.getpixel((30 * 4, 230 * 4))[3])
-    print("alpha corner", out.getpixel((2 * 4, 2 * 4))[3], out.getpixel((0, 0))[3])
+    for name, (x, y, w, h, r) in zip(("cut1", "cut2", "cut3"), CUTOUTS):
+        print("alpha", name, out.getpixel(((x + w // 2) * 4, (y + h // 2) * 4))[3], (x * 4, y * 4, w * 4, h * 4))
+    print("alpha panel", out.getpixel((30 * 4, 215 * 4))[3])
     print("knob", Image.open(os.path.join(UI_DIR, "tv_knob.png")).size)
     print("led", Image.open(os.path.join(UI_DIR, "tv_led.png")).size)
     print("preview", Image.open(os.path.join(PREVIEW_DIR, "tv_body_preview.png")).size)
