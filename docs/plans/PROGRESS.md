@@ -6,8 +6,8 @@
 
 ## Сейчас
 - **Этап:** Ы1 (подготовка).
-- **Жду:** deepseek-pro, скрипт `tools/check_stage.sh` (dispatch `ctx_5c14d9cc32a3`, работает).
-- **Дальше:** ревью скрипта, базовый замер FPS (Flash), код Ы1 (Pro).
+- **Жду:** deepseek-flash, базовый замер FPS (`Y1_baseline_spec.md`).
+- **Дальше:** код Ы1 (Pro, `Y1_spec.md`), ревью, тесты Flash, проверка Claude.
 
 ## Этапы
 
@@ -30,10 +30,11 @@
 | Шаг | Исполнитель | Статус |
 |---|---|---|
 | Карта кода `Y1_map.md` | Flash | ✅ |
-| Скрипт `tools/check_stage.sh` | Pro | ⏳ (`ctx_5c14d9cc32a3`) |
-| Ревью скрипта | Claude | ⬜ |
-| Базовый замер FPS `Y1_baseline.txt` | Flash | ⬜ |
+| Скрипт `tools/check_stage.sh` | Pro | ✅ |
+| Ревью скрипта | Claude | ✅ (правка: игнор «resources still in use at exit», самотесты прошли) |
+| Базовый замер FPS `Y1_baseline.txt` | Flash | ⏳ |
 | Код Ы1 по `Y1_spec.md` | Pro | ⬜ |
 
 ## Журнал событий (новые сверху)
+- 2026-11-28: `check_stage.sh` принят, запущен базовый замер FPS.
 - 2026-11-28: Ы0 закрыт; сжаты `TASKS.md` и `CHANGELOG.md`; карта кода Ы1 готова; Pro пишет `check_stage.sh`.
