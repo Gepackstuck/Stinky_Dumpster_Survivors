@@ -23,6 +23,7 @@ var sheet_suffix: String = "d64"
 var _requested: Dictionary = {}
 var _wide: float = 1.0
 var _room_tex: Texture2D = null
+var _room_props: RoomProps = null
 
 
 func _ready() -> void:
@@ -135,9 +136,15 @@ func _apply_grade() -> void:
 		_grade.add_child(rect)
 		get_tree().root.add_child.call_deferred(_grade)
 		_apply_crt_params()
+		if _room_props == null:
+			_room_props = RoomProps.new()
+			get_tree().root.add_child.call_deferred(_room_props)
 	elif not is_hd() and _grade != null:
 		_grade.queue_free()
 		_grade = null
+		if _room_props != null:
+			_room_props.queue_free()
+			_room_props = null
 
 
 func _apply_crt_params() -> void:
@@ -180,6 +187,10 @@ func crt_flat() -> float:
 
 func wide() -> float:
 	return _wide
+
+
+func room_props() -> RoomProps:
+	return _room_props
 
 
 func _sync_wide() -> void:

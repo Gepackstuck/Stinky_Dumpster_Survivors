@@ -116,18 +116,49 @@ for _ in range(240):
 rain = np.asarray(rain_img, np.float32) / 255.0
 paint(img, rain, (60, 90, 120), 0.5)
 
-bulb_x, bulb_y = 3300, 300
-wire_img = Image.new("L", (W, H), 0)
-wd = ImageDraw.Draw(wire_img)
-wd.line([(bulb_x, 0), (bulb_x + 40, 120), (bulb_x - 20, 240), (bulb_x, bulb_y)], fill=255, width=4)
-wire = np.asarray(wire_img, np.float32) / 255.0
-paint(img, wire, (8, 8, 8), 1.0)
+poster_x0, poster_y0, poster_x1, poster_y1 = 120, 470, 440, 700
+poster = ((xx >= poster_x0) & (xx < poster_x1) & (yy >= poster_y0) & (yy < poster_y1)).astype(np.float32)
+paint(img, poster * wall.astype(np.float32), (152, 146, 118), 0.9)
+poster_ring = ((xx >= poster_x0 + 10) & (xx < poster_x1 - 10) & (yy >= poster_y0 + 10) & (yy < poster_y1 - 10)).astype(np.float32)
+paint(img, poster * (1.0 - poster_ring), (96, 90, 70), 0.8)
 
-glow = np.sqrt((xx - bulb_x) ** 2 + (yy - bulb_y) ** 2)
-glow = np.clip(1.0 - glow / 420.0, 0.0, 1.0) ** 2
-paint(img, glow, (255, 214, 120), 0.5)
-bulb_disc = ((xx - bulb_x) ** 2 + (yy - bulb_y) ** 2 < 24 ** 2).astype(np.float32)
-paint(img, bulb_disc, (255, 236, 170), 1.0)
+fig_head = (xx - 280) ** 2 / (58 ** 2) + (yy - 545) ** 2 / (66 ** 2) < 1.0
+fig_body = (xx >= 210) & (xx < 350) & (yy >= 600) & (yy < 700)
+fig_body = fig_body & ((np.abs(xx - 280) / 70.0 + (yy - 700) / 100.0) < 0.55)
+fig = ((fig_head | fig_body) * poster).astype(np.float32)
+paint(img, fig, (78, 74, 58), 0.95)
+face = ((xx - 280) ** 2 / (30 ** 2) + (yy - 540) ** 2 / (36 ** 2) < 1.0).astype(np.float32)
+paint(img, face * poster, (150, 144, 112), 0.9)
+er_img = Image.new("L", (W, H), 0)
+ed = ImageDraw.Draw(er_img)
+for _ in range(9):
+    x = float(rng.uniform(250, 310))
+    y = float(rng.uniform(510, 570))
+    ed.line([(x, y), (x + rng.uniform(-18, 18), y + rng.uniform(-8, 8))], fill=255, width=2)
+er = np.asarray(er_img, np.float32) / 255.0
+paint(img, er * face * poster, (150, 144, 112), 0.8)
+
+for x in range(130, 440, 20):
+    if rng.random() < 0.55:
+        ln = int(rng.uniform(24, 110))
+        y0 = 700
+        drip = np.zeros((H, W), np.float32)
+        drip[y0:y0 + ln, x:x + int(rng.uniform(2, 4))] = 1.0
+        drip = blur(drip, 1.5)
+        paint(img, drip, (120, 116, 92), 0.55)
+
+scrap_img = Image.new("L", (W, H), 0)
+sd = ImageDraw.Draw(scrap_img)
+for _ in range(16):
+    x0 = float(rng.uniform(40, W - 100))
+    y0 = float(rng.uniform(20, WALL_H - 70))
+    wdt = rng.uniform(22, 62)
+    pts = [(x0, y0), (x0 + wdt, y0), (x0 + wdt * 0.82, y0 + rng.uniform(18, 44)), (x0 + rng.uniform(4, 14), y0 + rng.uniform(12, 34))]
+    sd.polygon(pts, fill=255)
+scrap = np.asarray(scrap_img, np.float32) / 255.0
+paint(img, scrap * wall.astype(np.float32), (38, 42, 24), 0.85)
+scrap_lip = blur(scrap, 2.0)
+paint(img, scrap_lip * (1.0 - scrap) * wall.astype(np.float32), (150, 152, 130), 0.25)
 
 vig = np.clip((np.hypot(xx - W / 2, yy - H / 2) / (W / 2)) ** 1.6, 0.0, 1.0)
 paint(img, vig, (0, 0, 0), 0.5)
