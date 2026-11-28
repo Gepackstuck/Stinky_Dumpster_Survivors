@@ -8,11 +8,13 @@ signal closed
 const UI_BUTTONS: GDScript = preload("res://scripts/ui/ui_buttons.gd")
 const STEP: float = 0.1
 
-const BAR_X: float = 96.0
-const BAR_W: float = 98.0
+const BAR_X: float = 78.0
+const BAR_W: float = 94.0
+const BAR_ROWS: Array[int] = [0, 1, 7, 8]
 
 var _rows: Array[Button] = []
-var _bars: Array[OsdBar] = []
+var _bars: Dictionary = {}
+var _nums: Dictionary = {}
 
 
 func _ready() -> void:
@@ -33,14 +35,22 @@ func _ready() -> void:
 		b.pressed.connect(_on_press.bind(i))
 		add_child(b)
 		_rows.append(b)
-	for i: int in 2:
+	for i: int in BAR_ROWS:
 		var bar: OsdBar = OsdBar.new()
 		bar.position = Vector2(BAR_X, 3.0)
 		bar.size = Vector2(BAR_W, 10.0)
 		_rows[i].alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_rows[i].add_child(bar)
-		_rows[i].gui_input.connect(_on_slider_input.bind(i))
-		_bars.append(bar)
+		var num: Label = Label.new()
+		num.position = Vector2(BAR_X + BAR_W + 3.0, 2.0)
+		num.size = Vector2(24.0, 12.0)
+		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_rows[i].add_child(num)
+		if i < 2:
+			_rows[i].gui_input.connect(_on_slider_input.bind(i))
+		_bars[i] = bar
+		_nums[i] = num
 	UI_BUTTONS.add_focus_arrows(_rows)
 	var hint: Label = Label.new()
 	hint.text = InputMode.hint(tr("SET_HINT"), "СТРЕЛКИ - СТРОКА/МЕНЯТЬ   B - НАЗАД")
@@ -58,13 +68,19 @@ func _refresh() -> void:
 	_rows[1].text = tr("SET_MUSIC")
 	_bars[0].set_value(roundi(Settings.sfx_volume * 10.0), 10)
 	_bars[1].set_value(roundi(Settings.music_volume * 10.0), 10)
+	_nums[0].text = str(roundi(Settings.sfx_volume * 100.0))
+	_nums[1].text = str(roundi(Settings.music_volume * 100.0))
+	_bars[7].set_value(Settings.fx_quality + 1, 3)
+	_bars[8].set_value(Settings.impact + 1, 3)
+	_nums[7].text = str(Settings.fx_quality + 1)
+	_nums[8].text = str(Settings.impact + 1)
 	_rows[2].text = "%s: %s" % [tr("SET_FULLSCREEN"), tr("SET_YES") if Settings.fullscreen else tr("SET_NO")]
 	_rows[3].text = "%s: %s" % [tr("SET_SHAKE"), tr("SET_YES") if Settings.screen_shake else tr("SET_NO")]
 	_rows[4].text = "%s: %s" % [tr("SET_LANGUAGE"), Settings.language.to_upper()]
 	_rows[5].text = "%s: %s" % [tr("SET_VICTORY"), tr("SET_YES") if Settings.victory_cutscene else tr("SET_NO")]
 	_rows[6].text = "%s: %s" % [tr("SET_DMG_NUMBERS"), tr(["SET_NO", "SET_CRITS", "SET_ALL"][Settings.damage_numbers])]
-	_rows[7].text = "%s: %s" % [tr("SET_FX"), tr(["SET_FX_LOW", "SET_FX_MID", "SET_FX_HIGH"][Settings.fx_quality])]
-	_rows[8].text = "%s: %s" % [tr("SET_IMPACT"), tr(["SET_IMPACT_OFF", "SET_IMPACT_MID", "SET_IMPACT_MAX"][Settings.impact])]
+	_rows[7].text = tr("SET_FX")
+	_rows[8].text = tr("SET_IMPACT")
 	_rows[9].text = tr("SET_BACK")
 
 

@@ -419,7 +419,8 @@ func _layout_card() -> void:
 	_title.position = Vector2(x, y)
 	y += _label_h(_title)
 	if unlocked:
-		_preview.position = Vector2(x + 2.0, y)
+		var portrait_w: float = float(_preview.texture.get_width()) / float(maxi(_preview.hframes, 1)) * _preview.scale.x
+		_preview.position = Vector2(roundf(CARD_X + (CARD_W - portrait_w) * 0.5), y)
 		y += PORTRAIT_ROW_H
 		for l: Label in [_tagline, _plus, _minus, _weapon, _dash, _trait]:
 			l.position = Vector2(x, y)

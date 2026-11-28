@@ -102,7 +102,7 @@ func _show_menu(on: bool) -> void:
 	_showcase.visible = on
 	_hint.visible = on
 	for child: Node in get_children():
-		if child is Button:
+		if child is Button or (child is TextureRect and child.z_index == 50):
 			child.visible = on
 
 

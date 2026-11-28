@@ -29,13 +29,13 @@ func setup(rect: Rect2) -> void:
 	var logo: LogoAnim = LogoAnim.new()
 	logo.position = Vector2(roundf((size.x - LogoAnim.LOGO_SIZE.x) * 0.5), 8.0)
 	add_child(logo)
-	var ground_y: float = size.y - 8.0
+	var ground_y: float = size.y - 14.0
 	var ground: TextureRect = TextureRect.new()
 	ground.texture = GROUND
 	ground.stretch_mode = TextureRect.STRETCH_TILE
 	ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ground.modulate = Color(0.5, 0.45, 0.4)
-	ground.position = Vector2(4.0, ground_y - GROUND_H + 6.0)
+	ground.position = Vector2(4.0, size.y - 4.0 - GROUND_H)
 	ground.size = Vector2(size.x - 8.0, GROUND_H)
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ground)
