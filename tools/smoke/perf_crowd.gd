@@ -79,7 +79,7 @@ func _run() -> void:
 		var fps_avg: float = float(n) / sum
 		var p1: float = 1.0 / times[int(n * 0.99)]
 		var p10: float = 1.0 / times[int(n * 0.90)]
-		print("PERF round=%d post=%d off=%s enemies=%d objects=%d fps_avg=%.1f p10=%.1f p1=%.1f worst_ms=%.1f" % [round_i, 1 if post_on else 0, ",".join(off), count, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), fps_avg, p10, p1, times[n - 1] * 1000.0])
+		print("PERF round=%d post=%d off=%s enemies=%d objects=%d fps_avg=%.1f p10=%.1f p1=%.1f worst_ms=%.1f tex_mb=%.1f vram_mb=%.1f" % [round_i, 1 if post_on else 0, ",".join(off), count, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), fps_avg, p10, p1, times[n - 1] * 1000.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
 	get_tree().quit()
 
 

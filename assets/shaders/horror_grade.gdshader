@@ -8,24 +8,65 @@ uniform float darken = 1.0;        // >1 - плотнее тени
 uniform vec3 tint = vec3(1.02, 1.0, 0.96);
 uniform float aberration = 0.0005;
 uniform float glitch = 0.25;
+uniform float crt_flat = 1.0;
+uniform float inset = 0.93;
+uniform float barrel = 0.0;
+uniform float corner_radius = 0.10;
+uniform float scan = 0.0;
+uniform float scan_lines = 270.0;
+uniform float roll = 0.0;
+uniform float roll_period = 12.0;
+uniform float roll_sec = 2.5;
+uniform float flicker = 0.0;
+uniform float glare = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
 }
 
 void fragment() {
-	vec2 uv = SCREEN_UV;
-	float edge = pow(distance(uv, vec2(0.5)) * 1.4, 2.0);
-	float spike = step(0.985, hash(vec2(floor(TIME * 6.0), 3.0))) * glitch;       // редкий всплеск помех
-	float band = step(0.96, hash(vec2(floor(uv.y * 40.0), floor(TIME * 8.0)))) * spike;
-	vec2 off = vec2(aberration * (0.4 + edge * 2.0) + band * 0.01, 0.0);
-	float r = texture(screen_tex, uv + off).r;
-	float g = texture(screen_tex, uv).g;
-	float b = texture(screen_tex, uv - off).b;
-	vec3 c = vec3(r, g, b);
-	float l = dot(c, vec3(0.299, 0.587, 0.114));
-	c = mix(vec3(l), c, saturation);
-	c = pow(c, vec3(darken)) * tint;
-	c += (hash(uv * vec2(1280.0, 720.0) + TIME) - 0.5) * 0.025;                    // зерно
-	COLOR = vec4(c, 1.0);
+	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
+	float k = 1.0 - crt_flat;
+	float inset_e = mix(1.0, inset, k);
+	float barrel_e = barrel * k;
+	float corner_e = corner_radius * k;
+	float scan_e = scan * k;
+	float roll_e = roll * k;
+	float glare_e = glare * k;
+	vec2 pos = (SCREEN_UV - 0.5) * 2.0 / inset_e;
+	pos *= vec2(1.0 + pos.y * pos.y * barrel_e, 1.0 + pos.x * pos.x * barrel_e);
+	vec2 uv = pos * 0.5 + 0.5;
+	vec2 pa = pos * vec2(aspect, 1.0);
+	vec2 hs = vec2(aspect, 1.0);
+	vec2 d = abs(pa) - hs + vec2(corner_e);
+	float sdf = length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0) - corner_e;
+	bool inside = sdf < 0.0 && uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0;
+	if (!inside) {
+		vec3 col = mix(vec3(0.10, 0.095, 0.085), vec3(0.04, 0.04, 0.035), SCREEN_UV.y);
+		col += 0.06 * smoothstep(0.6, 0.0, distance(SCREEN_UV, vec2(0.12, 0.10)));
+		col *= 1.0 - 0.6 * (1.0 - smoothstep(0.0, 0.05, sdf));
+		COLOR = vec4(col, 1.0);
+	} else {
+		float edge = pow(distance(uv, vec2(0.5)) * 1.4, 2.0);
+		float spike = step(0.985, hash(vec2(floor(TIME * 6.0), 3.0))) * glitch;
+		float band = step(0.96, hash(vec2(floor(uv.y * 40.0), floor(TIME * 8.0)))) * spike;
+		vec2 off = vec2(aberration * (0.4 + edge * 2.0) + band * 0.01, 0.0);
+		float r = texture(screen_tex, uv + off).r;
+		float g = texture(screen_tex, uv).g;
+		float b = texture(screen_tex, uv - off).b;
+		vec3 c = vec3(r, g, b);
+		float l = dot(c, vec3(0.299, 0.587, 0.114));
+		c = mix(vec3(l), c, saturation);
+		c = pow(c, vec3(darken)) * tint;
+		c += (hash(SCREEN_UV * vec2(1280.0, 720.0) + TIME) - 0.5) * 0.025;
+		c *= 1.0 - scan_e * (0.5 - 0.5 * cos(uv.y * scan_lines * 6.2831853));
+		c *= 1.0 + flicker * sin(TIME * 314.159) * k;
+		float ph = mod(TIME, roll_period) / roll_sec;
+		if (ph < 1.0) {
+			c += roll_e * 0.05 * smoothstep(0.12, 0.0, abs(uv.y - ph));
+		}
+		c += glare_e * clamp(0.7 - (pos.x * 0.5 + pos.y * 0.5 + 0.5), 0.0, 1.0);
+		c *= mix(1.0, smoothstep(0.0, 0.006, -sdf), k);
+		COLOR = vec4(c, 1.0);
+	}
 }

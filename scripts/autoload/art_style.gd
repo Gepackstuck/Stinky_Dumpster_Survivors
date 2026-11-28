@@ -10,22 +10,26 @@ const ROOT: String = "res://assets/"
 const HD_ROOT: String = "res://assets/hd/"
 const HD_THEME: String = "res://assets/hd/ui/theme_hd.tres"
 const MANIFEST: String = "res://assets/hd/manifest.json"
+const ARENA_SCENE: String = "res://scenes/levels/main.tscn"
 
 var _manifest: Dictionary = {}
 var _grade_mat: ShaderMaterial = null
 var _pending: Array[WeakRef] = []
 var _grade: CanvasLayer = null
+var _crt_flat: float = 1.0
 var _pixel_theme: Theme = null   # копия пиксельной темы, чтобы вернуть её при переключении
 var _cache: Dictionary[String, Texture2D] = {}
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	if FileAccess.file_exists(MANIFEST):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 		if parsed is Dictionary:
 			_manifest = parsed
 	apply_ui()
 	get_tree().node_added.connect(_on_node_added)
+	Settings.changed.connect(_apply_crt_params)
 
 
 ## Шрифт и цвета интерфейса текущего стиля (вызывать после смены стиля в настройках). Меняем саму тему проекта:
@@ -125,9 +129,43 @@ func _apply_grade() -> void:
 		_grade_mat = mat
 		_grade.add_child(rect)
 		get_tree().root.add_child.call_deferred(_grade)
+		_apply_crt_params()
 	elif not is_hd() and _grade != null:
 		_grade.queue_free()
 		_grade = null
+
+
+func _apply_crt_params() -> void:
+	if _grade_mat == null:
+		return
+	_grade_mat.set_shader_parameter(&"inset", Balance.CRT_INSET)
+	_grade_mat.set_shader_parameter(&"corner_radius", Balance.CRT_CORNER_RADIUS)
+	_grade_mat.set_shader_parameter(&"scan_lines", Balance.CRT_SCAN_LINES)
+	_grade_mat.set_shader_parameter(&"roll_period", Balance.CRT_ROLL_PERIOD)
+	_grade_mat.set_shader_parameter(&"roll_sec", Balance.CRT_ROLL_SEC)
+	match Settings.fx_quality:
+		0:
+			_grade_mat.set_shader_parameter(&"barrel", 0.0)
+			_grade_mat.set_shader_parameter(&"scan", 0.0)
+			_grade_mat.set_shader_parameter(&"roll", 0.0)
+			_grade_mat.set_shader_parameter(&"flicker", 0.0)
+			_grade_mat.set_shader_parameter(&"glare", 0.0)
+		1:
+			_grade_mat.set_shader_parameter(&"barrel", Balance.CRT_BARREL)
+			_grade_mat.set_shader_parameter(&"scan", Balance.CRT_SCAN_ALPHA)
+			_grade_mat.set_shader_parameter(&"roll", 0.0)
+			_grade_mat.set_shader_parameter(&"flicker", 0.0)
+			_grade_mat.set_shader_parameter(&"glare", Balance.CRT_GLARE)
+		2:
+			_grade_mat.set_shader_parameter(&"barrel", Balance.CRT_BARREL)
+			_grade_mat.set_shader_parameter(&"scan", Balance.CRT_SCAN_ALPHA)
+			_grade_mat.set_shader_parameter(&"roll", 1.0)
+			_grade_mat.set_shader_parameter(&"flicker", Balance.CRT_FLICKER)
+			_grade_mat.set_shader_parameter(&"glare", Balance.CRT_GLARE)
+
+
+func crt_flat() -> float:
+	return _crt_flat
 
 
 ## Подмена картинок в новом стиле «на лету»: любой узел с текстурой, у которой есть версия в assets/hd/, получает её.
@@ -139,7 +177,14 @@ func _on_node_added(n: Node) -> void:
 		_pending.append(weakref(n))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _grade_mat != null:
+		var target: float = 1.0
+		var scene: Node = get_tree().current_scene
+		if get_tree().paused == false and scene != null and scene.scene_file_path == ARENA_SCENE:
+			target = 0.0
+		_crt_flat = move_toward(_crt_flat, target, delta / Balance.CRT_FLAT_SEC)
+		_grade_mat.set_shader_parameter(&"crt_flat", _crt_flat)
 	if _pending.is_empty():
 		return
 	var batch: Array[WeakRef] = _pending
