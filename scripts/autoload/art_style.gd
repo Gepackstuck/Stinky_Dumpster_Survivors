@@ -24,6 +24,8 @@ var _requested: Dictionary = {}
 var _wide: float = 1.0
 var _room_tex: Texture2D = null
 var _room_props: RoomProps = null
+var _power: float = 1.0
+var _power_tween: Tween = null
 
 
 func _ready() -> void:
@@ -119,6 +121,37 @@ func pulse_aberration(amount: float) -> void:
 		return
 	var tw: Tween = create_tween()
 	tw.tween_method(func(v: float) -> void: _grade_mat.set_shader_parameter(&"aberration", v), amount, 0.0005, 0.28)
+
+
+func power() -> float:
+	return _power
+
+
+func play_power_on() -> void:
+	if _grade_mat == null:
+		return
+	if _power_tween != null and _power_tween.is_valid():
+		_power_tween.kill()
+	_power = 0.0
+	var snow: float = 1.0 if Settings.fx_quality > 0 else 0.0
+	_grade_mat.set_shader_parameter(&"power", 0.0)
+	_grade_mat.set_shader_parameter(&"power_noise", snow)
+	_power_tween = create_tween()
+	_power_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_power_tween.set_parallel(true)
+	_power_tween.tween_method(_apply_power, 0.0, 1.0, Balance.TV_POWER_ON_SEC)
+	_power_tween.tween_method(_apply_power_noise, snow, 0.0, Balance.TV_POWER_ON_SEC)
+
+
+func _apply_power(value: float) -> void:
+	_power = value
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"power", value)
+
+
+func _apply_power_noise(value: float) -> void:
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"power_noise", value)
 
 
 func _apply_grade() -> void:

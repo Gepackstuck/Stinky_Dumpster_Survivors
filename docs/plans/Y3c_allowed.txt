@@ -1,0 +1,8 @@
+scripts/autoload/art_style.gd
+scripts/autoload/balance.gd
+assets/shaders/horror_grade.gdshader
+scripts/levels/main_level.gd
+tools/smoke/power_on_shots.*
+tools/_preview/power/*
+docs/plans/*
+docs/BLOCK_Y.md

@@ -1,8 +1,6 @@
 extends ColorRect
 ## Корень уровня. Сбрасывает состояние забега, задаёт размер арены, ставит игрока в центр.
 
-const ENTER_SEC: float = 0.8
-
 @onready var _player: Node2D = $Player
 @onready var _wave_manager: WaveManager = $WaveManager
 
@@ -14,7 +12,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	size = Vector2(Balance.ARENA_SIZE, Balance.ARENA_SIZE)
-	_enter_from_top()
+	_start_run()
 	add_child(CompanionManager.new())
 	add_child(BottleGrenades.new())   # Н7: бутылки-гранаты
 	add_child(Graffiti.new())         # Н30: граффити о прошлых смертях
@@ -50,19 +48,37 @@ func _prewarm_for_wave(wave: int) -> void:
 	ArtStyle.prewarm_wave(wave, _kinds_ahead(wave))
 
 
-## Герой приходит сверху арены (с кладбища) и идёт к центру; пока идёт, управление заблокировано.
-func _enter_from_top() -> void:
+func _start_run() -> void:
 	var center: Vector2 = size / 2.0
-	_player.position = Vector2(center.x, 6.0)
-	var animator: FrameAnimatorComponent = _player.get_node_or_null("FrameAnimator") as FrameAnimatorComponent
+	_player.position = center
 	_player.set_physics_process(false)
+	var animator: FrameAnimatorComponent = _player.get_node_or_null("FrameAnimator")
 	if animator != null:
 		animator.row = 2
-		animator.active = true
-	var tween: Tween = create_tween()
-	tween.tween_property(_player, "position", center, ENTER_SEC)
-	await tween.finished
+		animator.active = false
+	var props: RoomProps = ArtStyle.room_props()
+	if props != null:
+		props.set_console_state(&"loading")
+	ArtStyle.play_power_on()
+	await get_tree().create_timer(Balance.TV_POWER_FLASH_AT).timeout
+	_spawn_flash()
+	await get_tree().create_timer(Balance.TV_POWER_ON_SEC - Balance.TV_POWER_FLASH_AT).timeout
+	if props != null:
+		props.set_console_state(&"idle")
+	await get_tree().create_timer(Balance.RUN_START_SEC - Balance.TV_POWER_ON_SEC).timeout
 	_player.set_physics_process(true)
+
+
+func _spawn_flash() -> void:
+	var at: Vector2 = _player.global_position
+	HitFx.crit_ring(get_tree(), at, Color.WHITE)
+	HitFx.burst(get_tree(), at, Color.WHITE, 20, 140.0, 3.0, 0.6, true, true)
+	ArtStyle.pulse_aberration(Balance.HD_ABERRATION_HIT)
+	var sprite: Sprite2D = _player.get_node_or_null("Sprite2D")
+	if sprite != null:
+		sprite.self_modulate = Color(Balance.RUN_FLASH_WHITE, Balance.RUN_FLASH_WHITE, Balance.RUN_FLASH_WHITE, 1.0)
+		var tw: Tween = sprite.create_tween()
+		tw.tween_property(sprite, "self_modulate", Color.WHITE, Balance.RUN_FLASH_SEC)
 
 
 ## Босс убит: внизу арены открываются ворота на кладбище.

@@ -23,6 +23,8 @@ uniform float wide = 1.0;
 uniform float bezel = 0.012;
 uniform sampler2D room_tex;
 uniform bool use_room = false;
+uniform float power = 1.0;
+uniform float power_noise = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
@@ -77,6 +79,19 @@ void fragment() {
 			c += roll_e * 0.05 * smoothstep(0.12, 0.0, abs(uv.y - ph));
 		}
 		c += glare_e * clamp(0.7 - (pos.x * 0.5 + pos.y * 0.5 + 0.5), 0.0, 1.0);
+		float t = clamp(power, 0.0, 1.0);
+		float pw = clamp(t * 3.0, 0.0, 1.0);
+		float pv = clamp((t - 0.3333333) * 2.25, 0.0, 1.0);
+		float e = 0.004;
+		float half_w = mix(0.0, 0.5 + e, pw);
+		float half_h = mix(0.015, 0.5 + e, pv);
+		float dx = abs(uv.x - 0.5);
+		float dy = abs(uv.y - 0.5);
+		float wy = 1.0 - smoothstep(half_h - e, half_h, dy);
+		float wx = 1.0 - smoothstep(half_w - e, half_w, dx);
+		c *= wx * wy * (1.0 + (1.0 - pw) * wy * 1.5 + 1.3 * pv * (1.0 - pv) * 4.0);
+		float snow = hash(uv * vec2(913.0, 517.0) + floor(TIME * 42.0) * vec2(7.0, 13.0));
+		c = mix(c, vec3(snow), clamp(power_noise, 0.0, 1.0) * 0.85 * mix(0.2, 1.0, wx * wy));
 		c *= mix(1.0, smoothstep(0.0, 0.006, -sdf), k);
 		COLOR = vec4(c, 1.0);
 	}
