@@ -225,6 +225,36 @@
   "scale": 1.15,
   "v": 4
  },
+ "sprites/enemy_blinker_d64.png": {
+  "barefoot": false,
+  "body_w": 45.71,
+  "cx": 0.0,
+  "foot": 18.4,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 4
+ },
  "sprites/enemy_boss_blue_whale.png": {
   "barefoot": false,
   "body_w": 94.0,
@@ -763,6 +793,36 @@
   "scale": 1.15,
   "v": 4
  },
+ "sprites/enemy_bruiser_d64.png": {
+  "barefoot": false,
+  "body_w": 44.85,
+  "cx": 0.0,
+  "foot": 23.0,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 4
+ },
  "sprites/enemy_charger.png": {
   "barefoot": false,
   "body_w": 60.95,
@@ -793,6 +853,36 @@
   "scale": 1.15,
   "v": 4
  },
+ "sprites/enemy_charger_d64.png": {
+  "barefoot": false,
+  "body_w": 59.51,
+  "cx": 0.0,
+  "foot": 13.8,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 4
+ },
  "sprites/enemy_chaser.png": {
   "barefoot": false,
   "body_w": 41.4,
@@ -821,6 +911,36 @@
    ]
   },
   "scale": 1.15,
+  "v": 4
+ },
+ "sprites/enemy_chaser_d64.png": {
+  "barefoot": false,
+  "body_w": 50.02,
+  "cx": 0.0,
+  "foot": 21.36,
+  "fps": 14,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 4
  },
  "sprites/enemy_cockroach.png": {
@@ -855,7 +975,7 @@
  },
  "sprites/enemy_cockroach_d64.png": {
   "barefoot": false,
-  "body_w": 46.57,
+  "body_w": 41.4,
   "cx": 0.0,
   "foot": 13.66,
   "fps": 12,
@@ -943,6 +1063,36 @@
   "scale": 1.15,
   "v": 4
  },
+ "sprites/enemy_egg_d64.png": {
+  "barefoot": false,
+  "body_w": 37.95,
+  "cx": 0.0,
+  "foot": 23.14,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 4
+ },
  "sprites/enemy_glutton.png": {
   "barefoot": false,
   "body_w": 67.85,
@@ -971,6 +1121,36 @@
    ]
   },
   "scale": 1.15,
+  "v": 4
+ },
+ "sprites/enemy_glutton_d64.png": {
+  "barefoot": false,
+  "body_w": 62.96,
+  "cx": 0.0,
+  "foot": 20.56,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 4
  },
  "sprites/enemy_healer.png": {
@@ -1003,6 +1183,36 @@
   "scale": 1.15,
   "v": 4
  },
+ "sprites/enemy_healer_d64.png": {
+  "barefoot": false,
+  "body_w": 41.4,
+  "cx": 0.0,
+  "foot": 18.4,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 4
+ },
  "sprites/enemy_looter.png": {
   "barefoot": false,
   "body_w": 49.45,
@@ -1033,6 +1243,36 @@
   "scale": 1.15,
   "v": 4
  },
+ "sprites/enemy_looter_d64.png": {
+  "barefoot": false,
+  "body_w": 42.26,
+  "cx": 0.0,
+  "foot": 16.24,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 4
+ },
  "sprites/enemy_mamka.png": {
   "barefoot": false,
   "body_w": 69.0,
@@ -1061,6 +1301,36 @@
    ]
   },
   "scale": 1.15,
+  "v": 4
+ },
+ "sprites/enemy_mamka_d64.png": {
+  "barefoot": false,
+  "body_w": 59.51,
+  "cx": 0.0,
+  "foot": 23.14,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 4
  },
  "sprites/enemy_microbe.png": {
@@ -1095,7 +1365,7 @@
  },
  "sprites/enemy_microbe_d64.png": {
   "barefoot": false,
-  "body_w": 43.99,
+  "body_w": 44.85,
   "cx": 0.0,
   "foot": 17.11,
   "fps": 12,
@@ -1183,6 +1453,36 @@
   "scale": 1.15,
   "v": 4
  },
+ "sprites/enemy_mirror_d64.png": {
+  "barefoot": false,
+  "body_w": 53.47,
+  "cx": 0.0,
+  "foot": 21.99,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 4
+ },
  "sprites/enemy_npc_bot.png": {
   "barefoot": false,
   "body_w": 37.95,
@@ -1213,6 +1513,36 @@
   "scale": 1.15,
   "v": 4
  },
+ "sprites/enemy_npc_bot_d64.png": {
+  "barefoot": false,
+  "body_w": 40.54,
+  "cx": 0.0,
+  "foot": 27.6,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 4
+ },
  "sprites/enemy_shield_bearer.png": {
   "barefoot": false,
   "body_w": 43.7,
@@ -1241,6 +1571,36 @@
    ]
   },
   "scale": 1.15,
+  "v": 4
+ },
+ "sprites/enemy_shield_bearer_d64.png": {
+  "barefoot": false,
+  "body_w": 54.34,
+  "cx": 0.0,
+  "foot": 18.4,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 4
  },
  "sprites/enemy_spitter.png": {
@@ -1275,7 +1635,7 @@
  },
  "sprites/enemy_spitter_d64.png": {
   "barefoot": false,
-  "body_w": 37.95,
+  "body_w": 50.89,
   "cx": 0.0,
   "foot": 11.36,
   "fps": 12,
@@ -1363,6 +1723,36 @@
   "scale": 1.15,
   "v": 4
  },
+ "sprites/enemy_squid_gopnik_d64.png": {
+  "barefoot": false,
+  "body_w": 37.09,
+  "cx": 0.0,
+  "foot": 24.01,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 4
+ },
  "sprites/enemy_thief.png": {
   "barefoot": false,
   "body_w": 50.6,
@@ -1391,6 +1781,36 @@
    ]
   },
   "scale": 1.15,
+  "v": 4
+ },
+ "sprites/enemy_thief_d64.png": {
+  "barefoot": false,
+  "body_w": 41.4,
+  "cx": 0.0,
+  "foot": 16.24,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 4
  },
  "sprites/enemy_trash_bin.png": {
@@ -1463,6 +1883,36 @@
   "scale": 1.0,
   "v": 1
  },
+ "sprites/enemy_trash_bin_d64.png": {
+  "barefoot": false,
+  "body_w": 43.99,
+  "cx": 0.0,
+  "foot": 18.26,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
+  "v": 4
+ },
  "sprites/enemy_wifi_ghost.png": {
   "barefoot": false,
   "body_w": 43.7,
@@ -1491,6 +1941,36 @@
    ]
   },
   "scale": 1.15,
+  "v": 4
+ },
+ "sprites/enemy_wifi_ghost_d64.png": {
+  "barefoot": false,
+  "body_w": 50.02,
+  "cx": 0.0,
+  "foot": 33.14,
+  "fps": 12,
+  "h": 8,
+  "n": false,
+  "pixel": true,
+  "rows": {
+   "attack": [
+    1,
+    6
+   ],
+   "death": [
+    3,
+    8
+   ],
+   "hurt": [
+    2,
+    3
+   ],
+   "walk": [
+    0,
+    8
+   ]
+  },
+  "scale": 0.8624999999999999,
   "v": 4
  },
  "sprites/fx_blink_mark.png": {
