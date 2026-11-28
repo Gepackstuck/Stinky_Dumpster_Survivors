@@ -485,9 +485,20 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_choose()
 		return
-	if Profile.danger_unlocked > 0 and (event.is_action_pressed(&"move_up") or event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"move_down") or event.is_action_pressed(&"ui_down")):
+	var up: bool = event.is_action_pressed(&"move_up") or event.is_action_pressed(&"ui_up")
+	var down: bool = event.is_action_pressed(&"move_down") or event.is_action_pressed(&"ui_down")
+	if Profile.danger_unlocked > 0 and (up or down):
 		get_viewport().set_input_as_handled()
-		_zone = 0 if _zone == 1 else 1
+		var cols: int = Balance.CASSETTE_GRID_COLS
+		if _zone == 1:
+			_zone = 0
+		elif down and selected_index + cols >= _ids.size():
+			_zone = 1
+		elif up and selected_index < cols:
+			_zone = 1
+		else:
+			_select(selected_index + cols if down else selected_index - cols)
+			return
 		AudioManager.play_sfx(&"tape_rattle", 0.0)
 		return
 	if _zone == 1:

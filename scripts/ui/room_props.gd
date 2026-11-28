@@ -175,6 +175,7 @@ func _build_right() -> void:
 	_flies = _sprite("res://assets/hd/ui/room/flies.png", 4, 1)
 	_flies_center = Vector2(-(Balance.ROOM_PROPS_MARGIN + 27.0), 150.0)
 	_flies.position = _flies_center
+	_flies.z_index = 3
 	_right.add_child(_flies)
 
 
