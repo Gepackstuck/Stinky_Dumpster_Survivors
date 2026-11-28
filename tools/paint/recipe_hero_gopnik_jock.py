@@ -27,13 +27,13 @@ RIM = (80, 255, 60)
 
 def _front(c, bob, ll, lr, hx, blink, mouth, look):
     legs = c.mask()
-    c.rect(legs, OX + 14, OY + 33 - ll, OX + 18, OY + 39 - ll)
-    c.rect(legs, OX + 20, OY + 33 - lr, OX + 24, OY + 39 - lr)
+    c.rect(legs, OX + 14, OY + 32 - ll, OX + 18, OY + 39 - ll)
+    c.rect(legs, OX + 20, OY + 32 - lr, OX + 24, OY + 39 - lr)
     feet = c.mask()
     c.poly(feet, [(OX + 11, OY + 38 - ll), (OX + 18, OY + 38 - ll), (OX + 19, OY + 40 - ll), (OX + 10, OY + 40 - ll)])
     c.poly(feet, [(OX + 20, OY + 38 - lr), (OX + 27, OY + 38 - lr), (OX + 28, OY + 40 - lr), (OX + 19, OY + 40 - lr)])
     torso = c.mask()
-    c.poly(torso, [(OX + 9, OY + 19), (OX + 25, OY + 19), (OX + 26, OY + 33), (OX + 8, OY + 33)])
+    c.poly(torso, [(OX + 9, OY + 18), (OX + 25, OY + 18), (OX + 26, OY + 33), (OX + 8, OY + 33)])
     arm_l = c.mask()
     c.blob(arm_l, OX + 7.5, OY + 21 + bob, 5, 4.4, 61, 0.7, 14)
     c.blob(arm_l, OX + 3.6, OY + 24 + bob, 5.2, 6, 62, 0.7, 14)
@@ -75,10 +75,11 @@ def _front(c, bob, ll, lr, hx, blink, mouth, look):
     handle = c.mask()
     c.line(handle, [(OX + 29.8, OY + 32.6 + bob), (OX + 31.6, OY + 34.4 + bob), (OX + 31.8, OY + 36 + bob)], 1.6)
     parts = [(legs, SKIN), (feet, SKIN), (torso, TRACK), (arm_l, TRACK), (arm_r, TRACK), (fist_l, SKIN), (fist_r, SKIN),
-             (head, SKIN), (ear_l, SKIN), (ear_r, SKIN), (nose, SKIN), (cap, CAP), (cap_top, CAP), (button, CAP),
-             (collar, STRIPE), (chain, GOLD), (pendant, GOLD), (pocket, TRACK), (skull, BONE), (jaw, BONE), (handle, BONE)]
-    body = union(legs, feet, torso, arm_l, arm_r, fist_l, fist_r, head, ear_l, ear_r, nose, cap, cap_top, button, collar,
-                 chain, pendant, pocket, skull, jaw, handle)
+             (head, SKIN), (ear_l, SKIN), (ear_r, SKIN), (nose, SKIN), (cap, CAP), (cap_top, CAP),
+             (button, CAP), (collar, STRIPE), (chain, GOLD), (pendant, GOLD), (pocket, TRACK), (skull, BONE), (jaw, BONE),
+             (handle, BONE)]
+    body = union(legs, feet, torso, arm_l, arm_r, fist_l, fist_r, head, ear_l, ear_r, nose, cap, cap_top, button,
+                 collar, chain, pendant, pocket, skull, jaw, handle)
     items = [(chain, GOLD[1]), (pendant, GOLD[1]), (button, CAP[2])]
     eyes = [(OX + 14.6 + hx, OY + 13 + bob, 2, 1, 1 + look, 0), (OX + 20 + hx, OY + 13 + bob, 3, 2, -1 + look, 0)]
     img = render(c, body, parts, RIM, eyes, items, random.Random(66), TRACK[1])
@@ -100,13 +101,13 @@ def _front(c, bob, ll, lr, hx, blink, mouth, look):
 
 def _back(c, bob, ll, lr, hx, blink, mouth):
     legs = c.mask()
-    c.rect(legs, OX + 14, OY + 33 - ll, OX + 18, OY + 39 - ll)
-    c.rect(legs, OX + 20, OY + 33 - lr, OX + 24, OY + 39 - lr)
+    c.rect(legs, OX + 14, OY + 32 - ll, OX + 18, OY + 39 - ll)
+    c.rect(legs, OX + 20, OY + 32 - lr, OX + 24, OY + 39 - lr)
     feet = c.mask()
     c.poly(feet, [(OX + 11, OY + 38 - ll), (OX + 18, OY + 38 - ll), (OX + 19, OY + 40 - ll), (OX + 10, OY + 40 - ll)])
     c.poly(feet, [(OX + 20, OY + 38 - lr), (OX + 27, OY + 38 - lr), (OX + 28, OY + 40 - lr), (OX + 19, OY + 40 - lr)])
     torso = c.mask()
-    c.poly(torso, [(OX + 9, OY + 19), (OX + 25, OY + 19), (OX + 26, OY + 33), (OX + 8, OY + 33)])
+    c.poly(torso, [(OX + 9, OY + 18), (OX + 25, OY + 18), (OX + 26, OY + 33), (OX + 8, OY + 33)])
     arm_l = c.mask()
     c.blob(arm_l, OX + 7.5, OY + 21 + bob, 5, 4.4, 81, 0.7, 14)
     c.blob(arm_l, OX + 3.6, OY + 24 + bob, 5.2, 6, 82, 0.7, 14)
@@ -144,10 +145,10 @@ def _back(c, bob, ll, lr, hx, blink, mouth):
     handle = c.mask()
     c.line(handle, [(OX + 29.8, OY + 32.6 + bob), (OX + 31.6, OY + 34.4 + bob), (OX + 31.8, OY + 36 + bob)], 1.6)
     parts = [(legs, SKIN), (feet, SKIN), (torso, TRACK), (arm_l, TRACK), (arm_r, TRACK), (fist_l, SKIN), (fist_r, SKIN),
-             (head, SKIN), (ear_l, SKIN), (ear_r, SKIN), (hair, CAP), (cap, CAP), (cap_top, CAP), (button, CAP),
-             (collar, STRIPE), (chain, GOLD), (skull, BONE), (jaw, BONE), (handle, BONE)]
-    body = union(legs, feet, torso, arm_l, arm_r, fist_l, fist_r, head, ear_l, ear_r, hair, cap, cap_top, button, collar,
-                 chain, skull, jaw, handle)
+             (head, SKIN), (ear_l, SKIN), (ear_r, SKIN), (hair, CAP), (cap, CAP), (cap_top, CAP),
+             (button, CAP), (collar, STRIPE), (chain, GOLD), (skull, BONE), (jaw, BONE), (handle, BONE)]
+    body = union(legs, feet, torso, arm_l, arm_r, fist_l, fist_r, head, ear_l, ear_r, hair, cap, cap_top, button,
+                 collar, chain, skull, jaw, handle)
     items = [(chain, GOLD[1]), (button, CAP[2])]
     img = render(c, body, parts, RIM, [], items, random.Random(52), TRACK[1])
     _stripes(c, img, torso, arm_l, arm_r, bob)
@@ -167,7 +168,7 @@ def _side(c, bob, sa, sb, la, lb, arm, hx, blink, mouth):
     c.rect(leg_b, OX + 15 + sb, OY + 33 - lb, OX + 19 + sb, OY + 39 - lb)
     c.poly(leg_b, [(OX + 12 + sb, OY + 38 - lb), (OX + 19 + sb, OY + 38 - lb), (OX + 20 + sb, OY + 40 - lb), (OX + 11 + sb, OY + 40 - lb)])
     torso = c.mask()
-    c.poly(torso, [(OX + 10, OY + 19), (OX + 24, OY + 19), (OX + 25, OY + 33), (OX + 9, OY + 33)])
+    c.poly(torso, [(OX + 10, OY + 18), (OX + 24, OY + 18), (OX + 25, OY + 33), (OX + 9, OY + 33)])
     arm_far = c.mask()
     c.blob(arm_far, OX + 22, OY + 21 + bob, 4.6, 4.2, 61, 0.7, 14)
     c.blob(arm_far, OX + 24, OY + 25 + bob, 4, 4.6, 64, 0.7, 12)
@@ -202,10 +203,10 @@ def _side(c, bob, sa, sb, la, lb, arm, hx, blink, mouth):
     handle = c.mask()
     c.line(handle, [(OX + 10 + arm, OY + 33 + bob), (OX + 9 + arm, OY + 34.8 + bob), (OX + 8.6 + arm, OY + 36.2 + bob)], 1.6)
     parts = [(leg_a, SKIN), (leg_b, SKIN), (torso, TRACK), (arm_far, TRACK), (arm_near, TRACK), (fist, SKIN), (head, SKIN),
-             (ear, SKIN), (nose, SKIN), (cap, CAP), (cap_top, CAP), (button, CAP), (chain, GOLD), (pendant, GOLD),
-             (pocket, TRACK), (skull, BONE), (jaw, BONE), (handle, BONE)]
-    body = union(leg_a, leg_b, torso, arm_far, arm_near, fist, head, ear, nose, cap, cap_top, button, chain, pendant, pocket,
-                 skull, jaw, handle)
+             (ear, SKIN), (nose, SKIN), (cap, CAP), (cap_top, CAP), (button, CAP), (chain, GOLD),
+             (pendant, GOLD), (pocket, TRACK), (skull, BONE), (jaw, BONE), (handle, BONE)]
+    body = union(leg_a, leg_b, torso, arm_far, arm_near, fist, head, ear, nose, cap, cap_top, button, chain, pendant,
+                 pocket, skull, jaw, handle)
     items = [(chain, GOLD[1]), (pendant, GOLD[1]), (button, CAP[2])]
     eyes = [(OX + 12 + hx, OY + 13 + bob, 3, 2, -1, 0)]
     img = render(c, body, parts, RIM, eyes, items, random.Random(53), TRACK[1])
@@ -292,10 +293,10 @@ def _skull_face(c, img, cx, cy):
 
 def _tooth(c, img, hx, bob, mouth):
     mth = c.mask()
-    c.rect(mth, OX + 15 + hx, OY + 16 + bob, OX + 20 + hx, OY + 17.4 + bob + mouth)
+    c.rect(mth, OX + 14.6 + hx, OY + 16.2 + bob, OX + 20.4 + hx, OY + 18.2 + bob + mouth)
     paint(img, mth, BLACK)
-    px(img, int(round((OX + 16.4 + hx) * c.k)), int(round((OY + 16 + bob) * c.k)), GOLD[1])
-    px(img, int(round((OX + 19 + hx) * c.k)), int(round((OY + 16 + bob) * c.k)), BONE[0])
+    px(img, int(round((OX + 16 + hx) * c.k)), int(round((OY + 16.6 + bob) * c.k)), GOLD[1])
+    px(img, int(round((OX + 18.8 + hx) * c.k)), int(round((OY + 16.6 + bob) * c.k)), BONE[0])
 
 
 def _frame(view, i, n, k, walk):
