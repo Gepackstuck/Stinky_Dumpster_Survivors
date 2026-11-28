@@ -224,27 +224,87 @@ def build_body(rng):
         accent = accents[(i // 3) % 3] if i % 3 == 0 else None
         button(body, 367 + i * 11, 199, 9, 7, accent)
 
-    panel(body, 10, 211, 84, 14, 2, METAL_L, METAL_M, METAL_D)
-    for j in range(213, 218):
-        for i in range(14, 46):
-            pick(body, i, j, ACC_PINK if j >= 216 else ACC_YELLOW)
-    panel(body, 14, 219, 76, 4, 1, NICHE_L, NICHE_M, NICHE_D)
+    panel(body, 10, 211, 56, 14, 2, PLASTIC_L, PLASTIC_M, PLASTIC_D)
+    glyphs = {
+        "Х": ("101", "101", "010", "101", "101"),
+        "Л": ("011", "101", "101", "101", "101"),
+        "А": ("010", "101", "111", "101", "101"),
+        "М": ("101", "111", "111", "101", "101"),
+        "-": ("000", "000", "111", "000", "000"),
+        "0": ("111", "101", "101", "101", "111"),
+        "7": ("111", "001", "010", "010", "010"),
+    }
+    gx = 15
+    for ch in "ХЛАМ-07":
+        for gj, row in enumerate(glyphs[ch]):
+            for gi, bit in enumerate(row):
+                if bit == "1":
+                    pick(body, gx + gi, 214 + gj, ACC_YELLOW)
+        gx += 4
+    for i in range(14, 62):
+        pick(body, i, 221, ACC_PINK)
+        pick(body, i, 222, ACC_PINK if i % 2 == 0 else PLASTIC_D)
 
-    disc(body, 390, 218, 3, BLACK)
-    disc(body, 390, 218, 2, ACC_RED)
-    pick(body, 389, 217, (255, 130, 110))
+    panel(body, 72, 211, 82, 14, 2, NICHE_L, NICHE_M, NICHE_D)
+    for j in range(213, 220):
+        for i in range(76, 150):
+            edge = j in (213, 219) or i in (76, 149)
+            pick(body, i, j, BLACK if edge else (TAPE_M if j >= 216 else TAPE_L))
+    for rx in (88, 138):
+        disc(body, rx, 216, 2, BLACK)
+        pick(body, rx, 216, TAPE_L)
+    for i in range(96, 130):
+        pick(body, i, 216, BLACK if i % 3 else TAPE_L)
+    for i in range(78, 148):
+        pick(body, i, 222, BLACK)
 
-    panel(body, 416, 211, 38, 14, 3, METAL_L, METAL_M, METAL_D)
+    panel(body, 160, 211, 150, 14, 2, NICHE_L, NICHE_M, NICHE_D)
+    for tx in range(166, 304, 4):
+        long_tick = (tx - 166) % 20 == 0
+        for j in range(214, 219 if long_tick else 217):
+            pick(body, tx, j, METAL_L if long_tick else METAL_M)
+    for j in range(213, 223):
+        pick(body, 226, j, ACC_RED)
+        pick(body, 227, j, ACC_RED)
+    for i in range(166, 304):
+        pick(body, i, 221, METAL_D)
+
+    for lx, lc in ((324, (70, 230, 90)), (334, (240, 190, 60)), (344, (80, 20, 20))):
+        disc(body, lx, 218, 3, BLACK)
+        disc(body, lx, 218, 2, lc)
+
+    for vx in range(360, 384, 3):
+        for j in range(213, 223):
+            pick(body, vx, j, BLACK)
+            pick(body, vx + 1, j, PLASTIC_L)
+
+    for cx in (22, 452):
+        pass
+
+    disc(body, 396, 218, 3, BLACK)
+    disc(body, 396, 218, 2, ACC_RED)
+    pick(body, 395, 217, (255, 130, 110))
+
+    panel(body, 412, 211, 42, 14, 3, METAL_L, METAL_M, METAL_D)
     for j in (222, 223):
-        for i in range(419, 451):
+        for i in range(415, 451):
             pick(body, i, j, ACC_RED)
+    for i in range(418, 448, 3):
+        pick(body, i, 215, METAL_D)
+        pick(body, i, 218, METAL_D)
+
+    for sx, sy in ((8, 8), (456, 8), (8, 224), (456, 224), (361, 10), (459, 10), (361, 205), (459, 205)):
+        disc(body, sx, sy, 1, METAL_D)
+        pick(body, sx, sy, BLACK)
 
     panel(body, 14, 227, 452, 5, 2, PLASTIC_M, PLASTIC_D, BLACK)
+    panel(body, 40, 229, 44, 3, 1, BLACK, BLACK, BLACK)
+    panel(body, 396, 229, 44, 3, 1, BLACK, BLACK, BLACK)
 
     traces = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdraw = ImageDraw.Draw(traces)
 
-    for (sx, sy, sw, sh) in ((150, 211, 16, 9), (24, 213, 16, 9), (300, 213, 14, 8), (8, 195, 10, 12)):
+    for (sx, sy, sw, sh) in ((100, 219, 4, 8), (240, 220, 3, 7), (330, 221, 5, 6), (8, 195, 8, 14)):
         m = Image.new("L", (sw, sh), 0)
         md = ImageDraw.Draw(m)
         md.ellipse([0, 1, sw // 2 + 3, sh - 2], fill=255)
@@ -273,7 +333,7 @@ def build_body(rng):
 
     for _ in range(30):
         x = rng.randint(10, 452)
-        y = rng.randint(10, 224)
+        y = rng.randint(10, 200)
         ln = rng.randint(3, 8)
         dx, dy = rng.choice(((1, 0), (1, 1), (0, 1), (1, -1), (-1, 1)))
         tdraw.line([(x, y), (x + dx * ln, y + dy * ln)], fill=KNOB + (255,))
