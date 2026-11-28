@@ -1186,6 +1186,7 @@ const HD_HALO_ALPHA: float = 0.22                           # сила орео�
 const HD_ABERRATION_HIT: float = 0.006                       # хроматическая вспышка при уроне
 const HD_PROPS_BIG: Array = ["container", "car_wreck", "mattress", "sofa", "bathtub", "fridge"]   # огромное и броское на арену не ставим
 const HD_PROPS_JUNK_SHARE: float = 0.7                       # доля мелкого мусора среди декораций
+const HD_LIGHT_CULL_DIST: float = 330.0                       # фонари дальше этого от героя не светят (их всё равно не видно)
 const HD_PROPS_EDGE: int = 22                                 # декораций по периметру арены (новая рисовка)
 const HD_PROPS_EDGE_DEPTH: float = 46.0                      # насколько вглубь от края
 const HD_PROPS_INNER: int = 18                               # декораций внутри

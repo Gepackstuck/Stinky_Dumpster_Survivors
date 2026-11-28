@@ -102,3 +102,4 @@ func _process(delta: float) -> void:
 	_light.energy = Balance.HD_PLAYER_LIGHT_ENERGY * (1.0 + 0.07 * sin(_t * 7.0) + 0.05 * sin(_t * 23.0) + 0.10 * maxf(sin(_t * 1.3) * sin(_t * 0.37) - 0.6, 0.0) * -4.0)
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	_flash.energy = Balance.HD_FLASH_ENERGY * _flash_left / Balance.HD_FLASH_SEC
+	_flash.visible = _flash_left > 0.0   # вспышка выстрела: свет считается только пока горит

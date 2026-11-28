@@ -2,7 +2,7 @@ shader_type canvas_item;
 // Цветокоррекция ужаса для ВСЕГО кадра (игра + интерфейс): приглушённые цвета, ржавый оттенок, плотные тени, лёгкое дрожание
 // и хроматическая «дрожь» по краям, редкие всплески помех. Неоновые рамки интерфейса становятся грязными, а не мультяшными.
 
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;   // без мипмапов
 uniform float saturation = 1.0;
 uniform float darken = 1.0;        // >1 - плотнее тени
 uniform vec3 tint = vec3(1.02, 1.0, 0.96);

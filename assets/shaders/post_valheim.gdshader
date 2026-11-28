@@ -3,7 +3,7 @@ shader_type canvas_item;
 // размытие вне фокуса по краям (tilt-shift), лучи света, ползущий туман, виньетка, хроматика и зерно. Интерфейс не трогает (слой ниже HUD).
 // quality: 0 - только градация и виньетка, 1 - + bloom и туман, 2 - + размытие по краям и лучи.
 
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;   // без мипмапов
 uniform int quality = 2;
 uniform vec3 shadow_tint : source_color = vec3(0.55, 0.48, 1.0);     // тени уходят в холодный фиолет
 uniform vec3 light_tint : source_color = vec3(1.0, 0.86, 0.55);      // света тёплые
@@ -40,27 +40,30 @@ void fragment() {
 	vec2 c = uv - vec2(0.5);
 	float r = length(c * vec2(1.0, 0.75));
 	vec2 off = c * aberration * (0.4 + r * 3.0);
-	float lod = 0.0;
+	float blur = 0.0;
 	if (quality >= 2) {
-		lod = smoothstep(focus_radius, 0.62, r) * blur_edge;
+		blur = smoothstep(focus_radius, 0.62, r);
 	}
 	vec3 col;
-	col.r = textureLod(screen_tex, uv + off, lod).r;
-	col.g = textureLod(screen_tex, uv, lod).g;
-	col.b = textureLod(screen_tex, uv - off, lod).b;
+	col.r = texture(screen_tex, uv + off).r;
+	col.g = texture(screen_tex, uv).g;
+	col.b = texture(screen_tex, uv - off).b;
+	if (blur > 0.01) {   // размытие по краям: 4 выборки по кресту, радиус растёт к краю
+		float k = blur * 0.0045;
+		vec3 s = texture(screen_tex, uv + vec2(k, 0.0)).rgb + texture(screen_tex, uv - vec2(k, 0.0)).rgb + texture(screen_tex, uv + vec2(0.0, k * 1.78)).rgb + texture(screen_tex, uv - vec2(0.0, k * 1.78)).rgb;
+		col = mix(col, (col + s) / 5.0, clamp(blur * 1.2, 0.0, 1.0));
+	}
 
 	if (quality >= 1) {
 		vec3 b = vec3(0.0);
-		float w = 0.0;
 		for (int i = 0; i < 4; i++) {
 			float a = float(i) * 1.570796 + 0.785398;
-			vec2 d = vec2(cos(a), sin(a));
-			vec3 s1 = textureLod(screen_tex, uv + d * 0.012, 2.5).rgb;
-			vec3 s2 = textureLod(screen_tex, uv + d * 0.035, 3.5).rgb;
+			vec2 d = vec2(cos(a), sin(a) * 1.78);
+			vec3 s1 = texture(screen_tex, uv + d * 0.010).rgb;
+			vec3 s2 = texture(screen_tex, uv + d * 0.030).rgb;
 			b += max(s1 - bloom_threshold, 0.0) * 0.6 + max(s2 - bloom_threshold, 0.0) * 0.9;
-			w += 1.0;
 		}
-		col += (b / w) * bloom_strength * vec3(1.0, 0.95, 0.85);
+		col += (b / 4.0) * bloom_strength * vec3(1.0, 0.95, 0.85);
 	}
 
 	float l = luma(col);

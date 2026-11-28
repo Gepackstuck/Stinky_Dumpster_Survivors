@@ -9,6 +9,7 @@ const META: String = "res://assets/hd/props.json"
 const DIR: String = "res://assets/hd/props/"
 
 var _lights: Array[PointLight2D] = []
+var _cull_timer: float = 0.0
 var _t: float = 0.0
 var _flick: Array[float] = []
 var _bases: Array[float] = []
@@ -121,6 +122,13 @@ func _process(delta: float) -> void:
 			var d: Vector2 = player.global_position - prop.global_position
 			var behind: bool = absf(d.x) < float(entry["half_w"]) and d.y < Balance.HD_PROPS_FADE_BELOW and d.y > -float(entry["h"]) - 6.0
 			prop.modulate.a = move_toward(prop.modulate.a, Balance.HD_PROPS_FADE_ALPHA if behind else 1.0, delta * 5.0)
+	_cull_timer -= delta
+	if _cull_timer <= 0.0 and player != null:   # свет считается только у фонарей рядом с героем: остальные на экран не попадают
+		_cull_timer = 0.3
+		for i: int in _lights.size():
+			_lights[i].visible = _lights[i].global_position.distance_to(player.global_position) < Balance.HD_LIGHT_CULL_DIST
 	for i: int in _lights.size():
+		if not _lights[i].visible:
+			continue
 		var f: float = 1.0 + 0.12 * sin(_t * 9.0 + _flick[i]) + 0.08 * sin(_t * 23.0 + _flick[i] * 2.0)   # огонь живой, лампа с перебоями
 		_lights[i].energy = _bases[i] * f
