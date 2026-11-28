@@ -139,7 +139,9 @@ void fragment() {
 					pos *= vec2(1.0 + pos.y * pos.y * barrel_e, 1.0 + pos.x * pos.x * barrel_e);
 					col = grade_screen(pos * 0.5 + 0.5, pos, SCREEN_UV);
 				} else if (use_frozen) {
-					col = grade_frozen(pos * 0.5 + 0.5, pos, SCREEN_UV);
+					float vs0 = (win_aspect > body_size.x / body_size.y) ? (H / body_size.y) : (W / body_size.x);
+					vec2 off0 = vec2((W - body_size.x * vs0) * 0.5, (H - body_size.y * vs0) * 0.5);
+					col = texture(frozen_tex, (off0 + bp * vs0) / vec2(W, H)).rgb;
 				} else {
 					col = vec3(0.0);
 				}

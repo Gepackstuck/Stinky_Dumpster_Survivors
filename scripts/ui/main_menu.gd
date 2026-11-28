@@ -99,6 +99,10 @@ func _ready() -> void:
 
 
 func _show_menu(on: bool) -> void:
+	if on:
+		ArtStyle.dock_close()
+	else:
+		ArtStyle.dock_open(&"top")
 	_showcase.visible = on
 	_hint.visible = on
 	for child: Node in get_children():

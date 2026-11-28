@@ -49,6 +49,7 @@ const ITEM_GRID_MAX: int = 14
 func _ready() -> void:
 	SafeFrame.attach(_root)
 	_root.hide()
+	_root.visibility_changed.connect(_on_root_visibility)
 	_header = Control.new()
 	_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_header)
@@ -225,6 +226,13 @@ func _menu_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"move_left") or event.is_action_pressed(&"move_right") or event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_action_pressed(&"ui_accept") and not event.is_action_pressed(&"ui_cancel"):
 			get_viewport().set_input_as_handled()
+
+
+func _on_root_visibility() -> void:
+	if _root.visible:
+		ArtStyle.dock_open(&"bottom")
+	else:
+		ArtStyle.dock_close()
 
 
 func _open_menu(slot: int) -> void:

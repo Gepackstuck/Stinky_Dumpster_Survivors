@@ -32,6 +32,9 @@ var _body_tex: Texture2D = null
 var _frozen_tex: Texture2D = null
 var _view_rect: Rect2 = Rect2(0.0, 0.0, 1920.0, 928.0)
 var _live_target: int = 0
+var _dock: StringName = &""
+var dock_in_sandbox: bool = false
+var _dock_closing: bool = false
 
 
 func _ready() -> void:
@@ -300,6 +303,39 @@ func tv_zoom(target: StringName, sec: float = -1.0) -> Tween:
 	if target == &"main":
 		tw.tween_callback(func() -> void: _set_live_target(0))
 	return tw
+
+
+func dock_open(target: StringName) -> void:
+	if _grade_mat == null or _frame_flat >= 0.5 or (Profile.sandbox and not dock_in_sandbox):
+		return
+	_dock_closing = false
+	if _dock == &"":
+		freeze_frame()
+	if _dock != target:
+		tv_zoom(target)
+	_dock = target
+
+
+func dock_close() -> void:
+	if _dock == &"":
+		return
+	_dock_closing = true
+	_finish_dock_close.call_deferred()
+
+
+func _finish_dock_close() -> void:
+	if not _dock_closing or _dock == &"":
+		return
+	_dock_closing = false
+	_dock = &""
+	var tw: Tween = tv_zoom(&"main")
+	tw.finished.connect(func() -> void:
+		if _dock == &"":
+			unfreeze())
+
+
+func docked() -> StringName:
+	return _dock
 
 
 func freeze_frame() -> void:

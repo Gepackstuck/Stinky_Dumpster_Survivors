@@ -47,6 +47,7 @@ var _returning: bool = false
 var _notes: NotesPanel = null
 var _kennel: KennelPanel = null
 var _book: Control = null
+var _panel_docked: bool = false
 var _shelf: RejectShelf = null
 var _marks: Array[TextureRect] = []
 
@@ -692,6 +693,13 @@ func _return_win() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	var panel_open: bool = _notes != null or _kennel != null or _shelf != null or _book != null
+	if panel_open != _panel_docked:
+		_panel_docked = panel_open
+		if panel_open:
+			ArtStyle.dock_open(&"top")
+		else:
+			ArtStyle.dock_close()
 	if not _inserting and not _shaking and not _returning:
 		for i: int in _cassettes.size():
 			var base: Vector2 = _cell_pos(i)

@@ -35,6 +35,7 @@ var _settings: SettingsPanel = null   # активные наборы оружи
 func _ready() -> void:
 	SafeFrame.attach(_root)
 	_root.hide()
+	_root.visibility_changed.connect(_on_root_visibility)
 	_resume.pressed.connect(_close)
 	_restart.pressed.connect(func() -> void: _ask("НАЧАТЬ ЗАНОВО?\nВЕСЬ ПРОГРЕСС ЗАБЕГА\nПРОПАДЁТ.", "ДА, ЗАНОВО", _on_restart))
 	_inventory_button.pressed.connect(_open_inventory)
@@ -221,6 +222,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_close()
 	elif not get_tree().paused and GameState.wave > 0 and (GameState.run_active or get_tree().get_first_node_in_group(&"player") != null):   # после победы тоже (идёшь к воротам)
 		_open()
+
+
+func _on_root_visibility() -> void:
+	if _root.visible:
+		ArtStyle.dock_open(&"top")
+	else:
+		ArtStyle.dock_close()
 
 
 func _open() -> void:

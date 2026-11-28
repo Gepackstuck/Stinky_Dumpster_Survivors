@@ -152,6 +152,18 @@ PYEOF
     ! grep -n " as " scripts/ui/room_props.gd
     check "нет as в room_props" "$?"
     ;;
+  y12)
+    for f in dock_open dock_close tv_zoom freeze_frame mouse_to_view; do
+      grep -q "func $f" scripts/autoload/art_style.gd
+      check "ArtStyle.$f" "$?"
+    done
+    grep -q "dock_open" scripts/ui/pause_menu.gd && grep -q "dock_open" scripts/ui/level_up_screen.gd && grep -q "dock_open" scripts/ui/main_menu.gd
+    check "экраны привязаны к мониторам" "$?"
+    [ -f assets/hd/ui/tv_body.png ]
+    check "есть tv_body.png" "$?"
+    ! grep -n " as " scripts/ui/pause_menu.gd scripts/ui/main_menu.gd
+    check "нет as в pause_menu и main_menu" "$?"
+    ;;
 esac
 
 if [ "$full" = "--full" ]; then
