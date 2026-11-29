@@ -79,6 +79,11 @@ func cancel_once() -> void:
 		row_frames = _back_frames
 
 
+func randomize_phase() -> void:
+	var count: int = row_frames if row_frames > 0 else sprite.hframes
+	_col = randi() % maxi(count, 1)
+
+
 ## Сбросить разовые ряды (враг из пула).
 func reset() -> void:
 	_once = false

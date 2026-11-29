@@ -145,9 +145,13 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 	_hd_rows = hd.get("rows", {})
 	if _hd_rows.has("walk"):
 		_anim.row_frames = int(_hd_rows["walk"][1])
+	if not stats.has("anim_rows") and not _neutral:
+		_anim.fps *= 1.0 + randf_range(-Balance.ENEMY_ANIM_SPEED_JITTER, Balance.ENEMY_ANIM_SPEED_JITTER)
+		_anim.randomize_phase()
 	var mod_size: float = WaveRules.mod_f("enemy_size", 1.0) if not _neutral and not stats.has("anim_rows") else 1.0   # боссов не трогаем
 	var vis: float = mod_size * (Balance.ENEMY_VISUAL_SCALE if not stats.has("anim_rows") else Balance.BOSS_VISUAL_SCALE)
-	_sprite.scale = Vector2.ONE * vis * tex_scale
+	var size_jitter: float = 1.0 + randf_range(-Balance.ENEMY_SIZE_JITTER, Balance.ENEMY_SIZE_JITTER) if not stats.has("anim_rows") and not _neutral else 1.0
+	_sprite.scale = Vector2.ONE * vis * tex_scale * size_jitter
 	_base_scale = _sprite.scale
 	var frame_w: float = _sprite.texture.get_width() / float(_sprite.hframes) * vis if _sprite.texture != null else 0.0
 	var shadow: Node2D = get_node_or_null(^"HdShadow") as Node2D
@@ -161,7 +165,9 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 	modulate = Color.WHITE
 	var variant_color: Vector3 = Vector3(0.0, 1.0, 1.0)
 	if ArtStyle.is_hd() and not stats.has("anim_rows") and not _neutral:
-		variant_color = Balance.ENEMY_VARIANTS[0] if randf() < Balance.ENEMY_VARIANT_BASE_CHANCE else Balance.ENEMY_VARIANTS[randi_range(1, 5)]
+		variant_color = Balance.ENEMY_VARIANTS[0] if randf() < Balance.ENEMY_VARIANT_BASE_CHANCE else Balance.ENEMY_VARIANTS[randi_range(1, Balance.ENEMY_VARIANTS.size() - 1)]
+		variant_color.x += randf_range(-Balance.ENEMY_VARIANT_JITTER_HUE, Balance.ENEMY_VARIANT_JITTER_HUE)
+		variant_color.z *= 1.0 + randf_range(-Balance.ENEMY_VARIANT_JITTER_VAL, Balance.ENEMY_VARIANT_JITTER_VAL)
 	_sprite.set_instance_shader_parameter(&"hue_shift", variant_color.x)
 	_sprite.set_instance_shader_parameter(&"sat_mul", variant_color.y)
 	_sprite.set_instance_shader_parameter(&"val_mul", variant_color.z)

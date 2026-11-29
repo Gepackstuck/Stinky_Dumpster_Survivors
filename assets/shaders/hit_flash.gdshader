@@ -38,6 +38,9 @@ void fragment() {
 			vec3 hsv = rgb2hsv(rgb);
 			if (hsv.y > 0.12) {
 				hsv.x = fract(hsv.x + hue_shift);
+				if (hue_shift != 0.0 && hsv.x > 0.2 && hsv.x < 0.42) {
+					hsv.x = 0.5 + (hsv.x - 0.2) * 0.4;
+				}
 			}
 			hsv.y = clamp(hsv.y * sat_mul, 0.0, 1.0);
 			hsv.z = clamp(hsv.z * val_mul, 0.0, 1.0);

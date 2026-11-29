@@ -526,8 +526,12 @@ const ENEMY_VISUAL_SCALE: float = 0.8      # враги мельче (плейт
 const SEPARATION_CELL: float = 24.0        # клетка сетки поиска соседей
 const SEPARATION_SPEED: float = 130.0       # скорость разъезда налезших врагов (px/с при полном наложении)
 const ENEMY_BODY_FILL: float = 0.36        # тело врага = такая доля ширины кадра: соседи не залезают друг в друга
-const ENEMY_VARIANTS: Array[Vector3] = [Vector3(0.0, 1.0, 1.0), Vector3(0.05, 1.0, 1.0), Vector3(-0.05, 1.0, 1.0), Vector3(0.0, 0.7, 1.12), Vector3(0.07, 1.15, 0.85), Vector3(-0.07, 0.85, 1.05)]
-const ENEMY_VARIANT_BASE_CHANCE: float = 0.3
+const ENEMY_VARIANTS: Array[Vector3] = [Vector3(0.0, 1.0, 1.0), Vector3(0.05, 1.0, 1.0), Vector3(-0.05, 1.0, 1.0), Vector3(0.0, 0.7, 1.12), Vector3(0.07, 1.15, 0.85), Vector3(-0.07, 0.85, 1.05), Vector3(0.12, 1.0, 1.0), Vector3(-0.12, 1.0, 1.0), Vector3(0.2, 0.9, 1.1), Vector3(-0.2, 1.1, 0.9), Vector3(0.33, 0.8, 1.0), Vector3(0.5, 1.0, 0.9), Vector3(-0.3, 0.75, 1.15), Vector3(0.0, 0.4, 1.2), Vector3(0.1, 1.3, 0.7), Vector3(-0.1, 0.6, 0.85)]
+const ENEMY_VARIANT_BASE_CHANCE: float = 0.08
+const ENEMY_VARIANT_JITTER_HUE: float = 0.035
+const ENEMY_VARIANT_JITTER_VAL: float = 0.12
+const ENEMY_SIZE_JITTER: float = 0.1
+const ENEMY_ANIM_SPEED_JITTER: float = 0.3
 const GROUND_DECAL_AREA_PX2: float = 16000.0  # одна декаль пола на столько px² арены
 const CAMERA_ZOOM: float = 0.8  # камера дальше (видно больше арены). Рендер в полном разрешении экрана (stretch canvas_items) - дробный зум не рвёт пиксели
 
@@ -1188,8 +1192,8 @@ const HD_HERO_Z: int = 4                                        # герой р�
 const HD_SHOE_SCALE: float = 1.15                             # ботинки на Paint-героях (картинка 8x6 px слишком мала для кадра героя)
 const HD_ZOOM_MULT: float = 0.52                             # камера в новом стиле дальше (спрайты крупнее)
 const CRT_BARREL: float = 0.03
-const CRT_BARREL_FREE: float = 0.62
-const CRT_BARREL_GAIN: float = 1.7
+const CRT_BARREL_FREE: float = 0.3
+const CRT_BARREL_GAIN: float = 5.5
 const CRT_SCAN_ALPHA: float = 0.08
 const CRT_SCAN_LINES: float = 270.0
 const CRT_FLAT_SEC: float = 0.25
