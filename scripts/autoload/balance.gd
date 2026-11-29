@@ -8,7 +8,7 @@ const ARENA_SIZE: float = 1400.0        # квадрат ARENA_SIZE x ARENA_SIZE
 # --- Игрок (Шаг 1; в GDD чисел нет — стартовые значения) ---
 const PLAYER_MOVE_SPEED: float = 125.0
 const PLAYER_MAX_HP: float = 18.0
-const PLAYER_HURT_COOLDOWN_SEC: float = 0.7  # неуязвимость после попадания
+const PLAYER_HURT_COOLDOWN_SEC: float = 0.9  # неуязвимость после попадания
 
 # --- Спавн врагов (Шаг 1: простой хардкод-спавнер) ---
 
@@ -66,14 +66,26 @@ const ENEMY_HP_MULT: float = 0.45                 # общий множител�
 const WAVE_LATE_START: int = 7
 const WAVE_ENEMIES_LATE: float = 7.0        # + это * (волна - LATE_START)^2 врагов за волну
 const WAVE_HP_QUAD: float = 0.8           # + это * (волна-1)^2 к множителю HP
-const WAVE_DAMAGE_QUAD: float = 0.15       # + это * (волна-1)^2 к множителю урона
+const WAVE_DAMAGE_QUAD: float = 0.08       # + это * (волна-1)^2 к множителю урона
 const BOSS_HP_MULT: float = 1.3                   # боссы последней волны крепче обычного роста
 const ELITE_HP_MULT: float = 3.5
 const ENEMY_SPEED_GLOBAL: float = 1.2             # игра быстрее целиком: герой +25%, враги +20% (уворот, манёвр)
 const REGEN_OFFER_SKIP: float = 0.6               # шанс выкинуть «заживление» из предложений (раньше падало слишком часто)
 const WAVE_HP_GROWTH: float = 0.85  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
-const PLAYER_MAX_HIT_FRACTION: float = 0.34   # один удар не снимает больше трети максимума HP (нет ваншотов)
-const WAVE_DAMAGE_GROWTH: float = 0.32  # рост урона врагов за волну
+const PLAYER_MAX_HIT_FRACTION: float = 0.22   # один удар не снимает больше этой доли максимума HP (нет быстрых убийств тремя ударами)
+const HP_PER_LEVEL: float = 1.0
+const HEAVY_HIT_FRACTION: float = 0.15
+const HITSTOP_HEAVY_SEC: float = 0.12
+const HIT_VIGNETTE_LAYER: int = 65
+const HIT_VIGNETTE_GAIN: float = 3.0
+const HIT_VIGNETTE_MIN: float = 0.3
+const HIT_VIGNETTE_FADE: float = 1.6
+const LOW_HP_WARN_FRACTION: float = 0.35
+const LOW_HP_VIGNETTE_MAX: float = 0.6
+const COIN_LATE_START: int = 5
+const COIN_LATE_DECAY: float = 0.05
+const COIN_LATE_MIN: float = 0.35
+const WAVE_DAMAGE_GROWTH: float = 0.22  # рост урона врагов за волну
 const WAVE_SPEED_GROWTH: float = 0.045       # +4.5% скорости за волну (было 3%: почти все враги медленнее героя, от них уходили пешком)
 const WAVE_SPEED_MAX_MULT: float = 1.55
 const GROUND_BODY_LAYER: int = 2                 # тела наземных врагов толкаются друг с другом и со стеной

@@ -157,6 +157,7 @@ static func _thump(t: float, at: float) -> float:
 
 func _ready() -> void:
 	SafeFrame.attach($Root)
+	add_child(HitVignette.new())
 	EventBus.kill_chain.connect(_on_kill_chain)
 	EventBus.kill_chain_broken.connect(_on_kill_chain_broken)
 	_chain_label = Label.new()

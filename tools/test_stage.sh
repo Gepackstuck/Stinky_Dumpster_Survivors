@@ -240,6 +240,20 @@ PYEOF
     ! grep -n " as " scripts/ui/inventory_panel.gd
     check "нет as в inventory_panel" "$?"
     ;;
+  y13_6)
+    grep -q "PLAYER_MAX_HIT_FRACTION: float = 0.22" scripts/autoload/balance.gd && grep -q "WAVE_DAMAGE_GROWTH: float = 0.22" scripts/autoload/balance.gd && grep -q "WAVE_DAMAGE_QUAD: float = 0.08" scripts/autoload/balance.gd
+    check "числа урона врагов и потолок удара" "$?"
+    grep -q "COIN_LATE_DECAY" scripts/autoload/balance.gd && grep -q "late_k" scripts/autoload/game_state.gd
+    check "убывающая награда говном в поздних волнах" "$?"
+    grep -q "HP_PER_LEVEL" scripts/player/player_controller.gd
+    check "рост максимума ХП с уровнем" "$?"
+    [ -f scripts/ui/hit_vignette.gd ] && grep -q "HitVignette" scripts/ui/hud.gd
+    check "красная кайма при ударе и малом ХП" "$?"
+    grep -q "HEAVY_HIT_FRACTION" scripts/player/player_controller.gd
+    check "усиленная отдача тяжёлого удара" "$?"
+    ! grep -n " as " scripts/ui/hit_vignette.gd
+    check "нет as в hit_vignette" "$?"
+    ;;
 esac
 
 if [ "$full" = "--full" ]; then

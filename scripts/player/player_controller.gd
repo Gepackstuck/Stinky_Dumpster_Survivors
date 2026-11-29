@@ -65,6 +65,7 @@ func _ready() -> void:
 	_magnet.area_entered.connect(_on_magnet_area_entered)
 	EventBus.perk_chosen.connect(_on_perk_chosen)
 	EventBus.player_leveled_up.connect(func(_l: int) -> void:   # новый уровень: золотая волна от героя
+		_on_perk_chosen(&"")
 		HitFx.crit_ring(get_tree(), global_position, Color(1.0, 0.86, 0.1))
 		HitFx.burst(get_tree(), global_position, Color(1.0, 0.9, 0.3), 14, 120.0, 3.0, 0.6, true, true)
 		EventBus.shake_requested.emit(2.0))
@@ -278,7 +279,7 @@ func _on_magnet_area_entered(area: Area2D) -> void:
 
 func _on_perk_chosen(_perk_id: StringName) -> void:
 	_update_magnet_radius()
-	_health.set_max(9.0 if GameState.nine_lives else maxf(Balance.PLAYER_MAX_HP + GameState.bonus_max_hp, 10.0))
+	_health.set_max(9.0 if GameState.nine_lives else maxf(Balance.PLAYER_MAX_HP + GameState.bonus_max_hp + Balance.HP_PER_LEVEL * float(GameState.level - 1), 10.0))
 
 
 ## Оружие игрока: каждое — отдельный узел-автоатака, пересобираем при любом изменении набора.
@@ -402,10 +403,15 @@ func _on_hurt(raw_damage: float) -> void:
 			_tv_hit_ms = now_ms
 			AudioManager.play_sfx(&"tv_hit", 0.0)
 	_flash.flash(Color(1.0, 0.0, 0.2))
-	HitFx.hitstop(get_tree(), Balance.HITSTOP_PLAYER_SEC)
+	var heavy: bool = damage >= _health.max_health * Balance.HEAVY_HIT_FRACTION
+	HitFx.hitstop(get_tree(), Balance.HITSTOP_HEAVY_SEC if heavy else Balance.HITSTOP_PLAYER_SEC)
 	HitFx.player_hit(get_tree(), global_position)
 	if Settings.screen_shake:
-		_shake = Balance.PLAYER_HIT_SHAKE
+		_shake = Balance.PLAYER_HIT_SHAKE * (2.2 if heavy else 1.0)
+	if heavy:
+		ArtStyle.pulse_aberration(Balance.HD_ABERRATION_HIT * 3.0)
+		AudioManager.play_sfx(&"tv_hit_3", 0.0)
+		HitFx.burst(get_tree(), global_position, Color(1.0, 0.05, 0.15), 18, 90.0, 3.0, 0.6, true)
 	# «пердим»: зелёное облако вонючих пикселей (без надписей)
 	HitFx.burst(get_tree(), global_position + Vector2(0.0, 4.0), Color(0.2235, 1.0, 0.0784), 12, 60.0, 3.0, 0.7, true)
 	HitFx.burst(get_tree(), global_position + Vector2(0.0, 4.0), Color(0.9686, 1.0, 0.0), 5, 45.0, 2.0, 0.7, true)

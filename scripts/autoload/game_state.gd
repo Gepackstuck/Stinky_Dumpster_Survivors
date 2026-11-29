@@ -625,7 +625,8 @@ func _on_xp_collected(amount: int) -> void:
 	amount = roundi(amount * (1.0 + xp_bonus / 100.0)) if xp_bonus > 0.0 else amount
 	amount = roundi(amount * WaveRules.season_f("xp"))
 	xp += amount
-	_coin_remainder += float(amount) * Balance.COIN_PER_XP * (1.0 + coin_bonus + streak_bonus() + chain_value(2)) * WaveRules.mod_f("coin", 1.0) * WaveRules.season_f("coin")  # деньги — доля от опыта, копить придётся
+	var late_k: float = clampf(1.0 - Balance.COIN_LATE_DECAY * float(maxi(wave - Balance.COIN_LATE_START, 0)), Balance.COIN_LATE_MIN, 1.0)
+	_coin_remainder += float(amount) * Balance.COIN_PER_XP * late_k * (1.0 + coin_bonus + streak_bonus() + chain_value(2)) * WaveRules.mod_f("coin", 1.0) * WaveRules.season_f("coin")  # деньги — доля от опыта, копить придётся
 	var whole: int = floori(_coin_remainder)
 	coins += whole
 	run_coins_earned += whole
