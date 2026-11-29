@@ -27,7 +27,7 @@ def _gravel(variant):
     w, h = 340 + variant * 40, 280 + variant * 30
     size = (w, h)
     zone = _blob_mask(size, rng, w / 2, h / 2, w * 0.38, h * 0.36, 0.28, 16)
-    out = _fill(size, (112, 102, 94), zone, 170)
+    out = _fill(size, (78, 70, 64), zone, 170)
     d = ImageDraw.Draw(out)
     zp = zone.load()
     for _ in range(5200 + variant * 700):
@@ -35,7 +35,7 @@ def _gravel(variant):
         if zp[x, y] < rng.randint(60, 230):
             continue
         r = rng.choice((1, 1, 1, 2, 2, 3))
-        tone = rng.randint(82, 170)
+        tone = rng.randint(52, 104)
         warm = rng.randint(-8, 14)
         col = (tone + warm, tone + warm // 2, tone - warm // 2, 255)
         d.ellipse([x - r, y - r, x + r, y + r], fill=col)
@@ -53,7 +53,7 @@ def _patch(variant, fresh):
            (pad + w - rng.randint(0, 8), pad + h - rng.randint(0, 6)), (pad + rng.randint(0, 8), pad + h - rng.randint(0, 6))]
     m = Image.new("L", size, 0)
     ImageDraw.Draw(m).polygon(pts, fill=255)
-    color = (60, 59, 68) if fresh else (92, 90, 100)
+    color = (52, 51, 60) if fresh else (74, 72, 82)
     out = _fill(size, color, m, 215 if fresh else 170)
     edge = m.filter(ImageFilter.FIND_EDGES)
     out.alpha_composite(_fill(size, (30, 29, 36), edge, 255))
@@ -150,7 +150,7 @@ def _paint(variant):
         x, y = rng.randint(0, w - 1), rng.randint(0, h - 1)
         cd.ellipse([x, y, x + rng.randint(2, 6), y + rng.randint(2, 5)], fill=255)
     m = ImageChops.subtract(m, chip.point(lambda v: 255 if v else 0))
-    return _fill(size, (124, 120, 114), m, 150)
+    return _fill(size, (100, 96, 90), m, 140)
 
 
 PROPS = {
