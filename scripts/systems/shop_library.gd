@@ -181,6 +181,9 @@ static func description(offer: Dictionary) -> String:
 	if offer["kind"] == &"item":
 		if ItemLibrary.is_cursed(offer["id"]):
 			pass   # проклятое видно по фиолетовому названию и рамке; строка «зловонное» съедала место под описание
+		var class_line: String = ItemLibrary.class_line(offer["id"])
+		if class_line != "":
+			text += class_line + "\n"
 		text += ItemLibrary.description(offer["id"])
 		var evo_name: String = WeaponLibrary.evolution_by_item(offer["id"])
 		if evo_name != "":

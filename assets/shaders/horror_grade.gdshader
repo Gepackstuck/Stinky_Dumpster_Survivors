@@ -26,18 +26,18 @@ uniform sampler2D room_tex;
 uniform bool use_room = false;
 uniform float power = 1.0;
 uniform float power_noise = 0.0;
-uniform vec2 body_size = vec2(1860.0, 928.0);
+uniform vec2 body_size = vec2(2036.0, 928.0);
 uniform vec4 rect_main = vec4(48.0, 48.0, 1360.0, 764.0);
 uniform vec4 rect_top = vec4(1464.0, 56.0, 360.0, 204.0);
 uniform vec4 rect_bottom = vec4(1464.0, 332.0, 360.0, 204.0);
-uniform vec4 view_rect = vec4(0.0, 0.0, 1860.0, 928.0);
+uniform vec4 view_rect = vec4(0.0, 0.0, 2036.0, 928.0);
 uniform int live_target = 0;      // 0 большой экран, 1 верхний монитор, 2 нижний монитор
 uniform float barrel_free = 0.55;
 uniform float barrel_gain = 2.4;
 uniform float monitor_idle = 1.0;
 uniform sampler2D frozen_ui_tex : filter_linear;
 uniform bool use_frozen_ui = false;
-uniform vec4 frozen_ui_view = vec4(0.0, 0.0, 1860.0, 928.0);
+uniform vec4 frozen_ui_view = vec4(0.0, 0.0, 2036.0, 928.0);
 uniform float monitor_fade = 1.0; // 1 - на неживых мониторах анимированный снег
 
 float hash(vec2 p) {

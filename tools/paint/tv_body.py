@@ -4,7 +4,7 @@ import random
 
 from PIL import Image, ImageChops, ImageDraw
 
-W, H = 465, 232
+W, H = 509, 232
 SCALE = 4
 
 BLACK = (14, 12, 14)
@@ -30,12 +30,12 @@ GLINT = (120, 118, 124)
 TAPE_M = (176, 168, 132)
 TAPE_L = (206, 198, 164)
 
-OX = 0
+OX = 44
 COL_X = OX + 359
 COL_W = 92
 
 CUTOUTS = (
-    (12, 12, 340, 191, 10),
+    (56, 12, 340, 191, 10),
     (COL_X + 6, 14, 80, 45, 5),
     (COL_X + 6, 77, 80, 45, 5),
 )
@@ -185,20 +185,35 @@ def wall(body, rng):
         wd.point((OX - 2, j), fill=WOOD_L + (255,))
 
 
+def left_strip(body):
+    panel(body, 6, 8, OX - 6, 200, 3, METAL_L, METAL_M, METAL_D)
+    panel(body, 9, 12, OX - 12, 120, 2, NICHE_L, NICHE_M, NICHE_D)
+    for y in range(15, 128, 2):
+        for x in range(12, OX - 6):
+            pick(body, x, y, METAL_D)
+    for ky, kr in ((148, 5), (170, 5)):
+        knob(body, OX // 2 + 1, ky, kr)
+    disc(body, OX // 2 + 1, 192, 3, BLACK)
+    disc(body, OX // 2 + 1, 192, 2, ACC_RED)
+    for sx, sy in ((9, 11), (OX - 7, 11), (9, 204), (OX - 7, 204)):
+        disc(body, sx, sy, 1, METAL_D)
+        pick(body, sx, sy, BLACK)
+
+
 def build_body(rng):
     body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 
-    panel(body, OX, 0, W - OX, H, 6, WOOD_L, WOOD_M, WOOD_D)
+    panel(body, 0, 0, W, H, 6, WOOD_L, WOOD_M, WOOD_D)
 
     tex = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     td = ImageDraw.Draw(tex)
     for _ in range(160):
         zone = rng.randint(0, 99)
         if zone < 30:
-            x = rng.randint(OX + 2, W - 3)
+            x = rng.randint(2, W - 3)
             y = rng.randint(1, 3)
         elif zone < 65:
-            x = rng.randint(OX + 2, W - 3)
+            x = rng.randint(2, W - 3)
             y = rng.randint(H - 5, H - 3)
         else:
             x = rng.randint(W - 10, W - 3)
@@ -208,6 +223,7 @@ def build_body(rng):
     overlay(body, tex)
 
     panel(body, OX + 4, 4, W - OX - 14, 224, 4, PLASTIC_L, PLASTIC_M, PLASTIC_D)
+    left_strip(body)
 
     panel(body, OX + 8, 8, 348, 200, 3, NICHE_L, NICHE_M, NICHE_D)
     arc = ImageDraw.Draw(body)

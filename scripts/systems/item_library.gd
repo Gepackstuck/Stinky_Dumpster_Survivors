@@ -256,6 +256,18 @@ static func description(item_id: StringName) -> String:
 	return describe(Balance.ITEMS[item_id])
 
 
+static func class_line(item_id: StringName) -> String:
+	var fx: Dictionary = Balance.ITEMS[item_id].get("fx", {})
+	var counts: Dictionary = WeaponLibrary.class_counts(GameState.weapons, true)
+	var parts: Array[String] = []
+	for key: StringName in fx:
+		if String(key).begins_with("set_"):
+			var class_id: StringName = StringName(String(key).trim_prefix("set_"))
+			if WeaponLibrary.CLASS_SHORT.has(class_id):
+				parts.append(TranslationServer.translate("КЛАСС %s: У ТЕБЯ %d") % [WeaponLibrary.CLASS_SHORT[class_id], int(counts.get(class_id, 0))])
+	return " ".join(parts)
+
+
 ## Строки плюсов/минусов и эффектов из записи с mods/fx (предмет или персонаж).
 static func describe(data: Dictionary) -> String:
 	var lines: Array[String] = []
