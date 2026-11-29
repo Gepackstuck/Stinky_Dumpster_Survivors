@@ -411,16 +411,6 @@ func _on_hurt(raw_damage: float) -> void:
 			_tv_hit_ms = now_ms
 			AudioManager.play_sfx(&"tv_hit", 0.0)
 	_flash.flash(Color(1.0, 0.0, 0.2))
-	var nearest: Node2D = null
-	var nearest_d: float = INF
-	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
-		if node is Node2D:
-			var d: float = global_position.distance_squared_to(node.global_position)
-			if d < nearest_d:
-				nearest_d = d
-				nearest = node
-	if nearest != null and nearest_d < Balance.HIT_DIRECTION_RANGE * Balance.HIT_DIRECTION_RANGE:
-		get_tree().call_group(&"hit_vignette", "show_direction", (nearest.global_position - global_position).angle())
 	var heavy: bool = damage >= _health.max_health * Balance.HEAVY_HIT_FRACTION
 	HitFx.hitstop(get_tree(), Balance.HITSTOP_HEAVY_SEC if heavy else Balance.HITSTOP_PLAYER_SEC)
 	HitFx.player_hit(get_tree(), global_position)

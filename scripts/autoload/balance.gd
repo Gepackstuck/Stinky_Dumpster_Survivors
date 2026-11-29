@@ -74,7 +74,6 @@ const REGEN_OFFER_SKIP: float = 0.6               # шанс выкинуть «
 const WAVE_HP_GROWTH: float = 0.85  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
 const PLAYER_MAX_HIT_FRACTION: float = 0.22   # один удар не снимает больше этой доли максимума HP (нет быстрых убийств тремя ударами)
 const HP_PER_LEVEL: float = 1.0
-const HIT_DIRECTION_RANGE: float = 140.0
 const HEAVY_HIT_FRACTION: float = 0.15
 const HITSTOP_HEAVY_SEC: float = 0.12
 const HIT_VIGNETTE_LAYER: int = 65
