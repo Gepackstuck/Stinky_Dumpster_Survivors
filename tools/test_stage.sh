@@ -255,14 +255,14 @@ PYEOF
     check "нет as в hit_vignette" "$?"
     ;;
   y13_7)
-    [ -f scripts/ui/chain_badge.gd ] && grep -q "ChainBadge" scripts/ui/hud.gd
-    check "значок серии REC в HUD" "$?"
+    [ -f scripts/ui/monitor_top.gd ] && grep -q "MON_CHAIN_SCORE" scripts/ui/monitor_top.gd
+    check "серия убийств на верхнем мониторе" "$?"
     ! grep -q "_chain_label" scripts/ui/hud.gd
     check "текст серии посреди экрана убран" "$?"
-    grep -q "CHAIN_BADGE_BROKEN" translations/ui.csv && grep -q "CHAIN_BADGE_BONUS" translations/ui.csv
+    grep -q "MON_CHAIN_BROKEN" translations/ui.csv && grep -q "MON_CHAIN_DAMAGE" translations/ui.csv
     check "тексты значка с en" "$?"
-    ! grep -n " as " scripts/ui/chain_badge.gd
-    check "нет as в chain_badge" "$?"
+    ! grep -n " as " scripts/ui/monitor_top.gd
+    check "нет as в monitor_top" "$?"
     ;;
 esac
 

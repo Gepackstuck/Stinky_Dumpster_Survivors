@@ -30,7 +30,6 @@ var _last_wave: int = -1
 var _boss_bars: Array = []   # [{root, fill, label}]
 var _boss_scan: float = 0.0
 var _beat_clock: float = 0.0
-var _chain_badge: ChainBadge = null
 
 
 ## Новый стиль: полоски, сердце и значок уровня в высоком разрешении (x4 от игровых единиц), сжимаются под экран.
@@ -98,28 +97,19 @@ func _process(delta: float) -> void:
 ## Серия убийств: одна надпись в HUD, а не пачка всплывашек над каждым трупом.
 ## Вехи 3/5/8/12/20/30 задают текст, остальные убийства только продлевают надпись.
 func _on_kill_chain(count: int, at: Vector2) -> void:
-	if Settings.impact <= 0 or _chain_badge == null:
+	if Settings.impact <= 0 or count < 5:
 		return
-	if count < 5:
+	if FlavorText.kill_chain_text(count) == "":
 		return
-	var tier: int = GameState.chain_tier()
 	var colors: Array[Color] = [Color(0.97, 1.0, 0.0), Color(1.0, 0.55, 0.05), Color(1.0, 0.08, 0.1), Color(1.0, 0.2, 0.9)]
-	var color: Color = colors[clampi(tier, 0, colors.size() - 1)]
-	var bonus_text: String = ""
-	if tier > 0:
-		bonus_text = tr("CHAIN_BADGE_BONUS") % [roundi(GameState.chain_value(1) * 100.0), roundi(GameState.chain_value(2) * 100.0), roundi(GameState.chain_value(3) * 100.0)]
-	var milestone: bool = FlavorText.kill_chain_text(count) != ""
-	_chain_badge.show_chain(count, color, bonus_text, Balance.KILL_CHAIN_WINDOW, milestone)
-	if milestone:
-		HitFx.burst(get_tree(), at, color, 8 if Settings.impact >= 2 else 4, 85.0, 3.0, 0.45, true, true)
-		EventBus.shake_requested.emit(2.2 if Settings.impact >= 2 else 1.2)
-		AudioManager.play_sfx(&"combo", 0.0, 1.0)
+	var color: Color = colors[clampi(GameState.chain_tier(), 0, colors.size() - 1)]
+	HitFx.burst(get_tree(), at, color, 8 if Settings.impact >= 2 else 4, 85.0, 3.0, 0.45, true, true)
+	EventBus.shake_requested.emit(2.2 if Settings.impact >= 2 else 1.2)
+	AudioManager.play_sfx(&"combo", 0.0, 1.0)
 
 
-func _on_kill_chain_broken(count: int) -> void:
-	if _chain_badge == null:
-		return
-	_chain_badge.show_broken(count)
+func _on_kill_chain_broken(_count: int) -> void:
+	pass
 
 
 ## Сердечко стучит: двойной удар «тук-тук», чем меньше HP, тем чаще.
@@ -143,13 +133,6 @@ func _ready() -> void:
 	add_child(HitVignette.new())
 	EventBus.kill_chain.connect(_on_kill_chain)
 	EventBus.kill_chain_broken.connect(_on_kill_chain_broken)
-	_chain_badge = ChainBadge.new()
-	_chain_badge.position = Vector2(Balance.SAFE_BASE_SIZE.x - ChainBadge.BADGE_SIZE.x - 6.0, 44.0)
-	$Root.add_child(_chain_badge)
-	EventBus.run_started.connect(func() -> void: _chain_badge.hide_now())
-	EventBus.player_died.connect(func() -> void: _chain_badge.hide_now())
-	EventBus.run_won.connect(func() -> void: _chain_badge.hide_now())
-	EventBus.wave_ended.connect(func(_w: int) -> void: _chain_badge.hide_now())
 	if ArtStyle.is_hd():
 		_apply_hires()
 	for i: int in 2:

@@ -342,3 +342,12 @@ INV_KILLS,УБИТО,KILLS
 INV_COINS,ГОВНА,CRAP
 CHAIN_BADGE_BROKEN,ЛЕНТА ПОРВАНА,TAPE SNAPPED
 CHAIN_BADGE_BONUS,УРОН +%d%% ГОВНО +%d%% ВРАГИ +%d%%,DMG +%d%% LOOT +%d%% FOES +%d%%
+MON_REC,REC,REC
+MON_WAVE,ВОЛНА %d/%d,WAVE %d/%d
+MON_HP,ХП %d/%d,HP %d/%d
+MON_CHAIN_SCORE,x%d,x%d
+MON_CHAIN_NONE,СЕРИИ НЕТ,NO STREAK
+MON_CHAIN_BROKEN,ЛЕНТА ПОРВАНА,TAPE SNAPPED
+MON_CHAIN_DAMAGE,УРОН %s,DMG %s
+MON_CHAIN_LOOT,ГОВНО %s,LOOT %s
+MON_CHAIN_ENEMIES,ВРАГИ %s,FOES %s
