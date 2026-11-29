@@ -12,7 +12,7 @@ const MAJOR_EVERY: int = 5
 const PASSED_DIM: float = 0.45
 const POINTER_W: float = 2.0
 const POINTER_TOP: float = 1.0
-const POINTER_BOTTOM: float = 13.0
+const POINTER_BOTTOM: float = 12.0
 const POINTER_UP: float = -1.0
 const ARROW_HALF: float = 2.5
 const ARROW_H: float = 2.0
@@ -23,6 +23,10 @@ const LABEL_SIZE: int = 8
 const LABEL_Y: float = 19.5
 const LABEL_W: float = 24.0
 const END_PAD: float = 2.0
+const BADGE_Y: float = 12.0
+const BADGE_H: float = 8.0
+const BADGE_W_BASE: float = 3.0
+const BADGE_W_DIGIT: float = 5.0
 const BOSS_SCALE: int = 2
 const BOSS_TOP: float = 0.0
 const SKULL_ROWS: Array[String] = [
@@ -95,7 +99,9 @@ func _draw() -> void:
 	draw_string(font, Vector2(END_PAD, LABEL_Y), "0", HORIZONTAL_ALIGNMENT_LEFT, -1.0, LABEL_SIZE, label_color)
 	draw_string(font, Vector2(SIZE.x - END_PAD - LABEL_W, LABEL_Y), str(total), HORIZONTAL_ALIGNMENT_RIGHT, LABEL_W, LABEL_SIZE, label_color)
 	if current > 0:
-		draw_string(font, Vector2(cx - LABEL_W * 0.5, LABEL_Y), str(mini(current, total)), HORIZONTAL_ALIGNMENT_CENTER, LABEL_W, LABEL_SIZE, lit)
+		var badge_w: float = BADGE_W_BASE + BADGE_W_DIGIT * float(str(mini(current, total)).length())
+		draw_rect(Rect2(floorf(cx - badge_w * 0.5), BADGE_Y, badge_w, BADGE_H), lit)
+		draw_string(font, Vector2(floorf(cx - badge_w * 0.5), BADGE_Y + BADGE_H - 1.0), str(mini(current, total)), HORIZONTAL_ALIGNMENT_CENTER, badge_w, LABEL_SIZE, BG)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(cx - ARROW_HALF, 0.0),
 		Vector2(cx + ARROW_HALF, 0.0),
