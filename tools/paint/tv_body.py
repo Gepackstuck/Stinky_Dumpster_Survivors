@@ -228,7 +228,7 @@ def build_body(rng):
 
     panel(body, COL_X, 8, COL_W, 216, 3, METAL_L, METAL_M, METAL_D)
 
-    for py in (56, 114):
+    for py in (59,):
         panel(body, COL_X + 3, py, COL_W - 6, 8, 2, NICHE_L, NICHE_M, NICHE_D)
         for kx in (COL_X + 10, COL_X + 19, COL_X + 28):
             knob(body, kx, py + 4, 2)
@@ -237,32 +237,29 @@ def build_body(rng):
                 pick(body, dx + t, py + 3, METAL_M)
             pick(body, dx + 1, py + 5, METAL_D)
 
-    panel(body, COL_X + 3, 125, COL_W - 6, 14, 2, NICHE_L, NICHE_M, NICHE_D)
-
-    panel(body, COL_X + 3, 142, COL_W - 6, 12, 2, PLASTIC_L, PLASTIC_M, PLASTIC_D)
+    panel(body, COL_X + 3, 116, COL_W - 6, 11, 2, NICHE_L, NICHE_M, NICHE_D)
     glyphs = {
-        "Х": ("101", "101", "010", "101", "101"),
+        "В": ("110", "101", "110", "101", "110"),
+        "О": ("111", "101", "101", "101", "111"),
         "Л": ("011", "101", "101", "101", "101"),
+        "Н": ("101", "101", "111", "101", "101"),
         "А": ("010", "101", "111", "101", "101"),
-        "М": ("101", "111", "111", "101", "101"),
-        "-": ("000", "000", "111", "000", "000"),
-        "0": ("111", "101", "101", "101", "111"),
-        "7": ("111", "001", "010", "010", "010"),
     }
-    gx = COL_X + 8
-    for ch in "ХЛАМ-07":
+    gx = COL_X + COL_W // 2 - 10
+    for ch in "ВОЛНА":
         for gj, row in enumerate(glyphs[ch]):
             for gi, bit in enumerate(row):
                 if bit == "1":
-                    pick(body, gx + gi, 144 + gj, ACC_YELLOW)
+                    pick(body, gx + gi, 119 + gj, ACC_CYAN)
         gx += 4
-    for lx, lc in ((COL_X + 56, (70, 230, 90)), (COL_X + 64, (240, 190, 60)), (COL_X + 72, (80, 20, 20))):
-        disc(body, lx, 148, 2, BLACK)
-        pick(body, lx, 148, lc)
-    for i in range(COL_X + 7, COL_X + COL_W - 7):
-        pick(body, i, 152, ACC_PINK)
+    for i in range(COL_X + 8, COL_X + COL_W // 2 - 14):
+        pick(body, i, 121, METAL_M)
+    for i in range(COL_X + COL_W // 2 + 14, COL_X + COL_W - 8):
+        pick(body, i, 121, METAL_M)
 
-    tx, ty, tw, th = COL_X + 3, 157, COL_W - 6, 17
+    panel(body, COL_X + 3, 128, COL_W - 6, 14, 2, NICHE_L, NICHE_M, NICHE_D)
+
+    tx, ty, tw, th = COL_X + 3, 146, COL_W - 6, 17
     panel(body, tx, ty, tw, th, 2, NICHE_L, NICHE_M, NICHE_D)
     for j in range(ty + 2, ty + th - 3):
         for i in range(tx + 4, tx + tw - 4):
@@ -276,8 +273,8 @@ def build_body(rng):
     for i in range(tx + 5, tx + tw - 5):
         pick(body, i, ty + th - 2, BLACK)
 
-    panel(body, COL_X + 3, 178, COL_W - 6, 20, 2, NICHE_L, NICHE_M, NICHE_D)
-    for y in range(181, 196, 2):
+    panel(body, COL_X + 3, 167, COL_W - 6, 30, 2, NICHE_L, NICHE_M, NICHE_D)
+    for y in range(170, 194, 2):
         for x in range(COL_X + 6, COL_X + COL_W - 6):
             pick(body, x, y, METAL_D)
 
