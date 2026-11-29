@@ -618,5 +618,551 @@
   "w": 32,
   "h": 28,
   "world_w": 23.0
+ },
+ "crack_0": {
+  "w": 55,
+  "h": 35,
+  "world_w": 30.0,
+  "flat": true
+ },
+ "crack_1": {
+  "w": 71,
+  "h": 64,
+  "world_w": 44.0,
+  "flat": true
+ },
+ "crack_2": {
+  "w": 80,
+  "h": 86,
+  "world_w": 62.0,
+  "flat": true
+ },
+ "crack_3": {
+  "w": 128,
+  "h": 108,
+  "world_w": 90.0,
+  "flat": true
+ },
+ "patch_0": {
+  "w": 55,
+  "h": 37,
+  "world_w": 26.0,
+  "flat": true
+ },
+ "patch_1": {
+  "w": 81,
+  "h": 59,
+  "world_w": 38.0,
+  "flat": true
+ },
+ "patch_2": {
+  "w": 111,
+  "h": 76,
+  "world_w": 52.0,
+  "flat": true
+ },
+ "patch_3": {
+  "w": 139,
+  "h": 91,
+  "world_w": 70.0,
+  "flat": true
+ },
+ "manhole_0": {
+  "w": 38,
+  "h": 38,
+  "world_w": 18.0,
+  "flat": true
+ },
+ "manhole_1": {
+  "w": 41,
+  "h": 42,
+  "world_w": 20.0,
+  "flat": true
+ },
+ "manhole_2": {
+  "w": 49,
+  "h": 48,
+  "world_w": 24.0,
+  "flat": true
+ },
+ "manhole_3": {
+  "w": 55,
+  "h": 56,
+  "world_w": 28.0,
+  "flat": true
+ },
+ "puddle_0": {
+  "w": 42,
+  "h": 26,
+  "world_w": 20.0,
+  "flat": true
+ },
+ "puddle_1": {
+  "w": 64,
+  "h": 39,
+  "world_w": 32.0,
+  "flat": true
+ },
+ "puddle_2": {
+  "w": 94,
+  "h": 54,
+  "world_w": 48.0,
+  "flat": true
+ },
+ "puddle_3": {
+  "w": 134,
+  "h": 72,
+  "world_w": 70.0,
+  "flat": true
+ },
+ "stripe_0": {
+  "w": 55,
+  "h": 25,
+  "world_w": 26.0,
+  "flat": true
+ },
+ "stripe_1": {
+  "w": 67,
+  "h": 36,
+  "world_w": 40.0,
+  "flat": true
+ },
+ "stripe_2": {
+  "w": 110,
+  "h": 54,
+  "world_w": 60.0,
+  "flat": true
+ },
+ "stripe_3": {
+  "w": 170,
+  "h": 66,
+  "world_w": 90.0,
+  "flat": true
+ },
+ "tire_mark_0": {
+  "w": 57,
+  "h": 30,
+  "world_w": 30.0,
+  "flat": true
+ },
+ "tire_mark_1": {
+  "w": 83,
+  "h": 60,
+  "world_w": 44.0,
+  "flat": true
+ },
+ "tire_mark_2": {
+  "w": 115,
+  "h": 51,
+  "world_w": 64.0,
+  "flat": true
+ },
+ "tire_mark_3": {
+  "w": 165,
+  "h": 86,
+  "world_w": 90.0,
+  "flat": true
+ },
+ "oil_0": {
+  "w": 30,
+  "h": 21,
+  "world_w": 14.0,
+  "flat": true
+ },
+ "oil_1": {
+  "w": 42,
+  "h": 29,
+  "world_w": 22.0,
+  "flat": true
+ },
+ "oil_2": {
+  "w": 65,
+  "h": 41,
+  "world_w": 32.0,
+  "flat": true
+ },
+ "oil_3": {
+  "w": 92,
+  "h": 52,
+  "world_w": 46.0,
+  "flat": true
+ },
+ "old_blood_0": {
+  "w": 37,
+  "h": 22,
+  "world_w": 18.0,
+  "flat": true
+ },
+ "old_blood_1": {
+  "w": 55,
+  "h": 36,
+  "world_w": 28.0,
+  "flat": true
+ },
+ "old_blood_2": {
+  "w": 79,
+  "h": 37,
+  "world_w": 42.0,
+  "flat": true
+ },
+ "old_blood_3": {
+  "w": 108,
+  "h": 50,
+  "world_w": 62.0,
+  "flat": true
+ },
+ "scorch_0": {
+  "w": 31,
+  "h": 26,
+  "world_w": 16.0,
+  "flat": true
+ },
+ "scorch_1": {
+  "w": 48,
+  "h": 35,
+  "world_w": 24.0,
+  "flat": true
+ },
+ "scorch_2": {
+  "w": 59,
+  "h": 37,
+  "world_w": 34.0,
+  "flat": true
+ },
+ "scorch_3": {
+  "w": 85,
+  "h": 47,
+  "world_w": 48.0,
+  "flat": true
+ },
+ "grate_0": {
+  "w": 31,
+  "h": 28,
+  "world_w": 14.0,
+  "flat": true
+ },
+ "grate_1": {
+  "w": 40,
+  "h": 34,
+  "world_w": 18.0,
+  "flat": true
+ },
+ "grate_2": {
+  "w": 49,
+  "h": 45,
+  "world_w": 22.0,
+  "flat": true
+ },
+ "grate_3": {
+  "w": 58,
+  "h": 50,
+  "world_w": 28.0,
+  "flat": true
+ },
+ "pebbles_0": {
+  "w": 31,
+  "h": 22,
+  "world_w": 14.0,
+  "flat": true
+ },
+ "pebbles_1": {
+  "w": 47,
+  "h": 33,
+  "world_w": 22.0,
+  "flat": true
+ },
+ "pebbles_2": {
+  "w": 69,
+  "h": 45,
+  "world_w": 34.0,
+  "flat": true
+ },
+ "pebbles_3": {
+  "w": 99,
+  "h": 59,
+  "world_w": 50.0,
+  "flat": true
+ },
+ "bones_flat_0": {
+  "w": 28,
+  "h": 14,
+  "world_w": 14.0,
+  "flat": true
+ },
+ "bones_flat_1": {
+  "w": 43,
+  "h": 27,
+  "world_w": 22.0,
+  "flat": true
+ },
+ "bones_flat_2": {
+  "w": 49,
+  "h": 29,
+  "world_w": 32.0,
+  "flat": true
+ },
+ "bones_flat_3": {
+  "w": 89,
+  "h": 46,
+  "world_w": 46.0,
+  "flat": true
+ },
+ "chalk_0": {
+  "w": 34,
+  "h": 34,
+  "world_w": 22.0,
+  "flat": true
+ },
+ "chalk_1": {
+  "w": 64,
+  "h": 50,
+  "world_w": 32.0,
+  "flat": true
+ },
+ "chalk_2": {
+  "w": 58,
+  "h": 65,
+  "world_w": 44.0,
+  "flat": true
+ },
+ "chalk_3": {
+  "w": 95,
+  "h": 70,
+  "world_w": 60.0,
+  "flat": true
+ },
+ "rust_spill_0": {
+  "w": 28,
+  "h": 34,
+  "world_w": 14.0,
+  "flat": true
+ },
+ "rust_spill_1": {
+  "w": 33,
+  "h": 45,
+  "world_w": 20.0,
+  "flat": true
+ },
+ "rust_spill_2": {
+  "w": 55,
+  "h": 71,
+  "world_w": 30.0,
+  "flat": true
+ },
+ "rust_spill_3": {
+  "w": 64,
+  "h": 93,
+  "world_w": 44.0,
+  "flat": true
+ },
+ "shopping_cart_0": {
+  "w": 51,
+  "h": 47,
+  "world_w": 24.0
+ },
+ "shopping_cart_1": {
+  "w": 64,
+  "h": 42,
+  "world_w": 30.0
+ },
+ "shopping_cart_2": {
+  "w": 75,
+  "h": 73,
+  "world_w": 38.0
+ },
+ "bucket_0": {
+  "w": 25,
+  "h": 32,
+  "world_w": 10.0
+ },
+ "bucket_1": {
+  "w": 32,
+  "h": 40,
+  "world_w": 13.0
+ },
+ "bucket_2": {
+  "w": 39,
+  "h": 56,
+  "world_w": 17.0
+ },
+ "crate_0": {
+  "w": 42,
+  "h": 35,
+  "world_w": 18.0
+ },
+ "crate_1": {
+  "w": 56,
+  "h": 45,
+  "world_w": 26.0
+ },
+ "crate_2": {
+  "w": 77,
+  "h": 64,
+  "world_w": 36.0
+ },
+ "pallet_stack_0": {
+  "w": 65,
+  "h": 42,
+  "world_w": 30.0
+ },
+ "pallet_stack_1": {
+  "w": 91,
+  "h": 67,
+  "world_w": 40.0
+ },
+ "pallet_stack_2": {
+  "w": 109,
+  "h": 101,
+  "world_w": 54.0
+ },
+ "tv_wreck_0": {
+  "w": 40,
+  "h": 33,
+  "world_w": 20.0
+ },
+ "tv_wreck_1": {
+  "w": 57,
+  "h": 46,
+  "world_w": 28.0
+ },
+ "tv_wreck_2": {
+  "w": 80,
+  "h": 63,
+  "world_w": 38.0
+ },
+ "traffic_cone_0": {
+  "w": 21,
+  "h": 30,
+  "world_w": 8.0
+ },
+ "traffic_cone_1": {
+  "w": 27,
+  "h": 19,
+  "world_w": 10.0
+ },
+ "traffic_cone_2": {
+  "w": 24,
+  "h": 35,
+  "world_w": 13.0
+ },
+ "mailbox_0": {
+  "w": 30,
+  "h": 55,
+  "world_w": 12.0
+ },
+ "mailbox_1": {
+  "w": 36,
+  "h": 67,
+  "world_w": 15.0
+ },
+ "mailbox_2": {
+  "w": 46,
+  "h": 91,
+  "world_w": 19.0
+ },
+ "bench_0": {
+  "w": 57,
+  "h": 43,
+  "world_w": 28.0
+ },
+ "bench_1": {
+  "w": 79,
+  "h": 56,
+  "world_w": 38.0
+ },
+ "bench_2": {
+  "w": 102,
+  "h": 70,
+  "world_w": 50.0
+ },
+ "bush_dead_0": {
+  "w": 37,
+  "h": 29,
+  "world_w": 18.0
+ },
+ "bush_dead_1": {
+  "w": 47,
+  "h": 37,
+  "world_w": 28.0
+ },
+ "bush_dead_2": {
+  "w": 78,
+  "h": 49,
+  "world_w": 40.0
+ },
+ "drum_stack_0": {
+  "w": 59,
+  "h": 59,
+  "world_w": 20.0
+ },
+ "drum_stack_1": {
+  "w": 71,
+  "h": 70,
+  "world_w": 28.0
+ },
+ "drum_stack_2": {
+  "w": 94,
+  "h": 76,
+  "world_w": 38.0
+ },
+ "sign_post_0": {
+  "w": 37,
+  "h": 67,
+  "world_w": 14.0
+ },
+ "sign_post_1": {
+  "w": 46,
+  "h": 86,
+  "world_w": 17.0
+ },
+ "sign_post_2": {
+  "w": 54,
+  "h": 119,
+  "world_w": 21.0
+ },
+ "stroller_0": {
+  "w": 38,
+  "h": 51,
+  "world_w": 14.0
+ },
+ "stroller_1": {
+  "w": 51,
+  "h": 71,
+  "world_w": 18.0
+ },
+ "stroller_2": {
+  "w": 67,
+  "h": 98,
+  "world_w": 24.0
+ },
+ "wheelbarrow_0": {
+  "w": 47,
+  "h": 43,
+  "world_w": 22.0
+ },
+ "wheelbarrow_1": {
+  "w": 60,
+  "h": 54,
+  "world_w": 28.0
+ },
+ "wheelbarrow_2": {
+  "w": 79,
+  "h": 70,
+  "world_w": 36.0
+ },
+ "mannequin_0": {
+  "w": 46,
+  "h": 28,
+  "world_w": 22.0
+ },
+ "mannequin_1": {
+  "w": 62,
+  "h": 37,
+  "world_w": 28.0
+ },
+ "mannequin_2": {
+  "w": 81,
+  "h": 44,
+  "world_w": 36.0
  }
 }
