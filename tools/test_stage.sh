@@ -164,6 +164,32 @@ PYEOF
     ! grep -n " as " scripts/ui/pause_menu.gd scripts/ui/main_menu.gd
     check "нет as в pause_menu и main_menu" "$?"
     ;;
+  y13_1)
+    grep -q "TV_ZOOM_SEC: float = 1.1" scripts/autoload/balance.gd
+    check "зум 1.1 с" "$?"
+    ! grep -q "TRANS_BACK" scripts/autoload/art_style.gd
+    check "зум без отскока" "$?"
+    grep -q "_update_camera_limits" scripts/player/player_controller.gd
+    check "лимиты камеры под ультравайд" "$?"
+    grep -q "barrel_free" assets/shaders/horror_grade.gdshader
+    check "бочка со свободной зоной" "$?"
+    grep -q "_prop_alpha" scripts/ui/room_props.gd
+    check "комната скрывается при наезде" "$?"
+    $PY -I - <<'PYEOF'
+from PIL import Image
+import sys
+im = Image.open("assets/hd/ui/tv_body.png")
+ok = im.size == (2036, 928)
+for (x, y) in ((224 + 680, 48 + 382), (1636 + 160, 56 + 90), (1636 + 160, 308 + 90)):
+    ok = ok and im.getpixel((x, y))[3] == 0
+sys.exit(0 if ok else 1)
+PYEOF
+    check "tv_body 2036x928 с тремя вырезами" "$?"
+    grep -q "Vector2(2036.0, 928.0)" scripts/autoload/balance.gd && grep -q "Rect2(224.0, 48.0, 1360.0, 764.0)" scripts/autoload/balance.gd
+    check "Balance совпадает с корпусом" "$?"
+    ! grep -n " as " scripts/ui/room_props.gd
+    check "нет as в room_props" "$?"
+    ;;
 esac
 
 if [ "$full" = "--full" ]; then

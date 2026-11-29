@@ -46,6 +46,7 @@ var _flies_center: Vector2 = Vector2.ZERO
 var _console_state: StringName = &"idle"
 var _time: float = 0.0
 var _hum: AudioStreamPlayer
+var _prop_alpha: float = 1.0
 
 
 func _ready() -> void:
@@ -68,6 +69,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	var full_view: bool = ArtStyle.tv_view_rect().size.x >= Balance.TV_BODY_SIZE.x * 0.98 and ArtStyle.docked() == &""
+	_prop_alpha = move_toward(_prop_alpha, 1.0 if full_view else 0.0, delta * 2.5)
+	_left.modulate.a = _prop_alpha
+	_right.modulate.a = _prop_alpha
 	_relayout()
 	_update_hum()
 	if not _left.visible and not _right.visible:
@@ -209,8 +214,8 @@ func _relayout() -> void:
 	var side: float = (win.x - body_w_px) * 0.5 * (vp.x / win.x)
 	var left_k: float = clampf((side - Balance.ROOM_PROPS_MARGIN) / LEFT_GROUP_W, 0.0, 1.0)
 	var right_k: float = clampf((side - Balance.ROOM_PROPS_MARGIN) / RIGHT_GROUP_W, 0.0, 1.0)
-	_left.visible = in_arena and left_k >= MIN_GROUP_SCALE
-	_right.visible = in_arena and right_k >= MIN_GROUP_SCALE
+	_left.visible = in_arena and left_k >= MIN_GROUP_SCALE and _prop_alpha > 0.01
+	_right.visible = in_arena and right_k >= MIN_GROUP_SCALE and _prop_alpha > 0.01
 	_left.scale = Vector2.ONE * left_k
 	_left.position = Vector2(0.0, FLOOR_Y * (1.0 - left_k))
 	_right.scale = Vector2.ONE * right_k

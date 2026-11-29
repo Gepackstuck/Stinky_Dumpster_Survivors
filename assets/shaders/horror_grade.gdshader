@@ -26,12 +26,14 @@ uniform sampler2D room_tex;
 uniform bool use_room = false;
 uniform float power = 1.0;
 uniform float power_noise = 0.0;
-uniform vec2 body_size = vec2(1920.0, 928.0);
+uniform vec2 body_size = vec2(2036.0, 928.0);
 uniform vec4 rect_main = vec4(48.0, 48.0, 1360.0, 764.0);
 uniform vec4 rect_top = vec4(1464.0, 56.0, 360.0, 204.0);
 uniform vec4 rect_bottom = vec4(1464.0, 332.0, 360.0, 204.0);
-uniform vec4 view_rect = vec4(0.0, 0.0, 1920.0, 928.0);
+uniform vec4 view_rect = vec4(0.0, 0.0, 2036.0, 928.0);
 uniform int live_target = 0;      // 0 большой экран, 1 верхний монитор, 2 нижний монитор
+uniform float barrel_free = 0.55;
+uniform float barrel_gain = 2.4;
 uniform float monitor_idle = 1.0; // 1 - на неживых мониторах анимированный снег
 
 float hash(vec2 p) {
@@ -136,7 +138,8 @@ void fragment() {
 				vec2 pos = vec2((lp.x - 0.5) * 2.0, (lp.y - 0.5) * 2.0);
 				pos.x /= wide;
 				if (live_target == 0) {
-					pos *= vec2(1.0 + pos.y * pos.y * barrel_e, 1.0 + pos.x * pos.x * barrel_e);
+					vec2 bq = max(abs(pos) - vec2(barrel_free), vec2(0.0));
+					pos *= vec2(1.0 + bq.y * bq.y * barrel_e * barrel_gain, 1.0 + bq.x * bq.x * barrel_e * barrel_gain);
 					col = grade_screen(pos * 0.5 + 0.5, pos, SCREEN_UV);
 				} else if (use_frozen) {
 					float vs0 = (win_aspect > body_size.x / body_size.y) ? (H / body_size.y) : (W / body_size.x);

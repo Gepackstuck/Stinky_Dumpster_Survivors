@@ -30,7 +30,7 @@ var _power: float = 1.0
 var _power_tween: Tween = null
 var _body_tex: Texture2D = null
 var _frozen_tex: Texture2D = null
-var _view_rect: Rect2 = Rect2(0.0, 0.0, 1920.0, 928.0)
+var _view_rect: Rect2 = Rect2(0.0, 0.0, 2036.0, 928.0)
 var _live_target: int = 0
 var _dock: StringName = &""
 var dock_in_sandbox: bool = false
@@ -220,6 +220,8 @@ func _apply_crt_params() -> void:
 	_grade_mat.set_shader_parameter(&"rect_bottom", _rect4(Balance.TV_BOTTOM_RECT))
 	_grade_mat.set_shader_parameter(&"body_size", Balance.TV_BODY_SIZE)
 	_grade_mat.set_shader_parameter(&"view_rect", _rect4(_view_rect))
+	_grade_mat.set_shader_parameter(&"barrel_free", Balance.CRT_BARREL_FREE)
+	_grade_mat.set_shader_parameter(&"barrel_gain", Balance.CRT_BARREL_GAIN)
 	_grade_mat.set_shader_parameter(&"live_target", _live_target)
 	_grade_mat.set_shader_parameter(&"monitor_idle", 1.0)
 	if _body_tex == null:
@@ -299,7 +301,7 @@ func tv_zoom(target: StringName, sec: float = -1.0) -> Tween:
 		_set_live_target(live)
 	var tw: Tween = create_tween()
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tw.tween_method(func(t: float) -> void: set_tv_view(Rect2(from.position.lerp(to.position, t), from.size.lerp(to.size, t))), 0.0, 1.0, dur).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(t: float) -> void: set_tv_view(Rect2(from.position.lerp(to.position, t), from.size.lerp(to.size, t))), 0.0, 1.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if target == &"main":
 		tw.tween_callback(func() -> void: _set_live_target(0))
 	return tw

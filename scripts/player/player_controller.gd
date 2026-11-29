@@ -38,6 +38,13 @@ var _tv_hit_ms: int = 0
 var terrain_mult: float = 1.0   # лужи, сугробы (погода волны) - ставит WeatherHazards каждый тик
 
 
+func _update_camera_limits() -> void:
+	var border: int = int(Balance.ARENA_BORDER_THICKNESS)
+	var extra: int = int(ceilf(Balance.SAFE_BASE_SIZE.x * (ArtStyle.wide() - 1.0) * 0.5 / maxf(_camera.zoom.x, 0.01)))
+	_camera.limit_left = -border - extra
+	_camera.limit_right = int(Balance.ARENA_SIZE) + border + extra
+
+
 func _ready() -> void:
 	_arena_max = Vector2(Balance.ARENA_SIZE, Balance.ARENA_SIZE)
 	# Камера не показывает пространство за ареной.
@@ -45,10 +52,10 @@ func _ready() -> void:
 	_camera.position_smoothing_enabled = true
 	_camera.position_smoothing_speed = Balance.CAMERA_SMOOTH_SPEED
 	_camera.zoom = Vector2.ONE * Balance.CAMERA_ZOOM * (Balance.HD_ZOOM_MULT if ArtStyle.is_hd() else 1.0)
-	_camera.limit_left = -border
 	_camera.limit_top = -border
-	_camera.limit_right = int(Balance.ARENA_SIZE) + border
 	_camera.limit_bottom = int(Balance.ARENA_SIZE) + border
+	_update_camera_limits()
+	get_viewport().size_changed.connect(_update_camera_limits)
 	_shoes = HeroShoes.new()   # обувь героя = заряд рывка
 	add_child(_shoes)
 	_hurtbox.invulnerability_sec = Balance.PLAYER_HURT_COOLDOWN_SEC
