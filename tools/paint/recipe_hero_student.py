@@ -43,11 +43,11 @@ def _hair(c, cx, cy, bob, hx):
 
 def _front(c, bob, ll, lr, hx, blink, mouth, look):
     legs = c.mask()
-    c.rect(legs, OX + 12, OY + 30 - ll, OX + 16, OY + 38 - ll)
-    c.rect(legs, OX + 19, OY + 30 - lr, OX + 23, OY + 38 - lr)
+    c.poly(legs, [(OX + 12, OY + 30 - ll), (OX + 16, OY + 30 - ll), (OX + 15.5, OY + 38 - ll), (OX + 12.5, OY + 38 - ll)])
+    c.poly(legs, [(OX + 19, OY + 30 - lr), (OX + 23, OY + 30 - lr), (OX + 22.5, OY + 38 - lr), (OX + 19.5, OY + 38 - lr)])
     feet = c.mask()
-    c.rect(feet, OX + 10, OY + 37 - ll, OX + 16, OY + 40 - ll)
-    c.rect(feet, OX + 18, OY + 37 - lr, OX + 24, OY + 40 - lr)
+    c.poly(feet, [(OX + 12.5, OY + 37 - ll), (OX + 14.5, OY + 37 - ll), (OX + 15.5, OY + 38 - ll), (OX + 15.5, OY + 40 - ll), (OX + 11.5, OY + 40 - ll), (OX + 11.5, OY + 38 - ll)])
+    c.poly(feet, [(OX + 22.5, OY + 37 - lr), (OX + 20.5, OY + 37 - lr), (OX + 19.5, OY + 38 - lr), (OX + 19.5, OY + 40 - lr), (OX + 23.5, OY + 40 - lr), (OX + 23.5, OY + 38 - lr)])
     pack = c.mask()
     c.rect(pack, OX + 6, OY + 19, OX + 9, OY + 28)
     c.rect(pack, OX + 25, OY + 19, OX + 28, OY + 28)
@@ -99,11 +99,11 @@ def _front(c, bob, ll, lr, hx, blink, mouth, look):
 
 def _back(c, bob, ll, lr, hx, blink, mouth):
     legs = c.mask()
-    c.rect(legs, OX + 12, OY + 30 - ll, OX + 16, OY + 38 - ll)
-    c.rect(legs, OX + 19, OY + 30 - lr, OX + 23, OY + 38 - lr)
+    c.poly(legs, [(OX + 12, OY + 30 - ll), (OX + 16, OY + 30 - ll), (OX + 15.5, OY + 38 - ll), (OX + 12.5, OY + 38 - ll)])
+    c.poly(legs, [(OX + 19, OY + 30 - lr), (OX + 23, OY + 30 - lr), (OX + 22.5, OY + 38 - lr), (OX + 19.5, OY + 38 - lr)])
     feet = c.mask()
-    c.rect(feet, OX + 10, OY + 37 - ll, OX + 16, OY + 40 - ll)
-    c.rect(feet, OX + 18, OY + 37 - lr, OX + 24, OY + 40 - lr)
+    c.poly(feet, [(OX + 12.5, OY + 37 - ll), (OX + 14.5, OY + 37 - ll), (OX + 15.5, OY + 38 - ll), (OX + 15.5, OY + 40 - ll), (OX + 11.5, OY + 40 - ll), (OX + 11.5, OY + 38 - ll)])
+    c.poly(feet, [(OX + 22.5, OY + 37 - lr), (OX + 20.5, OY + 37 - lr), (OX + 19.5, OY + 38 - lr), (OX + 19.5, OY + 40 - lr), (OX + 23.5, OY + 40 - lr), (OX + 23.5, OY + 38 - lr)])
     torso = c.mask()
     c.poly(torso, [(OX + 9, OY + 18), (OX + 13, OY + 16), (OX + 21, OY + 16), (OX + 25, OY + 18), (OX + 26, OY + 31), (OX + 8, OY + 31)])
     arm_l = c.mask()
@@ -145,11 +145,11 @@ def _back(c, bob, ll, lr, hx, blink, mouth):
 
 def _side(c, bob, sa, sb, la, lb, arm, hx, blink, mouth):
     leg_a = c.mask()
-    c.rect(leg_a, OX + 14 + sa, OY + 30 - la, OX + 18 + sa, OY + 38 - la)
-    c.rect(leg_a, OX + 11 + sa, OY + 37 - la, OX + 18 + sa, OY + 40 - la)
+    c.poly(leg_a, [(OX + 14, OY + 30 - la), (OX + 18, OY + 30 - la), (OX + 18 + sa, OY + 38 - la), (OX + 14 + sa, OY + 38 - la)])
+    c.poly(leg_a, [(OX + 14 + sa, OY + 37 - la), (OX + 18 + sa, OY + 37 - la), (OX + 18 + sa, OY + 40 - la), (OX + 11 + sa, OY + 40 - la), (OX + 11 + sa, OY + 38 - la), (OX + 12 + sa, OY + 37 - la)])
     leg_b = c.mask()
-    c.rect(leg_b, OX + 14 + sb, OY + 30 - lb, OX + 18 + sb, OY + 38 - lb)
-    c.rect(leg_b, OX + 11 + sb, OY + 37 - lb, OX + 18 + sb, OY + 40 - lb)
+    c.poly(leg_b, [(OX + 14, OY + 30 - lb), (OX + 18, OY + 30 - lb), (OX + 18 + sb, OY + 38 - lb), (OX + 14 + sb, OY + 38 - lb)])
+    c.poly(leg_b, [(OX + 14 + sb, OY + 37 - lb), (OX + 18 + sb, OY + 37 - lb), (OX + 18 + sb, OY + 40 - lb), (OX + 11 + sb, OY + 40 - lb), (OX + 11 + sb, OY + 38 - lb), (OX + 12 + sb, OY + 37 - lb)])
     torso = c.mask()
     c.poly(torso, [(OX + 9, OY + 18), (OX + 15, OY + 16), (OX + 22, OY + 17), (OX + 24, OY + 24), (OX + 23, OY + 31), (OX + 9, OY + 31)])
     hood = c.mask()

@@ -31,13 +31,13 @@ RIM = (80, 255, 60)
 
 def _front(c, bob, ll, lr, hx, blink, mouth, look):
     leg_l = c.mask()
-    c.rect(leg_l, OX + 13, OY + 31 - ll, OX + 16, OY + 38 - ll)
+    c.poly(leg_l, [(OX + 13, OY + 31 - ll), (OX + 16, OY + 31 - ll), (OX + 15, OY + 38 - ll), (OX + 13, OY + 38 - ll)])
     leg_r = c.mask()
-    c.rect(leg_r, OX + 19, OY + 31 - lr, OX + 22, OY + 38 - lr)
+    c.poly(leg_r, [(OX + 19, OY + 31 - lr), (OX + 22, OY + 31 - lr), (OX + 22, OY + 38 - lr), (OX + 20, OY + 38 - lr)])
     foot_l = c.mask()
-    c.rect(foot_l, OX + 10, OY + 37 - ll, OX + 17, OY + 40 - ll)
+    c.poly(foot_l, [(OX + 13, OY + 37 - ll), (OX + 15, OY + 37 - ll), (OX + 15, OY + 40 - ll), (OX + 10, OY + 40 - ll), (OX + 10, OY + 38 - ll)])
     foot_r = c.mask()
-    c.rect(foot_r, OX + 18, OY + 37 - lr, OX + 25, OY + 40 - lr)
+    c.poly(foot_r, [(OX + 20, OY + 37 - lr), (OX + 22, OY + 37 - lr), (OX + 25, OY + 38 - lr), (OX + 25, OY + 40 - lr), (OX + 20, OY + 40 - lr)])
     tail = c.mask()
     c.line(tail, [(OX + 23, OY + 30), (OX + 28, OY + 27), (OX + 31, OY + 21), (OX + 31, OY + 15)], 2)
     jacket = c.mask()
@@ -85,7 +85,7 @@ def _front(c, bob, ll, lr, hx, blink, mouth, look):
     _pins(c, img, bob)
     _glass(c, img, bottle, bob)
     _ring(c, img, bob)
-    _claws(c, img, ll, lr)
+    _claws(c, img, 11, ll, 20, lr)
     _flies(c, img, bob, hx)
     if blink:
         for cx, cy, r, _p, _x, _y in eyes:
@@ -100,13 +100,13 @@ def _front(c, bob, ll, lr, hx, blink, mouth, look):
 
 def _back(c, bob, ll, lr, hx, blink, mouth):
     leg_l = c.mask()
-    c.rect(leg_l, OX + 13, OY + 31 - ll, OX + 16, OY + 38 - ll)
+    c.poly(leg_l, [(OX + 13, OY + 31 - ll), (OX + 16, OY + 31 - ll), (OX + 15, OY + 38 - ll), (OX + 13, OY + 38 - ll)])
     leg_r = c.mask()
-    c.rect(leg_r, OX + 19, OY + 31 - lr, OX + 22, OY + 38 - lr)
+    c.poly(leg_r, [(OX + 19, OY + 31 - lr), (OX + 22, OY + 31 - lr), (OX + 22, OY + 38 - lr), (OX + 20, OY + 38 - lr)])
     foot_l = c.mask()
-    c.rect(foot_l, OX + 10, OY + 37 - ll, OX + 17, OY + 40 - ll)
+    c.poly(foot_l, [(OX + 13, OY + 37 - ll), (OX + 15, OY + 37 - ll), (OX + 15, OY + 40 - ll), (OX + 10, OY + 40 - ll), (OX + 10, OY + 38 - ll)])
     foot_r = c.mask()
-    c.rect(foot_r, OX + 18, OY + 37 - lr, OX + 25, OY + 40 - lr)
+    c.poly(foot_r, [(OX + 20, OY + 37 - lr), (OX + 22, OY + 37 - lr), (OX + 25, OY + 38 - lr), (OX + 25, OY + 40 - lr), (OX + 20, OY + 40 - lr)])
     tail = c.mask()
     c.line(tail, [(OX + 21, OY + 30), (OX + 26, OY + 26), (OX + 29, OY + 19), (OX + 28, OY + 13)], 2)
     jacket = c.mask()
@@ -142,18 +142,18 @@ def _back(c, bob, ll, lr, hx, blink, mouth):
     _pins(c, img, bob)
     _glass(c, img, bottle, bob)
     _ring(c, img, bob)
-    _claws(c, img, ll, lr)
+    _claws(c, img, 11, ll, 20, lr)
     _flies(c, img, bob, hx)
     return img
 
 
 def _side(c, bob, sa, sb, la, lb, arm, hx, blink, mouth):
     leg_a = c.mask()
-    c.rect(leg_a, OX + 14 + sa, OY + 31 - la, OX + 18 + sa, OY + 38 - la)
-    c.rect(leg_a, OX + 11 + sa, OY + 37 - la, OX + 19 + sa, OY + 40 - la)
+    c.poly(leg_a, [(OX + 15 + sa, OY + 31 - la), (OX + 19 + sa, OY + 31 - la), (OX + 18 + sa, OY + 38 - la), (OX + 14 + sa, OY + 38 - la)])
+    c.poly(leg_a, [(OX + 12 + sa, OY + 37 - la), (OX + 18 + sa, OY + 37 - la), (OX + 18 + sa, OY + 40 - la), (OX + 11 + sa, OY + 40 - la), (OX + 11 + sa, OY + 38 - la)])
     leg_b = c.mask()
-    c.rect(leg_b, OX + 13 + sb, OY + 31 - lb, OX + 17 + sb, OY + 38 - lb)
-    c.rect(leg_b, OX + 10 + sb, OY + 37 - lb, OX + 18 + sb, OY + 40 - lb)
+    c.poly(leg_b, [(OX + 15 + sb, OY + 31 - lb), (OX + 18 + sb, OY + 31 - lb), (OX + 17 + sb, OY + 38 - lb), (OX + 14 + sb, OY + 38 - lb)])
+    c.poly(leg_b, [(OX + 12 + sb, OY + 37 - lb), (OX + 17 + sb, OY + 37 - lb), (OX + 17 + sb, OY + 40 - lb), (OX + 11 + sb, OY + 40 - lb), (OX + 11 + sb, OY + 38 - lb)])
     tail = c.mask()
     c.line(tail, [(OX + 23, OY + 30), (OX + 29, OY + 26), (OX + 32, OY + 19), (OX + 31, OY + 13)], 2)
     jacket = c.mask()
@@ -194,7 +194,7 @@ def _side(c, bob, sa, sb, la, lb, arm, hx, blink, mouth):
     _pins(c, img, bob)
     _glass(c, img, bottle, bob)
     _ring(c, img, bob)
-    _claws(c, img, la, lb)
+    _claws(c, img, 12 + sa, la, 13 + sb, lb)
     _flies(c, img, bob, hx)
     if blink:
         for cx, cy, r, _p, _x, _y in eyes:
@@ -263,8 +263,8 @@ def _ring(c, img, bob):
     paint(img, gap, RING[2])
 
 
-def _claws(c, img, ll, lr):
-    for dx, d in ((10, ll), (18, lr)):
+def _claws(c, img, xa, da, xb, db):
+    for dx, d in ((xa, da), (xb, db)):
         for t in range(3):
             claw = c.mask()
             c.rect(claw, OX + dx + t * 2.4, OY + 39 - d, OX + dx + t * 2.4 + 0.7, OY + 40 - d)

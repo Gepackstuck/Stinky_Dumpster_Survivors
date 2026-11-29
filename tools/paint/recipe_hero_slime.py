@@ -43,8 +43,8 @@ def _body(c, bob):
 
 def _legs(c, ll, lr):
     legs = c.mask()
-    c.rect(legs, OX + 11, OY + 36 - ll, OX + 14.4, OY + 39.4 - ll)
-    c.rect(legs, OX + 19.6, OY + 36 - lr, OX + 23, OY + 39.4 - lr)
+    c.poly(legs, [(OX + 11, OY + 36 - ll), (OX + 14.4, OY + 36 - ll), (OX + 14.4, OY + 39.4 - ll), (OX + 11, OY + 39.4 - ll), (OX + 12, OY + 38.4 - ll)])
+    c.poly(legs, [(OX + 23, OY + 36 - lr), (OX + 19.6, OY + 36 - lr), (OX + 19.6, OY + 39.4 - lr), (OX + 23, OY + 39.4 - lr), (OX + 22, OY + 38.4 - lr)])
     c.blob(legs, OX + 12, OY + 39.6 - ll, 2.6, 1.5, 504, 0.4, 10)
     c.blob(legs, OX + 21, OY + 39.6 - lr, 2.6, 1.5, 505, 0.4, 10)
     return legs
@@ -170,8 +170,8 @@ def _back(c, bob, ll, lr, hx, blink, mouth):
 
 def _side(c, bob, sa, sb, la, lb, arm, hx, blink, mouth):
     legs = c.mask()
-    c.rect(legs, OX + 14 + sa, OY + 36 - la, OX + 17.4 + sa, OY + 39.4 - la)
-    c.rect(legs, OX + 19 + sb, OY + 36 - lb, OX + 22.4 + sb, OY + 39.4 - lb)
+    c.poly(legs, [(OX + 14 + sa, OY + 36 - la), (OX + 17.4 + sa, OY + 36 - la), (OX + 17.4 + sa, OY + 39.4 - la), (OX + 14 + sa, OY + 39.4 - la), (OX + 15 + sa, OY + 38.4 - la)])
+    c.poly(legs, [(OX + 19 + sb, OY + 36 - lb), (OX + 22.4 + sb, OY + 36 - lb), (OX + 22.4 + sb, OY + 39.4 - lb), (OX + 19 + sb, OY + 39.4 - lb), (OX + 20 + sb, OY + 38.4 - lb)])
     c.blob(legs, OX + 14.6 + sa, OY + 39.6 - la, 2.8, 1.5, 513, 0.4, 10)
     c.blob(legs, OX + 20 + sb, OY + 39.6 - lb, 2.8, 1.5, 514, 0.4, 10)
     low = c.mask()

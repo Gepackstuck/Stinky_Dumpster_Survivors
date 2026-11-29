@@ -62,8 +62,8 @@ def _drips(c, bob):
 
 def _front(c, bob, ll, lr, hx, blink, mouth, look):
     legs = c.mask()
-    c.rect(legs, OX + 10, OY + 30 - ll, OX + 15, OY + 38 - ll)
-    c.rect(legs, OX + 18, OY + 30 - lr, OX + 23, OY + 38 - lr)
+    c.poly(legs, [(OX + 10, OY + 30 - ll), (OX + 15, OY + 30 - ll), (OX + 14.5, OY + 38 - ll), (OX + 10.5, OY + 38 - ll)])
+    c.poly(legs, [(OX + 23, OY + 30 - lr), (OX + 18, OY + 30 - lr), (OX + 18.5, OY + 38 - lr), (OX + 22.5, OY + 38 - lr)])
     feet = c.mask()
     c.blob(feet, OX + 12, OY + 38.6 - ll, 3.2, 1.8, 261, 0.4, 10)
     c.blob(feet, OX + 22, OY + 38.6 - lr, 3.2, 1.8, 262, 0.4, 10)
@@ -130,8 +130,8 @@ def _front(c, bob, ll, lr, hx, blink, mouth, look):
 
 def _back(c, bob, ll, lr, hx, blink, mouth):
     legs = c.mask()
-    c.rect(legs, OX + 10, OY + 30 - ll, OX + 15, OY + 38 - ll)
-    c.rect(legs, OX + 18, OY + 30 - lr, OX + 23, OY + 38 - lr)
+    c.poly(legs, [(OX + 10, OY + 30 - ll), (OX + 15, OY + 30 - ll), (OX + 14.5, OY + 38 - ll), (OX + 10.5, OY + 38 - ll)])
+    c.poly(legs, [(OX + 23, OY + 30 - lr), (OX + 18, OY + 30 - lr), (OX + 18.5, OY + 38 - lr), (OX + 22.5, OY + 38 - lr)])
     feet = c.mask()
     c.blob(feet, OX + 12, OY + 38.6 - ll, 3.2, 1.8, 271, 0.4, 10)
     c.blob(feet, OX + 22, OY + 38.6 - lr, 3.2, 1.8, 272, 0.4, 10)
@@ -176,11 +176,11 @@ def _back(c, bob, ll, lr, hx, blink, mouth):
 
 def _side(c, bob, sa, sb, la, lb, arm, hx, blink, mouth):
     leg_a = c.mask()
-    c.rect(leg_a, OX + 14 + sa, OY + 31 - la, OX + 18 + sa, OY + 38 - la)
+    c.poly(leg_a, [(OX + 14, OY + 31 - la), (OX + 18, OY + 31 - la), (OX + 18 + sa, OY + 38 - la), (OX + 14 + sa, OY + 38 - la)])
     foot_a = c.mask()
     c.blob(foot_a, OX + 12 + sa, OY + 38.6 - la, 3.6, 1.8, 281, 0.4, 10)
     leg_b = c.mask()
-    c.rect(leg_b, OX + 14 + sb, OY + 31 - lb, OX + 18 + sb, OY + 38 - lb)
+    c.poly(leg_b, [(OX + 14, OY + 31 - lb), (OX + 18, OY + 31 - lb), (OX + 18 + sb, OY + 38 - lb), (OX + 14 + sb, OY + 38 - lb)])
     foot_b = c.mask()
     c.blob(foot_b, OX + 12 + sb, OY + 38.6 - lb, 3.6, 1.8, 282, 0.4, 10)
     suit = c.mask()

@@ -31,13 +31,13 @@ RIM = (80, 255, 60)
 
 def _front(c, bob, ll, lr, hx, blink, mouth, look):
     leg_l = c.mask()
-    c.rect(leg_l, OX + 12, OY + 30 - ll, OX + 15, OY + 38 - ll)
+    c.poly(leg_l, [(OX + 12, OY + 30 - ll), (OX + 15, OY + 30 - ll), (OX + 14, OY + 38 - ll), (OX + 12, OY + 38 - ll)])
     leg_r = c.mask()
-    c.rect(leg_r, OX + 19, OY + 30 - lr, OX + 22, OY + 38 - lr)
+    c.poly(leg_r, [(OX + 19, OY + 30 - lr), (OX + 22, OY + 30 - lr), (OX + 22, OY + 38 - lr), (OX + 20, OY + 38 - lr)])
     foot_l = c.mask()
-    c.rect(foot_l, OX + 9, OY + 37 - ll, OX + 16, OY + 40 - ll)
+    c.poly(foot_l, [(OX + 11, OY + 37 - ll), (OX + 15, OY + 37 - ll), (OX + 15, OY + 40 - ll), (OX + 9, OY + 40 - ll), (OX + 9, OY + 38 - ll)])
     foot_r = c.mask()
-    c.rect(foot_r, OX + 18, OY + 37 - lr, OX + 25, OY + 40 - lr)
+    c.poly(foot_r, [(OX + 20, OY + 37 - lr), (OX + 24, OY + 37 - lr), (OX + 26, OY + 38 - lr), (OX + 26, OY + 40 - lr), (OX + 20, OY + 40 - lr)])
     torso = c.mask()
     c.poly(torso, [(OX + 8, OY + 18), (OX + 26, OY + 18), (OX + 30, OY + 25), (OX + 27, OY + 31), (OX + 7, OY + 31), (OX + 4, OY + 25)])
     wing_l = c.mask()
@@ -65,7 +65,7 @@ def _front(c, bob, ll, lr, hx, blink, mouth, look):
     img = render(c, body, parts, RIM, eyes, items, random.Random(21), FUR[1])
     _wing_bars(c, img, wing_l, wing_r)
     _neck_sheen(c, img, neck, bob)
-    _toes(c, img, ll, lr)
+    _toes(c, img, 10, ll, 20, lr)
     _scabs(c, img, torso, bob)
     _droppings(c, img, torso, bob)
     _crown_cap(c, img, crown, bob)
@@ -83,13 +83,13 @@ def _front(c, bob, ll, lr, hx, blink, mouth, look):
 
 def _back(c, bob, ll, lr, hx, blink, mouth):
     leg_l = c.mask()
-    c.rect(leg_l, OX + 12, OY + 30 - ll, OX + 15, OY + 38 - ll)
+    c.poly(leg_l, [(OX + 12, OY + 30 - ll), (OX + 15, OY + 30 - ll), (OX + 14, OY + 38 - ll), (OX + 12, OY + 38 - ll)])
     leg_r = c.mask()
-    c.rect(leg_r, OX + 19, OY + 30 - lr, OX + 22, OY + 38 - lr)
+    c.poly(leg_r, [(OX + 19, OY + 30 - lr), (OX + 22, OY + 30 - lr), (OX + 22, OY + 38 - lr), (OX + 20, OY + 38 - lr)])
     foot_l = c.mask()
-    c.rect(foot_l, OX + 9, OY + 37 - ll, OX + 16, OY + 40 - ll)
+    c.poly(foot_l, [(OX + 11, OY + 37 - ll), (OX + 15, OY + 37 - ll), (OX + 15, OY + 40 - ll), (OX + 9, OY + 40 - ll), (OX + 9, OY + 38 - ll)])
     foot_r = c.mask()
-    c.rect(foot_r, OX + 18, OY + 37 - lr, OX + 25, OY + 40 - lr)
+    c.poly(foot_r, [(OX + 20, OY + 37 - lr), (OX + 24, OY + 37 - lr), (OX + 26, OY + 38 - lr), (OX + 26, OY + 40 - lr), (OX + 20, OY + 40 - lr)])
     tail = c.mask()
     c.poly(tail, [(OX + 7, OY + 27), (OX + 5, OY + 38), (OX + 10, OY + 35), (OX + 13, OY + 39), (OX + 17, OY + 35), (OX + 21, OY + 39), (OX + 24, OY + 35), (OX + 29, OY + 38), (OX + 27, OY + 27)])
     torso = c.mask()
@@ -109,7 +109,7 @@ def _back(c, bob, ll, lr, hx, blink, mouth):
     img = render(c, body, parts, RIM, [], [], random.Random(22), FUR[1])
     _wing_bars(c, img, wing_l, wing_r)
     _neck_sheen(c, img, neck, bob)
-    _toes(c, img, ll, lr)
+    _toes(c, img, 10, ll, 20, lr)
     _tail_feathers(c, img, tail)
     _scabs(c, img, torso, bob)
     _crown_cap(c, img, crown, bob)
@@ -119,11 +119,11 @@ def _back(c, bob, ll, lr, hx, blink, mouth):
 
 def _side(c, bob, sa, sb, la, lb, arm, hx, blink, mouth):
     leg_a = c.mask()
-    c.rect(leg_a, OX + 14 + sa, OY + 30 - la, OX + 18 + sa, OY + 38 - la)
-    c.rect(leg_a, OX + 10 + sa, OY + 37 - la, OX + 19 + sa, OY + 40 - la)
+    c.poly(leg_a, [(OX + 15 + sa, OY + 30 - la), (OX + 19 + sa, OY + 30 - la), (OX + 18 + sa, OY + 38 - la), (OX + 14 + sa, OY + 38 - la)])
+    c.poly(leg_a, [(OX + 12 + sa, OY + 37 - la), (OX + 18 + sa, OY + 37 - la), (OX + 18 + sa, OY + 40 - la), (OX + 11 + sa, OY + 40 - la), (OX + 11 + sa, OY + 38 - la)])
     leg_b = c.mask()
-    c.rect(leg_b, OX + 13 + sb, OY + 30 - lb, OX + 17 + sb, OY + 38 - lb)
-    c.rect(leg_b, OX + 9 + sb, OY + 37 - lb, OX + 18 + sb, OY + 40 - lb)
+    c.poly(leg_b, [(OX + 15 + sb, OY + 30 - lb), (OX + 18 + sb, OY + 30 - lb), (OX + 17 + sb, OY + 38 - lb), (OX + 14 + sb, OY + 38 - lb)])
+    c.poly(leg_b, [(OX + 12 + sb, OY + 37 - lb), (OX + 17 + sb, OY + 37 - lb), (OX + 17 + sb, OY + 40 - lb), (OX + 11 + sb, OY + 40 - lb), (OX + 11 + sb, OY + 38 - lb)])
     tail = c.mask()
     c.poly(tail, [(OX + 23, OY + 22), (OX + 34, OY + 25), (OX + 33, OY + 31), (OX + 24, OY + 31)])
     torso = c.mask()
@@ -147,7 +147,7 @@ def _side(c, bob, sa, sb, la, lb, arm, hx, blink, mouth):
     img = render(c, body, parts, RIM, eyes, items, random.Random(23), FUR[1])
     _wing_bars(c, img, wing, wing)
     _neck_sheen(c, img, neck, bob)
-    _toes(c, img, la, lb)
+    _toes(c, img, 12 + sa, la, 13 + sb, lb)
     _tail_feathers(c, img, tail)
     _scabs(c, img, torso, bob)
     _droppings(c, img, torso, bob)
@@ -181,12 +181,11 @@ def _neck_sheen(c, img, neck, bob):
         paint(img, inter(sheen, neck), (126, 54, 204) if i % 2 else (110, 250, 170))
 
 
-def _toes(c, img, ll, lr):
-    for dx, dy in ((9, 38), (18, 38)):
-        d = ll if dx < 15 else lr
+def _toes(c, img, xa, da, xb, db):
+    for dx, d in ((xa, da), (xb, db)):
         for t in range(4):
             toe = c.mask()
-            c.line(toe, [(OX + dx + t * 2, OY + dy - d), (OX + dx + t * 2 - 1, OY + dy + 2 - d)], 1)
+            c.line(toe, [(OX + dx + t * 2, OY + 38 - d), (OX + dx + t * 2 - 1, OY + 40 - d)], 1)
             paint(img, toe, LEG[2])
 
 
