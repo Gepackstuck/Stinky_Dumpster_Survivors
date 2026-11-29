@@ -33,6 +33,65 @@ def _xform(im, sx=1.0, sy=1.0, rot=0.0, dx=0, dy=0, pivot=None):
     return im.transform((w, h), Image.AFFINE, inv, resample=Image.NEAREST)
 
 
+def _figure_box(im, thr=40):
+    alpha = im.getchannel("A")
+    return alpha.point(lambda v: 255 if v > thr else 0).getbbox()
+
+
+def _shear_rows(im, top_dx):
+    if top_dx == 0:
+        return im
+    box = _figure_box(im)
+    if box is None:
+        return im
+    w, h = im.size
+    top = box[1]
+    bottom = box[3] - 1
+    if bottom <= top:
+        return im
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for y in range(h):
+        if y >= bottom:
+            dx = 0
+        elif y <= top:
+            dx = round(top_dx)
+        else:
+            dx = round(top_dx * (bottom - y) / (bottom - top))
+        out.paste(im.crop((0, y, w, y + 1)), (dx, y))
+    return out
+
+
+def _stretch_rows(im, delta):
+    if delta == 0:
+        return im
+    box = _figure_box(im)
+    if box is None:
+        return im
+    w, h = im.size
+    top = box[1]
+    bottom = box[3]
+    fh = bottom - top
+    n = min(abs(delta), fh - 1)
+    if n <= 0:
+        return im
+    picks = set()
+    for j in range(n):
+        picks.add(min(fh - 1, max(0, round((j + 0.5) * fh / (n + 1)))))
+    rows = [im.crop((0, top + y, w, top + y + 1)) for y in range(fh)]
+    keep = []
+    for y in range(fh):
+        if delta < 0 and y in picks:
+            continue
+        keep.append(rows[y])
+        if delta > 0 and y in picks:
+            keep.append(rows[y])
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    start = bottom - len(keep)
+    for j, row in enumerate(keep):
+        out.paste(row, (0, start + j))
+    return out
+
+
 def _puddle(w, h, color, dark, rx, k, seed=1):
     from gen_art import new_img, new_mask
     img = new_img(round(w * k), round(h * k))
@@ -216,24 +275,51 @@ def _walk(draw, n, k, kind):
     for i in range(n):
         p = math.tau * i / n
         s = math.sin(p)
+        c = math.cos(p)
+        im = draw(k, legs=i % 2)
         if kind == "hop":
-            hop = abs(s)
-            im = draw(k, legs=i % 2)
-            out.append(_xform(im, 1.0, 1.0, 0, 0, -round(hop * 4)))
+            im = _stretch_rows(im, round(abs(s) * 3) - round((1 - abs(s)) * 3))
+            im = _xform(im, 1.0, 1.0, 0, round(s), -round(abs(s) * 5))
+        elif kind == "sneak":
+            im = _shear_rows(im, round(s * 2))
+            im = _stretch_rows(im, -3 - round(abs(c)))
+            im = _xform(im, 1.0, 1.0, 0, 0, -round(abs(s) * 3))
         else:
-            im = draw(k, legs=i % 2)
-            out.append(_xform(im, 1.0, 1.0, 0, round(s), -round(abs(s) * 2)))
+            im = _shear_rows(im, round(s * 3))
+            im = _stretch_rows(im, -round(abs(c) * 2))
+            im = _xform(im, 1.0, 1.0, 0, 0, -round(abs(s) * 3))
+        out.append(im)
     return out
 
 
 def _attack(draw, n, k):
-    steps = [(0.92, 1.08, -2, -4), (0.88, 1.12, -3, -7), (1.16, 0.88, 4, 6), (1.2, 0.86, 7, 8), (1.1, 0.94, 4, 3), (1.0, 1.0, 0, 0)]
-    return [_xform(draw(k, mouth=1 if i in (2, 3) else 0), sx, sy, rot, dx, 0) for i, (sx, sy, dx, rot) in enumerate(steps)]
+    out = []
+    for i in range(n):
+        im = draw(k, mouth=1 if i in (2, 3) else 0)
+        if i in (0, 1):
+            im = _shear_rows(im, -3)
+            im = _stretch_rows(im, 2)
+        elif i in (2, 3):
+            im = _shear_rows(im, 5)
+            im = _stretch_rows(im, -3)
+        elif i == 4:
+            im = _shear_rows(im, 2)
+        out.append(im)
+    return out
 
 
 def _hurt(draw, n, k):
-    steps = [(1.18, 0.82, -3, -8), (1.1, 0.9, -2, -4), (1.04, 0.96, 0, -1)]
-    return [_xform(draw(k, squint=i < 2), sx, sy, rot, dx, 0) for i, (sx, sy, dx, rot) in enumerate(steps)]
+    out = []
+    for i in range(n):
+        im = draw(k, squint=i < 2)
+        if i == 0:
+            im = _shear_rows(im, -4)
+            im = _stretch_rows(im, -3)
+        elif i == 1:
+            im = _shear_rows(im, -2)
+            im = _stretch_rows(im, -1)
+        out.append(im)
+    return out
 
 
 def _death(draw, n, k, w, h, color, dark, rx):

@@ -20,7 +20,11 @@ def rows(draw, k, width, height, foot, color, dark, acts, puddle_rx):
     for i in range(12):
         p = math.tau * i / 12
         s = math.sin(p)
-        walk.append(recipe_enemies._xform(draw(k, legs=1 if s > 0 else 0, mouth=0.15 + 0.1 * abs(s)), 1.0, 1.0, 0, round(s), -round(abs(s) * 2), pivot))
+        c = math.cos(p)
+        im = draw(k, legs=1 if s > 0 else 0, mouth=0.15 + 0.1 * abs(s))
+        im = recipe_enemies._shear_rows(im, round(s * 4))
+        im = recipe_enemies._stretch_rows(im, -round(abs(c) * 3))
+        walk.append(recipe_enemies._xform(im, 1.0, 1.0, 0, 0, -round(abs(s) * 3)))
     out = [("walk", walk)]
     for name in acts:
         steps = ACTIONS[name]

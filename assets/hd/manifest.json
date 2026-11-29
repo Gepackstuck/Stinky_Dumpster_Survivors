@@ -227,7 +227,7 @@
  },
  "sprites/enemy_blinker_d64.png": {
   "barefoot": false,
-  "body_w": 44.85,
+  "body_w": 45.71,
   "cx": 0.0,
   "foot": 18.4,
   "fps": 12,
@@ -301,7 +301,7 @@
   "barefoot": false,
   "body_w": 94.0,
   "cx": 0.0,
-  "foot": 34.41,
+  "foot": 33.96,
   "fps": 10,
   "h": 14,
   "n": false,
@@ -336,7 +336,7 @@
     12
    ]
   },
-  "scale": 0.6143790849673203,
+  "scale": 0.6064516129032258,
   "v": 7
  },
  "sprites/enemy_boss_mega_hamster.png": {
@@ -469,7 +469,7 @@
   "barefoot": false,
   "body_w": 80.0,
   "cx": 0.0,
-  "foot": 38.62,
+  "foot": 37.97,
   "fps": 10,
   "h": 14,
   "n": false,
@@ -504,7 +504,7 @@
     12
    ]
   },
-  "scale": 0.6896551724137931,
+  "scale": 0.6779661016949152,
   "v": 7
  },
  "sprites/enemy_boss_minion_d96.png": {
@@ -595,7 +595,7 @@
   "barefoot": false,
   "body_w": 86.0,
   "cx": 0.0,
-  "foot": 46.91,
+  "foot": 46.21,
   "fps": 10,
   "h": 14,
   "n": false,
@@ -630,7 +630,7 @@
     12
    ]
   },
-  "scale": 0.6515151515151515,
+  "scale": 0.6417910447761194,
   "v": 7
  },
  "sprites/enemy_boss_pigeon_papa.png": {
@@ -679,7 +679,7 @@
   "barefoot": false,
   "body_w": 84.0,
   "cx": 0.0,
-  "foot": 52.38,
+  "foot": 51.11,
   "fps": 10,
   "h": 14,
   "n": false,
@@ -714,7 +714,7 @@
     12
    ]
   },
-  "scale": 0.7,
+  "scale": 0.6829268292682927,
   "v": 7
  },
  "sprites/enemy_boss_rat_queen.png": {
@@ -763,7 +763,7 @@
   "barefoot": false,
   "body_w": 80.0,
   "cx": 0.0,
-  "foot": 37.64,
+  "foot": 37.07,
   "fps": 10,
   "h": 14,
   "n": false,
@@ -798,7 +798,7 @@
     12
    ]
   },
-  "scale": 0.6153846153846154,
+  "scale": 0.6060606060606061,
   "v": 7
  },
  "sprites/enemy_boss_roach_king.png": {
@@ -847,7 +847,7 @@
   "barefoot": false,
   "body_w": 84.0,
   "cx": 0.0,
-  "foot": 46.88,
+  "foot": 46.52,
   "fps": 10,
   "h": 14,
   "n": false,
@@ -882,7 +882,7 @@
     12
    ]
   },
-  "scale": 0.6511627906976745,
+  "scale": 0.6461538461538462,
   "v": 7
  },
  "sprites/enemy_boss_trash_golem.png": {
@@ -931,7 +931,7 @@
   "barefoot": false,
   "body_w": 92.0,
   "cx": 0.0,
-  "foot": 58.19,
+  "foot": 57.25,
   "fps": 10,
   "h": 14,
   "n": false,
@@ -966,7 +966,7 @@
     12
    ]
   },
-  "scale": 0.7540983606557377,
+  "scale": 0.7419354838709677,
   "v": 7
  },
  "sprites/enemy_boss_uk.png": {
@@ -1015,7 +1015,7 @@
   "barefoot": false,
   "body_w": 86.0,
   "cx": 0.0,
-  "foot": 49.9,
+  "foot": 49.52,
   "fps": 10,
   "h": 14,
   "n": false,
@@ -1050,7 +1050,7 @@
     12
    ]
   },
-  "scale": 0.6466165413533834,
+  "scale": 0.6417910447761194,
   "v": 7
  },
  "sprites/enemy_boss_zakhar.png": {
@@ -1177,7 +1177,7 @@
  },
  "sprites/enemy_bruiser_d64.png": {
   "barefoot": false,
-  "body_w": 43.12,
+  "body_w": 44.85,
   "cx": 0.0,
   "foot": 23.0,
   "fps": 12,
@@ -1237,7 +1237,7 @@
  },
  "sprites/enemy_charger_d64.png": {
   "barefoot": false,
-  "body_w": 57.79,
+  "body_w": 59.51,
   "cx": 0.0,
   "foot": 13.8,
   "fps": 12,
@@ -1447,7 +1447,7 @@
  },
  "sprites/enemy_egg_d64.png": {
   "barefoot": false,
-  "body_w": 36.22,
+  "body_w": 37.95,
   "cx": 0.0,
   "foot": 23.14,
   "fps": 12,
@@ -1507,7 +1507,7 @@
  },
  "sprites/enemy_glutton_d64.png": {
   "barefoot": false,
-  "body_w": 62.1,
+  "body_w": 62.96,
   "cx": 0.0,
   "foot": 20.56,
   "fps": 12,
@@ -1567,7 +1567,7 @@
  },
  "sprites/enemy_healer_d64.png": {
   "barefoot": false,
-  "body_w": 40.54,
+  "body_w": 42.26,
   "cx": 0.0,
   "foot": 18.4,
   "fps": 12,
@@ -1627,7 +1627,7 @@
  },
  "sprites/enemy_looter_d64.png": {
   "barefoot": false,
-  "body_w": 41.4,
+  "body_w": 42.26,
   "cx": 0.0,
   "foot": 16.24,
   "fps": 12,
@@ -1687,7 +1687,7 @@
  },
  "sprites/enemy_mamka_d64.png": {
   "barefoot": false,
-  "body_w": 58.65,
+  "body_w": 59.51,
   "cx": 0.0,
   "foot": 23.14,
   "fps": 12,
@@ -1837,7 +1837,7 @@
  },
  "sprites/enemy_mirror_d64.png": {
   "barefoot": false,
-  "body_w": 52.61,
+  "body_w": 53.47,
   "cx": 0.0,
   "foot": 21.99,
   "fps": 12,
@@ -1957,7 +1957,7 @@
  },
  "sprites/enemy_shield_bearer_d64.png": {
   "barefoot": false,
-  "body_w": 52.61,
+  "body_w": 53.47,
   "cx": 0.0,
   "foot": 18.4,
   "fps": 12,
@@ -2167,7 +2167,7 @@
  },
  "sprites/enemy_thief_d64.png": {
   "barefoot": false,
-  "body_w": 39.67,
+  "body_w": 41.4,
   "cx": 0.0,
   "foot": 16.24,
   "fps": 12,
@@ -2267,7 +2267,7 @@
  },
  "sprites/enemy_trash_bin_d64.png": {
   "barefoot": false,
-  "body_w": 43.12,
+  "body_w": 43.99,
   "cx": 0.0,
   "foot": 18.26,
   "fps": 12,

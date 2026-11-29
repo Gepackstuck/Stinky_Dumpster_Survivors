@@ -159,6 +159,12 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 	_apply_size(float(stats.get("radius", BASE_RADIUS)) * mod_size, maxf(float(stats.get("radius", BASE_RADIUS)) * mod_size, frame_w * Balance.ENEMY_BODY_FILL), frame_w)
 	_revived = false
 	modulate = Color.WHITE
+	var variant_color: Vector3 = Vector3(0.0, 1.0, 1.0)
+	if ArtStyle.is_hd() and not stats.has("anim_rows") and not _neutral:
+		variant_color = Balance.ENEMY_VARIANTS[0] if randf() < Balance.ENEMY_VARIANT_BASE_CHANCE else Balance.ENEMY_VARIANTS[randi_range(1, 5)]
+	_sprite.set_instance_shader_parameter(&"hue_shift", variant_color.x)
+	_sprite.set_instance_shader_parameter(&"sat_mul", variant_color.y)
+	_sprite.set_instance_shader_parameter(&"val_mul", variant_color.z)
 	if stats.has("anim_rows") and ArtStyle.is_hd():   # элита и боссы светятся тревожным красным: видно, кто опасен
 		ArtStyle.add_halo(_sprite, Color(1.0, 0.1, 0.15), 70.0)
 	if not _neutral:

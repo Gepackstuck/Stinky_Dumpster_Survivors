@@ -526,6 +526,8 @@ const ENEMY_VISUAL_SCALE: float = 0.8      # враги мельче (плейт
 const SEPARATION_CELL: float = 24.0        # клетка сетки поиска соседей
 const SEPARATION_SPEED: float = 130.0       # скорость разъезда налезших врагов (px/с при полном наложении)
 const ENEMY_BODY_FILL: float = 0.36        # тело врага = такая доля ширины кадра: соседи не залезают друг в друга
+const ENEMY_VARIANTS: Array[Vector3] = [Vector3(0.0, 1.0, 1.0), Vector3(0.05, 1.0, 1.0), Vector3(-0.05, 1.0, 1.0), Vector3(0.0, 0.7, 1.12), Vector3(0.07, 1.15, 0.85), Vector3(-0.07, 0.85, 1.05)]
+const ENEMY_VARIANT_BASE_CHANCE: float = 0.3
 const GROUND_DECAL_AREA_PX2: float = 16000.0  # одна декаль пола на столько px² арены
 const CAMERA_ZOOM: float = 0.8  # камера дальше (видно больше арены). Рендер в полном разрешении экрана (stretch canvas_items) - дробный зум не рвёт пиксели
 
