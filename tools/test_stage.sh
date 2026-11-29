@@ -190,6 +190,22 @@ PYEOF
     ! grep -n " as " scripts/ui/room_props.gd
     check "нет as в room_props" "$?"
     ;;
+  y13_2)
+    for f in dock_open dock_close dock_busy _reset_dock _start_dock_zoom _capture_ui_frame; do
+      grep -q "func $f" scripts/autoload/art_style.gd
+      check "ArtStyle.$f" "$?"
+    done
+    grep -q "monitor_fade" assets/shaders/horror_grade.gdshader && grep -q "frozen_ui_tex" assets/shaders/horror_grade.gdshader
+    check "шейдер: гаснущий монитор и замороженное меню" "$?"
+    ! grep -q "Engine.time_scale" scripts/ui/boss_intro.gd
+    check "превью босса без замедления игры" "$?"
+    grep -q "paused = true" scripts/ui/boss_intro.gd && grep -q "_pause_for_preview" scripts/ui/wave_banner.gd
+    check "пауза на превью босса и элиты" "$?"
+    grep -q "TV_DOCK_DELAY_SEC" scripts/autoload/balance.gd && grep -q "TV_MONITOR_OFF_SEC" scripts/autoload/balance.gd
+    check "числа дока в Balance" "$?"
+    ! grep -n " as " scripts/ui/boss_intro.gd scripts/ui/wave_banner.gd | grep -v "load(sheet_path) as Texture2D"
+    check "нет новых as в boss_intro и wave_banner" "$?"
+    ;;
 esac
 
 if [ "$full" = "--full" ]; then

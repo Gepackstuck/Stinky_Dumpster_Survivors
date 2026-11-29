@@ -2,13 +2,15 @@ class_name BossIntro
 extends CanvasLayer
 ## Выход босса: чёрные полосы кино, замедление, спрайт босса крупно, имя с трясущимся зумом и подпись. Длится ~2 секунды реального времени.
 
-const SLOW_SCALE: float = 0.2
-const HOLD_SEC: float = 4.8
+const HOLD_SEC: float = 3.4
 
 var _root: Control = null
 
 
 func show_boss(boss_id: StringName) -> void:
+	if ArtStyle.dock_busy():
+		await ArtStyle.dock_released
+	get_tree().paused = true
 	layer = 60
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_root = Control.new()
@@ -62,8 +64,6 @@ func show_boss(boss_id: StringName) -> void:
 	_root.add_child(sub)
 	AudioManager.play_sfx(&"boss_roar", 0.0)
 	EventBus.shake_requested.emit(Balance.SHAKE_BOSS_SLAM)
-	var prev_scale: float = Engine.time_scale
-	Engine.time_scale = SLOW_SCALE
 	var tw: Tween = create_tween().set_parallel(true)
 	tw.tween_property(top, "position:y", 0.0, 0.25)
 	tw.tween_property(bottom, "position:y", 270.0 - 40.0, 0.25)
@@ -75,8 +75,7 @@ func show_boss(boss_id: StringName) -> void:
 		tw.tween_property(sprite, "modulate", Color.WHITE, 0.5).set_delay(0.1)
 		tw.tween_property(sprite, "scale", sprite.scale * 2.6, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await get_tree().create_timer(HOLD_SEC, true, false, true).timeout
-	if is_equal_approx(Engine.time_scale, SLOW_SCALE):
-		Engine.time_scale = prev_scale
+	get_tree().paused = false
 	var out: Tween = create_tween().set_parallel(true)
 	out.tween_property(_root, "modulate:a", 0.0, 0.3)
 	await out.finished

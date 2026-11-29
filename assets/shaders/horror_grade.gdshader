@@ -34,7 +34,11 @@ uniform vec4 view_rect = vec4(0.0, 0.0, 2036.0, 928.0);
 uniform int live_target = 0;      // 0 большой экран, 1 верхний монитор, 2 нижний монитор
 uniform float barrel_free = 0.55;
 uniform float barrel_gain = 2.4;
-uniform float monitor_idle = 1.0; // 1 - на неживых мониторах анимированный снег
+uniform float monitor_idle = 1.0;
+uniform sampler2D frozen_ui_tex : filter_linear;
+uniform bool use_frozen_ui = false;
+uniform vec4 frozen_ui_view = vec4(0.0, 0.0, 2036.0, 928.0);
+uniform float monitor_fade = 1.0; // 1 - на неживых мониторах анимированный снег
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
@@ -107,6 +111,35 @@ vec3 snow_color(vec2 lp) {
 	return vec3(n) * monitor_idle * 0.35 * flick;
 }
 
+vec2 frozen_uv(vec4 view, vec2 bpv, float W, float H) {
+	float va = view.z / view.w;
+	float vs = (W / H > va) ? (H / view.w) : (W / view.z);
+	vec2 voff = (vec2(W, H) - view.zw * vs) * 0.5;
+	return (voff + (bpv - view.xy) * vs) / vec2(W, H);
+}
+
+vec3 monitor_color(vec2 lp, vec2 bp, bool live, float W, float H, float wide, vec2 sc) {
+	if (!live) {
+		return snow_color(lp);
+	}
+	float t = monitor_fade;
+	vec3 c;
+	if (use_frozen_ui) {
+		c = texture(frozen_ui_tex, frozen_uv(frozen_ui_view, bp, W, H)).rgb;
+	} else {
+		vec2 pos = vec2((lp.x - 0.5) * 2.0, (lp.y - 0.5) * 2.0);
+		pos.x /= wide;
+		c = grade_screen(pos * 0.5 + 0.5, pos, sc);
+	}
+	float vy = abs(lp.y - 0.5) * 2.0;
+	float h = max(t, 0.015);
+	float inside = 1.0 - smoothstep(h - 0.02, h, vy);
+	c *= inside * (1.0 + (1.0 - t) * 1.2);
+	float n = hash(lp * vec2(913.0, 517.0) + floor(TIME * 40.0) * vec2(7.0, 13.0));
+	c = mix(c, vec3(n), (1.0 - t) * 0.35 * inside);
+	return c;
+}
+
 void fragment() {
 	float W = 1.0 / SCREEN_PIXEL_SIZE.x;
 	float H = 1.0 / SCREEN_PIXEL_SIZE.y;
@@ -142,30 +175,16 @@ void fragment() {
 					pos *= vec2(1.0 + bq.y * bq.y * barrel_e * barrel_gain, 1.0 + bq.x * bq.x * barrel_e * barrel_gain);
 					col = grade_screen(pos * 0.5 + 0.5, pos, SCREEN_UV);
 				} else if (use_frozen) {
-					float vs0 = (win_aspect > body_size.x / body_size.y) ? (H / body_size.y) : (W / body_size.x);
-					vec2 off0 = vec2((W - body_size.x * vs0) * 0.5, (H - body_size.y * vs0) * 0.5);
-					col = texture(frozen_tex, (off0 + bp * vs0) / vec2(W, H)).rgb;
+					col = texture(frozen_tex, frozen_uv(vec4(0.0, 0.0, body_size), bp, W, H)).rgb;
 				} else {
 					col = vec3(0.0);
 				}
 			} else if (bp.x >= rect_top.x && bp.x <= rect_top.x + rect_top.z && bp.y >= rect_top.y && bp.y <= rect_top.y + rect_top.w) {
 				vec2 lp = vec2((bp.x - rect_top.x) / rect_top.z, (bp.y - rect_top.y) / rect_top.w);
-				if (live_target == 1) {
-					vec2 pos = vec2((lp.x - 0.5) * 2.0, (lp.y - 0.5) * 2.0);
-					pos.x /= wide;
-					col = grade_screen(pos * 0.5 + 0.5, pos, SCREEN_UV);
-				} else {
-					col = snow_color(lp);
-				}
+				col = monitor_color(lp, bp, live_target == 1, W, H, wide, SCREEN_UV);
 			} else if (bp.x >= rect_bottom.x && bp.x <= rect_bottom.x + rect_bottom.z && bp.y >= rect_bottom.y && bp.y <= rect_bottom.y + rect_bottom.w) {
 				vec2 lp = vec2((bp.x - rect_bottom.x) / rect_bottom.z, (bp.y - rect_bottom.y) / rect_bottom.w);
-				if (live_target == 2) {
-					vec2 pos = vec2((lp.x - 0.5) * 2.0, (lp.y - 0.5) * 2.0);
-					pos.x /= wide;
-					col = grade_screen(pos * 0.5 + 0.5, pos, SCREEN_UV);
-				} else {
-					col = snow_color(lp);
-				}
+				col = monitor_color(lp, bp, live_target == 2, W, H, wide, SCREEN_UV);
 			} else {
 				col = room_color(SCREEN_UV, aspect);
 			}

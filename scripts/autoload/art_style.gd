@@ -35,6 +35,14 @@ var _live_target: int = 0
 var _dock: StringName = &""
 var dock_in_sandbox: bool = false
 var _dock_closing: bool = false
+signal dock_released
+enum DockPhase { IDLE, OPENING, DOCKED, CLOSING }
+var _dock_phase: int = DockPhase.IDLE
+var _dock_gen: int = 0
+var _dock_tween: Tween = null
+var _dock_scene: String = ""
+var _held_pause: bool = false
+var _ui_frozen_tex: Texture2D = null
 
 
 func _ready() -> void:
@@ -307,33 +315,143 @@ func tv_zoom(target: StringName, sec: float = -1.0) -> Tween:
 	return tw
 
 
+func _dock_enabled() -> bool:
+	return _grade_mat != null and _frame_flat < 0.5 and not (Profile.sandbox and not dock_in_sandbox)
+
+
+func _set_monitor_fade(value: float) -> void:
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"monitor_fade", value)
+
+
+func _set_ui_frozen(on: bool) -> void:
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"use_frozen_ui", on)
+
+
+func _capture_ui_frame() -> void:
+	var image: Image = get_viewport().get_texture().get_image()
+	_ui_frozen_tex = ImageTexture.create_from_image(image)
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"frozen_ui_tex", _ui_frozen_tex)
+		_grade_mat.set_shader_parameter(&"frozen_ui_view", _rect4(_view_rect))
+
+
+func _start_dock_zoom(to: Rect2, delay: float, power_on: bool) -> void:
+	_dock_gen += 1
+	var gen: int = _dock_gen
+	if _dock_tween != null and _dock_tween.is_valid():
+		_dock_tween.kill()
+	var from: Rect2 = _view_rect
+	var tw: Tween = create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	if power_on:
+		tw.tween_method(_set_monitor_fade, 0.0, 1.0, delay)
+	elif delay > 0.0:
+		tw.tween_interval(delay)
+	tw.tween_method(func(t: float) -> void: set_tv_view(Rect2(from.position.lerp(to.position, t), from.size.lerp(to.size, t))), 0.0, 1.0, Balance.TV_ZOOM_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		if gen == _dock_gen and _dock_phase == DockPhase.OPENING:
+			_dock_phase = DockPhase.DOCKED)
+	_dock_tween = tw
+
+
 func dock_open(target: StringName) -> void:
-	if _grade_mat == null or _frame_flat >= 0.5 or (Profile.sandbox and not dock_in_sandbox):
+	if not _dock_enabled():
 		return
 	_dock_closing = false
-	if _dock == &"":
+	var started: bool = false
+	var index: int = 1 if target == &"top" else 2
+	var to: Rect2 = _monitor_view(Balance.TV_TOP_RECT if target == &"top" else Balance.TV_BOTTOM_RECT)
+	if _dock_phase == DockPhase.IDLE:
 		freeze_frame()
-	if _dock != target:
-		tv_zoom(target)
+		_dock_scene = _scene_path()
+		_held_pause = false
+		_set_live_target(index)
+		_set_ui_frozen(false)
+		_set_monitor_fade(0.0)
+		_start_dock_zoom(to, Balance.TV_DOCK_DELAY_SEC, true)
+		started = true
+	elif _dock_phase == DockPhase.CLOSING:
+		_set_ui_frozen(false)
+		_set_live_target(index)
+		_set_monitor_fade(1.0)
+		_start_dock_zoom(to, 0.0, false)
+		started = true
+	elif _dock != target:
+		_set_live_target(index)
+		_set_monitor_fade(1.0)
+		_start_dock_zoom(to, 0.0, false)
+		started = true
 	_dock = target
+	if started:
+		_dock_phase = DockPhase.OPENING
 
 
 func dock_close() -> void:
-	if _dock == &"":
+	if _dock_phase == DockPhase.IDLE or _dock_phase == DockPhase.CLOSING or not _dock_enabled():
 		return
 	_dock_closing = true
+	_capture_ui_frame()
 	_finish_dock_close.call_deferred()
 
 
 func _finish_dock_close() -> void:
-	if not _dock_closing or _dock == &"":
+	if not _dock_closing or _dock_phase == DockPhase.IDLE:
 		return
 	_dock_closing = false
+	_dock_phase = DockPhase.CLOSING
+	_dock_gen += 1
+	var gen: int = _dock_gen
+	if _dock_tween != null and _dock_tween.is_valid():
+		_dock_tween.kill()
+	_set_ui_frozen(true)
+	_set_monitor_fade(1.0)
+	if not get_tree().paused:
+		get_tree().paused = true
+		_held_pause = true
+	var from: Rect2 = _view_rect
+	var to: Rect2 = Rect2(Vector2.ZERO, Balance.TV_BODY_SIZE)
+	var tw: Tween = create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_method(func(t: float) -> void: set_tv_view(Rect2(from.position.lerp(to.position, t), from.size.lerp(to.size, t))), 0.0, 1.0, Balance.TV_ZOOM_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_interval(Balance.TV_DOCK_HOLD_SEC)
+	tw.tween_method(_set_monitor_fade, 1.0, 0.0, Balance.TV_MONITOR_OFF_SEC)
+	tw.tween_callback(func() -> void: _finish_dock_closed(gen))
+	_dock_tween = tw
+
+
+func _finish_dock_closed(gen: int) -> void:
+	if gen != _dock_gen:
+		return
+	_reset_dock()
+
+
+func _reset_dock() -> void:
+	if _dock_tween != null and _dock_tween.is_valid():
+		_dock_tween.kill()
+	_dock_gen += 1
+	set_tv_view(Rect2(Vector2.ZERO, Balance.TV_BODY_SIZE))
+	_set_ui_frozen(false)
+	_set_live_target(0)
+	_set_monitor_fade(1.0)
+	unfreeze()
 	_dock = &""
-	var tw: Tween = tv_zoom(&"main")
-	tw.finished.connect(func() -> void:
-		if _dock == &"":
-			unfreeze())
+	_dock_phase = DockPhase.IDLE
+	_dock_closing = false
+	if _held_pause:
+		_held_pause = false
+		get_tree().paused = false
+	dock_released.emit()
+
+
+func _scene_path() -> String:
+	var scene: Node = get_tree().current_scene
+	return scene.scene_file_path if scene != null else ""
+
+
+func dock_busy() -> bool:
+	return _dock_phase != DockPhase.IDLE
 
 
 func docked() -> StringName:
@@ -428,6 +546,8 @@ func _on_node_added(n: Node) -> void:
 
 func _process(delta: float) -> void:
 	_sync_wide()
+	if _dock_phase != DockPhase.IDLE and _scene_path() != _dock_scene:
+		_reset_dock()
 	if _grade_mat != null:
 		var target: float = 1.0
 		var scene: Node = get_tree().current_scene
