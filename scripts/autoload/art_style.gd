@@ -24,6 +24,8 @@ var _cache: Dictionary[String, Texture2D] = {}
 var sheet_suffix: String = "d64"
 var _requested: Dictionary = {}
 var _wide: float = 1.0
+var _mon_top: SubViewport = null
+var _mon_bottom: SubViewport = null
 var _room_tex: Texture2D = null
 var _room_props: RoomProps = null
 var _power: float = 1.0
@@ -191,6 +193,29 @@ func _apply_power_noise(value: float) -> void:
 		_grade_mat.set_shader_parameter(&"power_noise", value)
 
 
+func _build_monitors() -> void:
+	if _mon_top != null:
+		return
+	_mon_top = _make_monitor_viewport(MonitorTop.new())
+	_mon_bottom = _make_monitor_viewport(MonitorBottom.new())
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"mon_top_tex", _mon_top.get_texture())
+		_grade_mat.set_shader_parameter(&"mon_bottom_tex", _mon_bottom.get_texture())
+
+
+func _make_monitor_viewport(content: Control) -> SubViewport:
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(320, 180)
+	vp.transparent_bg = false
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	vp.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(vp)
+	vp.add_child(content)
+	return vp
+
+
 func _apply_grade() -> void:
 	if is_hd() and _grade == null:
 		_grade = CanvasLayer.new()
@@ -204,6 +229,7 @@ func _apply_grade() -> void:
 		rect.material = mat
 		_grade_mat = mat
 		_grade.add_child(rect)
+		_build_monitors.call_deferred()
 		get_tree().root.add_child.call_deferred(_grade)
 		_apply_crt_params()
 		if _room_props == null:
@@ -555,6 +581,8 @@ func _process(delta: float) -> void:
 			target = 0.0
 		_crt_flat = move_toward(_crt_flat, target, delta / Balance.CRT_FLAT_SEC)
 		_grade_mat.set_shader_parameter(&"crt_flat", _crt_flat)
+		var in_arena: bool = scene != null and scene.scene_file_path == ARENA_SCENE
+		_grade_mat.set_shader_parameter(&"mon_active", 1.0 if in_arena else 0.0)
 		var frame_target: float = 0.0 if is_tv_scene() else 1.0
 		_frame_flat = move_toward(_frame_flat, frame_target, delta / Balance.CRT_FLAT_SEC)
 		_grade_mat.set_shader_parameter(&"frame_flat", _frame_flat)

@@ -38,7 +38,11 @@ var _tv_hit_ms: int = 0
 var terrain_mult: float = 1.0   # лужи, сугробы (погода волны) - ставит WeatherHazards каждый тик
 
 
+var _limits_wide: float = -1.0
+
+
 func _update_camera_limits() -> void:
+	_limits_wide = ArtStyle.wide()
 	var border: int = int(Balance.ARENA_BORDER_THICKNESS)
 	var extra: int = int(ceilf(Balance.SAFE_BASE_SIZE.x * (ArtStyle.wide() - 1.0) * 0.5 / maxf(_camera.zoom.x, 0.01)))
 	_camera.limit_left = -border - extra
@@ -114,6 +118,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if absf(ArtStyle.wide() - _limits_wide) > 0.001:
+		_update_camera_limits()
 	var direction: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if direction != Vector2.ZERO:
 		_facing = direction

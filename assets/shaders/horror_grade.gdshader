@@ -35,6 +35,9 @@ uniform int live_target = 0;      // 0 большой экран, 1 верхни
 uniform float barrel_free = 0.55;
 uniform float barrel_gain = 2.4;
 uniform float monitor_idle = 1.0;
+uniform sampler2D mon_top_tex : filter_nearest;
+uniform sampler2D mon_bottom_tex : filter_nearest;
+uniform float mon_active = 0.0;
 uniform sampler2D frozen_ui_tex : filter_linear;
 uniform bool use_frozen_ui = false;
 uniform vec4 frozen_ui_view = vec4(0.0, 0.0, 2036.0, 928.0);
@@ -108,7 +111,7 @@ vec3 room_color(vec2 sc, float aspect) {
 vec3 snow_color(vec2 lp) {
 	float flick = 0.7 + 0.3 * sin(TIME * 17.0);
 	float n = hash(lp * vec2(913.0, 517.0) + floor(TIME * 30.0) * vec2(7.0, 13.0));
-	return vec3(n) * monitor_idle * 0.35 * flick;
+	return vec3(n) * monitor_idle * 0.55 * flick + vec3(0.03, 0.04, 0.06);
 }
 
 vec2 frozen_uv(vec4 view, vec2 bpv, float W, float H) {
@@ -118,8 +121,14 @@ vec2 frozen_uv(vec4 view, vec2 bpv, float W, float H) {
 	return (voff + (bpv - view.xy) * vs) / vec2(W, H);
 }
 
-vec3 monitor_color(vec2 lp, vec2 bp, bool live, float W, float H, float wide, vec2 sc) {
+vec3 monitor_color(vec2 lp, vec2 bp, bool live, float W, float H, float wide, vec2 sc, int which) {
 	if (!live) {
+		if (mon_active > 0.5) {
+			vec3 m = which == 1 ? texture(mon_top_tex, lp).rgb : texture(mon_bottom_tex, lp).rgb;
+			m *= 0.82 + 0.18 * sin(lp.y * 540.0);
+			float n = hash(lp * vec2(913.0, 517.0) + floor(TIME * 30.0) * vec2(7.0, 13.0));
+			return m * (0.94 + 0.06 * n);
+		}
 		return snow_color(lp);
 	}
 	float t = monitor_fade;
@@ -175,16 +184,18 @@ void fragment() {
 					pos *= vec2(1.0 + bq.y * bq.y * barrel_e * barrel_gain, 1.0 + bq.x * bq.x * barrel_e * barrel_gain);
 					col = grade_screen(pos * 0.5 + 0.5, pos, SCREEN_UV);
 				} else if (use_frozen) {
-					col = texture(frozen_tex, frozen_uv(vec4(0.0, 0.0, body_size), bp, W, H)).rgb;
+					col = texture(frozen_tex, frozen_uv(vec4(0.0, 0.0, body_size), bp, W, H)).rgb * 0.5;
+					float pb = step(abs(lp.y - 0.5), 0.09) * (step(abs(lp.x - 0.47), 0.012) + step(abs(lp.x - 0.53), 0.012));
+					col = mix(col, vec3(1.0, 0.95, 0.6), pb * (0.55 + 0.45 * sin(TIME * 4.0)));
 				} else {
 					col = vec3(0.0);
 				}
 			} else if (bp.x >= rect_top.x && bp.x <= rect_top.x + rect_top.z && bp.y >= rect_top.y && bp.y <= rect_top.y + rect_top.w) {
 				vec2 lp = vec2((bp.x - rect_top.x) / rect_top.z, (bp.y - rect_top.y) / rect_top.w);
-				col = monitor_color(lp, bp, live_target == 1, W, H, wide, SCREEN_UV);
+				col = monitor_color(lp, bp, live_target == 1, W, H, wide, SCREEN_UV, 1);
 			} else if (bp.x >= rect_bottom.x && bp.x <= rect_bottom.x + rect_bottom.z && bp.y >= rect_bottom.y && bp.y <= rect_bottom.y + rect_bottom.w) {
 				vec2 lp = vec2((bp.x - rect_bottom.x) / rect_bottom.z, (bp.y - rect_bottom.y) / rect_bottom.w);
-				col = monitor_color(lp, bp, live_target == 2, W, H, wide, SCREEN_UV);
+				col = monitor_color(lp, bp, live_target == 2, W, H, wide, SCREEN_UV, 2);
 			} else {
 				col = room_color(SCREEN_UV, aspect);
 			}
