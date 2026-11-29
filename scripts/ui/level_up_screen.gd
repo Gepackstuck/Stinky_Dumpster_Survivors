@@ -24,6 +24,7 @@ const PAD_CARDS: String = "СТРЕЛКИ - ВЫБОР   A - ВЗЯТЬ   Y - Р
 const PAD_START: String = "СТРЕЛКИ - ВЫБОР   A - ВЗЯТЬ"
 const PAD_SHOP: String = "СТРЕЛКИ - ВЫБОР   A - КУПИТЬ   X - ЗАМОРОЗИТЬ   Y - РЕРОЛЛ   ВНИЗ - СЛОТЫ/В БОЙ"
 
+var _armed_at: float = 0.0
 var _queue: Array[int] = []            # уровни, за которые ещё не выбран стат
 var _stat_offers: Array[Dictionary] = []
 var _selected: int = 0                 # позиция среди видимых карточек
@@ -170,6 +171,9 @@ func _build_slot_buttons() -> void:
 func _input(event: InputEvent) -> void:
 	if not _root.visible:
 		return
+	if _input_blocked(event):
+		get_viewport().set_input_as_handled()
+		return
 	if _menu.visible:
 		_menu_input(event)
 		return
@@ -228,7 +232,25 @@ func _menu_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+func _process(_delta: float) -> void:
+	if not _root.visible:
+		return
+	var now: float = Time.get_ticks_msec() / 1000.0
+	if not ArtStyle.dock_settled():
+		_armed_at = 0.0
+	elif _armed_at <= 0.0:
+		_armed_at = now + Balance.UI_INPUT_GRACE_SEC
+
+
+func _input_blocked(event: InputEvent) -> bool:
+	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventJoypadButton and event.pressed) or (event is InputEventMouseButton and event.pressed)
+	if not pressed:
+		return false
+	return _armed_at <= 0.0 or Time.get_ticks_msec() / 1000.0 < _armed_at
+
+
 func _on_root_visibility() -> void:
+	_armed_at = 0.0
 	if _root.visible:
 		ArtStyle.dock_open(&"bottom")
 	else:

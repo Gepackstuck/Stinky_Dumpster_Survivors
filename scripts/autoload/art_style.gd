@@ -482,6 +482,10 @@ func _scene_path() -> String:
 	return scene.scene_file_path if scene != null else ""
 
 
+func dock_settled() -> bool:
+	return not _dock_enabled() or _dock_phase == DockPhase.DOCKED
+
+
 func dock_busy() -> bool:
 	return _dock_phase != DockPhase.IDLE
 
