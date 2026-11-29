@@ -37,6 +37,9 @@ uniform float barrel_gain = 2.4;
 uniform float monitor_idle = 1.0;
 uniform sampler2D mon_top_tex : filter_nearest;
 uniform sampler2D mon_bottom_tex : filter_nearest;
+uniform sampler2D scale_tex : filter_nearest;
+uniform vec4 rect_scale = vec4(824.0, 852.0, 584.0, 40.0);
+uniform bool use_scale = false;
 uniform float mon_active = 0.0;
 uniform sampler2D frozen_ui_tex : filter_linear;
 uniform bool use_frozen_ui = false;
@@ -175,6 +178,9 @@ void fragment() {
 			vec4 body = texture(body_tex, bp / body_size);
 			if (body.a >= 0.5) {
 				col = body.rgb;
+				if (use_scale && bp.x >= rect_scale.x && bp.x < rect_scale.x + rect_scale.z && bp.y >= rect_scale.y && bp.y < rect_scale.y + rect_scale.w) {
+					col = texture(scale_tex, (bp - rect_scale.xy) / rect_scale.zw).rgb;
+				}
 			} else if (bp.x >= rect_main.x && bp.x <= rect_main.x + rect_main.z && bp.y >= rect_main.y && bp.y <= rect_main.y + rect_main.w) {
 				vec2 lp = vec2((bp.x - rect_main.x) / rect_main.z, (bp.y - rect_main.y) / rect_main.w);
 				vec2 pos = vec2((lp.x - 0.5) * 2.0, (lp.y - 0.5) * 2.0);

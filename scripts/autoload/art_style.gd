@@ -26,6 +26,7 @@ var _requested: Dictionary = {}
 var _wide: float = 1.0
 var _mon_top: SubViewport = null
 var _mon_bottom: SubViewport = null
+var _scale_view: SubViewport = null
 var _room_tex: Texture2D = null
 var _room_props: RoomProps = null
 var _power: float = 1.0
@@ -201,11 +202,16 @@ func _build_monitors() -> void:
 	if _grade_mat != null:
 		_grade_mat.set_shader_parameter(&"mon_top_tex", _mon_top.get_texture())
 		_grade_mat.set_shader_parameter(&"mon_bottom_tex", _mon_bottom.get_texture())
+	_scale_view = _make_monitor_viewport(ChannelScale.new(), Balance.TV_SCALE_VIEW)
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"scale_tex", _scale_view.get_texture())
+		_grade_mat.set_shader_parameter(&"rect_scale", _rect4(Balance.TV_SCALE_RECT))
+		_grade_mat.set_shader_parameter(&"use_scale", true)
 
 
-func _make_monitor_viewport(content: Control) -> SubViewport:
+func _make_monitor_viewport(content: Control, view_size: Vector2i = Vector2i(320, 180)) -> SubViewport:
 	var vp: SubViewport = SubViewport.new()
-	vp.size = Vector2i(320, 180)
+	vp.size = view_size
 	vp.transparent_bg = false
 	vp.disable_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
