@@ -583,9 +583,9 @@ def _sofa(v):
 
 PROPS = {
     "lamp": {"draw": _lamp, "variants": 3, "world_ws": [20.0, 24.0, 28.0],
-             "light": {"color": [1.0, 0.82, 0.45], "energy": 1.1, "radius": 150.0}},
+             "light": {"color": [1.0, 0.82, 0.45], "energy": 0.45, "radius": 105.0}},
     "barrel_fire": {"draw": _barrel_fire, "variants": 3, "world_ws": [14.0, 18.0, 24.0],
-                    "light": {"color": [1.0, 0.5, 0.15], "energy": 1.3, "radius": 120.0}},
+                    "light": {"color": [1.0, 0.5, 0.15], "energy": 0.55, "radius": 85.0}},
     "bones": {"draw": _bones, "variants": 3, "world_ws": [18.0, 26.0, 38.0]},
     "corpse": {"draw": _corpse, "variants": 3, "world_ws": [34.0, 44.0, 58.0]},
     "mattress": {"draw": _mattress, "variants": 3, "world_ws": [38.0, 50.0, 68.0]},
