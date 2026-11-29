@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 		_timer_label.text = str(second)
 	if GameState.wave != _last_wave:
 		_last_wave = GameState.wave
-		_wave_label.text = ("ВОЛНА %d: БЕСКОНЕЧНО" % GameState.wave if GameState.endless else "ВОЛНА %d/%d" % [GameState.wave, Balance.WAVE_COUNT]) + ("  %s" % WaveRules.danger_v("name") if GameState.danger > 0 else "")
+		_wave_label.text = "ВОЛНА %d: БЕСКОНЕЧНО" % GameState.wave if GameState.endless else ""
 
 
 ## Серия убийств: одна надпись в HUD, а не пачка всплывашек над каждым трупом.

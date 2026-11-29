@@ -2,9 +2,9 @@ class_name ChannelScale
 extends Control
 
 const SIZE: Vector2 = Vector2(292.0, 20.0)
-const PAD: float = 6.0
-const INNER_W: float = 280.0
-const BASELINE_Y: float = 16.0
+const PAD: float = 16.0
+const INNER_W: float = 260.0
+const BASELINE_Y: float = 11.0
 const BASELINE_H: float = 1.0
 const TICK_H: float = 3.0
 const TICK_MAJOR_H: float = 5.0
@@ -12,15 +12,19 @@ const MAJOR_EVERY: int = 5
 const PASSED_DIM: float = 0.45
 const POINTER_W: float = 2.0
 const POINTER_TOP: float = 1.0
-const POINTER_BOTTOM: float = 19.0
+const POINTER_BOTTOM: float = 13.0
 const POINTER_UP: float = -1.0
 const ARROW_HALF: float = 2.5
 const ARROW_H: float = 2.0
-const PASSED_Y: float = 17.0
-const PASSED_H: float = 2.0
-const SKULL_TOP: float = 3.0
+const PASSED_Y: float = 12.0
+const PASSED_H: float = 1.0
+const SKULL_TOP: float = 0.0
+const LABEL_SIZE: int = 8
+const LABEL_Y: float = 19.5
+const LABEL_W: float = 24.0
+const END_PAD: float = 2.0
 const BOSS_SCALE: int = 2
-const BOSS_TOP: float = 1.0
+const BOSS_TOP: float = 0.0
 const SKULL_ROWS: Array[String] = [
 	"0111110",
 	"1111111",
@@ -86,6 +90,12 @@ func _draw() -> void:
 	var lit: Color = Color(POINTER.r * glow, POINTER.g * glow, POINTER.b * glow)
 	draw_rect(Rect2(float(ptr_x), POINTER_TOP, POINTER_W, POINTER_BOTTOM - POINTER_TOP), lit)
 	var cx: float = float(ptr_x) + POINTER_W * 0.5
+	var font: Font = get_theme_default_font()
+	var label_color: Color = Color(0.7, 0.68, 0.64)
+	draw_string(font, Vector2(END_PAD, LABEL_Y), "0", HORIZONTAL_ALIGNMENT_LEFT, -1.0, LABEL_SIZE, label_color)
+	draw_string(font, Vector2(SIZE.x - END_PAD - LABEL_W, LABEL_Y), str(total), HORIZONTAL_ALIGNMENT_RIGHT, LABEL_W, LABEL_SIZE, label_color)
+	if current > 0:
+		draw_string(font, Vector2(cx - LABEL_W * 0.5, LABEL_Y), str(mini(current, total)), HORIZONTAL_ALIGNMENT_CENTER, LABEL_W, LABEL_SIZE, lit)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(cx - ARROW_HALF, 0.0),
 		Vector2(cx + ARROW_HALF, 0.0),
