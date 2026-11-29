@@ -219,10 +219,10 @@ def _walk(draw, n, k, kind):
         if kind == "hop":
             hop = abs(s)
             im = draw(k, legs=i % 2)
-            out.append(_xform(im, 1.0 + 0.1 * (1 - hop), 1.0 - 0.1 * (1 - hop) + 0.06 * hop, 0, 0, -round(hop * 4)))
+            out.append(_xform(im, 1.0, 1.0, 0, 0, -round(hop * 4)))
         else:
             im = draw(k, legs=i % 2)
-            out.append(_xform(im, 1.0, 1.0, s * 3, 0, -round(abs(s) * 2)))
+            out.append(_xform(im, 1.0, 1.0, 0, round(s), -round(abs(s) * 2)))
     return out
 
 
