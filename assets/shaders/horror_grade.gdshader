@@ -153,6 +153,15 @@ vec3 monitor_color(vec2 lp, vec2 bp, bool live, float W, float H, float wide, ve
 	return c;
 }
 
+vec3 monitor_bulged(vec2 lp, vec2 bp, bool live, float W, float H, float wide, vec2 sc, int which) {
+	vec2 q = (lp - 0.5) * 2.0;
+	float bulge = barrel * barrel_gain;
+	float f = (1.0 + bulge * dot(q, q)) / (1.0 + bulge);
+	vec2 bq = abs(q * f);
+	float inside_edge = 1.0 - smoothstep(0.97, 1.0, max(bq.x, bq.y));
+	return monitor_color(q * f * 0.5 + 0.5, bp, live, W, H, wide, sc, which) * inside_edge;
+}
+
 void fragment() {
 	float W = 1.0 / SCREEN_PIXEL_SIZE.x;
 	float H = 1.0 / SCREEN_PIXEL_SIZE.y;
@@ -203,10 +212,10 @@ void fragment() {
 				}
 			} else if (bp.x >= rect_top.x && bp.x <= rect_top.x + rect_top.z && bp.y >= rect_top.y && bp.y <= rect_top.y + rect_top.w) {
 				vec2 lp = vec2((bp.x - rect_top.x) / rect_top.z, (bp.y - rect_top.y) / rect_top.w);
-				col = monitor_color(lp, bp, live_target == 1, W, H, wide, SCREEN_UV, 1);
+				col = monitor_bulged(lp, bp, live_target == 1, W, H, wide, SCREEN_UV, 1);
 			} else if (bp.x >= rect_bottom.x && bp.x <= rect_bottom.x + rect_bottom.z && bp.y >= rect_bottom.y && bp.y <= rect_bottom.y + rect_bottom.w) {
 				vec2 lp = vec2((bp.x - rect_bottom.x) / rect_bottom.z, (bp.y - rect_bottom.y) / rect_bottom.w);
-				col = monitor_color(lp, bp, live_target == 2, W, H, wide, SCREEN_UV, 2);
+				col = monitor_bulged(lp, bp, live_target == 2, W, H, wide, SCREEN_UV, 2);
 			} else {
 				col = room_color(SCREEN_UV, aspect);
 			}

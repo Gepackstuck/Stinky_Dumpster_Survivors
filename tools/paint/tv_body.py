@@ -35,14 +35,12 @@ COL_X = OX + 359
 COL_W = 92
 
 MAIN_CUT = (54, 11, 344, 193)
+MON_CUTS = ((COL_X + 6, 14, 80, 45), (COL_X + 6, 77, 80, 45))
 BULGE = 0.06
 RING = 1
 CORNER_BLUR = 5.0
 
-CUTOUTS = (
-    (COL_X + 6, 14, 80, 45, 5),
-    (COL_X + 6, 77, 80, 45, 5),
-)
+CUTOUTS = ()
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 UI_DIR = os.path.join(ROOT, "assets", "hd", "ui")
@@ -232,8 +230,6 @@ def build_body(rng):
 
     panel(body, COL_X, 8, COL_W, 200, 3, METAL_L, METAL_M, METAL_D)
 
-    for ny in (11, 74):
-        panel(body, COL_X + 3, ny, COL_W - 6, 51, 2, NICHE_L, NICHE_M, NICHE_D)
     for py in (64, 127):
         panel(body, COL_X + 3, py, COL_W - 6, 8, 2, NICHE_L, NICHE_M, NICHE_D)
         for kx in (COL_X + 10, COL_X + 19, COL_X + 28):
@@ -466,12 +462,13 @@ def shape_mask(size, x0, y0, w, h):
 
 
 def carve_screen(out):
-    mx, my, mw, mh = (v * SCALE for v in MAIN_CUT)
     ring = RING * SCALE
-    ring_mask = shape_mask(out.size, mx - ring, my - ring, mw + ring * 2, mh + ring * 2)
-    out.paste(Image.new("RGBA", out.size, NICHE_M + (255,)), (0, 0), ring_mask)
-    hole = shape_mask(out.size, mx, my, mw, mh)
-    out.paste(Image.new("RGBA", out.size, (0, 0, 0, 0)), (0, 0), hole)
+    for cut in (MAIN_CUT,) + MON_CUTS:
+        mx, my, mw, mh = (v * SCALE for v in cut)
+        ring_mask = shape_mask(out.size, mx - ring, my - ring, mw + ring * 2, mh + ring * 2)
+        out.paste(Image.new("RGBA", out.size, NICHE_M + (255,)), (0, 0), ring_mask)
+        hole = shape_mask(out.size, mx, my, mw, mh)
+        out.paste(Image.new("RGBA", out.size, (0, 0, 0, 0)), (0, 0), hole)
 
 
 def main():
@@ -489,7 +486,7 @@ def main():
 
     colors = len(out.getcolors(1 << 20))
     print("tv_body", out.size, out.mode, "colors", colors)
-    for name, (x, y, w, h, r) in zip(("cut2", "cut3"), CUTOUTS):
+    for name, (x, y, w, h, r) in zip((), CUTOUTS):
         print("alpha", name, out.getpixel(((x + w // 2) * 4, (y + h // 2) * 4))[3], (x * 4, y * 4, w * 4, h * 4))
     print("alpha panel", out.getpixel((30 * 4, 215 * 4))[3])
     print("knob", Image.open(os.path.join(UI_DIR, "tv_knob.png")).size)
