@@ -34,19 +34,19 @@ func _ready() -> void:
 	var lamps: Array = names.filter(func(n: String) -> bool: return meta[n].has("light"))
 	var placed: Array[Vector3] = []
 	if not zones.is_empty():
-		for i: int in Balance.HD_PROPS_ZONES:
-			_place_flat(meta, zones[rng.randi() % zones.size()], Vector2(rng.randf_range(0.0, arena), rng.randf_range(0.0, arena)), rng, true)
+		for zp: Vector2 in _grid_points(rng, arena, Balance.HD_ZONE_GRID, 0.0):
+			_place_flat(meta, zones[rng.randi() % zones.size()], zp, rng, true)
 	if not flat.is_empty():
-		for i: int in Balance.HD_PROPS_FLAT:
-			_place_flat(meta, flat[rng.randi() % flat.size()], Vector2(rng.randf_range(10.0, arena - 10.0), rng.randf_range(10.0, arena - 10.0)), rng)
+		for fp: Vector2 in _grid_points(rng, arena, Balance.HD_FLAT_GRID, 10.0):
+			_place_flat(meta, flat[rng.randi() % flat.size()], fp, rng)
 	for i: int in Balance.HD_PROPS_EDGE:
 		var side: int = i % 4
-		var along: float = rng.randf_range(20.0, arena - 20.0)
+		var per_side: int = maxi(Balance.HD_PROPS_EDGE / 4, 1)
+		var along: float = 20.0 + (float(i / 4) + rng.randf()) / float(per_side) * (arena - 40.0)
 		var inset: float = rng.randf_range(4.0, Balance.HD_PROPS_EDGE_DEPTH)
 		var p: Vector2 = [Vector2(along, inset), Vector2(along, arena - inset), Vector2(inset, along), Vector2(arena - inset, along)][side]
 		_place(meta, (junk[rng.randi() % junk.size()] if (rng.randf() < Balance.HD_PROPS_JUNK_SHARE and not junk.is_empty()) else solid[rng.randi() % solid.size()]), p, placed, rng, false)
-	for i: int in Balance.HD_PROPS_INNER:
-		var p2: Vector2 = Vector2(rng.randf_range(60.0, arena - 60.0), rng.randf_range(60.0, arena - 60.0))
+	for p2: Vector2 in _grid_points(rng, arena, Balance.HD_PROPS_INNER_GRID, 60.0):
 		if p2.distance_to(Vector2(arena, arena) * 0.5) < Balance.HD_PROPS_CLEAR_RADIUS:
 			continue
 		var pick: String = junk[rng.randi() % junk.size()] if (rng.randf() < Balance.HD_PROPS_JUNK_SHARE and not junk.is_empty()) else solid[rng.randi() % solid.size()]
@@ -57,6 +57,20 @@ func _ready() -> void:
 			if p3.distance_to(Vector2(arena, arena) * 0.5) < 50.0:
 				continue
 			_place(meta, lamps[rng.randi() % lamps.size()], p3, placed, rng, false)
+
+
+func _grid_points(rng: RandomNumberGenerator, arena: float, cells: int, margin: float) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	var cell: float = (arena - margin * 2.0) / float(cells)
+	for gy: int in cells:
+		for gx: int in cells:
+			points.append(Vector2(margin + (float(gx) + rng.randf_range(0.1, 0.9)) * cell, margin + (float(gy) + rng.randf_range(0.1, 0.9)) * cell))
+	for i: int in range(points.size() - 1, 0, -1):
+		var j: int = rng.randi_range(0, i)
+		var tmp: Vector2 = points[i]
+		points[i] = points[j]
+		points[j] = tmp
+	return points
 
 
 func _place_flat(meta: Dictionary, name: String, at: Vector2, rng: RandomNumberGenerator, zone: bool = false) -> void:
