@@ -25,6 +25,7 @@ func setup(world: Node) -> void:
 	_frame.stretch_mode = TextureRect.STRETCH_SCALE
 	_fit()
 	get_viewport().size_changed.connect(_fit)
+	tree_exiting.connect(func() -> void: get_viewport().size_changed.disconnect(_fit))
 	_frame.modulate.a = 0.0
 	add_child(_frame)
 	_world_tint = CanvasModulate.new()
@@ -36,6 +37,8 @@ func setup(world: Node) -> void:
 
 
 func _fit() -> void:
+	if not is_inside_tree() or _frame == null:
+		return
 	_frame.position = Vector2.ZERO
 	_frame.size = get_viewport().get_visible_rect().size
 

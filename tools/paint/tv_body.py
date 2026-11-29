@@ -225,7 +225,7 @@ def build_body(rng):
     panel(body, OX + 4, 4, W - OX - 14, 224, 4, PLASTIC_L, PLASTIC_M, PLASTIC_D)
     left_strip(body)
 
-    panel(body, OX + 8, 8, 348, 200, 3, NICHE_L, NICHE_M, NICHE_D)
+    panel(body, 53, 10, 346, 195, 4, NICHE_L, NICHE_M, NICHE_D)
     arc = ImageDraw.Draw(body)
     arc.line([(OX + 22, 10), (OX + 342, 10)], fill=GLINT + (255,))
     arc.line([(OX + 18, 11), (OX + 21, 11)], fill=GLINT + (255,))
