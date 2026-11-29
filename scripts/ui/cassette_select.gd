@@ -40,6 +40,7 @@ var _cassettes: Array[Control] = []
 var _cassette_pics: Array[TextureRect] = []
 var _danger: int = 0
 var _zone: int = 0
+var _danger_step: bool = false
 var _time: float = 0.0
 var _inserting: bool = false
 var _shaking: bool = false
@@ -432,6 +433,15 @@ func _layout_card() -> void:
 		_status.position = Vector2(x, y)
 
 
+func _set_danger(value: int) -> void:
+	var next: int = clampi(value, 0, Profile.danger_unlocked)
+	if next == _danger:
+		return
+	_danger = next
+	AudioManager.play_sfx(&"tape_rattle", 0.0)
+	_refresh_danger()
+
+
 func _refresh_danger() -> void:
 	if _danger_nodes.is_empty():
 		return
@@ -443,7 +453,9 @@ func _refresh_danger() -> void:
 			_danger_nodes[d].modulate = Color(0.16, 0.16, 0.2)
 		_danger_nodes[d].position.y = 219.0 if chosen else 222.0
 	var data: Dictionary = Balance.DANGER_LEVELS[_danger]
-	_danger_label.text = "ОПАСНОСТЬ %d: %s" % [_danger, data["name"]]
+	var text: String = tr("CASSETTE_DANGER") % [_danger, data["name"]]
+	_danger_label.text = ("< " + text + " >") if _zone == 1 else text
+	_danger_label.modulate = Color.WHITE if _zone == 1 else Color(1.0, 1.0, 1.0, 0.8)
 
 
 func _update_hint() -> void:
@@ -459,7 +471,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"menu_back"):
 		get_viewport().set_input_as_handled()
-		if _book != null:
+		if _danger_step and _book == null:
+			_danger_step = false
+			_zone = 0
+			_refresh_danger()
+		elif _book != null:
 			_toggle_book()
 		else:
 			_to_menu()
@@ -483,6 +499,17 @@ func _input(event: InputEvent) -> void:
 		return
 	if _book != null:
 		return
+	if Profile.danger_unlocked > 0 and event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_Q or event.physical_keycode == KEY_E):
+		get_viewport().set_input_as_handled()
+		_set_danger(_danger + (1 if event.physical_keycode == KEY_E else -1))
+		return
+	if Profile.danger_unlocked > 0 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		for d: int in _danger_nodes.size():
+			var icon: TextureRect = _danger_nodes[d]
+			if Rect2(icon.position, icon.texture.get_size() * icon.scale).has_point(event.position):
+				get_viewport().set_input_as_handled()
+				_set_danger(d)
+				return
 	if event.is_action_pressed(&"ui_accept"):
 		get_viewport().set_input_as_handled()
 		_choose()
@@ -501,6 +528,8 @@ func _input(event: InputEvent) -> void:
 		else:
 			_select(selected_index + cols if down else selected_index - cols)
 			return
+		_danger_step = _zone == 1
+		_refresh_danger()
 		AudioManager.play_sfx(&"tape_rattle", 0.0)
 		return
 	if _zone == 1:
@@ -572,8 +601,11 @@ func _select(i: int) -> void:
 	if _returning or i == selected_index:
 		return
 	selected_index = i
+	_danger_step = false
+	_zone = 0
 	AudioManager.play_sfx(&"tape_rattle", 0.0)
 	_refresh()
+	_refresh_danger()
 
 
 func _on_cassette_clicked(i: int) -> void:
@@ -588,6 +620,11 @@ func _choose() -> void:
 	var id: StringName = _ids[selected_index]
 	if not Profile.is_unlocked(id):
 		_shake()
+		return
+	if Profile.danger_unlocked > 0 and not _danger_step:
+		_danger_step = true
+		_zone = 1
+		_refresh_danger()
 		return
 	_insert(id)
 

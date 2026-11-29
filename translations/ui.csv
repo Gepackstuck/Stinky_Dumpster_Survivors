@@ -304,7 +304,7 @@ CASSETTE_TITLE,ВЫБЕРИ КАССЕТУ,PICK A CASSETTE
 CASSETTE_ERASED,СТЁРТО,ERASED
 CASSETTE_INSERT,ВСТАВИТЬ,INSERT
 CASSETTE_SHELF,ПОЛКА,SHELF
-CASSETTE_HINT_KB,WASD/СТРЕЛКИ - ВЫБОР   ПРОБЕЛ - ВСТАВИТЬ   ESC - НАЗАД,WASD/ARROWS - SELECT   SPACE - INSERT   ESC - BACK
+CASSETTE_HINT_KB,WASD/СТРЕЛКИ - ВЫБОР   ПРОБЕЛ - ДАЛЕЕ   ESC - НАЗАД,WASD/ARROWS - SELECT   SPACE - NEXT   ESC - BACK
 CASSETTE_HINT_KB2,N - ЗАПИСКИ   P - ПЁС   B - ПОЛКА   TAB - КНИГА,N - NOTES   P - DOG   B - SHELF   TAB - BOOK
 CASSETTE_HINT_PAD,СТРЕЛКИ - ВЫБОР   A - ВСТАВИТЬ   Y - КНИГА   B - НАЗАД,ARROWS - SELECT   A - INSERT   Y - BOOK   B - BACK
 CASSETTE_HINT_PAD2,,,
@@ -319,3 +319,6 @@ TT_NOTES,ТЕЛЕТЕКСТ: ЗАПИСКИ,TELETEXT: NOTES
 MODES_TITLE,КАНАЛ: РЕЖИМЫ,CHANNEL: MODES
 SEED_TITLE,КАНАЛ: ШИЗОСИД,CHANNEL: SCHIZOSEED
 PAUSE_TITLE,ПАУЗА,PAUSE
+CASSETTE_DANGER,ОПАСНОСТЬ %d: %s   (Q / E),DANGER %d: %s   (Q / E)
+DEATH_CASSETTES,КАССЕТЫ,CASSETTES
+DEATH_MENU,В МЕНЮ,TO MENU

@@ -23,6 +23,8 @@ const PANEL_RECT: Rect2 = Rect2(60.0, 55.0, 360.0, 160.0)
 @onready var _stats: Label = $Root/Stats
 @onready var _retry: Button = $Root/RetryButton
 
+const BUTTON_W: float = 80.0
+const BUTTON_GAP: float = 8.0
 const KILLER_POS: Vector2 = Vector2(92.0, 126.0)
 const SOURCE_ICONS: Dictionary = {&"pets": "item_dead_rat", &"structures": "item_bucket_turret", &"thorns": "item_barbed_wire",
 		&"items": "item_diarrhea", &"turret": "item_bucket_turret", &"stink_lamp": "item_stink_lamp", &"cart_mortar": "item_cart_mortar"}
@@ -45,6 +47,8 @@ var _graph_label: Label = null
 var _damage_box: VBoxContainer = null
 var _won: bool = false
 var _endless_button: Button = null
+var _cassettes_button: Button = null
+var _menu_button: Button = null
 var _header_died: int = -1
 
 
@@ -76,6 +80,8 @@ func _ready() -> void:
 		_root.hide()
 		EventBus.endless_requested.emit())
 	_root.add_child(_endless_button)
+	_cassettes_button = _extra_button(tr("DEATH_CASSETTES"), 1, _on_cassettes)
+	_menu_button = _extra_button(tr("DEATH_MENU"), 3, _on_menu)
 	_damage_box = VBoxContainer.new()
 	_damage_box.position = Vector2(246.0, 110.0)
 	_damage_box.add_theme_constant_override(&"separation", 1)
@@ -208,7 +214,7 @@ func _show_result(title: String, died: bool = false) -> void:
 	_graph.queue_redraw()
 	_fill_damage()
 	_retry.text = "К ВОРОТАМ" if _won else "ЕЩЁ РАЗ"
-	_endless_button.visible = _won and not GameState.endless
+	_layout_buttons(died)
 	if GameState.daily or GameState.endless:
 		var best: int = int(Profile.daily_best.get(str(GameState.daily_seed), 0)) if GameState.daily else Profile.endless_best
 		_stats.text += "   ОЧКИ %d (РЕКОРД %d)" % [GameState.run_score(_won), maxi(best, GameState.run_score(_won))] if GameState.daily else "   РЕКОРД ВОЛНЫ %d" % maxi(best, GameState.wave)
@@ -227,8 +233,6 @@ func _show_result(title: String, died: bool = false) -> void:
 	_show_header(died)
 	_scatter_decor()
 	_root.show()
-	_retry.focus_neighbor_right = _retry.get_path_to(_endless_button)   # стрелками между «К ВОРОТАМ» и «БЕСКОНЕЧНО»
-	_endless_button.focus_neighbor_left = _endless_button.get_path_to(_retry)
 	_retry.grab_focus()
 	get_tree().paused = true
 
@@ -321,15 +325,61 @@ func _source_title(key: StringName) -> String:
 	return "ПОСТРОЙКИ"
 
 
+func _extra_button(text: String, variant: int, action: Callable) -> Button:
+	var button: Button = Button.new()
+	button.text = text
+	button.size = Vector2(BUTTON_W, 22.0)
+	preload("res://scripts/ui/ui_buttons.gd").skin(button, variant)
+	button.pressed.connect(action)
+	_root.add_child(button)
+	return button
+
+
+func _layout_buttons(died: bool) -> void:
+	var row: Array[Button] = []
+	row.append(_retry)
+	if not died and not GameState.endless:
+		row.append(_endless_button)
+	row.append(_cassettes_button)
+	row.append(_menu_button)
+	_endless_button.visible = not died and not GameState.endless
+	var total: float = row.size() * BUTTON_W + (row.size() - 1) * BUTTON_GAP
+	var x: float = PANEL_RECT.position.x + (PANEL_RECT.size.x - total) * 0.5
+	for button: Button in row:
+		button.size = Vector2(BUTTON_W, 22.0)
+		button.position = Vector2(roundf(x), 190.0)
+		button.visible = true
+		x += BUTTON_W + BUTTON_GAP
+	_retry.focus_neighbor_left = NodePath("")
+	for i: int in row.size():
+		if i > 0:
+			row[i].focus_neighbor_left = row[i].get_path_to(row[i - 1])
+		if i < row.size() - 1:
+			row[i].focus_neighbor_right = row[i].get_path_to(row[i + 1])
+
+
+func _on_cassettes() -> void:
+	_won = false
+	get_tree().paused = false
+	SceneFlow.from_arena = true
+	SceneFlow.return_kind = &"death"
+	SceneFlow.go("res://scenes/ui/cassette_select.tscn", Vector2.DOWN)
+
+
+func _on_menu() -> void:
+	_won = false
+	get_tree().paused = false
+	SceneFlow.go("res://scenes/ui/main_menu.tscn", Vector2.UP)
+
+
 func _on_retry() -> void:
 	if _won:   # победа: панель убираем, герой идёт к воротам сам
 		_won = false
 		_root.hide()
 		get_tree().paused = false
 		return
-	SceneFlow.from_arena = true
-	SceneFlow.return_kind = &"death"
-	SceneFlow.go("res://scenes/ui/cassette_select.tscn", Vector2.DOWN)
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 ## Каждая смерть — новый фон: случайные декорации с границы арены, кроме зоны панели.

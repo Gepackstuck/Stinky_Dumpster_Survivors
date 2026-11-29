@@ -206,6 +206,16 @@ PYEOF
     ! grep -n " as " scripts/ui/boss_intro.gd scripts/ui/wave_banner.gd | grep -v "load(sheet_path) as Texture2D"
     check "нет новых as в boss_intro и wave_banner" "$?"
     ;;
+  y13_3)
+    grep -q "_danger_step" scripts/ui/cassette_select.gd && grep -q "KEY_Q" scripts/ui/cassette_select.gd
+    check "выбор опасности: шаг и клавиши Q/E" "$?"
+    grep -q "CASSETTE_DANGER" translations/ui.csv && grep -q "DEATH_CASSETTES" translations/ui.csv && grep -q "DEATH_MENU" translations/ui.csv
+    check "тексты кнопок и опасности с en" "$?"
+    grep -q "_on_cassettes" scripts/ui/death_screen.gd && grep -q "_on_menu" scripts/ui/death_screen.gd && grep -q "reload_current_scene" scripts/ui/death_screen.gd
+    check "три кнопки на экране смерти" "$?"
+    ! grep -n " as " scripts/ui/cassette_select.gd | grep -v "as Texture2D"
+    check "нет новых as в cassette_select" "$?"
+    ;;
 esac
 
 if [ "$full" = "--full" ]; then

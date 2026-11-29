@@ -60,7 +60,7 @@ static func death_lines() -> Array[String]:
 		Profile.announce_weapons(fresh)
 	var fresh_heroes: Array[StringName] = Profile.fresh_unlocks()
 	if not fresh_heroes.is_empty():
-		lines.append("ОТКОПАН НОВЫЙ ГЕРОЙ: ЗАГЛЯНИ НА КЛАДБИЩЕ")
+		lines.append("НОВАЯ КАССЕТА: ЗАГЛЯНИ В ВЫБОР ГЕРОЯ")
 	var all: Array[Dictionary] = locked()
 	if not all.is_empty():
 		var first: Dictionary = all[0]
