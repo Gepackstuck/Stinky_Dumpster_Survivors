@@ -230,6 +230,16 @@ PYEOF
     ! grep -n " as " scripts/ui/wave_event.gd scripts/systems/shop_library.gd
     check "нет as в wave_event и shop_library" "$?"
     ;;
+  y13_5)
+    [ -f scripts/ui/inventory_panel.gd ] && grep -q "InventoryPanel" scripts/ui/pause_menu.gd
+    check "инвентарь вынесен в InventoryPanel" "$?"
+    grep -q "INV_TITLE" translations/ui.csv && grep -q "INV_HINT" translations/ui.csv
+    check "тексты инвентаря с en" "$?"
+    ! grep -n '"; "\|" · "' scripts/ui/inventory_panel.gd
+    check "нет символов вне шрифта в инвентаре" "$?"
+    ! grep -n " as " scripts/ui/inventory_panel.gd
+    check "нет as в inventory_panel" "$?"
+    ;;
 esac
 
 if [ "$full" = "--full" ]; then

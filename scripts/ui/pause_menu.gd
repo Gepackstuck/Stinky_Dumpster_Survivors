@@ -21,11 +21,7 @@ var _confirm_action: Callable = Callable()
 var _confirm_return: Button = null
 var _bestiary_button: Button = null
 var _bestiary: Control = null
-var _inventory: Control = null
-var _inventory_text: Label = null
-var _inventory_items: GridContainer = null
-var _inventory_weapons: HBoxContainer = null
-var _inventory_sets: GridContainer = null
+var _inventory: InventoryPanel = null
 var _settings_button: Button = null
 var _pause_icon: Control = null
 var _pause_timer: Label = null
@@ -185,7 +181,7 @@ func _input(event: InputEvent) -> void:
 	if _bestiary != null or _settings != null:
 		return
 	if _inventory.visible:
-		if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"move_left") or event.is_action_pressed(&"move_right"):
+		if event.is_action_pressed(&"ui_cancel"):
 			get_viewport().set_input_as_handled()
 			_inventory.hide()
 			_inventory_button.grab_focus()
@@ -259,164 +255,15 @@ func _on_restart() -> void:
 	get_tree().reload_current_scene()
 
 
-## Экран «хлам и статы»: статы забега слева, оружие под ними, предметы столбиком справа.
+## Экран «хлам и статы»: отдельная панель.
 func _build_inventory() -> void:
-	_inventory = Control.new()
-	_inventory.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_inventory = InventoryPanel.new()
 	_inventory.hide()
-	var back: ColorRect = ColorRect.new()
-	back.color = Color(0.03, 0.02, 0.04, 0.96)
-	back.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_inventory.add_child(back)
-	var title: Label = Label.new()
-	title.text = "ХЛАМ И СТАТЫ"
-	title.position = Vector2(0.0, 6.0)
-	title.size = Vector2(480.0, 14.0)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override(&"font_color", Color(0.968627, 1.0, 0.0))
-	_inventory.add_child(title)
-	_inventory_text = Label.new()
-	_inventory_text.position = Vector2(12.0, 26.0)
-	_inventory_text.size = Vector2(150.0, 140.0)
-	_inventory_text.add_theme_color_override(&"font_color", Color(0.91, 0.91, 0.91))
-	_inventory.add_child(_inventory_text)
-	_inventory_weapons = HBoxContainer.new()
-	_inventory_weapons.position = Vector2(12.0, 226.0)
-	_inventory.add_child(_inventory_weapons)
-	_inventory_sets = GridContainer.new()
-	_inventory_sets.columns = 2   # наборы в два столбика: в один не влезали и наезжали на «НАЗАД»
-	_inventory_sets.position = Vector2(140.0, 190.0)
-	_inventory_sets.add_theme_constant_override(&"h_separation", 8)
-	_inventory_sets.add_theme_constant_override(&"v_separation", 0)
-	_inventory.add_child(_inventory_sets)
-	_inventory_items = GridContainer.new()
-	_inventory_items.columns = 2
-	_inventory_items.position = Vector2(170.0, 26.0)
-	_inventory_items.add_theme_constant_override(&"h_separation", 6)
-	_inventory_items.add_theme_constant_override(&"v_separation", 1)
-	_inventory.add_child(_inventory_items)
-	var hint: Label = Label.new()
-	hint.text = "ESC / ПРОБЕЛ - НАЗАД"
-	hint.position = Vector2(0.0, 254.0)
-	hint.size = Vector2(480.0, 10.0)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_color_override(&"font_color", Color(0.6, 0.6, 0.65))
-	_inventory.add_child(hint)
-	_inventory.z_index = 100   # поверх кнопок паузы и их стрелок
+	_inventory.z_index = 100
 	_root.add_child(_inventory)
 
 
 func _open_inventory() -> void:
-	var lines: Array[String] = []
-	lines.append("ХП: %d/%d" % [roundi(GameState.hp), roundi(GameState.max_hp)])
-	lines.append("УРОН: %+d%%" % roundi((GameState.damage_mult - 1.0) * 100.0))
-	lines.append("СКОР. АТАКИ: %+d%%" % roundi((GameState.attack_speed_mult - 1.0) * 100.0))
-	lines.append("КРИТ: %d%%" % roundi(GameState.crit_percent))
-	lines.append("БРОНЯ: %d" % roundi(GameState.armor))
-	lines.append("УВОРОТ: %d%%" % roundi(GameState.dodge_percent))
-	lines.append("СКОРОСТЬ: %+d%%" % roundi((GameState.move_speed_mult - 1.0) * 100.0))
-	lines.append("РЕГЕН: %.1f" % GameState.regen_hp)
-	lines.append("ПОДБОР: %+d%%" % roundi((GameState.pickup_radius_mult - 1.0) * 100.0))
-	lines.append("")
-	lines.append("УРОВЕНЬ: %d" % GameState.level)
-	lines.append("ВОЛНА: %d/%d" % [GameState.wave, Balance.WAVE_COUNT])
-	lines.append("УБИТО: %d" % GameState.kills)
-	lines.append("ГОВНА: %d" % GameState.coins)
-	_inventory_text.text = "\n".join(lines)
-	for child: Node in _inventory_items.get_children():
-		child.queue_free()
-	var compact: bool = GameState.items.size() > 14   # много хлама: сетка значков с числом, а не список (иначе за экран)
-	_inventory_items.columns = 9 if compact else 2
-	for item_id: StringName in GameState.items:
-		if compact:
-			var cell: TextureRect = TextureRect.new()
-			cell.texture = ItemLibrary.icon_ui(item_id)
-			cell.custom_minimum_size = Vector2(28.0, 20.0)
-			cell.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			cell.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			cell.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			cell.modulate = Color.WHITE.lerp(StatLibrary.tier_color(ItemLibrary.tier(item_id)), 0.25)
-			var count: int = GameState.items[item_id]
-			if count > 1:
-				var num: Label = Label.new()
-				num.text = str(count)
-				num.position = Vector2(18.0, 4.0)
-				num.add_theme_color_override(&"font_color", Color(0.97, 1.0, 0.0))
-				num.add_theme_color_override(&"font_shadow_color", Color.BLACK)
-				cell.add_child(num)
-			_inventory_items.add_child(cell)
-			continue
-		var row: HBoxContainer = HBoxContainer.new()
-		row.custom_minimum_size = Vector2(150.0, 22.0)
-		var icon: TextureRect = TextureRect.new()
-		icon.texture = ItemLibrary.icon_ui(item_id)
-		icon.custom_minimum_size = Vector2(20.0, 20.0)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		row.add_child(icon)
-		var box: VBoxContainer = VBoxContainer.new()
-		box.add_theme_constant_override(&"separation", -2)
-		var label: Label = Label.new()
-		var count: int = GameState.items[item_id]
-		label.text = ItemLibrary.title(item_id) + (" (%d)" % count if count > 1 else "")
-		label.add_theme_color_override(&"font_color", StatLibrary.tier_color(ItemLibrary.tier(item_id)))
-		box.add_child(label)
-		var what: Label = Label.new()   # что предмет делает: строки описания через « · », мелко
-		what.text = ItemLibrary.description(item_id).replace("\n", " · ")
-		what.add_theme_font_size_override(&"font_size", 6)
-		what.add_theme_color_override(&"font_color", Color(0.75, 0.75, 0.8))
-		what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		what.custom_minimum_size = Vector2(128.0, 0.0)
-		what.max_lines_visible = 2
-		box.add_child(what)
-		row.add_child(box)
-		_inventory_items.add_child(row)
-	for child: Node in _inventory_weapons.get_children():
-		child.queue_free()
-	for entry: Dictionary in GameState.weapons:
-		var weapon_box: VBoxContainer = VBoxContainer.new()
-		weapon_box.add_theme_constant_override(&"separation", -1)
-		var weapon_icon: TextureRect = TextureRect.new()
-		weapon_icon.texture = PerkLibrary.icon_ui(ShopLibrary.perk_id_of(entry["id"]))
-		weapon_icon.custom_minimum_size = Vector2(22.0, 22.0)
-		weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		weapon_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		weapon_icon.modulate = Color.WHITE.lerp(StatLibrary.tier_color(entry["tier"]), 0.4)
-		weapon_box.add_child(weapon_icon)
-		var total: float = 0.0
-		for v: Variant in GameState.damage_by_source.values():
-			total += float(v)
-		var dealt: float = float(GameState.damage_by_source.get(entry["id"], 0.0))
-		var share: Label = Label.new()   # доля урона забега: видно, кто тащит, а кого пора переработать
-		share.text = "%d%%" % roundi(100.0 * dealt / maxf(total, 1.0))
-		share.add_theme_font_size_override(&"font_size", 6)
-		share.add_theme_color_override(&"font_color", Color(0.4, 1.0, 0.4) if dealt / maxf(total, 1.0) > 0.12 else Color(1.0, 0.4, 0.3))
-		share.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		weapon_box.add_child(share)
-		_inventory_weapons.add_child(weapon_box)
-	for child: Node in _inventory_sets.get_children():
-		child.queue_free()
-	var counts: Dictionary = WeaponLibrary.class_counts(GameState.weapons, true)
-	for class_id: StringName in WeaponLibrary.CLASS_TITLES:
-		var count: int = counts.get(class_id, 0)
-		if count < WeaponLibrary.MIN_SET:
-			continue
-		var row: HBoxContainer = HBoxContainer.new()
-		row.add_theme_constant_override(&"separation", 2)
-		var icon: TextureRect = TextureRect.new()
-		icon.texture = WeaponLibrary.class_icon(class_id)
-		icon.custom_minimum_size = Vector2(12.0, 12.0)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		row.add_child(icon)
-		var label: Label = Label.new()
-		label.text = "%s %d: %s" % [WeaponLibrary.CLASS_SHORT[class_id], count, WeaponLibrary.set_bonus_text(class_id, count)]
-		label.custom_minimum_size = Vector2(150.0, 0.0)
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD
-		label.size = Vector2(150.0, 10.0)
-		label.add_theme_color_override(&"font_color", WeaponLibrary.CLASS_COLORS[class_id])
-		row.add_child(label)
-		_inventory_sets.add_child(row)
+	_inventory.refresh()
 	_inventory.show()
+	_inventory.focus_first()
