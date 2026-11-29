@@ -34,8 +34,11 @@ OX = 44
 COL_X = OX + 359
 COL_W = 92
 
+MAIN_CUT = (54, 11, 344, 193)
+BULGE = 0.06
+RING = 1
+
 CUTOUTS = (
-    (54, 11, 344, 193, 24),
     (COL_X + 6, 14, 80, 45, 5),
     (COL_X + 6, 77, 80, 45, 5),
 )
@@ -225,11 +228,6 @@ def build_body(rng):
     panel(body, OX + 4, 4, W - OX - 14, 224, 4, PLASTIC_L, PLASTIC_M, PLASTIC_D)
     left_strip(body)
 
-    panel(body, 53, 10, 346, 195, 25, NICHE_L, NICHE_M, NICHE_D)
-    arc = ImageDraw.Draw(body)
-    arc.line([(OX + 22, 10), (OX + 342, 10)], fill=GLINT + (255,))
-    arc.line([(OX + 18, 11), (OX + 21, 11)], fill=GLINT + (255,))
-    arc.line([(OX + 343, 11), (OX + 346, 11)], fill=GLINT + (255,))
 
     panel(body, COL_X, 8, COL_W, 200, 3, METAL_L, METAL_M, METAL_D)
 
@@ -449,10 +447,33 @@ def build_preview(body):
     return prev.resize((W * 2, H * 2), Image.NEAREST).convert("RGB")
 
 
+def inside_shape(x, y, x0, y0, w, h):
+    qx = (x + 0.5 - x0) / w * 2.0 - 1.0
+    qy = (y + 0.5 - y0) / h * 2.0 - 1.0
+    f = (1.0 + BULGE * (qx * qx + qy * qy)) / (1.0 + BULGE)
+    return max(abs(qx), abs(qy)) * f <= 1.0
+
+
+def carve_screen(out):
+    mx, my, mw, mh = (v * SCALE for v in MAIN_CUT)
+    ring = RING * SCALE
+    ox, oy, ow, oh = mx - ring, my - ring, mw + ring * 2, mh + ring * 2
+    px = out.load()
+    for y in range(oy, oy + oh):
+        for x in range(ox, ox + ow):
+            if inside_shape(x, y, ox, oy, ow, oh):
+                px[x, y] = NICHE_M + (255,)
+    for y in range(my, my + mh):
+        for x in range(mx, mx + mw):
+            if inside_shape(x, y, mx, my, mw, mh):
+                px[x, y] = (0, 0, 0, 0)
+
+
 def main():
     rng = random.Random(7)
     body = build_body(rng)
     out = body.resize((W * SCALE, H * SCALE), Image.NEAREST)
+    carve_screen(out)
 
     os.makedirs(UI_DIR, exist_ok=True)
     os.makedirs(PREVIEW_DIR, exist_ok=True)
@@ -463,7 +484,7 @@ def main():
 
     colors = len(out.getcolors(1 << 20))
     print("tv_body", out.size, out.mode, "colors", colors)
-    for name, (x, y, w, h, r) in zip(("cut1", "cut2", "cut3"), CUTOUTS):
+    for name, (x, y, w, h, r) in zip(("cut2", "cut3"), CUTOUTS):
         print("alpha", name, out.getpixel(((x + w // 2) * 4, (y + h // 2) * 4))[3], (x * 4, y * 4, w * 4, h * 4))
     print("alpha panel", out.getpixel((30 * 4, 215 * 4))[3])
     print("knob", Image.open(os.path.join(UI_DIR, "tv_knob.png")).size)
