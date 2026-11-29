@@ -2,7 +2,7 @@ import math
 import os
 import random
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import ImageFilter, Image, ImageChops, ImageDraw
 
 W, H = 509, 232
 SCALE = 4
@@ -37,6 +37,7 @@ COL_W = 92
 MAIN_CUT = (54, 11, 344, 193)
 BULGE = 0.06
 RING = 1
+CORNER_BLUR = 5.0
 
 CUTOUTS = (
     (COL_X + 6, 14, 80, 45, 5),
@@ -225,7 +226,7 @@ def build_body(rng):
         td.line([(x, y), (x, y + ln)], fill=WOOD_D + (255,))
     overlay(body, tex)
 
-    panel(body, OX + 4, 4, W - OX - 14, 224, 4, PLASTIC_L, PLASTIC_M, PLASTIC_D)
+    panel(body, OX + 4, 4, W - OX - 14, 224, 9, PLASTIC_L, PLASTIC_M, PLASTIC_D)
     left_strip(body)
 
 
@@ -454,19 +455,23 @@ def inside_shape(x, y, x0, y0, w, h):
     return max(abs(qx), abs(qy)) * f <= 1.0
 
 
+def shape_mask(size, x0, y0, w, h):
+    m = Image.new("L", size, 0)
+    px = m.load()
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            if inside_shape(x, y, x0, y0, w, h):
+                px[x, y] = 255
+    return m.filter(ImageFilter.GaussianBlur(CORNER_BLUR)).point(lambda v: 255 if v > 127 else 0)
+
+
 def carve_screen(out):
     mx, my, mw, mh = (v * SCALE for v in MAIN_CUT)
     ring = RING * SCALE
-    ox, oy, ow, oh = mx - ring, my - ring, mw + ring * 2, mh + ring * 2
-    px = out.load()
-    for y in range(oy, oy + oh):
-        for x in range(ox, ox + ow):
-            if inside_shape(x, y, ox, oy, ow, oh):
-                px[x, y] = NICHE_M + (255,)
-    for y in range(my, my + mh):
-        for x in range(mx, mx + mw):
-            if inside_shape(x, y, mx, my, mw, mh):
-                px[x, y] = (0, 0, 0, 0)
+    ring_mask = shape_mask(out.size, mx - ring, my - ring, mw + ring * 2, mh + ring * 2)
+    out.paste(Image.new("RGBA", out.size, NICHE_M + (255,)), (0, 0), ring_mask)
+    hole = shape_mask(out.size, mx, my, mw, mh)
+    out.paste(Image.new("RGBA", out.size, (0, 0, 0, 0)), (0, 0), hole)
 
 
 def main():
