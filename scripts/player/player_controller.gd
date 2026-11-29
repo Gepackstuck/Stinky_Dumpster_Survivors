@@ -32,7 +32,8 @@ var _slow_tick: float = 0.0
 var _shoes: HeroShoes = null
 var _idle: HeroIdle = null
 var _view: StringName = &"side"
-var _turn: Tween = null
+var _turn_left: float = 0.0
+var _flip_goal: bool = false
 var _base_scale_x: float = 1.0
 var _tv_hit_ms: int = 0
 var terrain_mult: float = 1.0   # лужи, сугробы (погода волны) - ставит WeatherHazards каждый тик
@@ -152,6 +153,7 @@ func _physics_process(delta: float) -> void:
 			_animator.row = 0
 			_view = &"side"
 	_apply_flip(want_flip)
+	_tick_turn(delta)
 	if _idle != null:
 		_idle.tick(delta, direction != Vector2.ZERO, _view)
 	move_and_slide()
@@ -346,37 +348,37 @@ func _on_streak_changed(tier: int, bonus: float, broken: bool) -> void:
 		HitFx.popup(get_tree(), at, "СЕРИЯ +%d%% ГОВНА! %s" % [roundi(bonus * 100.0), FlavorText.random_streak_up()], Color(0.968627, 1.0, 0.0), 18.0, 1.2)
 
 
-## Разворот влево-вправо: прежний облик 0.1 с тает на месте, герой сразу смотрит в новую сторону (без сплющивания).
+## Разворот влево-вправо через лицо: на HD_TURN_SEC героя видно спереди, потом он смотрит в новую сторону.
 func _apply_flip(want: bool) -> void:
+	if not ArtStyle.is_hd() or _view != &"side":
+		_turn_left = 0.0
+		_flip_goal = want
+		if want != _sprite.flip_h:
+			_sprite.flip_h = want
+			_sprite.scale.x = _base_scale_x
+		return
+	if _turn_left > 0.0:
+		if want != _flip_goal:
+			_flip_goal = want
+		return
 	if want == _sprite.flip_h:
+		_flip_goal = want
 		return
-	if _turn != null and _turn.is_valid():
-		_turn.kill()
-	if not ArtStyle.is_hd():
-		_sprite.flip_h = want
+	_flip_goal = want
+	_turn_left = Balance.HD_TURN_SEC
+
+
+func _tick_turn(delta: float) -> void:
+	if _turn_left <= 0.0:
 		return
-	if _view != &"side":
-		_sprite.flip_h = want
-		_sprite.scale.x = _base_scale_x
+	_turn_left -= delta
+	if _turn_left <= 0.0:
+		_turn_left = 0.0
+		_sprite.flip_h = _flip_goal
+		_animator.row = 0
 		return
-	var ghost: Sprite2D = Sprite2D.new()   # прежний облик тает 0.1 с: поворот без сплющивания
-	ghost.texture = _sprite.texture
-	ghost.hframes = _sprite.hframes
-	ghost.vframes = _sprite.vframes
-	ghost.frame = _sprite.frame
-	ghost.flip_h = _sprite.flip_h
-	ghost.scale = _sprite.scale
-	ghost.position = _sprite.position
-	ghost.offset = _sprite.offset
-	ghost.centered = _sprite.centered
-	ghost.texture_filter = _sprite.texture_filter
-	ghost.z_index = _sprite.z_index
-	ghost.modulate.a = Balance.HD_TURN_GHOST_ALPHA
-	add_child(ghost)
-	_sprite.flip_h = want
-	_turn = create_tween()
-	_turn.tween_property(ghost, "modulate:a", 0.0, Balance.HD_TURN_SEC)
-	_turn.tween_callback(ghost.queue_free)
+	_animator.row = 2
+	_sprite.flip_h = false
 
 
 func _on_hurt(raw_damage: float) -> void:
