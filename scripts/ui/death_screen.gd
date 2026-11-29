@@ -49,6 +49,7 @@ var _won: bool = false
 var _endless_button: Button = null
 var _cassettes_button: Button = null
 var _menu_button: Button = null
+var _leaving: bool = false
 var _header_died: int = -1
 
 
@@ -181,6 +182,9 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _root.visible and event.is_action_pressed(&"ui_accept"):
+		var focused: Control = get_viewport().gui_get_focus_owner()
+		if focused != null and focused != _retry and focused is Button:
+			return
 		get_viewport().set_input_as_handled()
 		_on_retry()
 
@@ -359,6 +363,9 @@ func _layout_buttons(died: bool) -> void:
 
 
 func _on_cassettes() -> void:
+	if _leaving:
+		return
+	_leaving = true
 	_won = false
 	get_tree().paused = false
 	SceneFlow.from_arena = true
@@ -367,17 +374,23 @@ func _on_cassettes() -> void:
 
 
 func _on_menu() -> void:
+	if _leaving:
+		return
+	_leaving = true
 	_won = false
 	get_tree().paused = false
 	SceneFlow.go("res://scenes/ui/main_menu.tscn", Vector2.UP)
 
 
 func _on_retry() -> void:
+	if _leaving:
+		return
 	if _won:   # победа: панель убираем, герой идёт к воротам сам
 		_won = false
 		_root.hide()
 		get_tree().paused = false
 		return
+	_leaving = true
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 

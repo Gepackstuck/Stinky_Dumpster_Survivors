@@ -23,6 +23,7 @@ var _bestiary_button: Button = null
 var _bestiary: Control = null
 var _inventory: InventoryPanel = null
 var _settings_button: Button = null
+var _quick: Label = null
 var _pause_icon: Control = null
 var _pause_timer: Label = null
 var _settings: SettingsPanel = null   # активные наборы оружия (классы) справа от оружия
@@ -42,6 +43,27 @@ func _ready() -> void:
 	_panel.add_theme_stylebox_override(&"panel", OsdStyle.panel())
 	OsdStyle.header(_panel, "", "", 2.0, _panel.size.x)
 	_build_pause_header()
+	_build_quick_pause()
+
+
+func _build_quick_pause() -> void:
+	_quick = Label.new()
+	_quick.text = tr("QUICK_PAUSE")
+	_quick.set_anchors_preset(Control.PRESET_CENTER)
+	_quick.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_quick.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_quick.add_theme_color_override(&"font_color", OsdStyle.HILITE)
+	_quick.add_theme_color_override(&"font_shadow_color", Color.BLACK)
+	_quick.add_theme_constant_override(&"shadow_offset_x", 1)
+	_quick.add_theme_constant_override(&"shadow_offset_y", 1)
+	_quick.add_theme_font_size_override(&"font_size", 20)
+	_quick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quick.hide()
+	add_child(_quick)
+	var blink: Tween = _quick.create_tween().set_loops()
+	blink.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	blink.tween_property(_quick, "modulate:a", 0.35, 0.6)
+	blink.tween_property(_quick, "modulate:a", 1.0, 0.6)
 
 
 func _build_pause_header() -> void:
@@ -203,6 +225,23 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"quick_pause"):
+		if _root.visible:
+			return
+		if _quick.visible:
+			get_viewport().set_input_as_handled()
+			_quick.hide()
+			get_tree().paused = false
+		elif not get_tree().paused and GameState.wave > 0 and GameState.run_active:
+			get_viewport().set_input_as_handled()
+			_quick.show()
+			get_tree().paused = true
+		return
+	if _quick.visible and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		_quick.hide()
+		_open()
+		return
 	if not event.is_action_pressed(&"pause") and not (_root.visible and event.is_action_pressed(&"menu_back")):
 		return
 	get_viewport().set_input_as_handled()
