@@ -1,9 +1,9 @@
 class_name ChannelScale
 extends Control
 
-const SIZE: Vector2 = Vector2(292.0, 20.0)
-const PAD: float = 16.0
-const INNER_W: float = 260.0
+const SIZE: Vector2 = Vector2(144.0, 20.0)
+const PAD: float = 12.0
+const INNER_W: float = 120.0
 const BASELINE_Y: float = 11.0
 const BASELINE_H: float = 1.0
 const TICK_H: float = 3.0

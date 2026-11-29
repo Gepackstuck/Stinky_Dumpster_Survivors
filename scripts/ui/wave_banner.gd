@@ -167,3 +167,10 @@ func _show(variant: int, title: String, subtitle: String, color: Color, preview:
 	_tween.tween_property(_root, "position:y", SHOWN_Y, SLIDE_SEC)
 	_tween.tween_interval(hold)
 	_tween.tween_property(_root, "modulate:a", 0.0, FADE_SEC)
+
+
+func _process(_delta: float) -> void:
+	var safe_x: float = SafeFrame.rect(get_viewport()).position.x
+	_root.position.x = safe_x + roundf((480.0 - BANNER_SIZE.x) * 0.5)
+	_mini.position.x = safe_x
+	_mini_sub.position.x = safe_x

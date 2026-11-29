@@ -4,7 +4,7 @@ import random
 
 from PIL import ImageFilter, Image, ImageChops, ImageDraw
 
-W, H = 509, 232
+W, H = 484, 232
 SCALE = 4
 
 BLACK = (14, 12, 14)
@@ -30,12 +30,12 @@ GLINT = (120, 118, 124)
 TAPE_M = (176, 168, 132)
 TAPE_L = (206, 198, 164)
 
-OX = 44
-COL_X = OX + 359
-COL_W = 92
+OX = 6
+COL_X = 392
+COL_W = 84
 
-MAIN_CUT = (54, 11, 344, 193)
-MON_CUTS = ((COL_X + 6, 14, 80, 45), (COL_X + 6, 77, 80, 45))
+MAIN_CUT = (11, 11, 373, 210)
+MON_CUTS = ((COL_X + 6, 14, 72, 40), (COL_X + 6, 72, 72, 40))
 BULGE = 0.06
 RING = 1
 CORNER_BLUR = 5.0
@@ -209,7 +209,7 @@ def build_body(rng):
 
     tex = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     td = ImageDraw.Draw(tex)
-    for _ in range(160):
+    for _ in range(140):
         zone = rng.randint(0, 99)
         if zone < 30:
             x = rng.randint(2, W - 3)
@@ -218,19 +218,17 @@ def build_body(rng):
             x = rng.randint(2, W - 3)
             y = rng.randint(H - 5, H - 3)
         else:
-            x = rng.randint(W - 10, W - 3)
+            x = rng.randint(W - 6, W - 3) if zone < 85 else rng.randint(1, 3)
             y = rng.randint(2, H - 6)
         ln = rng.randint(5, 12)
         td.line([(x, y), (x, y + ln)], fill=WOOD_D + (255,))
     overlay(body, tex)
 
-    panel(body, OX + 4, 4, W - OX - 14, 224, 9, PLASTIC_L, PLASTIC_M, PLASTIC_D)
-    left_strip(body)
+    panel(body, 5, 4, W - 10, 224, 9, PLASTIC_L, PLASTIC_M, PLASTIC_D)
 
+    panel(body, COL_X, 8, COL_W, 216, 3, METAL_L, METAL_M, METAL_D)
 
-    panel(body, COL_X, 8, COL_W, 200, 3, METAL_L, METAL_M, METAL_D)
-
-    for py in (64, 127):
+    for py in (56, 114):
         panel(body, COL_X + 3, py, COL_W - 6, 8, 2, NICHE_L, NICHE_M, NICHE_D)
         for kx in (COL_X + 10, COL_X + 19, COL_X + 28):
             knob(body, kx, py + 4, 2)
@@ -239,19 +237,9 @@ def build_body(rng):
                 pick(body, dx + t, py + 3, METAL_M)
             pick(body, dx + 1, py + 5, METAL_D)
 
-    panel(body, COL_X + 3, 138, COL_W - 6, 28, 2, NICHE_L, NICHE_M, NICHE_D)
-    for y in range(141, 164, 2):
-        for x in range(COL_X + 6, COL_X + COL_W - 6):
-            pick(body, x, y, METAL_D)
+    panel(body, COL_X + 3, 125, COL_W - 6, 14, 2, NICHE_L, NICHE_M, NICHE_D)
 
-    for kx in (COL_X + 14, COL_X + 31, COL_X + 48, COL_X + 65):
-        knob(body, kx, 178, 4)
-    accents = (ACC_PINK, ACC_YELLOW, ACC_CYAN)
-    for i in range(7):
-        accent = accents[(i // 3) % 3] if i % 3 == 0 else None
-        button(body, COL_X + 7 + i * 11, 193, 9, 7, accent)
-
-    panel(body, OX + 10, 211, 56, 14, 2, PLASTIC_L, PLASTIC_M, PLASTIC_D)
+    panel(body, COL_X + 3, 142, COL_W - 6, 12, 2, PLASTIC_L, PLASTIC_M, PLASTIC_D)
     glyphs = {
         "Х": ("101", "101", "010", "101", "101"),
         "Л": ("011", "101", "101", "101", "101"),
@@ -261,79 +249,57 @@ def build_body(rng):
         "0": ("111", "101", "101", "101", "111"),
         "7": ("111", "001", "010", "010", "010"),
     }
-    gx = OX + 15
+    gx = COL_X + 8
     for ch in "ХЛАМ-07":
         for gj, row in enumerate(glyphs[ch]):
             for gi, bit in enumerate(row):
                 if bit == "1":
-                    pick(body, gx + gi, 214 + gj, ACC_YELLOW)
+                    pick(body, gx + gi, 144 + gj, ACC_YELLOW)
         gx += 4
-    for i in range(OX + 14, OX + 62):
-        pick(body, i, 221, ACC_PINK)
-        pick(body, i, 222, ACC_PINK if i % 2 == 0 else PLASTIC_D)
+    for lx, lc in ((COL_X + 56, (70, 230, 90)), (COL_X + 64, (240, 190, 60)), (COL_X + 72, (80, 20, 20))):
+        disc(body, lx, 148, 2, BLACK)
+        pick(body, lx, 148, lc)
+    for i in range(COL_X + 7, COL_X + COL_W - 7):
+        pick(body, i, 152, ACC_PINK)
 
-    panel(body, OX + 72, 211, 82, 14, 2, NICHE_L, NICHE_M, NICHE_D)
-    for j in range(213, 220):
-        for i in range(OX + 76, OX + 150):
-            edge = j in (213, 219) or i in (OX + 76, OX + 149)
-            pick(body, i, j, BLACK if edge else (TAPE_M if j >= 216 else TAPE_L))
-    for rx in (OX + 88, OX + 138):
-        disc(body, rx, 216, 2, BLACK)
-        pick(body, rx, 216, TAPE_L)
-    for i in range(OX + 96, OX + 130):
-        pick(body, i, 216, BLACK if i % 3 else TAPE_L)
-    for i in range(OX + 78, OX + 148):
-        pick(body, i, 222, BLACK)
+    tx, ty, tw, th = COL_X + 3, 157, COL_W - 6, 17
+    panel(body, tx, ty, tw, th, 2, NICHE_L, NICHE_M, NICHE_D)
+    for j in range(ty + 2, ty + th - 3):
+        for i in range(tx + 4, tx + tw - 4):
+            edge = j in (ty + 2, ty + th - 4) or i in (tx + 4, tx + tw - 5)
+            pick(body, i, j, BLACK if edge else (TAPE_M if j >= ty + 8 else TAPE_L))
+    for rx in (tx + 14, tx + tw - 15):
+        disc(body, rx, ty + 8, 2, BLACK)
+        pick(body, rx, ty + 8, TAPE_L)
+    for i in range(tx + 22, tx + tw - 22):
+        pick(body, i, ty + 8, BLACK if i % 3 else TAPE_L)
+    for i in range(tx + 5, tx + tw - 5):
+        pick(body, i, ty + th - 2, BLACK)
 
-    panel(body, OX + 160, 211, 150, 14, 2, NICHE_L, NICHE_M, NICHE_D)
-    for tx in range(OX + 166, OX + 304, 4):
-        long_tick = (tx - OX - 166) % 20 == 0
-        for j in range(214, 219 if long_tick else 217):
-            pick(body, tx, j, METAL_L if long_tick else METAL_M)
-    for j in range(213, 223):
-        pick(body, OX + 226, j, ACC_RED)
-        pick(body, OX + 227, j, ACC_RED)
-    for i in range(OX + 166, OX + 304):
-        pick(body, i, 221, METAL_D)
+    panel(body, COL_X + 3, 178, COL_W - 6, 20, 2, NICHE_L, NICHE_M, NICHE_D)
+    for y in range(181, 196, 2):
+        for x in range(COL_X + 6, COL_X + COL_W - 6):
+            pick(body, x, y, METAL_D)
 
-    for lx, lc in ((OX + 324, (70, 230, 90)), (OX + 334, (240, 190, 60)), (OX + 344, (80, 20, 20))):
-        disc(body, lx, 218, 3, BLACK)
-        disc(body, lx, 218, 2, lc)
+    for kx in (COL_X + 14, COL_X + 31, COL_X + 48, COL_X + 65):
+        knob(body, kx, 207, 4)
+    accents = (ACC_PINK, ACC_YELLOW, ACC_CYAN)
+    for i in range(7):
+        accent = accents[(i // 3) % 3] if i % 3 == 0 else None
+        button(body, COL_X + 7 + i * 10, 214, 8, 7, accent)
 
-    for vx in range(OX + 360, OX + 384, 3):
-        for j in range(213, 223):
-            pick(body, vx, j, BLACK)
-            pick(body, vx + 1, j, PLASTIC_L)
-
-    disc(body, OX + 396, 218, 3, BLACK)
-    disc(body, OX + 396, 218, 2, ACC_RED)
-    pick(body, OX + 395, 217, (255, 130, 110))
-
-    panel(body, OX + 412, 211, 42, 14, 3, METAL_L, METAL_M, METAL_D)
-    for j in (222, 223):
-        for i in range(OX + 415, OX + 451):
-            pick(body, i, j, ACC_RED)
-    for i in range(OX + 418, OX + 448, 3):
-        pick(body, i, 215, METAL_D)
-        pick(body, i, 218, METAL_D)
-
-    for sx, sy in ((OX + 8, 8), (W - 14, 8), (OX + 8, 224), (W - 14, 224), (COL_X + 2, 10), (COL_X + COL_W - 3, 10), (COL_X + 2, 205), (COL_X + COL_W - 3, 205)):
+    for sx, sy in ((10, 8), (W - 12, 8), (10, 222), (W - 12, 222), (COL_X + 2, 10), (COL_X + COL_W - 3, 10), (COL_X + 2, 221), (COL_X + COL_W - 3, 221)):
         disc(body, sx, sy, 1, METAL_D)
         pick(body, sx, sy, BLACK)
-
-    panel(body, OX + 14, 227, W - OX - 28, 5, 2, PLASTIC_M, PLASTIC_D, BLACK)
-    panel(body, OX + 40, 229, 44, 3, 1, BLACK, BLACK, BLACK)
-    panel(body, W - 90, 229, 44, 3, 1, BLACK, BLACK, BLACK)
 
     traces = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdraw = ImageDraw.Draw(traces)
 
-    for (sx, sy, sw, sh) in ((OX + 100, 219, 4, 8), (OX + 240, 220, 3, 7), (OX + 330, 221, 5, 6), (OX + 8, 195, 8, 14)):
+    for (sx, sy, sw, sh) in ((60, 224, 5, 6), (200, 225, 4, 5), (340, 224, 6, 5), (COL_X + 40, 176, 4, 6)):
         m = Image.new("L", (sw, sh), 0)
         md = ImageDraw.Draw(m)
         md.ellipse([0, 1, sw // 2 + 3, sh - 2], fill=255)
         md.ellipse([sw // 3, 0, sw - 1, sh - 3], fill=255)
-        md.ellipse([sw // 4, 2, sw // 2 + 1, sh - 1], fill=255)
         spot = Image.new("RGBA", (sw, sh), DIRT + (255,))
         spot.putalpha(m.point(lambda v: 102 if v else 0))
         traces.alpha_composite(spot, (sx, sy))
@@ -341,7 +307,7 @@ def build_body(rng):
     ang = math.radians(35)
     ca = math.cos(ang)
     sa = math.sin(ang)
-    tcx, tcy = OX + 15.0, 13.0
+    tcx, tcy = 16.0, 14.0
     hl, hw = 6.5, 2.0
     pts = []
     for sxx, syy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
@@ -355,17 +321,7 @@ def build_body(rng):
         fill=TAPE_L + (255,),
     )
 
-    for _ in range(30):
-        x = rng.randint(OX + 10, W - 30)
-        y = rng.randint(10, 200)
-        ln = rng.randint(3, 8)
-        dx, dy = rng.choice(((1, 0), (1, 1), (0, 1), (1, -1), (-1, 1)))
-        tdraw.line([(x, y), (x + dx * ln, y + dy * ln)], fill=KNOB + (255,))
-
     overlay(body, traces)
-
-    for (x, y, w, h, r) in CUTOUTS:
-        erase(body, x, y, w, h, r)
 
     return body
 
