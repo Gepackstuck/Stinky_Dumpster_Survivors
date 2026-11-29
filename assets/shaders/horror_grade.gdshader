@@ -22,7 +22,6 @@ uniform float roll_period = 12.0;
 uniform float roll_sec = 2.5;
 uniform float flicker = 0.0;
 uniform float glare = 0.0;
-uniform float glass_amount = 1.0;
 uniform sampler2D room_tex;
 uniform bool use_room = false;
 uniform float power = 1.0;
@@ -153,20 +152,6 @@ vec3 monitor_color(vec2 lp, vec2 bp, bool live, float W, float H, float wide, ve
 	return c;
 }
 
-vec3 glass(vec3 c, vec2 lp) {
-	vec2 p = (lp - 0.5) * 2.0;
-	float k = glass_amount * (1.0 - crt_flat);
-	float d = pow(pow(abs(p.x), 4.0) + pow(abs(p.y), 4.0), 0.25);
-	c *= 1.0 - 0.5 * k * smoothstep(0.72, 1.08, d);
-	vec2 q = (p - vec2(-0.42, -0.5)) / vec2(0.62, 0.26);
-	float blob = smoothstep(1.0, 0.0, length(q));
-	float arc = smoothstep(0.035, 0.0, abs(length(p - vec2(-0.08, -0.12)) - 0.98)) * smoothstep(0.1, -0.4, p.x + p.y * 0.6 + 0.2);
-	float spot = smoothstep(0.09, 0.0, length((p - vec2(-0.74, -0.7)) * vec2(1.0, 1.7)));
-	float rim = smoothstep(0.93, 1.0, d) * 0.5;
-	c += k * (0.075 * blob + 0.12 * arc + 0.14 * spot + 0.03 * rim);
-	return c;
-}
-
 void fragment() {
 	float W = 1.0 / SCREEN_PIXEL_SIZE.x;
 	float H = 1.0 / SCREEN_PIXEL_SIZE.y;
@@ -211,13 +196,12 @@ void fragment() {
 				} else {
 					col = vec3(0.0);
 				}
-				col = glass(col, lp);
 			} else if (bp.x >= rect_top.x && bp.x <= rect_top.x + rect_top.z && bp.y >= rect_top.y && bp.y <= rect_top.y + rect_top.w) {
 				vec2 lp = vec2((bp.x - rect_top.x) / rect_top.z, (bp.y - rect_top.y) / rect_top.w);
-				col = glass(monitor_color(lp, bp, live_target == 1, W, H, wide, SCREEN_UV, 1), lp);
+				col = monitor_color(lp, bp, live_target == 1, W, H, wide, SCREEN_UV, 1);
 			} else if (bp.x >= rect_bottom.x && bp.x <= rect_bottom.x + rect_bottom.z && bp.y >= rect_bottom.y && bp.y <= rect_bottom.y + rect_bottom.w) {
 				vec2 lp = vec2((bp.x - rect_bottom.x) / rect_bottom.z, (bp.y - rect_bottom.y) / rect_bottom.w);
-				col = glass(monitor_color(lp, bp, live_target == 2, W, H, wide, SCREEN_UV, 2), lp);
+				col = monitor_color(lp, bp, live_target == 2, W, H, wide, SCREEN_UV, 2);
 			} else {
 				col = room_color(SCREEN_UV, aspect);
 			}
