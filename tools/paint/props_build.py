@@ -45,6 +45,8 @@ def build(only=""):
                 world_ws = spec.get("world_ws")
                 world_w = float(world_ws[v % len(world_ws)]) if world_ws else round(img.width / ppw, 1)
                 entry = {"w": img.width, "h": img.height, "world_w": world_w}
+                if spec.get("flat"):
+                    entry["flat"] = True
                 if spec.get("junk"):
                     entry["junk"] = True
                 if "light" in spec:

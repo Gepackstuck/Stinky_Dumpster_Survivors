@@ -6,7 +6,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "assets", "hd", "sprites")
 N = 256
-BASE = (40, 40, 47)
+BASE = (78, 76, 86)
 
 
 def wrap_blur(img, radius):
@@ -55,32 +55,43 @@ def main():
     rng = random.Random(11)
     height = build_height(rng)
     tile = Image.new("RGB", (N, N), BASE)
-    shade = height.point(lambda v: int((v - 128) * 0.22))
+    shade = height.point(lambda v: int((v - 128) * 0.4))
     tile = ImageChops.add(tile, Image.merge("RGB", (shade, shade, shade)), 1.0, 0)
     cracks = Image.new("L", (N, N), 0)
     cd = ImageDraw.Draw(cracks)
-    for _ in range(5):
+    for _ in range(11):
         crack(cd, rng, 1)
     cracks = cracks.filter(ImageFilter.MaxFilter(1))
-    dark = Image.new("RGB", (N, N), (14, 14, 18))
+    dark = Image.new("RGB", (N, N), (34, 33, 40))
     tile = Image.composite(dark, tile, cracks.point(lambda v: 150 if v > 0 else 0))
     stains = Image.new("L", (N, N), 0)
     sd = ImageDraw.Draw(stains)
-    for _ in range(4):
-        cx, cy, r = rng.randint(0, N), rng.randint(0, N), rng.randint(14, 34)
+    for _ in range(6):
+        cx, cy, r = rng.randint(0, N), rng.randint(0, N), rng.randint(12, 30)
         for ox in (-N, 0, N):
             for oy in (-N, 0, N):
                 sd.ellipse([cx - r + ox, cy - r * 0.7 + oy, cx + r + ox, cy + r * 0.7 + oy], fill=70)
     stains = wrap_blur(stains, 6)
-    tile = Image.composite(Image.new("RGB", (N, N), (22, 22, 28)), tile, stains)
+    tile = Image.composite(Image.new("RGB", (N, N), (46, 45, 54)), tile, stains)
     px = tile.load()
-    for _ in range(420):
+    for _ in range(1500):
         x, y = rng.randint(0, N - 1), rng.randint(0, N - 1)
         r, g, b = px[x, y]
-        d = rng.choice((-10, -7, 8, 11))
+        d = rng.choice((-16, -11, 10, 15, 20))
         px[x, y] = (max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d + 1)))
-    stripe = Image.new("L", (N, N), 0)
-    ImageDraw.Draw(stripe).rectangle([0, N - 2, N, N - 1], fill=0)
+    stones = Image.new("RGB", (N, N), (0, 0, 0))
+    sdraw = ImageDraw.Draw(stones)
+    mask = Image.new("L", (N, N), 0)
+    mdraw = ImageDraw.Draw(mask)
+    for _ in range(150):
+        cx, cy = rng.randint(0, N - 1), rng.randint(0, N - 1)
+        r = rng.choice((1, 1, 1, 2))
+        tone = rng.randint(92, 116)
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N):
+                sdraw.ellipse([cx - r + ox, cy - r + oy, cx + r + ox, cy + r + oy], fill=(tone, tone - 2, tone + 6))
+                mdraw.ellipse([cx - r + ox, cy - r + oy, cx + r + ox, cy + r + oy], fill=255)
+    tile = Image.composite(stones, tile, mask)
     tile.save(os.path.join(OUT, "ground_tile.png"))
     normal = Image.new("RGB", (N, N), (128, 128, 255))
     hp = height.load()

@@ -27,10 +27,14 @@ func _ready() -> void:
 	var arena: float = Balance.ARENA_SIZE
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(GameState.seed_word) if GameState.seed_word != "" else randi()
-	var solid: Array = names.filter(func(n: String) -> bool: return not meta[n].has("light") and not meta[n].has("junk") and not (_base(n) in Balance.HD_PROPS_BIG))
+	var solid: Array = names.filter(func(n: String) -> bool: return not meta[n].has("light") and not meta[n].has("junk") and not meta[n].has("flat") and not (_base(n) in Balance.HD_PROPS_BIG))
 	var junk: Array = names.filter(func(n: String) -> bool: return meta[n].has("junk"))
+	var flat: Array = names.filter(func(n: String) -> bool: return meta[n].has("flat"))
 	var lamps: Array = names.filter(func(n: String) -> bool: return meta[n].has("light"))
 	var placed: Array[Vector3] = []
+	if not flat.is_empty():
+		for i: int in Balance.HD_PROPS_FLAT:
+			_place_flat(meta, flat[rng.randi() % flat.size()], Vector2(rng.randf_range(10.0, arena - 10.0), rng.randf_range(10.0, arena - 10.0)), rng)
 	for i: int in Balance.HD_PROPS_EDGE:
 		var side: int = i % 4
 		var along: float = rng.randf_range(20.0, arena - 20.0)
@@ -49,6 +53,26 @@ func _ready() -> void:
 			if p3.distance_to(Vector2(arena, arena) * 0.5) < 50.0:
 				continue
 			_place(meta, lamps[rng.randi() % lamps.size()], p3, placed, rng, false)
+
+
+func _place_flat(meta: Dictionary, name: String, at: Vector2, rng: RandomNumberGenerator) -> void:
+	var info: Dictionary = meta[name]
+	var sp: Sprite2D = Sprite2D.new()
+	sp.texture = load(DIR + name + ".png") as Texture2D
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var world_w: float = float(info["world_w"]) * rng.randf_range(Balance.HD_FLAT_SIZE_MIN, Balance.HD_FLAT_SIZE_MAX)
+	sp.scale = Vector2.ONE * world_w / float(info["w"])
+	sp.rotation = rng.randf() * TAU
+	sp.flip_h = rng.randf() < 0.5
+	sp.modulate = Color(1.0, 1.0, 1.0, Balance.HD_FLAT_ALPHA)
+	sp.position = at
+	var ground: Node = get_parent().get_node_or_null(^"Ground")
+	if ground != null:
+		ground.add_child.call_deferred(sp)
+		sp.position = at
+	else:
+		sp.z_index = -1
+		add_child(sp)
 
 
 static func _base(name: String) -> String:
