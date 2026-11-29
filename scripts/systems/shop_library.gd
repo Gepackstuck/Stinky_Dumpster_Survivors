@@ -111,11 +111,24 @@ static func fill_offers(existing: Array[Dictionary], wave: int, keep_unlocked: b
 		elif keep_unlocked and i < existing.size() and not existing[i]["sold"]:
 			result.append(existing[i])
 		else:
-			result.append(new_offer(wave))
+			var fresh_offer: Dictionary = new_offer(wave)
+			for attempt: int in Balance.SHOP_DUPLICATE_REROLLS:
+				if _same_count(result, fresh_offer) < Balance.SHOP_MAX_SAME:
+					break
+				fresh_offer = new_offer(wave)
+			result.append(fresh_offer)
 			fresh.append(i)
 	_place_shoes(result, fresh, wave)
 	_place_ticket(result, fresh, wave)
 	return result
+
+
+static func _same_count(offers: Array[Dictionary], offer: Dictionary) -> int:
+	var count: int = 0
+	for other: Dictionary in offers:
+		if other["kind"] == offer["kind"] and other["id"] == offer["id"]:
+			count += 1
+	return count
 
 
 ## Н12: лотерейный билет иногда лежит на витрине (не на месте обуви).

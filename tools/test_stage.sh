@@ -216,6 +216,20 @@ PYEOF
     ! grep -n " as " scripts/ui/cassette_select.gd | grep -v "as Texture2D"
     check "нет новых as в cassette_select" "$?"
     ;;
+  y13_4)
+    grep -q "func refresh_offer" scripts/ui/perk_card.gd && grep -q "_refresh_offer_cards" scripts/ui/level_up_screen.gd
+    check "карточки Ларька пересчитываются после слияния" "$?"
+    grep -q "SHOP_MAX_SAME" scripts/autoload/balance.gd && grep -q "_same_count" scripts/systems/shop_library.gd
+    check "повторы одного товара ограничены" "$?"
+    grep -q "ТВОИ КЛАССЫ" scripts/ui/level_up_screen.gd
+    check "панель классов в Ларьке" "$?"
+    grep -q "SafeFrame.attach(self)" scripts/ui/wave_event.gd
+    check "событие по центру безопасной зоны" "$?"
+    grep -q "dock_released" scripts/ui/level_up_screen.gd
+    check "следующая волна ждёт отъезда камеры" "$?"
+    ! grep -n " as " scripts/ui/wave_event.gd scripts/systems/shop_library.gd
+    check "нет as в wave_event и shop_library" "$?"
+    ;;
 esac
 
 if [ "$full" = "--full" ]; then

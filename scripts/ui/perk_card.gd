@@ -75,12 +75,21 @@ func setup_offer(offer: Dictionary, hotkey_index: int, frame_variant: int) -> vo
 	if offer["kind"] == &"item" and ItemLibrary.is_cursed(offer["id"]):
 		_title.add_theme_color_override(&"font_color", Color(0.75, 0.2, 1.0))   # проклятое - фиолетовое
 	_description.text = ShopLibrary.description(offer)
+	_apply_price(offer)
+	_lock.visible = offer.get("locked", false)
+	_fit_text(true)
+
+
+func refresh_offer(offer: Dictionary) -> void:
+	_apply_price(offer)
+	_lock.visible = offer.get("locked", false)
+
+
+func _apply_price(offer: Dictionary) -> void:
 	var affordable: bool = GameState.coins >= offer["price"]
 	_price.text = "%d ГОВНА" % offer["price"]
 	_price.add_theme_color_override(&"font_color", OsdStyle.HILITE if affordable else Color(1.0, 0.1, 0.2))
 	_price.show()
-	_lock.visible = offer.get("locked", false)
-	_fit_text(true)
 	var why: String = ShopLibrary.why_not(offer) if not offer.get("sold", false) else ""
 	if why != "" and affordable:   # деньги есть, а купить нельзя: пишем почему прямо на карточке
 		_price.text = "МЕСТА НЕТ" if offer["kind"] == &"weapon" else "МАКСИМУМ"
@@ -183,4 +192,4 @@ func _refresh_highlight() -> void:
 	pivot_offset = size * 0.5
 	scale = Vector2.ONE * (1.07 if has_focus() else 1.0)
 	z_index = 2 if has_focus() else 0
-	_arrow.visible = has_focus()
+	_arrow.visible = false

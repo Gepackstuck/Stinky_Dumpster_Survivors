@@ -115,7 +115,7 @@ func _draw_header(channel: String) -> void:
 func _build_item_grid() -> void:
 	_item_grid = GridContainer.new()
 	_item_grid.columns = ITEM_GRID_COLUMNS
-	_item_grid.position = Vector2(8.0, 224.0)
+	_item_grid.position = Vector2(8.0, 233.0)
 	_item_grid.add_theme_constant_override(&"h_separation", 0)
 	_item_grid.add_theme_constant_override(&"v_separation", 0)
 	_item_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -407,6 +407,7 @@ func _refresh_shop() -> void:
 	_draw_header("CH 11" if _shop_mode else "CH 10")
 	_refresh_slots()
 	_refresh_items()
+	_refresh_offer_cards()
 	if _start_mode:
 		_title.text = "ВЫБЕРИ СВОЙ ХЛАМ"
 		_title.add_theme_color_override(&"font_color", OsdStyle.HILITE)
@@ -450,6 +451,15 @@ func _refresh_shop() -> void:
 		_next_button.text = "ВОЛНА %d%s" % [next_wave, label]
 		_next_button.disabled = true
 	_counter.text = _counter_base
+
+
+func _refresh_offer_cards() -> void:
+	if not _shop_mode:
+		return
+	for i: int in mini(GameState.shop_offers.size(), _cards.size()):
+		var offer: Dictionary = GameState.shop_offers[i]
+		if _cards[i].visible and not offer["sold"]:
+			_cards[i].refresh_offer(offer)
 
 
 func _refresh_slots() -> void:
@@ -524,16 +534,18 @@ func _update_slot_info(i: int) -> void:
 func _sets_text() -> String:
 	if not _shop_mode:
 		return ""
+	var counts: Dictionary = WeaponLibrary.class_counts(GameState.weapons, true)
+	var owned: Array[String] = []
+	for class_id: StringName in WeaponLibrary.CLASS_TITLES:
+		var count: int = int(counts.get(class_id, 0))
+		if count > 0:
+			owned.append("%s %d" % [WeaponLibrary.CLASS_SHORT[class_id], count])
+	if owned.is_empty():
+		return "КЛАССОВ НЕТ. 2 ВЕЩИ ОДНОГО КЛАССА = БОНУС"
+	var text: String = "ТВОИ КЛАССЫ: " + "  ".join(owned)
 	var lines: Array[String] = WeaponLibrary.active_sets_lines(true)
-	if lines.is_empty():
-		return "НАБОРОВ НЕТ. 2 ОРУЖИЯ ОДНОГО КЛАССА = БОНУС"
-	var text: String = "НАБОРЫ: " + lines[0]
-	var shown: int = 1
-	while shown < lines.size() and (text + "   " + lines[shown]).length() <= 72:   # строка не должна уезжать за экран
-		text += "   " + lines[shown]
-		shown += 1
-	if shown < lines.size():
-		text += "   +%d (ПАУЗА - ХЛАМ И СТАТЫ)" % (lines.size() - shown)
+	if not lines.is_empty() and (text + "   " + lines[0]).length() <= 84:
+		text += "   " + lines[0]
 	return text
 
 
@@ -541,6 +553,9 @@ func _on_next_pressed() -> void:
 	_shop_mode = false
 	_root.hide()
 	get_tree().paused = false
+	await get_tree().process_frame
+	if ArtStyle.dock_busy():
+		await ArtStyle.dock_released
 	EventBus.next_wave_requested.emit()
 
 

@@ -30,13 +30,10 @@ func setup(kind: StringName) -> void:
 	_bet = BETS[randi() % BETS.size()]
 	add_to_group(&"wave_event")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	SafeFrame.attach(self)
 	z_index = 90
 	var back: Panel = Panel.new()
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0.05, 0.03, 0.04, 0.97)
-	box.border_color = Color(0.97, 1.0, 0.0)
-	box.set_border_width_all(2)
-	back.add_theme_stylebox_override(&"panel", box)
+	back.add_theme_stylebox_override(&"panel", OsdStyle.panel())
 	back.position = Vector2(80.0, 60.0)
 	back.size = Vector2(320.0, 150.0)
 	add_child(back)
@@ -83,7 +80,7 @@ func _add_label(t: String, pos: Vector2, w: float, color: Color) -> Label:
 func _texts() -> Dictionary:
 	match _kind:
 		&"trader":
-			return {"face": &"hobo", "title": "БОМЖ-МЕНЯЛА", "text": "ОТДАЙ САМУЮ ХРЕНОВУЮ ПУШКУ - ДАМ ДВЕ ШТУКИ ИЗ МЕШКА. НЕ ГЛЯДЯ.", "yes": "МЕНЯЮ", "no": "ПОШЁЛ ТЫ"}
+			return {"face": &"hobo", "title": "БОМЖ-МЕНЯЛА", "text": "ОТДАЙ САМУЮ ХРЕНОВУЮ ПУШКУ - ДАМ ДВЕ ШТУКИ ИЗ МЕШКА. НЕ ГЛЯДЯ.", "yes": "МЕНЯЮ", "no": "НЕ ХОЧУ"}
 		&"fortune":
 			return {"face": &"granny", "title": "ГАДАЛКА С ВОКЗАЛА", "text": "ПОЗОЛОТИ РУЧКУ (%d ГОВНА) - НАГАДАЮ КУЧУ НА СЛЕДУЮЩЕЙ ВОЛНЕ. РУЛЕТКА БУДЕТ." % _fortune_price(), "yes": "ПЛАЧУ", "no": "НЕ ВЕРЮ"}
 		&"cop":
