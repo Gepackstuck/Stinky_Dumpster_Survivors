@@ -4,7 +4,7 @@ import random
 
 from PIL import Image, ImageChops, ImageDraw
 
-W, H = 509, 232
+W, H = 465, 232
 SCALE = 4
 
 BLACK = (14, 12, 14)
@@ -30,12 +30,12 @@ GLINT = (120, 118, 124)
 TAPE_M = (176, 168, 132)
 TAPE_L = (206, 198, 164)
 
-OX = 44
+OX = 0
 COL_X = OX + 359
 COL_W = 92
 
 CUTOUTS = (
-    (56, 12, 340, 191, 10),
+    (12, 12, 340, 191, 10),
     (COL_X + 6, 14, 80, 45, 5),
     (COL_X + 6, 77, 80, 45, 5),
 )
@@ -188,7 +188,6 @@ def wall(body, rng):
 def build_body(rng):
     body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 
-    wall(body, rng)
     panel(body, OX, 0, W - OX, H, 6, WOOD_L, WOOD_M, WOOD_D)
 
     tex = Image.new("RGBA", (W, H), (0, 0, 0, 0))

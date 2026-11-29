@@ -179,13 +179,13 @@ PYEOF
 from PIL import Image
 import sys
 im = Image.open("assets/hd/ui/tv_body.png")
-ok = im.size == (2036, 928)
-for (x, y) in ((224 + 680, 48 + 382), (1636 + 160, 56 + 90), (1636 + 160, 308 + 90)):
+ok = im.size == (1860, 928)
+for (x, y) in ((48 + 680, 48 + 382), (1460 + 160, 56 + 90), (1460 + 160, 308 + 90)):
     ok = ok and im.getpixel((x, y))[3] == 0
 sys.exit(0 if ok else 1)
 PYEOF
-    check "tv_body 2036x928 с тремя вырезами" "$?"
-    grep -q "Vector2(2036.0, 928.0)" scripts/autoload/balance.gd && grep -q "Rect2(224.0, 48.0, 1360.0, 764.0)" scripts/autoload/balance.gd
+    check "tv_body 1860x928 с тремя вырезами" "$?"
+    grep -q "Vector2(1860.0, 928.0)" scripts/autoload/balance.gd && grep -q "Rect2(48.0, 48.0, 1360.0, 764.0)" scripts/autoload/balance.gd
     check "Balance совпадает с корпусом" "$?"
     ! grep -n " as " scripts/ui/room_props.gd
     check "нет as в room_props" "$?"
@@ -253,6 +253,16 @@ PYEOF
     check "усиленная отдача тяжёлого удара" "$?"
     ! grep -n " as " scripts/ui/hit_vignette.gd
     check "нет as в hit_vignette" "$?"
+    ;;
+  y13_7)
+    [ -f scripts/ui/chain_badge.gd ] && grep -q "ChainBadge" scripts/ui/hud.gd
+    check "значок серии REC в HUD" "$?"
+    ! grep -q "_chain_label" scripts/ui/hud.gd
+    check "текст серии посреди экрана убран" "$?"
+    grep -q "CHAIN_BADGE_BROKEN" translations/ui.csv && grep -q "CHAIN_BADGE_BONUS" translations/ui.csv
+    check "тексты значка с en" "$?"
+    ! grep -n " as " scripts/ui/chain_badge.gd
+    check "нет as в chain_badge" "$?"
     ;;
 esac
 
