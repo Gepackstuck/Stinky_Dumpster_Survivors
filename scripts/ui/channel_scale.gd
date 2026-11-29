@@ -63,7 +63,7 @@ func _draw() -> void:
 	var frac: float = _wave_fraction(current)
 	var pos: float = 0.0
 	if current > 0:
-		pos = clampf((float(maxi(current, 1)) - 1.0 + frac) / float(total), 0.0, 1.0)
+		pos = clampf((float(mini(current, total)) - 0.5) / float(total), 0.0, 1.0)
 	var ptr_x: int = roundi(PAD + pos * INNER_W) - 1
 	draw_rect(Rect2(Vector2.ZERO, SIZE), BG)
 	draw_rect(Rect2(PAD, BASELINE_Y, INNER_W, BASELINE_H), BASELINE)

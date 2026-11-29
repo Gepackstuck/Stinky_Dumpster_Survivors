@@ -345,7 +345,7 @@ CHAIN_BADGE_BONUS,УРОН +%d%% ГОВНО +%d%% ВРАГИ +%d%%,DMG +%d%% LOO
 MON_REC,REC,REC
 MON_WAVE,ВОЛНА %d/%d,WAVE %d/%d
 MON_HP,ХП %d/%d,HP %d/%d
-MON_CHAIN_SCORE,x%d,x%d
+MON_CHAIN_SCORE,СЕРИЯ %d,STREAK %d
 MON_CHAIN_NONE,СЕРИИ НЕТ,NO STREAK
 MON_CHAIN_BROKEN,ЛЕНТА ПОРВАНА,TAPE SNAPPED
 MON_CHAIN_DAMAGE,УРОН %s,DMG %s

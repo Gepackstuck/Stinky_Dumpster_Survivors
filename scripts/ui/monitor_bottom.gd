@@ -5,7 +5,6 @@ const SCREEN_SIZE: Vector2 = Vector2(320.0, 180.0)
 const EDGE: float = 10.0
 const CONTENT_W: float = 300.0
 const MODE_COUNT: int = 2
-const MODE_SEC: float = 10.0
 const GLITCH_SEC: float = 0.2
 const REFRESH_SEC: float = 0.25
 const BLINK_SEC: float = 0.8
@@ -17,7 +16,14 @@ const BODY_TOP: float = 32.0
 const BODY_BOTTOM: float = 168.0
 const FONT_TEXT: int = 8
 const FONT_TITLE: int = 10
-const CHANNEL_W: float = 60.0
+const HEADER_GAP: float = 6.0
+const PAGER_RIGHT: float = 304.0
+const PAGER_Y: float = 18.0
+const PAGER_R: float = 3.0
+const PAGER_STEP: float = 10.0
+const PAGER_KEY_GAP: float = 4.0
+const KEY_BOX: float = 12.0
+const PAGER_KEY_TEXT: String = "P"
 const WEAPON_ROWS: int = 6
 const ROW_DAMAGE_H: float = 22.0
 const ICON_X: float = 10.0
@@ -46,14 +52,14 @@ const BOSS: Color = Color(1.0, 0.2, 0.2)
 const PICKUP_GREEN: Color = Color(0.3, 1.0, 0.4)
 
 var _title: Label = null
-var _channel: Label = null
+var _key_label: Label = null
 var _empty: Label = null
 var _labels: Array[Label] = []
 var _names: Array[Label] = []
 var _values: Array[Label] = []
 var _rows: Array[Dictionary] = []
+var _pager_box: Rect2 = Rect2()
 var _mode: int = 0
-var _mode_t: float = 0.0
 var _clock: float = 0.0
 var _glitch_t: float = 0.0
 var _refresh_t: float = 0.0
@@ -68,14 +74,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_mode_t += delta
 	_glitch_t = maxf(_glitch_t - delta, 0.0)
-	if _mode_t >= MODE_SEC:
-		_mode_t = fmod(_mode_t, MODE_SEC)
-		_mode = (_mode + 1) % MODE_COUNT
-		_glitch_t = GLITCH_SEC
-		_build()
-		_sync()
+	if Input.is_action_just_pressed(&"monitor_next"):
+		_cycle_mode()
 	_refresh_t += delta
 	if _refresh_t >= REFRESH_SEC:
 		_refresh_t = 0.0
@@ -93,14 +94,28 @@ func _draw() -> void:
 	else:
 		_draw_radar()
 	draw_line(Vector2(EDGE, HEADER_LINE_Y), Vector2(SCREEN_SIZE.x - EDGE, HEADER_LINE_Y), OsdStyle.LINE, 1.0)
+	if _glitch_t <= 0.0:
+		_draw_pager()
+
+
+func _draw_pager() -> void:
+	for i: int in MODE_COUNT:
+		var at: Vector2 = _dot_center(i)
+		if i == _mode:
+			draw_circle(at, PAGER_R, OsdStyle.HILITE)
+		else:
+			draw_circle(at, PAGER_R, OsdStyle.LINE, false, 1.0)
+	draw_rect(_pager_box, OsdStyle.LINE, false, 1.0)
 
 
 func _build() -> void:
 	_clear_labels()
-	_title = _make_label(Vector2(EDGE, HEADER_TOP), Vector2(CONTENT_W - CHANNEL_W, HEADER_H), OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_LEFT, FONT_TITLE)
-	_channel = _make_label(Vector2(SCREEN_SIZE.x - EDGE - CHANNEL_W, HEADER_TOP), Vector2(CHANNEL_W, HEADER_H), OsdStyle.HILITE, HORIZONTAL_ALIGNMENT_RIGHT, FONT_TEXT)
+	_pager_box = _key_box_rect()
+	var title_w: float = _pager_box.position.x - EDGE - HEADER_GAP
+	_title = _make_label(Vector2(EDGE, HEADER_TOP), Vector2(title_w, HEADER_H), OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_LEFT, FONT_TITLE)
 	_title.text = tr(MODE_TITLES[_mode])
-	_channel.text = "K%d" % (_mode + 1)
+	_key_label = _make_label(_pager_box.position, _pager_box.size, OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
+	_key_label.text = PAGER_KEY_TEXT
 	if _mode == 0:
 		for i: int in WEAPON_ROWS:
 			var y: float = BODY_TOP + float(i) * ROW_DAMAGE_H
@@ -111,6 +126,22 @@ func _build() -> void:
 	else:
 		_empty = _make_label(Vector2(EDGE, BODY_TOP), Vector2(CONTENT_W, BODY_BOTTOM - BODY_TOP), OsdStyle.LINE, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
 		_empty.text = tr("MON_NO_SIGNAL")
+
+
+func _cycle_mode() -> void:
+	_mode = (_mode + 1) % MODE_COUNT
+	_glitch_t = GLITCH_SEC
+	_build()
+	_sync()
+
+
+func _dot_center(index: int) -> Vector2:
+	return Vector2(PAGER_RIGHT - PAGER_STEP * float(MODE_COUNT - 1 - index), PAGER_Y)
+
+
+func _key_box_rect() -> Rect2:
+	var right: float = _dot_center(0).x - PAGER_R - PAGER_KEY_GAP
+	return Rect2(Vector2(right - KEY_BOX, PAGER_Y - KEY_BOX * 0.5), Vector2(KEY_BOX, KEY_BOX))
 
 
 func _make_label(pos: Vector2, label_size: Vector2, color: Color, align: HorizontalAlignment, font_size: int) -> Label:
@@ -140,7 +171,7 @@ func _clear_labels() -> void:
 	_values.clear()
 	_empty = null
 	_title = null
-	_channel = null
+	_key_label = null
 
 
 func _sync() -> void:
@@ -156,7 +187,7 @@ func _apply_visibility() -> void:
 		return
 	var loud: bool = _glitch_t <= 0.0
 	_title.visible = loud
-	_channel.visible = loud
+	_key_label.visible = loud
 	if _empty != null:
 		_empty.visible = loud and _rows.is_empty()
 	for i: int in _names.size():
