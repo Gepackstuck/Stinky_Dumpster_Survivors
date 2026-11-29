@@ -18,6 +18,7 @@ var _grade_mat: ShaderMaterial = null
 var _pending: Array[WeakRef] = []
 var _grade: CanvasLayer = null
 var _crt_flat: float = 1.0
+var _barrel: float = 0.0
 var _frame_flat: float = 1.0
 var _pixel_theme: Theme = null   # копия пиксельной темы, чтобы вернуть её при переключении
 var _cache: Dictionary[String, Texture2D] = {}
@@ -262,6 +263,7 @@ func _apply_crt_params() -> void:
 	_grade_mat.set_shader_parameter(&"view_rect", _rect4(_view_rect))
 	_grade_mat.set_shader_parameter(&"barrel_free", Balance.CRT_BARREL_FREE)
 	_grade_mat.set_shader_parameter(&"barrel_gain", Balance.CRT_BARREL_GAIN)
+	_grade_mat.set_shader_parameter(&"barrel_gain_flat", Balance.CRT_BARREL_GAIN_FLAT)
 	_grade_mat.set_shader_parameter(&"live_target", _live_target)
 	_grade_mat.set_shader_parameter(&"monitor_idle", 1.0)
 	if _body_tex == null:
@@ -277,18 +279,21 @@ func _apply_crt_params() -> void:
 	match Settings.fx_quality:
 		0:
 			_grade_mat.set_shader_parameter(&"barrel", 0.0)
+			_barrel = 0.0
 			_grade_mat.set_shader_parameter(&"scan", 0.0)
 			_grade_mat.set_shader_parameter(&"roll", 0.0)
 			_grade_mat.set_shader_parameter(&"flicker", 0.0)
 			_grade_mat.set_shader_parameter(&"glare", 0.0)
 		1:
 			_grade_mat.set_shader_parameter(&"barrel", Balance.CRT_BARREL)
+			_barrel = Balance.CRT_BARREL
 			_grade_mat.set_shader_parameter(&"scan", Balance.CRT_SCAN_ALPHA)
 			_grade_mat.set_shader_parameter(&"roll", 0.0)
 			_grade_mat.set_shader_parameter(&"flicker", 0.0)
 			_grade_mat.set_shader_parameter(&"glare", Balance.CRT_GLARE)
 		2:
 			_grade_mat.set_shader_parameter(&"barrel", Balance.CRT_BARREL)
+			_barrel = Balance.CRT_BARREL
 			_grade_mat.set_shader_parameter(&"scan", Balance.CRT_SCAN_ALPHA)
 			_grade_mat.set_shader_parameter(&"roll", 1.0)
 			_grade_mat.set_shader_parameter(&"flicker", Balance.CRT_FLICKER)
@@ -530,6 +535,11 @@ func mouse_to_view(p: Vector2) -> Vector2:
 	var lp: Vector2 = (bp - rect.position) / rect.size
 	if lp.x < 0.0 or lp.x > 1.0 or lp.y < 0.0 or lp.y > 1.0:
 		return Vector2(-1000.0, -1000.0)
+	if _live_target == 0:
+		var q: Vector2 = (lp - Vector2(0.5, 0.5)) * 2.0
+		var bulge: float = _barrel * lerpf(Balance.CRT_BARREL_GAIN, Balance.CRT_BARREL_GAIN_FLAT, _crt_flat)
+		var f: float = (1.0 + bulge * q.length_squared()) / (1.0 + bulge)
+		lp = q * f * 0.5 + Vector2(0.5, 0.5)
 	return Vector2(((lp.x - 0.5) / wide + 0.5) * vp.x, lp.y * vp.y)
 
 

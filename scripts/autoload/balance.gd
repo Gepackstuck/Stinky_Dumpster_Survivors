@@ -1193,6 +1193,7 @@ const HD_ZOOM_MULT: float = 0.52                             # камера в �
 const CRT_BARREL: float = 0.03
 const CRT_BARREL_FREE: float = 0.62
 const CRT_BARREL_GAIN: float = 2.0
+const CRT_BARREL_GAIN_FLAT: float = 1.0
 const CRT_SCAN_ALPHA: float = 0.08
 const CRT_SCAN_LINES: float = 270.0
 const CRT_FLAT_SEC: float = 0.25

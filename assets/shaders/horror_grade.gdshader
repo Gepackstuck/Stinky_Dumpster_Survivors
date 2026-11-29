@@ -22,6 +22,7 @@ uniform float roll_period = 12.0;
 uniform float roll_sec = 2.5;
 uniform float flicker = 0.0;
 uniform float glare = 0.0;
+uniform float barrel_gain_flat = 1.0;
 uniform sampler2D room_tex;
 uniform bool use_room = false;
 uniform float power = 1.0;
@@ -187,7 +188,7 @@ void fragment() {
 				pos.x /= wide;
 				if (live_target == 0) {
 					vec2 q = vec2((lp.x - 0.5) * 2.0, (lp.y - 0.5) * 2.0);
-					float bulge = barrel_e * barrel_gain;
+					float bulge = barrel * mix(barrel_gain, barrel_gain_flat, crt_flat);
 					float f = (1.0 + bulge * dot(q, q)) / (1.0 + bulge);
 					pos *= f;
 					vec2 bq = abs(q * f);
