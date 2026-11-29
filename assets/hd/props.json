@@ -1164,5 +1164,173 @@
   "w": 81,
   "h": 44,
   "world_w": 36.0
+ },
+ "zone_gravel_0": {
+  "w": 340,
+  "h": 280,
+  "world_w": 170.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_gravel_1": {
+  "w": 380,
+  "h": 302,
+  "world_w": 190.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_gravel_2": {
+  "w": 409,
+  "h": 338,
+  "world_w": 204.5,
+  "flat": true,
+  "zone": true
+ },
+ "zone_gravel_3": {
+  "w": 407,
+  "h": 370,
+  "world_w": 203.5,
+  "flat": true,
+  "zone": true
+ },
+ "zone_patch_new_0": {
+  "w": 306,
+  "h": 257,
+  "world_w": 153.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_patch_new_1": {
+  "w": 289,
+  "h": 181,
+  "world_w": 144.5,
+  "flat": true,
+  "zone": true
+ },
+ "zone_patch_new_2": {
+  "w": 340,
+  "h": 217,
+  "world_w": 170.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_patch_old_0": {
+  "w": 320,
+  "h": 214,
+  "world_w": 160.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_patch_old_1": {
+  "w": 253,
+  "h": 208,
+  "world_w": 126.5,
+  "flat": true,
+  "zone": true
+ },
+ "zone_patch_old_2": {
+  "w": 277,
+  "h": 301,
+  "world_w": 138.5,
+  "flat": true,
+  "zone": true
+ },
+ "zone_pothole_0": {
+  "w": 189,
+  "h": 161,
+  "world_w": 94.5,
+  "flat": true,
+  "zone": true
+ },
+ "zone_pothole_1": {
+  "w": 268,
+  "h": 184,
+  "world_w": 134.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_pothole_2": {
+  "w": 316,
+  "h": 247,
+  "world_w": 158.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_pothole_3": {
+  "w": 330,
+  "h": 246,
+  "world_w": 165.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_cracks_0": {
+  "w": 420,
+  "h": 320,
+  "world_w": 210.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_cracks_1": {
+  "w": 338,
+  "h": 340,
+  "world_w": 169.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_cracks_2": {
+  "w": 474,
+  "h": 360,
+  "world_w": 237.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_cracks_3": {
+  "w": 410,
+  "h": 338,
+  "world_w": 205.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_tires_0": {
+  "w": 520,
+  "h": 420,
+  "world_w": 260.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_tires_1": {
+  "w": 109,
+  "h": 262,
+  "world_w": 54.5,
+  "flat": true,
+  "zone": true
+ },
+ "zone_tires_2": {
+  "w": 106,
+  "h": 270,
+  "world_w": 53.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_paint_0": {
+  "w": 203,
+  "h": 89,
+  "world_w": 101.5,
+  "flat": true,
+  "zone": true
+ },
+ "zone_paint_1": {
+  "w": 136,
+  "h": 89,
+  "world_w": 68.0,
+  "flat": true,
+  "zone": true
+ },
+ "zone_paint_2": {
+  "w": 275,
+  "h": 89,
+  "world_w": 137.5,
+  "flat": true,
+  "zone": true
  }
 }

@@ -2500,7 +2500,7 @@
   "n": true,
   "pixel": true,
   "repeat": true,
-  "scale": 0.45,
+  "scale": 0.5,
   "v": 1
  },
  "sprites/hazard_poop_puddle.png": {

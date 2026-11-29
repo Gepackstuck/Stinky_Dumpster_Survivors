@@ -47,6 +47,8 @@ def build(only=""):
                 entry = {"w": img.width, "h": img.height, "world_w": world_w}
                 if spec.get("flat"):
                     entry["flat"] = True
+                if spec.get("zone"):
+                    entry["zone"] = True
                 if spec.get("junk"):
                     entry["junk"] = True
                 if "light" in spec:
