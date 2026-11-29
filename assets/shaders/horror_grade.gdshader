@@ -186,9 +186,13 @@ void fragment() {
 				vec2 pos = vec2((lp.x - 0.5) * 2.0, (lp.y - 0.5) * 2.0);
 				pos.x /= wide;
 				if (live_target == 0) {
-					vec2 bq = max(abs(pos) - vec2(barrel_free), vec2(0.0));
-					pos *= vec2(1.0 + bq.y * bq.y * barrel_e * barrel_gain, 1.0 + bq.x * bq.x * barrel_e * barrel_gain);
-					col = grade_screen(pos * 0.5 + 0.5, pos, SCREEN_UV);
+					vec2 q = vec2((lp.x - 0.5) * 2.0, (lp.y - 0.5) * 2.0);
+					float bulge = barrel_e * barrel_gain;
+					float f = (1.0 + bulge * dot(q, q)) / (1.0 + bulge);
+					pos *= f;
+					vec2 bq = abs(q * f);
+					float inside_edge = 1.0 - smoothstep(0.985, 1.0, max(bq.x, bq.y));
+					col = grade_screen(pos * 0.5 + 0.5, pos, SCREEN_UV) * inside_edge;
 				} else if (use_frozen) {
 					col = texture(frozen_tex, frozen_uv(vec4(0.0, 0.0, body_size), bp, W, H)).rgb * 0.5;
 					float pb = step(abs(lp.y - 0.5), 0.09) * (step(abs(lp.x - 0.47), 0.012) + step(abs(lp.x - 0.53), 0.012));
