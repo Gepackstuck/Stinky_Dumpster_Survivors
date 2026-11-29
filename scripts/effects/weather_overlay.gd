@@ -21,7 +21,10 @@ func setup(world: Node) -> void:
 	_frame = TextureRect.new()
 	_frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_frame.size = Vector2(480.0, 270.0)
+	_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_frame.stretch_mode = TextureRect.STRETCH_SCALE
+	_fit()
+	get_viewport().size_changed.connect(_fit)
 	_frame.modulate.a = 0.0
 	add_child(_frame)
 	_world_tint = CanvasModulate.new()
@@ -30,6 +33,11 @@ func setup(world: Node) -> void:
 	EventBus.wave_started.connect(func(_w: int) -> void: _apply())
 	EventBus.wave_ended.connect(func(_w: int) -> void: _apply.call_deferred())
 	_apply()
+
+
+func _fit() -> void:
+	_frame.position = Vector2.ZERO
+	_frame.size = get_viewport().get_visible_rect().size
 
 
 func _apply() -> void:
