@@ -214,7 +214,7 @@ func _schedule_rows() -> Array[Dictionary]:
 		var wave_no: int = GameState.wave + 1 + i
 		if wave_no > Balance.WAVE_COUNT:
 			break
-		var kind: StringName = GameState.special_waves.get(wave_no, &"")
+		var kind: StringName = GameState.special_waves.get(wave_no, &"normal")
 		var color: Color = OsdStyle.TEXT
 		var kind_text: String = tr("MON_KIND_NORMAL")
 		match kind:
@@ -239,7 +239,7 @@ func _fill_schedule() -> void:
 			break
 		var row: Dictionary = _rows[i]
 		var col: Color = row["color"]
-		_names[i].text = "%s %d" % [tr("MON_WAVE"), int(row["wave"])]
+		_names[i].text = "%s %d" % [tr("MON_WAVE_WORD"), int(row["wave"])]
 		_times[i].text = String(row["time"])
 		_values[i].text = String(row["kind_text"])
 		for label: Label in [_names[i], _times[i], _values[i]]:
