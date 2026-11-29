@@ -1,9 +1,9 @@
 class_name ChannelScale
 extends Control
 
-const SIZE: Vector2 = Vector2(144.0, 20.0)
-const PAD: float = 12.0
-const INNER_W: float = 120.0
+const SIZE: Vector2 = Vector2(152.0, 20.0)
+const PAD: float = 6.0
+const INNER_W: float = 140.0
 const BASELINE_Y: float = 11.0
 const BASELINE_H: float = 1.0
 const TICK_H: float = 3.0
@@ -19,14 +19,14 @@ const ARROW_H: float = 2.0
 const PASSED_Y: float = 12.0
 const PASSED_H: float = 1.0
 const SKULL_TOP: float = 0.0
-const LABEL_SIZE: int = 8
-const LABEL_Y: float = 19.5
+const LABEL_SIZE: int = 6
+const LABEL_Y: float = 19.0
 const LABEL_W: float = 24.0
 const END_PAD: float = 2.0
 const BADGE_Y: float = 12.0
-const BADGE_H: float = 8.0
+const BADGE_H: float = 7.0
 const BADGE_W_BASE: float = 3.0
-const BADGE_W_DIGIT: float = 5.0
+const BADGE_W_DIGIT: float = 4.0
 const BOSS_SCALE: int = 2
 const BOSS_TOP: float = 0.0
 const SKULL_ROWS: Array[String] = [
