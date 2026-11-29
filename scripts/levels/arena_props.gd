@@ -79,16 +79,20 @@ func _place_flat(meta: Dictionary, name: String, at: Vector2, rng: RandomNumberG
 	sp.texture = load(DIR + name + ".png") as Texture2D
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var world_w: float = float(info["world_w"]) * (rng.randf_range(Balance.HD_ZONE_SIZE_MIN, Balance.HD_ZONE_SIZE_MAX) if zone else rng.randf_range(Balance.HD_FLAT_SIZE_MIN, Balance.HD_FLAT_SIZE_MAX))
-	sp.scale = Vector2.ONE * world_w / float(info["w"])
+	var final_scale: float = world_w / float(info["w"])
 	sp.rotation = rng.randf() * TAU
 	sp.flip_h = rng.randf() < 0.5
 	sp.modulate = Color(1.0, 1.0, 1.0, 1.0 if zone else Balance.HD_FLAT_ALPHA)
-	sp.position = at
 	var ground: Node = get_parent().get_node_or_null(^"Ground")
-	if ground != null:
-		ground.add_child.call_deferred(sp)
-		sp.position = at
+	if ground is Node2D:
+		var ground_2d: Node2D = ground
+		(func() -> void:
+			ground_2d.add_child(sp)
+			sp.global_scale = Vector2.ONE * final_scale
+			sp.global_position = ground_2d.global_position + at).call_deferred()
 	else:
+		sp.scale = Vector2.ONE * final_scale
+		sp.position = at
 		sp.z_index = -1
 		add_child(sp)
 

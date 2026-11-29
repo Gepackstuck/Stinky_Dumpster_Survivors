@@ -53,8 +53,8 @@ def _patch(variant, fresh):
            (pad + w - rng.randint(0, 8), pad + h - rng.randint(0, 6)), (pad + rng.randint(0, 8), pad + h - rng.randint(0, 6))]
     m = Image.new("L", size, 0)
     ImageDraw.Draw(m).polygon(pts, fill=255)
-    color = (62, 61, 70) if fresh else (112, 110, 120)
-    out = _fill(size, color, m, 235)
+    color = (60, 59, 68) if fresh else (92, 90, 100)
+    out = _fill(size, color, m, 215 if fresh else 170)
     edge = m.filter(ImageFilter.FIND_EDGES)
     out.alpha_composite(_fill(size, (30, 29, 36), edge, 255))
     d = ImageDraw.Draw(out)
@@ -150,7 +150,7 @@ def _paint(variant):
         x, y = rng.randint(0, w - 1), rng.randint(0, h - 1)
         cd.ellipse([x, y, x + rng.randint(2, 6), y + rng.randint(2, 5)], fill=255)
     m = ImageChops.subtract(m, chip.point(lambda v: 255 if v else 0))
-    return _fill(size, (160, 156, 148), m, 190)
+    return _fill(size, (124, 120, 114), m, 150)
 
 
 PROPS = {
