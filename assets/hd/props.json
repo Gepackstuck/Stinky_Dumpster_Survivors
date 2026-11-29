@@ -1,9 +1,4 @@
 {
- "dumpster": {
-  "w": 115,
-  "h": 129,
-  "world_w": 46
- },
  "container": {
   "w": 182,
   "h": 237,
@@ -14,83 +9,10 @@
   "h": 174,
   "world_w": 112
  },
- "tires": {
-  "w": 94,
-  "h": 103,
-  "world_w": 26
- },
- "lamp": {
-  "w": 62,
-  "h": 184,
-  "world_w": 26,
-  "light": {
-   "color": [
-    1.0,
-    0.82,
-    0.45
-   ],
-   "energy": 1.1,
-   "radius": 150.0
-  }
- },
- "barrel_fire": {
-  "w": 49,
-  "h": 61,
-  "world_w": 16,
-  "light": {
-   "color": [
-    1.0,
-    0.5,
-    0.15
-   ],
-   "energy": 1.3,
-   "radius": 120.0
-  }
- },
- "fence": {
-  "w": 160,
-  "h": 142,
-  "world_w": 54
- },
- "trash_pile": {
-  "w": 143,
-  "h": 149,
-  "world_w": 40
- },
  "fridge": {
   "w": 104,
   "h": 95,
   "world_w": 19
- },
- "mattress": {
-  "w": 100,
-  "h": 99,
-  "world_w": 50
- },
- "gravestone": {
-  "w": 62,
-  "h": 86,
-  "world_w": 16
- },
- "toilet": {
-  "w": 61,
-  "h": 77,
-  "world_w": 13
- },
- "corpse": {
-  "w": 100,
-  "h": 64,
-  "world_w": 44
- },
- "bones": {
-  "w": 100,
-  "h": 99,
-  "world_w": 24
- },
- "sofa": {
-  "w": 140,
-  "h": 129,
-  "world_w": 52
  },
  "bathtub": {
   "w": 120,
@@ -103,118 +25,598 @@
   "world_w": 20,
   "junk": true
  },
- "junk_bottle_cap": {
-  "w": 80,
-  "h": 80,
-  "world_w": 14,
+ "boot_0": {
+  "w": 46,
+  "h": 29,
+  "world_w": 14.0,
   "junk": true
  },
- "junk_plastic_bag": {
-  "w": 80,
-  "h": 80,
-  "world_w": 18,
+ "boot_1": {
+  "w": 42,
+  "h": 30,
+  "world_w": 18.0,
   "junk": true
  },
- "junk_sandwich": {
-  "w": 80,
-  "h": 80,
-  "world_w": 16,
+ "boot_2": {
+  "w": 51,
+  "h": 26,
+  "world_w": 24.0,
   "junk": true
  },
- "junk_dead_rat": {
-  "w": 80,
-  "h": 80,
-  "world_w": 18,
+ "bottle_cap_0": {
+  "w": 26,
+  "h": 20,
+  "world_w": 9.0,
   "junk": true
  },
- "junk_bandage": {
-  "w": 80,
-  "h": 80,
-  "world_w": 14,
+ "bottle_cap_1": {
+  "w": 25,
+  "h": 21,
+  "world_w": 12.0,
   "junk": true
  },
- "junk_cigarette": {
-  "w": 80,
-  "h": 80,
-  "world_w": 14,
+ "bottle_cap_2": {
+  "w": 25,
+  "h": 19,
+  "world_w": 15.0,
   "junk": true
  },
- "junk_holey_sock": {
-  "w": 80,
-  "h": 80,
-  "world_w": 16,
+ "plastic_bag_0": {
+  "w": 37,
+  "h": 36,
+  "world_w": 13.0,
   "junk": true
  },
- "junk_gum": {
-  "w": 80,
-  "h": 80,
-  "world_w": 14,
+ "plastic_bag_1": {
+  "w": 36,
+  "h": 39,
+  "world_w": 17.0,
   "junk": true
  },
- "junk_vodka": {
-  "w": 80,
-  "h": 80,
-  "world_w": 14,
+ "plastic_bag_2": {
+  "w": 39,
+  "h": 36,
+  "world_w": 23.0,
   "junk": true
  },
- "junk_energy_can": {
-  "w": 80,
-  "h": 80,
-  "world_w": 13,
+ "sandwich_0": {
+  "w": 35,
+  "h": 27,
+  "world_w": 11.0,
   "junk": true
  },
- "junk_dried_fish": {
-  "w": 80,
-  "h": 80,
-  "world_w": 18,
+ "sandwich_1": {
+  "w": 33,
+  "h": 29,
+  "world_w": 15.0,
   "junk": true
  },
- "junk_hot_dog": {
-  "w": 80,
-  "h": 80,
-  "world_w": 16,
+ "sandwich_2": {
+  "w": 39,
+  "h": 26,
+  "world_w": 20.0,
   "junk": true
  },
- "junk_coupon": {
-  "w": 80,
-  "h": 80,
-  "world_w": 14,
+ "dead_rat_0": {
+  "w": 48,
+  "h": 31,
+  "world_w": 13.0,
   "junk": true
  },
- "junk_bloody_rag": {
-  "w": 80,
-  "h": 80,
-  "world_w": 16,
+ "dead_rat_1": {
+  "w": 52,
+  "h": 29,
+  "world_w": 18.0,
   "junk": true
  },
- "junk_bone_club": {
-  "w": 80,
-  "h": 80,
-  "world_w": 18,
+ "dead_rat_2": {
+  "w": 45,
+  "h": 33,
+  "world_w": 24.0,
   "junk": true
  },
- "junk_pot": {
-  "w": 80,
-  "h": 80,
-  "world_w": 18,
+ "bandage_0": {
+  "w": 40,
+  "h": 24,
+  "world_w": 10.0,
   "junk": true
  },
- "junk_helmet": {
-  "w": 80,
-  "h": 80,
-  "world_w": 18,
+ "bandage_1": {
+  "w": 36,
+  "h": 21,
+  "world_w": 14.0,
   "junk": true
  },
- "junk_cursed_teeth": {
-  "w": 80,
-  "h": 80,
-  "world_w": 14,
+ "bandage_2": {
+  "w": 43,
+  "h": 24,
+  "world_w": 19.0,
   "junk": true
  },
- "junk_old_milk": {
-  "w": 80,
-  "h": 80,
-  "world_w": 14,
+ "cigarette_0": {
+  "w": 34,
+  "h": 20,
+  "world_w": 8.0,
   "junk": true
+ },
+ "cigarette_1": {
+  "w": 34,
+  "h": 19,
+  "world_w": 11.0,
+  "junk": true
+ },
+ "cigarette_2": {
+  "w": 34,
+  "h": 20,
+  "world_w": 14.0,
+  "junk": true
+ },
+ "holey_sock_0": {
+  "w": 31,
+  "h": 37,
+  "world_w": 11.0,
+  "junk": true
+ },
+ "holey_sock_1": {
+  "w": 32,
+  "h": 36,
+  "world_w": 15.0,
+  "junk": true
+ },
+ "holey_sock_2": {
+  "w": 29,
+  "h": 40,
+  "world_w": 20.0,
+  "junk": true
+ },
+ "gum_0": {
+  "w": 28,
+  "h": 17,
+  "world_w": 8.0,
+  "junk": true
+ },
+ "gum_1": {
+  "w": 31,
+  "h": 15,
+  "world_w": 11.0,
+  "junk": true
+ },
+ "gum_2": {
+  "w": 26,
+  "h": 18,
+  "world_w": 15.0,
+  "junk": true
+ },
+ "vodka_0": {
+  "w": 34,
+  "h": 26,
+  "world_w": 10.0,
+  "junk": true
+ },
+ "vodka_1": {
+  "w": 36,
+  "h": 21,
+  "world_w": 13.0,
+  "junk": true
+ },
+ "vodka_2": {
+  "w": 31,
+  "h": 29,
+  "world_w": 17.0,
+  "junk": true
+ },
+ "energy_can_0": {
+  "w": 32,
+  "h": 18,
+  "world_w": 9.0,
+  "junk": true
+ },
+ "energy_can_1": {
+  "w": 28,
+  "h": 20,
+  "world_w": 12.0,
+  "junk": true
+ },
+ "energy_can_2": {
+  "w": 35,
+  "h": 17,
+  "world_w": 15.0,
+  "junk": true
+ },
+ "dried_fish_0": {
+  "w": 45,
+  "h": 23,
+  "world_w": 14.0,
+  "junk": true
+ },
+ "dried_fish_1": {
+  "w": 41,
+  "h": 22,
+  "world_w": 19.0,
+  "junk": true
+ },
+ "dried_fish_2": {
+  "w": 36,
+  "h": 21,
+  "world_w": 26.0,
+  "junk": true
+ },
+ "hot_dog_0": {
+  "w": 37,
+  "h": 20,
+  "world_w": 11.0,
+  "junk": true
+ },
+ "hot_dog_1": {
+  "w": 34,
+  "h": 20,
+  "world_w": 15.0,
+  "junk": true
+ },
+ "hot_dog_2": {
+  "w": 39,
+  "h": 19,
+  "world_w": 20.0,
+  "junk": true
+ },
+ "coupon_0": {
+  "w": 29,
+  "h": 20,
+  "world_w": 9.0,
+  "junk": true
+ },
+ "coupon_1": {
+  "w": 26,
+  "h": 22,
+  "world_w": 12.0,
+  "junk": true
+ },
+ "coupon_2": {
+  "w": 32,
+  "h": 20,
+  "world_w": 16.0,
+  "junk": true
+ },
+ "bloody_rag_0": {
+  "w": 35,
+  "h": 21,
+  "world_w": 12.0,
+  "junk": true
+ },
+ "bloody_rag_1": {
+  "w": 32,
+  "h": 21,
+  "world_w": 17.0,
+  "junk": true
+ },
+ "bloody_rag_2": {
+  "w": 37,
+  "h": 20,
+  "world_w": 23.0,
+  "junk": true
+ },
+ "bone_club_0": {
+  "w": 43,
+  "h": 19,
+  "world_w": 14.0,
+  "junk": true
+ },
+ "bone_club_1": {
+  "w": 37,
+  "h": 21,
+  "world_w": 19.0,
+  "junk": true
+ },
+ "bone_club_2": {
+  "w": 45,
+  "h": 17,
+  "world_w": 26.0,
+  "junk": true
+ },
+ "pot_0": {
+  "w": 32,
+  "h": 27,
+  "world_w": 12.0,
+  "junk": true
+ },
+ "pot_1": {
+  "w": 28,
+  "h": 24,
+  "world_w": 16.0,
+  "junk": true
+ },
+ "pot_2": {
+  "w": 35,
+  "h": 28,
+  "world_w": 22.0,
+  "junk": true
+ },
+ "helmet_0": {
+  "w": 32,
+  "h": 25,
+  "world_w": 12.0,
+  "junk": true
+ },
+ "helmet_1": {
+  "w": 29,
+  "h": 24,
+  "world_w": 16.0,
+  "junk": true
+ },
+ "helmet_2": {
+  "w": 35,
+  "h": 27,
+  "world_w": 22.0,
+  "junk": true
+ },
+ "cursed_teeth_0": {
+  "w": 37,
+  "h": 22,
+  "world_w": 10.0,
+  "junk": true
+ },
+ "cursed_teeth_1": {
+  "w": 33,
+  "h": 23,
+  "world_w": 13.0,
+  "junk": true
+ },
+ "cursed_teeth_2": {
+  "w": 40,
+  "h": 21,
+  "world_w": 18.0,
+  "junk": true
+ },
+ "old_milk_0": {
+  "w": 27,
+  "h": 25,
+  "world_w": 10.0,
+  "junk": true
+ },
+ "old_milk_1": {
+  "w": 31,
+  "h": 24,
+  "world_w": 13.0,
+  "junk": true
+ },
+ "old_milk_2": {
+  "w": 28,
+  "h": 26,
+  "world_w": 17.0,
+  "junk": true
+ },
+ "lamp_0": {
+  "w": 35,
+  "h": 78,
+  "world_w": 20.0,
+  "light": {
+   "color": [
+    1.0,
+    0.82,
+    0.45
+   ],
+   "energy": 1.1,
+   "radius": 150.0
+  }
+ },
+ "lamp_1": {
+  "w": 39,
+  "h": 93,
+  "world_w": 24.0,
+  "light": {
+   "color": [
+    1.0,
+    0.82,
+    0.45
+   ],
+   "energy": 1.1,
+   "radius": 150.0
+  }
+ },
+ "lamp_2": {
+  "w": 48,
+  "h": 110,
+  "world_w": 28.0,
+  "light": {
+   "color": [
+    1.0,
+    0.82,
+    0.45
+   ],
+   "energy": 1.1,
+   "radius": 150.0
+  }
+ },
+ "barrel_fire_0": {
+  "w": 29,
+  "h": 38,
+  "world_w": 14.0,
+  "light": {
+   "color": [
+    1.0,
+    0.5,
+    0.15
+   ],
+   "energy": 1.3,
+   "radius": 120.0
+  }
+ },
+ "barrel_fire_1": {
+  "w": 40,
+  "h": 51,
+  "world_w": 18.0,
+  "light": {
+   "color": [
+    1.0,
+    0.5,
+    0.15
+   ],
+   "energy": 1.3,
+   "radius": 120.0
+  }
+ },
+ "barrel_fire_2": {
+  "w": 53,
+  "h": 65,
+  "world_w": 24.0,
+  "light": {
+   "color": [
+    1.0,
+    0.5,
+    0.15
+   ],
+   "energy": 1.3,
+   "radius": 120.0
+  }
+ },
+ "bones_0": {
+  "w": 40,
+  "h": 24,
+  "world_w": 18.0
+ },
+ "bones_1": {
+  "w": 59,
+  "h": 34,
+  "world_w": 26.0
+ },
+ "bones_2": {
+  "w": 85,
+  "h": 47,
+  "world_w": 38.0
+ },
+ "corpse_0": {
+  "w": 75,
+  "h": 34,
+  "world_w": 34.0
+ },
+ "corpse_1": {
+  "w": 96,
+  "h": 42,
+  "world_w": 44.0
+ },
+ "corpse_2": {
+  "w": 127,
+  "h": 54,
+  "world_w": 58.0
+ },
+ "mattress_0": {
+  "w": 83,
+  "h": 37,
+  "world_w": 38.0
+ },
+ "mattress_1": {
+  "w": 109,
+  "h": 48,
+  "world_w": 50.0
+ },
+ "mattress_2": {
+  "w": 149,
+  "h": 60,
+  "world_w": 68.0
+ },
+ "sofa_0": {
+  "w": 91,
+  "h": 56,
+  "world_w": 42.0
+ },
+ "sofa_1": {
+  "w": 123,
+  "h": 73,
+  "world_w": 56.0
+ },
+ "sofa_2": {
+  "w": 165,
+  "h": 93,
+  "world_w": 76.0
+ },
+ "dumpster_0": {
+  "w": 60,
+  "h": 50,
+  "world_w": 34.0
+ },
+ "dumpster_1": {
+  "w": 65,
+  "h": 49,
+  "world_w": 46.0
+ },
+ "dumpster_2": {
+  "w": 57,
+  "h": 53,
+  "world_w": 64.0
+ },
+ "tires_0": {
+  "w": 35,
+  "h": 28,
+  "world_w": 20.0
+ },
+ "tires_1": {
+  "w": 37,
+  "h": 37,
+  "world_w": 28.0
+ },
+ "tires_2": {
+  "w": 40,
+  "h": 45,
+  "world_w": 40.0
+ },
+ "fence_0": {
+  "w": 56,
+  "h": 45,
+  "world_w": 40.0
+ },
+ "fence_1": {
+  "w": 70,
+  "h": 55,
+  "world_w": 58.0
+ },
+ "fence_2": {
+  "w": 87,
+  "h": 58,
+  "world_w": 84.0
+ },
+ "trash_pile_0": {
+  "w": 45,
+  "h": 31,
+  "world_w": 26.0
+ },
+ "trash_pile_1": {
+  "w": 63,
+  "h": 42,
+  "world_w": 42.0
+ },
+ "trash_pile_2": {
+  "w": 75,
+  "h": 54,
+  "world_w": 66.0
+ },
+ "toilet_0": {
+  "w": 35,
+  "h": 43,
+  "world_w": 11.0
+ },
+ "toilet_1": {
+  "w": 37,
+  "h": 44,
+  "world_w": 14.0
+ },
+ "toilet_2": {
+  "w": 32,
+  "h": 41,
+  "world_w": 18.0
+ },
+ "gravestone_0": {
+  "w": 27,
+  "h": 35,
+  "world_w": 13.0
+ },
+ "gravestone_1": {
+  "w": 29,
+  "h": 40,
+  "world_w": 17.0
+ },
+ "gravestone_2": {
+  "w": 32,
+  "h": 28,
+  "world_w": 23.0
  }
 }

@@ -27,7 +27,7 @@ func _ready() -> void:
 	var arena: float = Balance.ARENA_SIZE
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(GameState.seed_word) if GameState.seed_word != "" else randi()
-	var solid: Array = names.filter(func(n: String) -> bool: return not meta[n].has("light") and not meta[n].has("junk") and not (n in Balance.HD_PROPS_BIG))
+	var solid: Array = names.filter(func(n: String) -> bool: return not meta[n].has("light") and not meta[n].has("junk") and not (_base(n) in Balance.HD_PROPS_BIG))
 	var junk: Array = names.filter(func(n: String) -> bool: return meta[n].has("junk"))
 	var lamps: Array = names.filter(func(n: String) -> bool: return meta[n].has("light"))
 	var placed: Array[Vector3] = []
@@ -51,9 +51,18 @@ func _ready() -> void:
 			_place(meta, lamps[rng.randi() % lamps.size()], p3, placed, rng, false)
 
 
+static func _base(name: String) -> String:
+	var parts: PackedStringArray = name.rsplit("_", true, 1)
+	if parts.size() == 2 and parts[1].is_valid_int():
+		return parts[0]
+	return name
+
+
 func _place(meta: Dictionary, name: String, at: Vector2, placed: Array[Vector3], rng: RandomNumberGenerator, solid: bool) -> void:
 	var info: Dictionary = meta[name]
-	var radius: float = float(info["world_w"]) * 0.5
+	var size_mult: float = rng.randf_range(Balance.HD_PROPS_SIZE_MIN, Balance.HD_PROPS_SIZE_MAX)
+	var world_w: float = float(info["world_w"]) * size_mult
+	var radius: float = world_w * 0.5
 	for q: Vector3 in placed:
 		if Vector2(q.x, q.y).distance_to(at) < maxf(Balance.HD_PROPS_MIN_GAP, (q.z + radius) * 0.85):
 			return
@@ -63,7 +72,7 @@ func _place(meta: Dictionary, name: String, at: Vector2, placed: Array[Vector3],
 	var sp: Sprite2D = Sprite2D.new()
 	sp.texture = load(DIR + name + ".png") as Texture2D
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var k: float = float(info["world_w"]) / float(info["w"])   # реальный размер: ширина в мировых единицах относительно роста героя (46)
+	var k: float = world_w / float(info["w"])   # реальный размер: ширина в мировых единицах относительно роста героя (46)
 	sp.scale = Vector2.ONE * k
 	sp.centered = true
 	sp.offset = Vector2(0.0, -float(info["h"]) * 0.5)
@@ -72,10 +81,10 @@ func _place(meta: Dictionary, name: String, at: Vector2, placed: Array[Vector3],
 	node.add_child(sp)
 	var h_world: float = float(info["h"]) * k
 	if h_world >= Balance.HD_PROPS_FADE_MIN_H:
-		_tall.append({"node": node, "half_w": float(info["world_w"]) * 0.5, "h": h_world})
+		_tall.append({"node": node, "half_w": world_w * 0.5, "h": h_world})
 	if solid:
-		_add_collider(node, name, float(info["world_w"]))
-	ArtStyle.shadow(node, float(info["world_w"]) * 0.9, 0.0)
+		_add_collider(node, _base(name), world_w)
+	ArtStyle.shadow(node, world_w * 0.9, 0.0)
 	if info.has("light"):
 		var l: Dictionary = info["light"]
 		var light: PointLight2D = PointLight2D.new()

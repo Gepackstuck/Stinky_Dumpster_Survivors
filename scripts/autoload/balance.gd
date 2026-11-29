@@ -1259,5 +1259,7 @@ const HD_PROPS_EDGE_DEPTH: float = 46.0                      # наскольк�
 const HD_PROPS_INNER: int = 5                               # декораций внутри
 const HD_PROPS_CLEAR_RADIUS: float = 170.0                   # вокруг центра (старт героя) пусто
 const HD_PROPS_LIGHTS: int = 3                               # фонарей и бочек с огнём на арене
+const HD_PROPS_SIZE_MIN: float = 0.7
+const HD_PROPS_SIZE_MAX: float = 1.5
 const HD_PROPS_MIN_GAP: float = 34.0                         # минимальное расстояние между декорациями
 const HD_DEATH_GROSS_CHANCE: float = 0.22                    # шанс, что смерть врага сопровождается пердежом, отрыжкой, рвотой или хлюпом (новый стиль)
