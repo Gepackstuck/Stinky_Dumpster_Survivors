@@ -1271,7 +1271,7 @@ const ACTOR_BOSS_ROWS: Dictionary = {
 }
 const ACTOR_PROBE_YAW: float = 18.0
 const ACTOR_CENTER: float = 0.85
-const ACTOR_EXTENT: Dictionary = {"heroes": Vector2(3.6, 3.4), "enemies": Vector2(3.6, 3.4), "bosses": Vector2(4.8, 4.2)}
+const ACTOR_EXTENT: Dictionary = {"heroes": Vector2(3.6, 3.4), "enemies": Vector2(4.4, 4.0), "bosses": Vector2(4.8, 4.2)}
 const ACTOR_SIZE_MULT: Dictionary = {}
 const ACTOR_BAKE_YAWS: int = 8
 const ACTOR_BAKE_DEATH_YAWS: int = 4
