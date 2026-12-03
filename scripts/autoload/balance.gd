@@ -1269,6 +1269,7 @@ const CRT_FLICKER: float = 0.01
 const CRT_GLARE: float = 0.035
 const TV_BODY_SIZE: Vector2 = Vector2(1936.0, 928.0)
 const TV_MAIN_RECT: Rect2 = Rect2(44.0, 44.0, 1492.0, 840.0)
+const TV_MONITOR_VIEW: Vector2i = Vector2i(192, 108)
 const TV_TOP_RECT: Rect2 = Rect2(1592.0, 56.0, 288.0, 160.0)
 const TV_BOTTOM_RECT: Rect2 = Rect2(1592.0, 288.0, 288.0, 160.0)
 const TV_SCALE_RECT: Rect2 = Rect2(1584.0, 520.0, 304.0, 40.0)

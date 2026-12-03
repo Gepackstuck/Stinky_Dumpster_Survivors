@@ -210,7 +210,7 @@ func _build_monitors() -> void:
 		_grade_mat.set_shader_parameter(&"use_scale", true)
 
 
-func _make_monitor_viewport(content: Control, view_size: Vector2i = Vector2i(320, 180)) -> SubViewport:
+func _make_monitor_viewport(content: Control, view_size: Vector2i = Balance.TV_MONITOR_VIEW) -> SubViewport:
 	var vp: SubViewport = SubViewport.new()
 	vp.size = view_size
 	vp.transparent_bg = false

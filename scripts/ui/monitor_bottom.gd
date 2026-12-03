@@ -1,44 +1,43 @@
 class_name MonitorBottom
 extends Control
 
-const SCREEN_SIZE: Vector2 = Vector2(320.0, 180.0)
-const EDGE: float = 10.0
-const CONTENT_W: float = 300.0
+const SCREEN_SIZE: Vector2 = Vector2(192.0, 108.0)
+const EDGE: float = 8.0
+const CONTENT_W: float = 176.0
 const MODE_COUNT: int = 2
 const GLITCH_SEC: float = 0.2
 const REFRESH_SEC: float = 0.25
 const BLINK_SEC: float = 0.8
 const BLINK_ON_SEC: float = 0.5
-const HEADER_TOP: float = 10.0
-const HEADER_H: float = 16.0
-const HEADER_LINE_Y: float = 28.0
-const BODY_TOP: float = 32.0
-const BODY_BOTTOM: float = 168.0
+const HEADER_TOP: float = 5.0
+const HEADER_H: float = 14.0
+const HEADER_LINE_Y: float = 20.0
+const BODY_TOP: float = 22.0
+const BODY_BOTTOM: float = 104.0
 const FONT_TEXT: int = 8
-const FONT_TITLE: int = 10
-const HEADER_GAP: float = 6.0
-const PAGER_RIGHT: float = 304.0
-const PAGER_Y: float = 18.0
-const PAGER_R: float = 3.0
-const PAGER_STEP: float = 10.0
-const PAGER_KEY_GAP: float = 4.0
-const KEY_BOX: float = 12.0
+const FONT_VALUE: int = 16
+const HEADER_GAP: float = 4.0
+const PAGER_RIGHT: float = 180.0
+const PAGER_Y: float = 12.0
+const PAGER_R: float = 2.0
+const PAGER_STEP: float = 7.0
+const PAGER_KEY_GAP: float = 3.0
+const KEY_BOX: float = 11.0
 const PAGER_KEY_TEXT: String = "T"
-const WEAPON_ROWS: int = 6
-const ROW_DAMAGE_H: float = 22.0
-const ICON_X: float = 10.0
-const ICON_SIZE: float = 18.0
-const ICON_OFFSET_Y: float = 2.0
-const NAME_X: float = 32.0
-const NAME_W: float = 98.0
-const BAR_X: float = 134.0
-const BAR_W: float = 120.0
-const BAR_H: float = 8.0
-const VALUE_X: float = 258.0
-const VALUE_W: float = 52.0
-const RADAR_CENTER: Vector2 = Vector2(160.0, 100.0)
-const RADAR_R: float = 64.0
-const RADAR_MID_R: float = 32.0
+const WEAPON_SLOTS: int = 6
+const COLUMNS: int = 2
+const CELL: Vector2 = Vector2(88.0, 27.0)
+const CELL_LEFT: float = 8.0
+const ICON_SIZE: float = 24.0
+const VALUE_X: float = 26.0
+const VALUE_W: float = 60.0
+const VALUE_H: float = 18.0
+const BAR_Y: float = 20.0
+const BAR_H: float = 4.0
+const BIG_NUMBER: int = 100000
+const RADAR_CENTER: Vector2 = Vector2(96.0, 63.0)
+const RADAR_R: float = 40.0
+const RADAR_MID_R: float = 20.0
 const RADAR_RANGE: float = 420.0
 const SWEEP_SEC: float = 3.0
 const SWEEP_SECTOR: float = 40.0
@@ -55,7 +54,6 @@ var _title: Label = null
 var _key_label: Label = null
 var _empty: Label = null
 var _labels: Array[Label] = []
-var _names: Array[Label] = []
 var _values: Array[Label] = []
 var _rows: Array[Dictionary] = []
 var _pager_box: Rect2 = Rect2()
@@ -112,20 +110,19 @@ func _build() -> void:
 	_clear_labels()
 	_pager_box = _key_box_rect()
 	var title_w: float = _pager_box.position.x - EDGE - HEADER_GAP
-	_title = _make_label(Vector2(EDGE, HEADER_TOP), Vector2(title_w, HEADER_H), OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_LEFT, FONT_TITLE)
+	_title = _make_label(Vector2(EDGE, HEADER_TOP), Vector2(title_w, HEADER_H), OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_LEFT, FONT_TEXT)
 	_title.text = tr(MODE_TITLES[_mode])
 	_key_label = _make_label(_pager_box.position, _pager_box.size, OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
 	_key_label.text = PAGER_KEY_TEXT
+	_empty = _make_label(Vector2(EDGE, BODY_TOP), Vector2(CONTENT_W, BODY_BOTTOM - BODY_TOP), OsdStyle.LINE, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
+	_empty.text = tr("MON_NO_WEAPONS") if _mode == 0 else tr("MON_NO_SIGNAL")
 	if _mode == 0:
-		for i: int in WEAPON_ROWS:
-			var y: float = BODY_TOP + float(i) * ROW_DAMAGE_H
-			_names.append(_make_label(Vector2(NAME_X, y + ICON_OFFSET_Y), Vector2(NAME_W, ICON_SIZE), OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_LEFT, FONT_TEXT))
-			_values.append(_make_label(Vector2(VALUE_X, y + ICON_OFFSET_Y), Vector2(VALUE_W, ICON_SIZE), OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, FONT_TEXT))
-		_empty = _make_label(Vector2(EDGE, BODY_TOP), Vector2(CONTENT_W, BODY_BOTTOM - BODY_TOP), OsdStyle.LINE, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
-		_empty.text = tr("MON_NO_WEAPONS")
-	else:
-		_empty = _make_label(Vector2(EDGE, BODY_TOP), Vector2(CONTENT_W, BODY_BOTTOM - BODY_TOP), OsdStyle.LINE, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
-		_empty.text = tr("MON_NO_SIGNAL")
+		for i: int in WEAPON_SLOTS:
+			_values.append(_make_label(_cell_at(i) + Vector2(VALUE_X, 1.0), Vector2(VALUE_W, VALUE_H), OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, FONT_VALUE))
+
+
+func _cell_at(index: int) -> Vector2:
+	return Vector2(CELL_LEFT + float(index % COLUMNS) * CELL.x, BODY_TOP + float(index / COLUMNS) * CELL.y)
 
 
 func _cycle_mode() -> void:
@@ -167,7 +164,6 @@ func _clear_labels() -> void:
 		remove_child(label)
 		label.queue_free()
 	_labels.clear()
-	_names.clear()
 	_values.clear()
 	_empty = null
 	_title = null
@@ -190,10 +186,8 @@ func _apply_visibility() -> void:
 	_key_label.visible = loud
 	if _empty != null:
 		_empty.visible = loud and _rows.is_empty()
-	for i: int in _names.size():
-		var has: bool = loud and i < _rows.size()
-		_names[i].visible = has
-		_values[i].visible = has
+	for i: int in _values.size():
+		_values[i].visible = loud and i < _rows.size()
 
 
 func _damage_rows() -> Array[Dictionary]:
@@ -212,12 +206,9 @@ func _damage_rows() -> Array[Dictionary]:
 
 
 func _fill_damage() -> void:
-	for i: int in _names.size():
-		if i >= _rows.size():
-			break
-		var row: Dictionary = _rows[i]
-		_names[i].text = String(row["title"])
-		_values[i].text = "%d" % roundi(float(row["dmg"]))
+	for i: int in mini(_values.size(), _rows.size()):
+		var dealt: int = roundi(float(_rows[i]["dmg"]))
+		_values[i].text = "%dK" % (dealt / 1000) if dealt >= BIG_NUMBER else str(dealt)
 		_values[i].add_theme_color_override(&"font_color", OsdStyle.HILITE if i == 0 else OsdStyle.TEXT)
 
 
@@ -231,22 +222,21 @@ func _draw_glitch() -> void:
 
 
 func _draw_damage() -> void:
-	for i: int in _rows.size():
-		var y: float = BODY_TOP + float(i) * ROW_DAMAGE_H
-		draw_rect(Rect2(EDGE, y, CONTENT_W, ROW_DAMAGE_H - 1.0), OsdStyle.BG if i % 2 == 0 else OsdStyle.BG_DARK)
+	for i: int in mini(_rows.size(), WEAPON_SLOTS):
+		var at: Vector2 = _cell_at(i)
 		var row: Dictionary = _rows[i]
+		draw_rect(Rect2(at, CELL - Vector2(2.0, 2.0)), OsdStyle.BG)
 		var icon: Texture2D = row["icon"]
-		var icon_rect: Rect2 = Rect2(ICON_X, y + ICON_OFFSET_Y, ICON_SIZE, ICON_SIZE)
+		var icon_rect: Rect2 = Rect2(at + Vector2(1.0, 0.0), Vector2(ICON_SIZE, ICON_SIZE))
 		if icon != null:
 			draw_texture_rect(icon, icon_rect, false)
 		else:
 			draw_rect(icon_rect, _alpha(OsdStyle.LINE, 0.4), false, 1.0)
-		var bar_rect: Rect2 = Rect2(BAR_X, y + ROW_DAMAGE_H * 0.5 - BAR_H * 0.5, BAR_W, BAR_H)
+		var bar_rect: Rect2 = Rect2(at + Vector2(VALUE_X, BAR_Y), Vector2(VALUE_W, BAR_H))
 		draw_rect(bar_rect, OsdStyle.BG_DARK)
-		var fill: float = BAR_W * float(row["share"])
+		var fill: float = roundf(VALUE_W * float(row["share"]))
 		if fill > 0.0:
 			draw_rect(Rect2(bar_rect.position, Vector2(fill, BAR_H)), OsdStyle.HILITE if i == 0 else OsdStyle.LINE)
-		draw_rect(bar_rect, _alpha(OsdStyle.LINE, 0.6), false, 1.0)
 
 
 func _draw_radar() -> void:
