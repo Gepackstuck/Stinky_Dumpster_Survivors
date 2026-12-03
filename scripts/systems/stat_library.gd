@@ -25,6 +25,9 @@ static func title(stat_id: StringName) -> String:
 
 
 static func icon(stat_id: StringName) -> Texture2D:
+	var turned: Texture2D = ArtStyle.big_icon("stat_%s" % stat_id)
+	if turned != null:
+		return turned
 	return load("res://assets/ui/stat_%s.png" % stat_id) as Texture2D
 
 

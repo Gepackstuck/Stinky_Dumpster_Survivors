@@ -139,8 +139,11 @@ func _grid_page() -> void:
 		var open: bool = is_found(_tab, id)
 		found += 1 if open else 0
 		var icon: TextureRect = TextureRect.new()
-		icon.texture = TEX_LOAD.load_tex("res://assets/ui/mod_%s_s.png" % id) if _tab == 4 else ItemLibrary.icon_small(id)
+		icon.texture = ArtStyle.mod_icon(id, true) if _tab == 4 else ItemLibrary.icon_small(id)
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size = Vector2.ONE * Balance.ICON_BOOK_PX
 		icon.position = Vector2(30.0 + (i % GRID_COLS) * GRID_STEP, 48.0 + floorf(float(i) / GRID_COLS) * step_y).round()
 		if not open:
 			icon.material = _silhouette()   # неоткрытое - серый силуэт формы
@@ -199,7 +202,10 @@ func _cell(id: StringName, pos: Vector2) -> void:
 	var icon: TextureRect = TextureRect.new()
 	icon.texture = PerkLibrary.icon_small(StringName("w_" + String(id)))
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.position = pos + Vector2((CELL_W - 16.0) * 0.5 - 4.0, 0.0)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size = Vector2.ONE * Balance.ICON_BOOK_PX
+	icon.position = pos + Vector2((CELL_W - Balance.ICON_BOOK_PX) * 0.5 - 4.0, 0.0)
 	icon.modulate = Color.WHITE if open else Color(0.15, 0.15, 0.2)
 	_page.add_child(icon)
 	var title: String = PerkLibrary.title(StringName("w_" + String(id))) if open else "???"

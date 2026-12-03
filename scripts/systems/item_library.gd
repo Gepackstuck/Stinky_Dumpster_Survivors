@@ -185,7 +185,8 @@ static func tier(item_id: StringName) -> int:
 
 static func icon(item_id: StringName) -> Texture2D:
 	if item_id == SHOES:
-		return TEX.load_tex("res://assets/ui/item_shoes_%s.png" % GameState.character)
+		var worn: Texture2D = ArtStyle.big_icon("item_shoes_%s" % GameState.character)
+		return worn if worn != null else TEX.load_tex("res://assets/ui/item_shoes_%s.png" % GameState.character)
 	var big: Texture2D = ArtStyle.big_icon("item_%s" % item_id)
 	if big != null:
 		return big
@@ -195,14 +196,12 @@ static func icon(item_id: StringName) -> Texture2D:
 ## Мелкая версия (16 px) для сеток, паузы и надетых на героя предметов.
 ## Иконка для интерфейса: в новом стиле крупная (её сжимает сам TextureRect с мипмапами - 16 px размывалась).
 static func icon_ui(item_id: StringName) -> Texture2D:
-	if ArtStyle.is_hd() and item_id != SHOES:
-		var big: Texture2D = ArtStyle.big_icon("item_%s" % item_id)
-		if big != null:
-			return big
-	return icon_small(item_id)
+	return icon(item_id) if ArtStyle.is_hd() else icon_small(item_id)
 
 
 static func icon_small(item_id: StringName) -> Texture2D:
+	if ArtStyle.is_hd():
+		return icon(item_id)
 	if item_id == SHOES:
 		return TEX.load_tex("res://assets/ui/item_shoes_%s_s.png" % GameState.character)
 	return TEX.load_tex("res://assets/ui/item_%s_s.png" % item_id)

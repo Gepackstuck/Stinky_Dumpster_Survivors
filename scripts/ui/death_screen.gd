@@ -135,7 +135,7 @@ func _show_killer(enemy_id: StringName) -> void:
 	_killer_label.add_theme_color_override(&"font_color", EnemyNames.color(enemy_id))
 	if enemy_id == &"garbage_truck" or Balance.WAVE_MOD_DATA.has(enemy_id) or enemy_id in [&"thunder", &"airdrop"]:
 		var icon_id: String = {&"thunder": "thunder", &"airdrop": "airdrop"}.get(enemy_id, String(enemy_id))
-		_killer_sprite.texture = load("res://assets/sprites/garbage_truck.png" if enemy_id == &"garbage_truck" else "res://assets/ui/mod_%s.png" % icon_id) as Texture2D
+		_killer_sprite.texture = load("res://assets/sprites/garbage_truck.png") as Texture2D if enemy_id == &"garbage_truck" else ArtStyle.mod_icon(icon_id)
 		_killer_sprite.hframes = 2 if enemy_id == &"garbage_truck" else 1
 		_killer_sprite.vframes = 1
 		_killer_sprite.frame = 0

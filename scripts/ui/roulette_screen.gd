@@ -120,11 +120,11 @@ func _spin() -> void:
 	for i: int in n:   # значки сегментов - спрайтами, крутятся вместе с колесом
 		var mid_angle: float = TAU * i / n - PI * 0.5
 		var icon: Sprite2D = Sprite2D.new()
-		icon.texture = load("res://assets/ui/mod_%s_s.png" % _segments[i]) as Texture2D
+		icon.texture = ArtStyle.mod_icon(_segments[i], true)
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.position = Vector2.from_angle(mid_angle) * (R * 0.64)
 		icon.rotation = mid_angle + PI * 0.5
-		icon.scale = Vector2.ONE * 1.1
+		icon.scale = Vector2.ONE * Balance.ICON_WHEEL_PX / float(icon.texture.get_width())
 		_wheel.add_child(icon)
 	_wheel.move_child(_tire, -1)
 	_wheel.queue_redraw()

@@ -17,7 +17,8 @@ func _ready() -> void:
 	add_child(_season)
 	_icon = TextureRect.new()
 	_icon.custom_minimum_size = Vector2(16.0, 16.0)
-	_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(_icon)
 	_label = Label.new()
 	_label.add_theme_color_override(&"font_color", Color(0.2235, 1.0, 0.0784))
@@ -38,7 +39,7 @@ func _refresh() -> void:
 		_season.texture = load("res://assets/ui/hud_season_%s.png" % weather) as Texture2D
 	_icon.visible = mod != &""
 	if mod != &"":
-		_icon.texture = load("res://assets/ui/mod_%s_s.png" % mod) as Texture2D
+		_icon.texture = ArtStyle.mod_icon(mod, true)
 	var parts: PackedStringArray = []
 	if weather != &"":
 		parts.append(tr(Balance.SEASONS[weather]["name"]).get_slice(":", 0))

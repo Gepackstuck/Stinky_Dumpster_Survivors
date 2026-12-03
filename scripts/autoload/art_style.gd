@@ -51,6 +51,7 @@ var _ui_frozen_tex: Texture2D = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(IconSpin.new())
 	if FileAccess.file_exists(MANIFEST):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 		if parsed is Dictionary:
@@ -693,10 +694,20 @@ func is_hd() -> bool:
 func big_icon(name: String) -> Texture2D:
 	if not is_hd():
 		return null
+	var turned: AtlasTexture = IconBook.still(name)
+	if turned != null:
+		return turned
 	var path: String = "res://assets/hd/icons/%s.png" % name
 	if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
 		return null
 	return TEX.load_tex(path)
+
+
+func mod_icon(mod: String, small: bool = false) -> Texture2D:
+	var turned: Texture2D = big_icon("mod_%s" % mod)
+	if turned != null:
+		return turned
+	return load("res://assets/ui/mod_%s%s.png" % [mod, "_s" if small else ""])
 
 
 func variant(path: String) -> String:
