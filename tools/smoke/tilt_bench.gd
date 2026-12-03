@@ -48,7 +48,8 @@ func _run() -> void:
 		GameState.add_weapon(w[0], w[1])
 	var player: Node2D = get_tree().get_first_node_in_group(&"player")
 	_hurt = player.get_node(^"Hurtbox")
-	for k: int in COUNT:
+	var count: int = int(OS.get_environment("COUNT")) if OS.has_environment("COUNT") else COUNT
+	for k: int in count:
 		EnemyBase.spawn_enemy(_level.get_node(^"Enemies"), player, ENEMIES[k % ENEMIES.size()], player.global_position + Vector2.from_angle(k * 0.47) * randf_range(60.0, 320.0), 400.0)
 	var root: Viewport = get_viewport()
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
@@ -72,7 +73,8 @@ func _measure(label: String) -> void:
 	var cpu: float = 0.0
 	var gpu: float = 0.0
 	var rid: RID = get_viewport().get_viewport_rid()
-	while Time.get_ticks_usec() - began < int(MEASURE_SEC * 1000000.0):
+	var window: float = float(OS.get_environment("MEASURE")) if OS.has_environment("MEASURE") else MEASURE_SEC
+	while Time.get_ticks_usec() - began < int(window * 1000000.0):
 		await get_tree().process_frame
 		samples += 1
 		process += Performance.get_monitor(Performance.TIME_PROCESS)
