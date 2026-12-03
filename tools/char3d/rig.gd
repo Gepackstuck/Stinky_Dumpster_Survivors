@@ -1,0 +1,119 @@
+extends Node3D
+
+const TOON: Shader = preload("res://tools/char3d/toon.gdshader")
+const INK: Shader = preload("res://tools/char3d/ink.gdshader")
+const BLACK: Color = Color(0.03, 0.02, 0.03)
+const WHITE: Color = Color(0.95, 0.94, 0.9)
+
+var skins: Array[MeshInstance3D] = []
+var _paints: Dictionary = {}
+var _ink: ShaderMaterial = ShaderMaterial.new()
+var _thin: ShaderMaterial = ShaderMaterial.new()
+
+
+func prepare() -> void:
+	_ink.shader = INK
+	_thin.shader = INK
+	_thin.set_shader_parameter(&"width", 0.012)
+
+
+func paint(color: Color, extra: Dictionary = {}, outline: int = 2) -> ShaderMaterial:
+	var key: Array = [color, extra, outline]
+	if not _paints.has(key):
+		var material: ShaderMaterial = ShaderMaterial.new()
+		material.shader = TOON
+		material.set_shader_parameter(&"base", color)
+		for name: String in extra:
+			material.set_shader_parameter(name, extra[name])
+		if outline > 0:
+			material.next_pass = _ink if outline == 2 else _thin
+		_paints[key] = material
+	return _paints[key]
+
+
+func joint(parent: Node3D, at: Vector3) -> Node3D:
+	var made: Node3D = Node3D.new()
+	made.position = at
+	parent.add_child(made)
+	return made
+
+
+func part(parent: Node3D, mesh: Mesh, material: Material, at: Vector3, size: Vector3 = Vector3.ONE, turn: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var made: MeshInstance3D = MeshInstance3D.new()
+	made.mesh = mesh
+	made.material_override = material
+	made.position = at
+	made.scale = size
+	made.rotation_degrees = turn
+	parent.add_child(made)
+	skins.append(made)
+	return made
+
+
+func ball(parent: Node3D, color: Color, at: Vector3, size: Vector3, extra: Dictionary = {}, outline: int = 2) -> MeshInstance3D:
+	var mesh: SphereMesh = SphereMesh.new()
+	mesh.radius = 0.5
+	mesh.height = 1.0
+	mesh.radial_segments = 18
+	mesh.rings = 10
+	return part(parent, mesh, paint(color, extra, outline), at, size)
+
+
+func tube(parent: Node3D, color: Color, at: Vector3, top: float, bottom: float, height: float, extra: Dictionary = {}, turn: Vector3 = Vector3.ZERO, outline: int = 2) -> MeshInstance3D:
+	var mesh: CylinderMesh = CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = height
+	mesh.radial_segments = 16
+	mesh.rings = 2
+	return part(parent, mesh, paint(color, extra, outline), at, Vector3.ONE, turn)
+
+
+func capsule(parent: Node3D, color: Color, at: Vector3, radius: float, height: float, extra: Dictionary = {}, turn: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh: CapsuleMesh = CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	mesh.radial_segments = 14
+	mesh.rings = 4
+	return part(parent, mesh, paint(color, extra), at, Vector3.ONE, turn)
+
+
+func eye(parent: Node3D, at: Vector3, size: float) -> Dictionary:
+	var holder: Node3D = joint(parent, at)
+	var open: Node3D = joint(holder, Vector3.ZERO)
+	ball(open, WHITE, Vector3.ZERO, Vector3(size, size * 1.1, size * 0.6))
+	var pupil: MeshInstance3D = ball(open, BLACK, Vector3(0.0, 0.0, size * 0.3), Vector3.ONE * size * 0.42, {}, 0)
+	ball(open, WHITE, Vector3(size * 0.08, size * 0.09, size * 0.5), Vector3.ONE * size * 0.13, {"glow": 1.0}, 0)
+	var dead: Node3D = joint(holder, Vector3(0.0, 0.0, size * 0.34))
+	for angle: float in [45.0, -45.0]:
+		var bar: BoxMesh = BoxMesh.new()
+		bar.size = Vector3(size * 1.05, size * 0.22, size * 0.12)
+		part(dead, bar, paint(BLACK, {}, 0), Vector3.ZERO, Vector3.ONE, Vector3(0.0, 0.0, angle))
+	dead.visible = false
+	return {"open": open, "dead": dead, "pupil": pupil, "size": size}
+
+
+func look(eyes: Array[Dictionary], lid: float, dead: bool, aim: Vector2 = Vector2.ZERO) -> void:
+	for entry: Dictionary in eyes:
+		entry["open"].visible = not dead
+		entry["dead"].visible = dead
+		entry["open"].scale = Vector3(1.0, maxf(1.0 - lid, 0.08), 1.0)
+		entry["pupil"].position = Vector3(aim.x * entry["size"] * 0.18, aim.y * entry["size"] * 0.18, entry["size"] * 0.3)
+
+
+func flash(amount: float) -> void:
+	for skin: MeshInstance3D in skins:
+		skin.set_instance_shader_parameter(&"flash", amount)
+
+
+static func blink(time: float, every: float) -> float:
+	var phase: float = fmod(time, every)
+	return 1.0 if phase > every - 0.14 else 0.0
+
+
+static func gate(edge: float, value: float) -> float:
+	return 1.0 if value >= edge else 0.0
+
+
+static func ease_out(t: float) -> float:
+	return 1.0 - pow(1.0 - clampf(t, 0.0, 1.0), 3.0)
