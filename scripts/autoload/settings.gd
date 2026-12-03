@@ -7,6 +7,7 @@ signal changed
 const PATH: String = "user://settings.cfg"
 const DISPLAY_OVERRIDE: String = "user://display.cfg"
 const RETINA_DPI: int = 170
+const TOOL_SCENES: String = "res://tools/"
 
 var sfx_volume: float = 0.8     # 0..1
 var music_volume: float = 0.6
@@ -73,7 +74,7 @@ func change_zoom(direction: int) -> void:
 
 
 func _tune_display() -> void:
-	if OS.get_name() != "macOS" or DisplayServer.get_name() == "headless":
+	if OS.get_name() != "macOS" or DisplayServer.get_name() == "headless" or Array(OS.get_cmdline_args()).any(func(arg: String) -> bool: return arg.begins_with(TOOL_SCENES)):
 		return
 	var screen: int = DisplayServer.window_get_current_screen()
 	var wanted: bool = DisplayServer.screen_get_dpi(screen) >= RETINA_DPI

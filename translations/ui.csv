@@ -368,3 +368,5 @@ QUICK_PAUSE,ПАУЗА,PAUSE
 SET_ZOOM,ПРИБЛИЖЕНИЕ,ZOOM
 ZOOM_HINT,A/D - МЕНЯТЬ   ESC - НАЗАД,A/D - CHANGE   ESC - BACK
 ZOOM_HINT_PAD,СТРЕЛКИ - МЕНЯТЬ   B - НАЗАД,D-PAD - CHANGE   B - BACK
+MON_DMG_WAVE,УРОН ЗА ВОЛНУ,WAVE DAMAGE
+MON_DMG_RUN,УРОН ЗА ЗАБЕГ,RUN DAMAGE

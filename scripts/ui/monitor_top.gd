@@ -20,7 +20,11 @@ const REC_COLOR: Color = Color(1.0, 0.15, 0.2)
 
 const HP_Y: float = 19.0
 const HP_H: float = 20.0
-const HP_LABEL_W: float = 100.0
+const HP_LABEL_W: float = 82.0
+const HP_LABEL_X: float = 30.0
+const HEART_RECT: Rect2 = Rect2(8.0, 19.0, 19.0, 19.0)
+const HEART_PULSE: float = 0.14
+const HEART_BEAT_SEC: float = 0.9
 const HP_BAR: Rect2 = Rect2(8.0, 40.0, 176.0, 7.0)
 
 const GRAPH_LEFT: float = 112.0
@@ -63,6 +67,8 @@ const BROKEN_COLOR: Color = Color(0.6, 0.85, 1.0)
 const MILESTONES: Array[int] = [10, 25, 50, 100]
 
 var _blink_clock: float = 0.0
+var _beat_clock: float = 0.0
+var _heart: Texture2D = null
 var _flash_left: float = 0.0
 var _broken_left: float = 0.0
 var _wave_label: Label
@@ -80,6 +86,7 @@ var _enemies_label: Label
 func _ready() -> void:
 	size = SCREEN_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_heart = Hud.hires_tex("hud_heart")
 	_build_labels()
 	EventBus.kill_chain.connect(_on_kill_chain)
 	EventBus.kill_chain_broken.connect(_on_kill_chain_broken)
@@ -87,6 +94,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_blink_clock = fmod(_blink_clock + delta, REC_BLINK_SEC * 2.0)
+	_beat_clock = fmod(_beat_clock + delta, HEART_BEAT_SEC)
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	_broken_left = maxf(_broken_left - delta, 0.0)
 	_update_labels()
@@ -98,6 +106,7 @@ func _draw() -> void:
 	if _blink_clock < REC_BLINK_SEC:
 		draw_circle(REC_DOT, REC_RADIUS, REC_COLOR)
 	_draw_health()
+	_draw_heart()
 	_draw_graph()
 	_draw_chain()
 	draw_rect(Rect2(Vector2(0.5, 0.5), SCREEN_SIZE - Vector2.ONE), OsdStyle.LINE, false, 1.0)
@@ -108,6 +117,14 @@ func _draw_health() -> void:
 	draw_rect(HP_BAR, Color(OsdStyle.LINE, CHAIN_BAR_ALPHA))
 	draw_rect(Rect2(HP_BAR.position, Vector2(roundf(HP_BAR.size.x * ratio), HP_BAR.size.y)), _hp_color(ratio))
 	draw_rect(HP_BAR, OsdStyle.LINE, false, 1.0)
+
+
+func _draw_heart() -> void:
+	if _heart == null:
+		return
+	var beat: float = maxf(1.0 - _beat_clock / HEART_BEAT_SEC * 4.0, 0.0) * HEART_PULSE
+	var size: Vector2 = HEART_RECT.size * (1.0 + beat)
+	draw_texture_rect(_heart, Rect2(HEART_RECT.get_center() - size * 0.5, size), false)
 
 
 func _draw_graph() -> void:
@@ -152,7 +169,7 @@ func _build_labels() -> void:
 	_wave_label = _make_label(FONT_SMALL, OsdStyle.TEXT, Vector2(WAVE_LABEL_X, HEADER_TEXT_Y), Vector2(WAVE_LABEL_W, HEADER_TEXT_H))
 	_time_label = _make_label(FONT_SMALL, OsdStyle.HILITE, Vector2(AREA_RIGHT - TIME_LABEL_W, HEADER_TEXT_Y), Vector2(TIME_LABEL_W, HEADER_TEXT_H))
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_hp_label = _make_label(FONT_BIG, OsdStyle.TEXT, Vector2(EDGE, HP_Y), Vector2(HP_LABEL_W, HP_H))
+	_hp_label = _make_label(FONT_BIG, OsdStyle.TEXT, Vector2(HP_LABEL_X, HP_Y), Vector2(HP_LABEL_W, HP_H))
 	_kills_caption = _make_label(FONT_SMALL, OsdStyle.TEXT, Vector2(KILLS_X, KILLS_CAPTION_Y), Vector2(KILLS_W, CHAIN_LINE_H))
 	_kills_caption.text = tr("MON_KILLS")
 	_kills_label = _make_label(FONT_BIG, OsdStyle.HILITE, Vector2(KILLS_X, KILLS_VALUE_Y), Vector2(KILLS_W, KILLS_VALUE_H))

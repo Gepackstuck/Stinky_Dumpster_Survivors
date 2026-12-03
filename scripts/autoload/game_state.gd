@@ -105,6 +105,7 @@ var dash_hp_cost: float = 0.0        # проклятье: рывок стоит
 var no_regen: bool = false           # проклятье: реген не работает
 var hit_source: StringName = &""     # кто сейчас бьёт (оружие/питомцы/шипы) - для статистики урона
 var damage_by_source: Dictionary = {}  # источник -> нанесённый урон за забег
+var damage_this_wave: Dictionary = {}
 var hp_history: Array[float] = []     # доля ХП раз в секунду боя (график на экране итога)
 var hp_wave_marks: Array[int] = []    # индексы hp_history, где началась волна
 var wind: Vector2 = Vector2.ZERO     # снос героя ветром (модификатор волны)
@@ -148,6 +149,7 @@ func _ready() -> void:
 		shop_spent = 0
 		truck_kills = 0
 		wave_damage_taken = 0.0
+		damage_this_wave = {}
 		wave_hit_coins = 0
 		kill_chain = 0
 		kill_chain_left = 0.0
@@ -206,6 +208,7 @@ func reset_run() -> void:
 		seed(seed_word.hash())
 	season = &""
 	damage_by_source = {}
+	damage_this_wave = {}
 	hp_history.clear()
 	hp_wave_marks.clear()
 	hit_source = &""
@@ -535,6 +538,7 @@ static func today_seed() -> int:
 func record_damage(amount: float) -> void:
 	var src: StringName = hit_source if hit_source != &"" else &"other"
 	damage_by_source[src] = damage_by_source.get(src, 0.0) + amount
+	damage_this_wave[src] = damage_this_wave.get(src, 0.0) + amount
 	hit_source = &""
 
 

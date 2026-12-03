@@ -24,6 +24,8 @@ const PAGER_STEP: float = 7.0
 const PAGER_KEY_GAP: float = 3.0
 const KEY_BOX: float = 11.0
 const PAGER_KEY_TEXT: String = "T"
+const SCOPE_KEY_TEXT: String = "Y"
+const SCOPE_TITLES: Array[StringName] = [&"MON_DMG_WAVE", &"MON_DMG_RUN"]
 const WEAPON_SLOTS: int = 6
 const COLUMNS: int = 2
 const CELL: Vector2 = Vector2(88.0, 27.0)
@@ -52,6 +54,9 @@ const PICKUP_GREEN: Color = Color(0.3, 1.0, 0.4)
 
 var _title: Label = null
 var _key_label: Label = null
+var _scope_label: Label = null
+var _scope_box: Rect2 = Rect2()
+var _whole_run: bool = false
 var _empty: Label = null
 var _labels: Array[Label] = []
 var _values: Array[Label] = []
@@ -75,6 +80,11 @@ func _process(delta: float) -> void:
 	_glitch_t = maxf(_glitch_t - delta, 0.0)
 	if Input.is_action_just_pressed(&"monitor_next"):
 		_cycle_mode()
+	if _mode == 0 and Input.is_action_just_pressed(&"damage_scope"):
+		_whole_run = not _whole_run
+		_glitch_t = GLITCH_SEC
+		_build()
+		_sync()
 	_refresh_t += delta
 	if _refresh_t >= REFRESH_SEC:
 		_refresh_t = 0.0
@@ -104,16 +114,22 @@ func _draw_pager() -> void:
 		else:
 			draw_circle(at, PAGER_R, OsdStyle.LINE, false, 1.0)
 	draw_rect(_pager_box, OsdStyle.LINE, false, 1.0)
+	if _mode == 0:
+		draw_rect(_scope_box, OsdStyle.HILITE, false, 1.0)
 
 
 func _build() -> void:
 	_clear_labels()
 	_pager_box = _key_box_rect()
-	var title_w: float = _pager_box.position.x - EDGE - HEADER_GAP
+	_scope_box = Rect2(_pager_box.position - Vector2(KEY_BOX + PAGER_KEY_GAP, 0.0), _pager_box.size)
+	var title_w: float = (_scope_box.position.x if _mode == 0 else _pager_box.position.x) - EDGE - HEADER_GAP
 	_title = _make_label(Vector2(EDGE, HEADER_TOP), Vector2(title_w, HEADER_H), OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_LEFT, FONT_TEXT)
-	_title.text = tr(MODE_TITLES[_mode])
+	_title.text = tr(SCOPE_TITLES[int(_whole_run)] if _mode == 0 else MODE_TITLES[_mode])
 	_key_label = _make_label(_pager_box.position, _pager_box.size, OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
 	_key_label.text = PAGER_KEY_TEXT
+	_scope_label = _make_label(_scope_box.position, _scope_box.size, OsdStyle.HILITE, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
+	_scope_label.text = SCOPE_KEY_TEXT
+	_scope_label.visible = _mode == 0
 	_empty = _make_label(Vector2(EDGE, BODY_TOP), Vector2(CONTENT_W, BODY_BOTTOM - BODY_TOP), OsdStyle.LINE, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
 	_empty.text = tr("MON_NO_WEAPONS") if _mode == 0 else tr("MON_NO_SIGNAL")
 	if _mode == 0:
@@ -168,6 +184,7 @@ func _clear_labels() -> void:
 	_empty = null
 	_title = null
 	_key_label = null
+	_scope_label = null
 
 
 func _sync() -> void:
@@ -184,6 +201,7 @@ func _apply_visibility() -> void:
 	var loud: bool = _glitch_t <= 0.0
 	_title.visible = loud
 	_key_label.visible = loud
+	_scope_label.visible = loud and _mode == 0
 	if _empty != null:
 		_empty.visible = loud and _rows.is_empty()
 	for i: int in _values.size():
@@ -191,12 +209,13 @@ func _apply_visibility() -> void:
 
 
 func _damage_rows() -> Array[Dictionary]:
-	var total: float = GameState.damage_by_source.values().reduce(func(sum: float, value: Variant) -> float: return sum + float(value), 0.0)
+	var dealt_by: Dictionary = GameState.damage_by_source if _whole_run else GameState.damage_this_wave
+	var total: float = dealt_by.values().reduce(func(sum: float, value: Variant) -> float: return sum + float(value), 0.0)
 	var rows: Array[Dictionary] = []
 	for entry: Dictionary in GameState.weapons:
 		var weapon_id: StringName = entry["id"]
 		var perk_id: StringName = ShopLibrary.perk_id_of(weapon_id)
-		var dealt: float = float(GameState.damage_by_source.get(weapon_id, 0.0))
+		var dealt: float = float(dealt_by.get(weapon_id, 0.0))
 		var share: float = 0.0
 		if total > 0.0:
 			share = dealt / total

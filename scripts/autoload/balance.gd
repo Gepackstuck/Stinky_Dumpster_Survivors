@@ -1239,6 +1239,7 @@ const TILT_ENTITY_TINT: Color = Color(0.84, 0.82, 0.88)
 const TILT_RING_SORTING: float = -4.0
 const TILT_SORT_STEP: float = 0.05
 const TILT_GLOW_BACK: float = 1.5
+const TILT_GLOW_MAX: float = 170.0
 const TILT_REFRESH_FRAMES: int = 24
 const TILT_PROP_YAW_DEG: float = 24.0
 const TILT_LYING: Array[String] = ["bones", "corpse", "mannequin"]

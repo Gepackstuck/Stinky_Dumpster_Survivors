@@ -270,6 +270,8 @@ func _sync_sprite(entry: TiltEntry) -> void:
 	if not entry.hero and not entry.added:
 		tint *= Balance.TILT_ENTITY_TINT
 	var shape: Transform2D = sprite.global_transform
+	if entry.shrink != 1.0:
+		shape = Transform2D(shape.x * entry.shrink, shape.y * entry.shrink, shape.origin)
 	var key: int = entry.root.get_instance_id()
 	if not _slides.has(key):
 		_slides[key] = drift(entry.root)
@@ -326,6 +328,12 @@ func _settle(entry: TiltEntry) -> void:
 	entry.flat = _lies_flat(sprite, entry.root)
 	entry.hero = entry.root == _player and (not entry.flat or sprite.name == &"HeroRing")
 	entry.added = sprite.material is CanvasItemMaterial and sprite.material.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD
+	entry.shrink = 1.0
+	if entry.added and not entry.hero and sprite.texture != null:
+		var reach: float = float(sprite.texture.get_width()) * absf(sprite.global_scale.x)
+		if reach > Balance.TILT_GLOW_MAX:
+			entry.flat = true
+			entry.shrink = Balance.TILT_GLOW_MAX / reach
 	if not entry.flat:
 		entry.order = _order_of(sprite, entry.root) * Balance.TILT_PART_DEPTH
 		if entry.added and not entry.hero:
