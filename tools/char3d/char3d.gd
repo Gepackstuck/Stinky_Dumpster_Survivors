@@ -15,6 +15,11 @@ const CAST: Array[Dictionary] = [
 	{"id": "guard", "title": "САНЫЧ", "group": "heroes", "height": 1.9},
 	{"id": "student", "title": "СТУДЕНТ", "group": "heroes", "height": 1.9},
 	{"id": "plumber", "title": "ВАЛЕРА", "group": "heroes", "height": 2.05},
+	{"id": "dacha", "title": "ЗИНА", "group": "heroes", "height": 1.95},
+	{"id": "skater", "title": "СКЕЙТЕР", "group": "heroes", "height": 1.95},
+	{"id": "gopnik_jock", "title": "КАЧОК", "group": "heroes", "height": 2.0},
+	{"id": "cat", "title": "КОТ", "group": "heroes", "height": 1.85},
+	{"id": "slime", "title": "СЛИЗЬ", "group": "heroes", "height": 1.9},
 	{"id": "bruiser", "title": "АМБАЛ", "group": "enemies", "height": 2.05},
 	{"id": "chaser", "title": "МУХА", "group": "enemies", "height": 1.7},
 	{"id": "boss_mega_hamster", "title": "МЕГА-ХОМЯК", "group": "bosses", "height": 2.75},
@@ -105,6 +110,11 @@ func _cast_actor() -> void:
 	if _actor != null:
 		_actor.free()
 	var source: GDScript = load(SOURCE % [CAST[_who]["group"], CAST[_who]["id"]])
+	if not source.can_instantiate():
+		push_error("BROKEN %s" % CAST[_who]["id"])
+		_actor = null
+		get_tree().quit(1)
+		return
 	_actor = source.new()
 	_stage.add_child(_actor)
 	_actor.build()
@@ -156,6 +166,8 @@ func _capture() -> void:
 			continue
 		_who = who
 		_cast_actor()
+		if _actor == null:
+			return
 		for index: int in _actor.ANIMS.size():
 			_anim = index
 			var entry: Dictionary = _actor.ANIMS[index]

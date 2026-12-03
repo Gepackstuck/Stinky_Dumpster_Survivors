@@ -182,3 +182,11 @@ static func gate(edge: float, value: float) -> float:
 
 static func ease_out(t: float) -> float:
 	return 1.0 - pow(1.0 - clampf(t, 0.0, 1.0), 3.0)
+
+
+static func window(t: float, rise: float, fall: float, span: float = 0.18) -> float:
+	return ease_out((t - rise) / span) * (1.0 - ease_out((t - fall) / span))
+
+
+static func swell(t: float, from: float, to: float) -> float:
+	return sin(clampf((t - from) / (to - from), 0.0, 1.0) * PI)
