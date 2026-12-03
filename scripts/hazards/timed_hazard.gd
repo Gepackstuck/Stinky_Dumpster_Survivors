@@ -9,6 +9,7 @@ extends HitboxComponent
 
 func _ready() -> void:
 	super()
+	add_to_group(&"wave_scoped")
 	_shape.shape = _shape.shape.duplicate()
 
 

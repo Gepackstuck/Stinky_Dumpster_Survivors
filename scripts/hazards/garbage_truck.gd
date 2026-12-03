@@ -13,6 +13,7 @@ var _anim: float = 0.0
 
 
 func launch(from: Vector2, to: Vector2) -> void:
+	add_to_group(&"wave_scoped")
 	global_position = from
 	_end = to
 	_dir = from.direction_to(to)

@@ -19,10 +19,17 @@ var _width: float = 6.0          # линия: полуширина; конус:
 var _total: float = 0.5
 var _left: float = 0.5
 var _follow: Node2D = null
+var _linger: float = 0.0
 
 
 static func line(tree: SceneTree, from: Vector2, dir: Vector2, length: float, half_width: float, sec: float, follow: Node2D = null) -> Telegraph:
 	return _spawn(tree, Shape.LINE, from, dir, length, half_width, sec, follow)
+
+
+static func path(tree: SceneTree, from: Vector2, dir: Vector2, length: float, half_width: float, sec: float, run_sec: float, follow: Node2D) -> Telegraph:
+	var made: Telegraph = _spawn(tree, Shape.LINE, from, dir, length, half_width, sec, follow)
+	made._linger = run_sec
+	return made
 
 
 static func circle(tree: SceneTree, center: Vector2, radius: float, sec: float, follow: Node2D = null) -> Telegraph:
@@ -47,6 +54,7 @@ static func _spawn(tree: SceneTree, shape: Shape, at: Vector2, dir: Vector2, len
 	var ground: Node = null if Settings.tilt_view else tree.current_scene.get_node_or_null(^"Ground")   # ребёнок пола: над полом, под телами и пикапами
 	(ground if ground != null else tree.current_scene).add_child(t)
 	t.global_position = at
+	t.add_to_group(&"wave_scoped")
 	EventBus.telegraph_shown.emit()
 	return t
 
@@ -66,13 +74,15 @@ func contains(point: Vector2) -> bool:
 
 func _process(delta: float) -> void:
 	_left -= delta
+	if _left <= 0.0 and _linger > 0.0 and is_instance_valid(_follow):
+		_follow = null
 	if _follow != null:
 		if is_instance_valid(_follow):
 			global_position = _follow.global_position
 		else:
 			queue_free()
 			return
-	if _left <= -0.08:
+	if _left <= -maxf(0.08, _linger):
 		queue_free()
 		return
 	queue_redraw()
@@ -80,9 +90,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var t: float = clampf(1.0 - _left / _total, 0.0, 1.0)
-	var blink: bool = _left <= 0.0
+	var blink: bool = _left <= 0.0 and _left > -0.08
 	var ghost: PackedVector2Array = _points(1.0)
-	if _shape != Shape.CIRCLE:
+	if _shape != Shape.CIRCLE and _linger <= 0.0:
 		_draw_fading(ghost, t, blink)
 		return
 	_fill(ghost, Color(1, 1, 1, GHOST_ALPHA))
@@ -91,10 +101,24 @@ func _draw() -> void:
 	closed.append(ghost[0])
 	draw_polyline(closed, Color(0.04, 0.04, 0.04, 0.9), 2.0)   # чёрная подложка: контур читается на любом полу
 	draw_polyline(closed, Color.WHITE if blink else EDGE, 1.0)
+	if _linger > 0.0:
+		_draw_goal(closed, blink)
+		return
 	draw_texture(SKULL, (-SKULL.get_size() * 0.5).round(), Color(1, 1, 1, 0.5 + 0.5 * t))
 
 
-## Линия и конус (рывок, выстрел): к дальнему концу тают в ноль - снаряд улетает за экран, точки «приземления» нет.
+func _draw_goal(closed: PackedVector2Array, blink: bool) -> void:
+	var glow: Color = Color.WHITE if blink else Balance.TELEGRAPH_PATH_EDGE
+	draw_polyline(closed, Color(0.04, 0.04, 0.04, 0.95), 5.0)
+	draw_polyline(closed, glow, 2.0)
+	var goal: Vector2 = _dir * _length
+	draw_arc(goal, _width + 3.0, 0.0, TAU, 24, Color(0.04, 0.04, 0.04, 0.95), 5.0)
+	draw_arc(goal, _width + 3.0, 0.0, TAU, 24, glow, 2.0)
+	var size: Vector2 = SKULL.get_size() * Balance.TELEGRAPH_GOAL_SKULL
+	draw_texture_rect(SKULL, Rect2(goal - size * 0.5, size), false)
+
+
+## Выстрел и конус: к дальнему концу тают в ноль - снаряд улетает за экран, точки «приземления» нет.
 ## Без черепа и без торцевой рамки: только боковые края, чтобы не перегружать экран.
 func _draw_fading(ghost: PackedVector2Array, t: float, blink: bool) -> void:
 	var near: PackedInt32Array = PackedInt32Array([0, 3] if _shape == Shape.LINE else [0])   # вершины у врага (остальные - дальний конец)

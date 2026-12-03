@@ -35,7 +35,7 @@ func physics_tick(delta: float) -> void:
 	var tree: SceneTree = boss.get_tree()
 	var aim: Vector2 = direction_to_target()
 	if roll < 0.35:
-		Telegraph.line(tree, boss.global_position, aim, Balance.PIGEON_PAPA_DIVE_SPEED * Balance.PIGEON_PAPA_DIVE_SEC, 18.0, Balance.PIGEON_PAPA_CAST_SEC, boss)
+		Telegraph.path(tree, boss.global_position, aim, Balance.PIGEON_PAPA_DIVE_SPEED * Balance.PIGEON_PAPA_DIVE_SEC, 18.0, Balance.PIGEON_PAPA_CAST_SEC, Balance.PIGEON_PAPA_DIVE_SEC, boss)
 		start_cast(ROW_DIVE, Balance.PIGEON_PAPA_CAST_SEC, func() -> void:
 			boss.forced_velocity = aim * Balance.PIGEON_PAPA_DIVE_SPEED
 			boss.forced_sec = Balance.PIGEON_PAPA_DIVE_SEC, true, Balance.PIGEON_PAPA_DIVE_SEC)

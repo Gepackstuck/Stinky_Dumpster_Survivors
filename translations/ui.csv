@@ -375,3 +375,8 @@ STATS_TITLE,УРОН ЗА ВОЛНУ %d,DAMAGE IN WAVE %d
 STATS_OTHER,"ТУРЕЛИ, ПИТОМЦЫ, ПРОЧЕЕ","TURRETS, PETS, OTHER"
 STATS_TOTAL,ВСЕГО УРОНА: %d,TOTAL DAMAGE: %d
 STATS_EMPTY,ЗА ЭТУ ВОЛНУ УРОНА НЕТ,NO DAMAGE THIS WAVE
+БЕРИ ОДНО. ОСТАЛЬНОЕ СОЖРУТ КРЫСЫ,БЕРИ ОДНО. ОСТАЛЬНОЕ СОЖРУТ КРЫСЫ,TAKE ONE. THE RATS GET THE REST
+ЗАНАЧКА: ВЫБЕРИ ОДНО,ЗАНАЧКА: ВЫБЕРИ ОДНО,STASH: PICK ONE
+КУЧА: ВЫБЕРИ ОДНО,КУЧА: ВЫБЕРИ ОДНО,PILE: PICK ONE
+ДАРОМ,ДАРОМ,FREE
+НА ДНЕ КЛАД: УРОВЕНЬ И ГОВНО,НА ДНЕ КЛАД: УРОВЕНЬ И ГОВНО,JACKPOT: LEVEL UP AND LOOT

@@ -40,4 +40,4 @@ func physics_tick(delta: float) -> void:
 		_dash_dir = direction_to_target()
 		_windup_left = Balance.CHARGER_WINDUP_SEC
 		var half: float = float(Balance.ENEMIES[boss.enemy_id].get("radius", 8.0)) + 2.0
-		Telegraph.line(boss.get_tree(), boss.global_position, _dash_dir, Balance.CHARGER_DASH_SPEED * Balance.CHARGER_DASH_SEC, half, Balance.CHARGER_WINDUP_SEC, boss)
+		Telegraph.path(boss.get_tree(), boss.global_position, _dash_dir, Balance.CHARGER_DASH_SPEED * Balance.CHARGER_DASH_SEC, half, Balance.CHARGER_WINDUP_SEC, Balance.CHARGER_DASH_SEC, boss)

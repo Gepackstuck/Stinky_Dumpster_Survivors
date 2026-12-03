@@ -637,9 +637,13 @@ func _on_xp_collected(amount: int) -> void:
 	_coin_remainder -= float(whole)
 	while xp >= xp_to_next:
 		xp -= xp_to_next
-		level += 1
-		xp_to_next = xp_needed(level)
-		EventBus.player_leveled_up.emit(level)
+		grant_level()
+
+
+func grant_level() -> void:
+	level += 1
+	xp_to_next = xp_needed(level)
+	EventBus.player_leveled_up.emit(level)
 
 
 func _on_player_died() -> void:

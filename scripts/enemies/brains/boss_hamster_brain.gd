@@ -44,7 +44,7 @@ func physics_tick(delta: float) -> void:
 		start_cast(ROW_SLAM, Balance.HAMSTER_CAST_SEC, _slam)
 	else:
 		boss.flash(Color(0.968627, 1.0, 0.0))
-		Telegraph.line(tree, boss.global_position, aim, Balance.HAMSTER_ROLL_SPEED * Balance.HAMSTER_ROLL_SEC, float(Balance.ENEMIES[boss.enemy_id]["radius"]) * 0.8, Balance.HAMSTER_CAST_SEC, boss)
+		Telegraph.path(tree, boss.global_position, aim, Balance.HAMSTER_ROLL_SPEED * Balance.HAMSTER_ROLL_SEC, float(Balance.ENEMIES[boss.enemy_id]["radius"]) * 0.8, Balance.HAMSTER_CAST_SEC, Balance.HAMSTER_ROLL_SEC, boss)
 		start_cast(ROW_ROLL, Balance.HAMSTER_CAST_SEC, _roll.bind(aim), true, Balance.HAMSTER_ROLL_SEC)
 
 

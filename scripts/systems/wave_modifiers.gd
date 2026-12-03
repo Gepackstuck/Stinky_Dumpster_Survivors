@@ -318,6 +318,7 @@ func _pigeons() -> void:
 		bird.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		bird.z_index = 12
 		get_tree().current_scene.add_child(bird)
+		bird.add_to_group(&"wave_scoped")
 		bird.global_position = Vector2(x0 - k * 18.0, lane - 26.0 + k * 6.0)
 		var tw: Tween = bird.create_tween().set_parallel(true)
 		tw.tween_property(bird, "global_position:x", x1 - k * 18.0, flight)
@@ -345,6 +346,7 @@ func _crate() -> void:
 	crate.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	crate.z_index = 12
 	get_tree().current_scene.add_child(crate)
+	crate.add_to_group(&"wave_scoped")
 	crate.global_position = at + Vector2(0.0, -150.0)
 	var tw: Tween = crate.create_tween()
 	tw.tween_property(crate, "global_position", at, Balance.CRATE_WARN_SEC).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
@@ -409,6 +411,7 @@ func _wind_bit() -> void:
 	bit.modulate = Color(1, 1, 1, 0.55)
 	bit.z_index = 9
 	get_tree().current_scene.add_child(bit)
+	bit.add_to_group(&"wave_scoped")
 	var start: Vector2 = player.global_position - _wind_dir * 160.0 + _wind_dir.orthogonal() * randf_range(-110.0, 110.0)
 	bit.global_position = start
 	var tw: Tween = bit.create_tween().set_parallel(true)

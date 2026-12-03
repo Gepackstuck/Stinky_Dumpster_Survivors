@@ -15,6 +15,7 @@ var _arc_side: Vector2 = Vector2.ZERO
 var _arc_left: float = 0.0
 var _age: float = 0.0
 var _delayed: bool = false
+var _rush: bool = false
 @onready var _sprite: Sprite2D = $Sprite2D
 
 
@@ -50,11 +51,19 @@ func setup(at: Vector2, value: int) -> void:
 	_speed = 0.0
 	_arc_left = 0.0
 	_delayed = false
+	_rush = false
 	set_physics_process(false)
 
 
 func amount() -> int:
 	return _value
+
+
+func rush(target: Node2D) -> void:
+	_rush = true
+	attract(target)
+	_speed = maxf(_speed, Balance.XP_RUSH_START_SPEED)
+	_arc_left = 0.0
 
 
 ## Начать лететь к цели (вызывает магнит игрока). delay - для цепи в конце волны: пикапы летят очередью.
@@ -84,7 +93,7 @@ func _physics_process(delta: float) -> void:
 		_target = null
 		set_physics_process(false)
 		return
-	_speed += Balance.XP_PICKUP_ACCELERATION * delta
+	_speed += (Balance.XP_RUSH_ACCELERATION if _rush else Balance.XP_PICKUP_ACCELERATION) * delta
 	_age += delta
 	_arc_left = maxf(_arc_left - delta * 2.6, 0.0)
 	var to_target: Vector2 = _target.global_position - global_position

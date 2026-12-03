@@ -42,7 +42,7 @@ func physics_tick(delta: float) -> void:
 				_word(WORDS[randi() % WORDS.size()], aim.rotated(deg_to_rad((k - (count - 1) * 0.5) * 22.0)))
 			EventBus.shake_requested.emit(2.0))
 	elif roll < 0.75:
-		Telegraph.line(tree, boss.global_position, aim, Balance.MIL_CHARGE_SPEED * Balance.MIL_CHARGE_SEC, 20.0, Balance.MIL_CAST_SEC, boss)
+		Telegraph.path(tree, boss.global_position, aim, Balance.MIL_CHARGE_SPEED * Balance.MIL_CHARGE_SEC, 20.0, Balance.MIL_CAST_SEC, Balance.MIL_CHARGE_SEC, boss)
 		start_cast(ROW_CHARGE, Balance.MIL_CAST_SEC, func() -> void:
 			boss.forced_velocity = aim * Balance.MIL_CHARGE_SPEED
 			boss.forced_sec = Balance.MIL_CHARGE_SEC, true, Balance.MIL_CHARGE_SEC)

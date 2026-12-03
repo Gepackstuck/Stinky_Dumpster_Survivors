@@ -47,7 +47,7 @@ func physics_tick(delta: float) -> void:
 
 func _queue_dash() -> void:
 	var aim: Vector2 = direction_to_target()
-	Telegraph.line(boss.get_tree(), boss.global_position, aim, Balance.ROACH_KING_DASH_SPEED * Balance.ROACH_KING_DASH_SEC, 16.0, Balance.ROACH_KING_DASH_WINDUP, boss)
+	Telegraph.path(boss.get_tree(), boss.global_position, aim, Balance.ROACH_KING_DASH_SPEED * Balance.ROACH_KING_DASH_SEC, 16.0, Balance.ROACH_KING_DASH_WINDUP, Balance.ROACH_KING_DASH_SEC, boss)
 	start_cast(ROW_DASH, Balance.ROACH_KING_DASH_WINDUP, func() -> void:
 		boss.forced_velocity = aim * Balance.ROACH_KING_DASH_SPEED
 		boss.forced_sec = Balance.ROACH_KING_DASH_SEC, true, Balance.ROACH_KING_DASH_SEC)

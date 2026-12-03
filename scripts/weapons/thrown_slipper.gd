@@ -20,6 +20,7 @@ var _sprite: Sprite2D = null
 
 
 func _ready() -> void:
+	add_to_group(&"wave_scoped")
 	_sprite = Sprite2D.new()
 	_sprite.texture = texture if texture != null else TEXTURE
 	_sprite.hframes = 2

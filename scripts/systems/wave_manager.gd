@@ -228,20 +228,9 @@ func _end_wave() -> void:
 	GameState.season = &""
 	_fighting = false
 	spawner.clear_all()
-	var pickups: Array[XpPickup] = []
-	for node: Node in get_tree().get_nodes_in_group(&"pickups"):
-		var pickup: XpPickup = node as XpPickup
-		if pickup != null:
-			pickups.append(pickup)
-	pickups.sort_custom(func(a: XpPickup, b: XpPickup) -> bool:
-		return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))
-	var player_pos: Vector2 = player.global_position
-	for i: int in pickups.size():
-		var pickup: XpPickup = pickups[i]
-		pickup.attract(player, minf(float(i) * 0.018, 0.45))   # цепь: пикапы летят очередью, а не все сразу
-		if i < 24:
-			HitFx.chain(get_tree(), pickup.global_position, player_pos)
-	await get_tree().create_timer(Balance.WAVE_END_COLLECT_SEC, false).timeout
+	_sweep_field()
+	await _gather_pickups()
+	_sweep_field()
 	if GameState.run_active and GameState.mode == &"duel" and GameState.wave >= Balance.DUEL_WAVES:
 		EventBus.duel_round_over.emit()   # Н31: раунд пройден
 		return
@@ -255,6 +244,32 @@ func _end_wave() -> void:
 		if gift != "":
 			HitFx.popup(get_tree(), player.global_position + Vector2(0.0, -30.0), gift, Color(0.22, 1.0, 0.08), 18.0, 2.2, true)
 		EventBus.wave_ended.emit(GameState.wave)
+
+
+func _gather_pickups() -> void:
+	var waited: float = 0.0
+	var chained: int = 0
+	while GameState.run_active and (waited < Balance.WAVE_END_COLLECT_SEC or not get_tree().get_nodes_in_group(&"pickups").is_empty()):
+		for node: Node in get_tree().get_nodes_in_group(&"pickups"):
+			var pickup: XpPickup = node as XpPickup
+			if pickup == null:
+				continue
+			if chained < Balance.WAVE_END_CHAIN_LINES:
+				chained += 1
+				HitFx.chain(get_tree(), pickup.global_position, player.global_position)
+			if waited >= Balance.WAVE_END_FORCE_SEC:
+				pickup.global_position = player.global_position
+			pickup.rush(player)
+		await get_tree().create_timer(Balance.WAVE_END_STEP_SEC, false).timeout
+		waited += Balance.WAVE_END_STEP_SEC
+
+
+func _sweep_field() -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"wave_scoped"):
+		node.queue_free()
+	for node: Node in get_tree().current_scene.get_children():
+		if node is Projectile or node is EnemyProjectile:
+			PoolManager.release(node)
 
 
 func _win() -> void:

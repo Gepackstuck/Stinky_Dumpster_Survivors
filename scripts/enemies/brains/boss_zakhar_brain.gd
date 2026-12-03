@@ -41,7 +41,7 @@ func _choose_attack() -> void:
 	if distance_to_target() < Balance.ZAKHAR_KICK_RANGE and randf() < 0.6:
 		boss.flash(Color(0.9686, 1.0, 0.0))  # замах: мигает жёлтым
 		var kick_aim: Vector2 = direction_to_target()
-		Telegraph.line(boss.get_tree(), boss.global_position, kick_aim, Balance.ZAKHAR_KICK_SPEED * Balance.ZAKHAR_KICK_DURATION_SEC + 10.0, float(Balance.ENEMIES[boss.enemy_id]["radius"]) * 0.8, Balance.ZAKHAR_KICK_WINDUP_SEC, boss)
+		Telegraph.path(boss.get_tree(), boss.global_position, kick_aim, Balance.ZAKHAR_KICK_SPEED * Balance.ZAKHAR_KICK_DURATION_SEC, float(Balance.ENEMIES[boss.enemy_id]["radius"]) * 0.8, Balance.ZAKHAR_KICK_WINDUP_SEC, Balance.ZAKHAR_KICK_DURATION_SEC, boss)
 		start_cast(ROW_KICK, Balance.ZAKHAR_KICK_WINDUP_SEC, _kick.bind(kick_aim), true, Balance.ZAKHAR_KICK_DURATION_SEC)
 		return
 	var aim: Vector2 = direction_to_target()

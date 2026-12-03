@@ -1,7 +1,7 @@
 class_name StashDumpster
 extends Node2D
 ## Заначка: мусорный контейнер посреди волны. Постой рядом Balance.STASH_OPEN_SEC (кольцо заполняется) -
-## откроется: бесплатный предмет (тир по волне) или говно. Отошёл - прогресс тает. Жадность против жизни.
+## откроется: выбор одного предмета из трёх повышенного тира. Отошёл - прогресс тает. Жадность против жизни.
 
 const SHEET: Texture2D = preload("res://assets/sprites/stash_dumpster.png")
 
@@ -55,11 +55,7 @@ func _open() -> void:
 	_bar.hide()
 	_sprite.frame = 1
 	queue_redraw()
-	var item: StringName = ItemLibrary.roll_free_item(GameState.wave)
-	if item != &"" and randf() < 0.6:
-		GameState.add_item(item)
-		HitFx.popup(get_tree(), global_position + Vector2(0.0, -24.0), "ЗАНАЧКА: %s!" % ItemLibrary.title(item), Color(0.97, 1.0, 0.0), 16.0, 1.6, true)
-	else:
+	if not PrizePick.present(get_tree(), "ЗАНАЧКА: ВЫБЕРИ ОДНО"):
 		var coins: int = Balance.STASH_COINS + GameState.wave * Balance.STASH_COINS / 3
 		GameState.coins += coins
 		GameState.run_coins_earned += coins

@@ -38,7 +38,7 @@ func physics_tick(delta: float) -> void:
 	elif roll < 0.7:
 		var aim: Vector2 = direction_to_target()
 		boss.flash(Color(1.0, 0.0, 0.2))
-		Telegraph.line(tree, boss.global_position, aim, Balance.RAT_QUEEN_CHARGE_SPEED * Balance.RAT_QUEEN_CHARGE_SEC, float(Balance.ENEMIES[boss.enemy_id]["radius"]) * 0.8, Balance.RAT_QUEEN_CAST_SEC + 0.2, boss)
+		Telegraph.path(tree, boss.global_position, aim, Balance.RAT_QUEEN_CHARGE_SPEED * Balance.RAT_QUEEN_CHARGE_SEC, float(Balance.ENEMIES[boss.enemy_id]["radius"]) * 0.8, Balance.RAT_QUEEN_CAST_SEC + 0.2, Balance.RAT_QUEEN_CHARGE_SEC, boss)
 		start_cast(ROW_CHARGE, Balance.RAT_QUEEN_CAST_SEC + 0.2, _charge.bind(aim), true, Balance.RAT_QUEEN_CHARGE_SEC)
 	else:
 		Telegraph.circle(tree, boss.global_position, Balance.RAT_QUEEN_TAIL_RADIUS, Balance.RAT_QUEEN_CAST_SEC, boss)

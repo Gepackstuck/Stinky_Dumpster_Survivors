@@ -96,6 +96,12 @@ func _apply_price(offer: Dictionary) -> void:
 		_price.add_theme_color_override(&"font_color", Color(1.0, 0.5, 0.1))
 
 
+func setup_prize(item_id: StringName, hotkey_index: int, frame_variant: int) -> void:
+	setup_offer({"kind": &"item", "id": item_id, "tier": ItemLibrary.tier(item_id), "price": 0, "sold": true, "locked": false}, hotkey_index, frame_variant)
+	_price.text = "ДАРОМ"
+	_price.add_theme_color_override(&"font_color", OsdStyle.HILITE)
+
+
 ## Карточка стата: иконка, название цветом тира, «ТИР I..IV» и описание.
 func setup_stat(stat_id: StringName, tier: int, hotkey_index: int, frame_variant: int) -> void:
 	_stripe = frame_variant
