@@ -18,6 +18,7 @@ static func spawn(parent: Node, from: Sprite2D, at: Vector2, row: int, count: in
 	c.scale = from.scale
 	c.flip_h = from.flip_h
 	c.z_index = -1   # под живыми
+	c.set_meta(&"tilt_stand", true)
 	c._first = row * from.hframes
 	c._count = count
 	c._fps = fps

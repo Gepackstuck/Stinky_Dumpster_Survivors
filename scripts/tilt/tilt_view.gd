@@ -1,24 +1,43 @@
 class_name TiltView
 extends Node3D
 
-var zoom: float = Balance.TILT_ZOOM_DEFAULT
+static var active: TiltView = null
+
 var _player: Node2D
-var _hero_sprite: Sprite2D
-var _hero: TiltSprite
-var _hero_foot: float = 0.0
+var _lens: Camera2D = null
 var _camera: Camera3D
 var _environment: Environment
 var _hero_light: OmniLight3D
-var _ring: MeshInstance3D
+var _flash: OmniLight3D
+var _flash_left: float = 0.0
+var _ground_layer: TiltLayer
+var _air_layer: TiltLayer
+var _mirror: TiltMirror
 var _focus: Vector2 = Vector2.ZERO
-var _root_mask: int = 0
 
 
-func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphere) -> void:
+static func to_screen(viewport: Viewport, at: Vector2) -> Vector2:
+	if active == null or active.get_viewport() != viewport:
+		return viewport.get_canvas_transform() * at
+	return active.project(at)
+
+
+static func screen_zoom(viewport: Viewport, at: Vector2) -> float:
+	if active == null or active.get_viewport() != viewport:
+		return viewport.get_canvas_transform().get_scale().x
+	return active.project(at + Vector2(100.0, 0.0)).distance_to(active.project(at)) / 100.0
+
+
+func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphere = null) -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = 90
 	_player = player
-	_root_mask = get_viewport().canvas_cull_mask
-	get_viewport().canvas_cull_mask = _root_mask & ~(TiltFloor.WORLD_BIT | TiltFloor.FLOOR_BIT)
-	air.drop_flat_ambient()
+	_lens = player.get_node_or_null(^"Camera2D")
+	level.get_viewport().canvas_cull_mask &= ~TiltFloor.ALL_BITS
+	if air != null:
+		air.fit_tilt()
+	if level.get_viewport() == get_tree().root:
+		active = self
 	var border: ArenaBorder = level.get_node(^"ArenaBorder")
 	var graffiti: Array[CanvasItem] = []
 	for child: Node in level.get_children():
@@ -36,35 +55,74 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	var arena: TiltArena = TiltArena.new()
 	add_child(arena)
 	arena.setup(props, border, player)
-	_add_hero()
+	var angle: float = deg_to_rad(Balance.TILT_PITCH_DEG)
+	_ground_layer = TiltLayer.new()
+	add_child(_ground_layer)
+	_ground_layer.setup(level, TiltFloor.GROUND_BIT, Balance.TILT_GROUND_FX_HEIGHT, 0.0, false)
+	_air_layer = TiltLayer.new()
+	add_child(_air_layer)
+	_air_layer.setup(level, TiltFloor.AIR_BIT, Balance.TILT_AIR_FOOT * cos(angle), Balance.TILT_AIR_FOOT * (1.0 - sin(angle)), true)
+	_mirror = TiltMirror.new()
+	_mirror.process_priority = 100
+	add_child(_mirror)
+	_mirror.setup(level, player)
+	_add_lights()
+	EventBus.weapon_fired.connect(_on_weapon_fired)
 	_focus = _focus_goal()
+	_aim(0.0)
+
+
+func project(at: Vector2) -> Vector2:
+	var angle: float = deg_to_rad(Balance.TILT_PITCH_DEG)
+	var rise: Vector3 = Vector3(0.0, cos(angle), -sin(angle)) * Balance.TILT_AIR_FOOT * Balance.TILT_UNIT
+	return _camera.unproject_position(TiltSprite.ground_point(at + Vector2(0.0, Balance.TILT_AIR_FOOT)) + rise)
 
 
 func _exit_tree() -> void:
-	if _root_mask != 0:
-		get_viewport().canvas_cull_mask = _root_mask
+	if active == self:
+		active = null
+		get_viewport().canvas_cull_mask |= TiltFloor.ALL_BITS
 
 
 func _process(delta: float) -> void:
-	_focus = _focus.lerp(_focus_goal(), 1.0 - exp(-Balance.CAMERA_SMOOTH_SPEED * delta))
-	var base_zoom: float = Balance.CAMERA_ZOOM * Balance.HD_ZOOM_MULT * zoom
+	if not is_instance_valid(_player):
+		return
+	_aim(delta)
+	_flash_left = maxf(_flash_left - delta, 0.0)
+	_flash.visible = _flash_left > 0.0
+	_flash.light_energy = Balance.TILT_FLASH_ENERGY * _flash_left / Balance.HD_FLASH_SEC
+
+
+func _aim(delta: float) -> void:
+	var weight: float = 1.0 - exp(-Balance.CAMERA_SMOOTH_SPEED * delta)
+	_focus = _focus.lerp(_focus_goal(), weight)
+	var base_zoom: float = Balance.CAMERA_ZOOM * Balance.HD_ZOOM_MULT * Settings.tilt_zoom
 	var view_height: float = Balance.SAFE_BASE_SIZE.y / base_zoom
 	var distance: float = view_height * Balance.TILT_UNIT * 0.5 / tan(deg_to_rad(Balance.TILT_FOV_DEG) * 0.5)
 	var angle: float = deg_to_rad(Balance.TILT_PITCH_DEG)
 	var target: Vector3 = TiltSprite.ground_point(_focus)
 	_camera.position = target + Vector3(0.0, sin(angle), cos(angle)) * distance
 	_camera.rotation = Vector3(-angle, 0.0, 0.0)
+	if _lens != null:
+		_camera.h_offset = _lens.offset.x * Balance.TILT_UNIT
+		_camera.v_offset = -_lens.offset.y * Balance.TILT_UNIT
 	_environment.fog_depth_begin = distance * Balance.TILT_FOG_BEGIN
 	_environment.fog_depth_end = distance * Balance.TILT_FOG_END
-	var at: Vector3 = TiltSprite.ground_point(_player.global_position)
+	var at: Vector3 = TiltSprite.ground_point(_player.global_position + _mirror.drift(_player))
 	_hero_light.position = at + Vector3(0.0, Balance.TILT_HERO_LIGHT_HEIGHT * Balance.TILT_UNIT, 0.0)
-	_ring.position = TiltSprite.ground_point(_player.global_position + Vector2(0.0, _hero_foot)) + Vector3(0.0, 0.006, 0.0)
-	_hero.copy(_hero_sprite, _player.global_position + Vector2(0.0, _hero_foot), _hero_foot, Color.WHITE)
+	_flash.position = _hero_light.position
+	_ground_layer.follow(_focus)
+	_air_layer.follow(_focus)
 
 
 func _focus_goal() -> Vector2:
 	var margin: float = Balance.TILT_FOCUS_MARGIN
-	return _player.global_position.clamp(Vector2.ONE * margin, Vector2.ONE * (Balance.ARENA_SIZE - margin))
+	var ahead: Vector2 = _lens.position if _lens != null else Vector2.ZERO
+	return (_player.global_position + _mirror.drift(_player) + ahead).clamp(Vector2.ONE * margin, Vector2.ONE * (Balance.ARENA_SIZE - margin))
+
+
+func _on_weapon_fired(_kind: StringName, _weapon: StringName) -> void:
+	_flash_left = Balance.HD_FLASH_SEC
 
 
 func _add_sky() -> void:
@@ -83,6 +141,7 @@ func _add_sky() -> void:
 	add_child(world)
 	_camera = Camera3D.new()
 	_camera.fov = Balance.TILT_FOV_DEG
+	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_camera)
 	_camera.make_current()
 
@@ -104,29 +163,18 @@ func _add_floor(texture: Texture2D) -> void:
 	add_child(mesh)
 
 
-func _add_hero() -> void:
-	_hero_sprite = _player.get_node(^"Sprite2D")
-	var info: Dictionary = ArtStyle.info("res://assets/sprites/player_%s.png" % GameState.character)
-	_hero_foot = float(info.get("foot", 24.0))
-	_hero = TiltSprite.standing(self)
-	_hero.body.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-	_hero.body.no_depth_test = true
-	_hero.body.render_priority = 5
-	_hero_light = OmniLight3D.new()
-	_hero_light.light_color = Balance.HD_PLAYER_LIGHT_COLOR
-	_hero_light.light_energy = Balance.TILT_HERO_LIGHT_ENERGY
-	_hero_light.light_specular = 0.0
-	_hero_light.omni_range = Balance.HD_PLAYER_LIGHT_RADIUS * Balance.TILT_UNIT
-	_hero_light.omni_attenuation = Balance.TILT_LIGHT_ATTENUATION
-	add_child(_hero_light)
-	var torus: TorusMesh = TorusMesh.new()
-	torus.inner_radius = Balance.HD_HERO_RING_WIDTH * 0.42 * Balance.TILT_UNIT
-	torus.outer_radius = Balance.HD_HERO_RING_WIDTH * 0.5 * Balance.TILT_UNIT
-	var glow: StandardMaterial3D = StandardMaterial3D.new()
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = Balance.HD_HERO_RING_COLOR
-	torus.material = glow
-	_ring = MeshInstance3D.new()
-	_ring.mesh = torus
-	_ring.scale = Vector3(1.0, 0.1, 1.0)
-	add_child(_ring)
+func _add_lights() -> void:
+	_hero_light = _make_light(Balance.HD_PLAYER_LIGHT_COLOR, Balance.TILT_HERO_LIGHT_ENERGY, Balance.HD_PLAYER_LIGHT_RADIUS)
+	_flash = _make_light(Balance.HD_FLASH_COLOR, 0.0, Balance.HD_FLASH_RADIUS)
+	_flash.visible = false
+
+
+func _make_light(color: Color, energy: float, radius: float) -> OmniLight3D:
+	var light: OmniLight3D = OmniLight3D.new()
+	light.light_color = color
+	light.light_energy = energy
+	light.light_specular = 0.0
+	light.omni_range = radius * Balance.TILT_UNIT
+	light.omni_attenuation = Balance.TILT_LIGHT_ATTENUATION
+	add_child(light)
+	return light

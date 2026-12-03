@@ -50,8 +50,11 @@ func setup(player: Node2D) -> void:
 	EventBus.weapon_fired.connect(func(_k: StringName, _w: StringName) -> void: _flash_left = Balance.HD_FLASH_SEC)
 
 
-func drop_flat_ambient() -> void:
+func fit_tilt() -> void:
 	_dark.visible = false
+	_post.set_shader_parameter(&"focus_radius", Balance.TILT_POST_FOCUS)
+	_post.set_shader_parameter(&"blur_edge", Balance.TILT_POST_BLUR)
+	_post.set_shader_parameter(&"aberration", Balance.TILT_POST_ABERRATION)
 
 
 ## Качество эффектов из настроек: 0 низкое, 1 среднее, 2 высокое.

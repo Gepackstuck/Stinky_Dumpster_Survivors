@@ -31,6 +31,7 @@ func _ready() -> void:
 			var tilt: TiltView = TiltView.new()
 			add_child(tilt)
 			tilt.setup(self, _player, props, air)
+			add_child(TiltZoomKeys.new())
 	ArtStyle.prewarm_wave(1, _kinds_ahead(1))
 	EventBus.wave_started.connect(_prewarm_for_wave)
 	EventBus.run_won.connect(_open_gate)

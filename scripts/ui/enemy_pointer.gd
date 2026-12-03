@@ -23,7 +23,6 @@ func _process(delta: float) -> void:
 	if enemies == null or not GameState.run_active or get_tree().paused:
 		_set_shown(false)
 		return
-	var xform: Transform2D = get_viewport().get_canvas_transform()
 	var safe: Rect2 = SafeFrame.rect(get_viewport())
 	var center: Vector2 = safe.size * 0.5
 	var best: float = INF
@@ -32,7 +31,7 @@ func _process(delta: float) -> void:
 		var enemy: Node2D = child as Node2D
 		if enemy == null:
 			continue
-		var screen_pos: Vector2 = xform * enemy.global_position - safe.position
+		var screen_pos: Vector2 = TiltView.to_screen(get_viewport(), enemy.global_position) - safe.position
 		if Rect2(Vector2.ZERO, safe.size).has_point(screen_pos):
 			_set_shown(false)
 			return

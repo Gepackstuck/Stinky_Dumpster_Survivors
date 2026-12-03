@@ -365,3 +365,6 @@ MON_WAVE_WORD,ВОЛНА,WAVE
 MON_KILLS,УБИТО,KILLS
 MON_NO_DATA,НЕТ ДАННЫХ,NO DATA
 QUICK_PAUSE,ПАУЗА,PAUSE
+SET_ZOOM,ПРИБЛИЖЕНИЕ,ZOOM
+ZOOM_HINT,A/D - МЕНЯТЬ   ESC - НАЗАД,A/D - CHANGE   ESC - BACK
+ZOOM_HINT_PAD,СТРЕЛКИ - МЕНЯТЬ   B - НАЗАД,D-PAD - CHANGE   B - BACK

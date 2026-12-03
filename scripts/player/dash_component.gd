@@ -342,6 +342,7 @@ func _spawn_ghost() -> void:
 	ghost.texture_filter = sprite.texture_filter
 	ghost.modulate = Color(0.2235, 1.0, 0.0784, 0.55) if StringName(_p["fx"]) != &"fly" else Color(0.7, 0.7, 1.0, 0.55)
 	ghost.z_index = -1
+	ghost.set_meta(&"tilt_stand", true)
 	get_tree().current_scene.add_child(ghost)
 	ghost.global_position = sprite.global_position
 	var tween: Tween = ghost.create_tween()

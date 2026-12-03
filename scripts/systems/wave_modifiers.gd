@@ -427,8 +427,8 @@ func _update_darkness(delta: float, on: bool) -> void:
 		return
 	var mat: ShaderMaterial = _dark_rect.material as ShaderMaterial
 	var screen: Vector2 = get_viewport().get_visible_rect().size
-	var at: Vector2 = get_viewport().get_canvas_transform() * player.global_position
-	var zoom: float = get_viewport().get_canvas_transform().get_scale().x
+	var at: Vector2 = TiltView.to_screen(get_viewport(), player.global_position)
+	var zoom: float = TiltView.screen_zoom(get_viewport(), player.global_position)
 	mat.set_shader_parameter(&"center", at / screen)
 	mat.set_shader_parameter(&"screen_px", screen)
 	mat.set_shader_parameter(&"radius_px", Balance.DARKNESS_RADIUS * zoom)

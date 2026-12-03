@@ -10,11 +10,14 @@ const STEP: float = 0.1
 
 const BAR_X: float = 78.0
 const BAR_W: float = 94.0
-const BAR_ROWS: Array[int] = [0, 1, 7, 8]
+const BAR_ROWS: Array[int] = [0, 1, 7, 8, 9]
+const ZOOM_ROW: int = 9
+const BACK_ROW: int = 10
 
 var _rows: Array[Button] = []
 var _bars: Dictionary = {}
 var _nums: Dictionary = {}
+var _zoom: TiltZoomScreen = null
 
 
 func _ready() -> void:
@@ -27,10 +30,10 @@ func _ready() -> void:
 	back.size = Vector2(260.0, 202.0)
 	add_child(back)
 	OsdStyle.header(back, tr("SET_TITLE"), "CH 02", 2.0, back.size.x)
-	for i: int in 10:
+	for i: int in BACK_ROW + 1:
 		var b: Button = Button.new()
-		b.position = Vector2(140.0, 46.0 + i * 16.0)
-		b.size = Vector2(200.0, 16.0)
+		b.position = Vector2(140.0, 44.0 + i * 15.0)
+		b.size = Vector2(200.0, 15.0)
 		UI_BUTTONS.skin(b, i)
 		b.pressed.connect(_on_press.bind(i))
 		add_child(b)
@@ -81,7 +84,10 @@ func _refresh() -> void:
 	_rows[6].text = "%s: %s" % [tr("SET_DMG_NUMBERS"), tr(["SET_NO", "SET_CRITS", "SET_ALL"][Settings.damage_numbers])]
 	_rows[7].text = tr("SET_FX")
 	_rows[8].text = tr("SET_IMPACT")
-	_rows[9].text = tr("SET_BACK")
+	_rows[ZOOM_ROW].text = tr("SET_ZOOM")
+	_bars[ZOOM_ROW].set_value(TiltZoomScreen.level(), TiltZoomScreen.steps())
+	_nums[ZOOM_ROW].text = "%.2f" % Settings.tilt_zoom
+	_rows[BACK_ROW].text = tr("SET_BACK")
 
 
 func _focused() -> int:
@@ -113,8 +119,21 @@ func _change(row: int, dir: int) -> void:
 			Settings.fx_quality = posmod(Settings.fx_quality + (dir if dir != 0 else 1), 3)
 		8:
 			Settings.impact = posmod(Settings.impact + (dir if dir != 0 else 1), 3)
+		ZOOM_ROW:
+			_open_zoom()
+			return
 	Settings.save()
 	_refresh()
+
+
+func _open_zoom() -> void:
+	_zoom = TiltZoomScreen.new()
+	_zoom.closed.connect(func() -> void:
+		_zoom.queue_free()
+		_zoom = null
+		_refresh()
+		_rows[ZOOM_ROW].grab_focus())
+	add_child(_zoom)
 
 
 func _on_slider_input(event: InputEvent, row: int) -> void:
@@ -136,13 +155,15 @@ func _on_slider_input(event: InputEvent, row: int) -> void:
 
 
 func _on_press(row: int) -> void:
-	if row == 9:
+	if row == BACK_ROW:
 		closed.emit()
 	else:
 		_change(row, 1 if row < 2 else 0)
 
 
 func _input(event: InputEvent) -> void:
+	if _zoom != null:
+		return
 	var row: int = _focused()
 	if event.is_action_pressed(&"menu_back") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
@@ -153,9 +174,9 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"move_down") or event.is_action_pressed(&"ui_down"):
 		get_viewport().set_input_as_handled()
 		_rows[posmod(row + 1, _rows.size())].grab_focus()
-	elif (event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left")) and row < 9:
+	elif (event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left")) and row < BACK_ROW:
 		get_viewport().set_input_as_handled()
 		_change(row, -1)
-	elif (event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right")) and row < 9:
+	elif (event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right")) and row < BACK_ROW:
 		get_viewport().set_input_as_handled()
 		_change(row, 1)

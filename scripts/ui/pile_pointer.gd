@@ -21,7 +21,7 @@ func _process(delta: float) -> void:
 		hide()
 		return
 	var safe: Rect2 = SafeFrame.rect(get_viewport())
-	var at: Vector2 = get_viewport().get_canvas_transform() * pile.global_position - safe.position
+	var at: Vector2 = TiltView.to_screen(get_viewport(), pile.global_position) - safe.position
 	if Rect2(Vector2.ZERO, safe.size).has_point(at):
 		hide()
 		return

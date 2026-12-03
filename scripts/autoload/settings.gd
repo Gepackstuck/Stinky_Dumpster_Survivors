@@ -17,7 +17,8 @@ var impact: int = 1                 # импакт боя: 0 выкл, 1 обы�
 var show_fps: bool = true        # счётчик FPS в углу экрана (F3 - вкл/выкл)
 var art_style: String = "new"   # new - рабочая HD-рисовка; pixel - старая классика, заморожена и будет удалена
 const ART_STYLES: Array[String] = ["pixel", "new"]
-var tilt_view: bool = OS.get_environment("TILT") != ""
+var tilt_view: bool = OS.get_environment("FLAT") == ""
+var tilt_zoom: float = 1.24
 var language: String = "ru"     # ru / en (строки - translations/ui.csv, через tr())
 const LANGUAGES: Array[String] = ["ru", "en"]
 
@@ -35,6 +36,7 @@ func _ready() -> void:
 		fx_quality = clampi(int(cfg.get_value("video", "fx_quality", fx_quality)), 0, 2)
 		impact = clampi(int(cfg.get_value("video", "impact", impact)), 0, 2)
 		language = str(cfg.get_value("general", "language", language))
+		tilt_zoom = clampf(float(cfg.get_value("video", "tilt_zoom", tilt_zoom)), 0.9, 1.7)
 		art_style = str(cfg.get_value("video", "art_style", art_style))
 		if art_style == "real":   # старое имя убранного реалистичного стиля
 			art_style = "new"
@@ -53,12 +55,18 @@ func save() -> void:
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("video", "fx_quality", fx_quality)
 	cfg.set_value("video", "impact", impact)
+	cfg.set_value("video", "tilt_zoom", tilt_zoom)
 	cfg.set_value("general", "language", language)
 	cfg.set_value("video", "art_style", art_style)
 	TranslationServer.set_locale(language)
 	cfg.save(PATH)
 	_apply_window()
 	changed.emit()
+
+
+func change_zoom(direction: int) -> void:
+	tilt_zoom = clampf(snappedf(tilt_zoom + Balance.TILT_ZOOM_STEP * direction, 0.01), Balance.TILT_ZOOM_MIN, Balance.TILT_ZOOM_MAX)
+	save()
 
 
 func _apply_window() -> void:

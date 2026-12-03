@@ -44,7 +44,7 @@ static func _spawn(tree: SceneTree, shape: Shape, at: Vector2, dir: Vector2, len
 	t._follow = follow
 	t.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var ground: Node = tree.current_scene.get_node_or_null(^"Ground")   # ребёнок пола: над полом, под телами и пикапами
+	var ground: Node = null if Settings.tilt_view else tree.current_scene.get_node_or_null(^"Ground")   # ребёнок пола: над полом, под телами и пикапами
 	(ground if ground != null else tree.current_scene).add_child(t)
 	t.global_position = at
 	EventBus.telegraph_shown.emit()
