@@ -17,6 +17,7 @@ import structures_paint
 import weapons_paint
 import bosses_paint
 import sprites as S
+import poop_pickup
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 OUT = os.path.join(ROOT, "assets", "hd", "sprites")
@@ -118,5 +119,5 @@ if __name__ == "__main__":
     single(man, "projectile", S.bullet())
     single(man, "proj_seed", S.seed())
     single(man, "proj_spit", S.spit())
-    single(man, "xp_pixel", S.xp())
     json.dump(man, open(MAN, "w"), indent=1, sort_keys=True)
+    poop_pickup.main()

@@ -5350,7 +5350,7 @@
  },
  "sprites/xp_pixel.png": {
   "generic": true,
-  "h": 1,
+  "h": 16,
   "pixel": true,
   "scale": 1.0,
   "v": 1

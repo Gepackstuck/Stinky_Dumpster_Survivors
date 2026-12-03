@@ -4,6 +4,7 @@ extends Area2D
 ## Создаётся через PoolManager; после add_child() нужно вызвать setup().
 
 const TEX_PATH: String = "res://assets/sprites/xp_pixel.png"
+const PIXEL_FRAMES: int = 2
 
 var _value: int = 0
 var _target: Node2D = null
@@ -27,20 +28,22 @@ func _ready() -> void:
 		var glow: CanvasItemMaterial = CanvasItemMaterial.new()
 		glow.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		_sprite.material = glow
-		ArtStyle.add_halo(_sprite, Color(0.4, 1.0, 0.3), 1.3)
+		ArtStyle.add_halo(_sprite, Balance.XP_HALO_COLOR, Balance.XP_HALO_SIZE)
 		get_node(^"FrameAnimator").set_process(false)
 
 
-## Кристалл покачивается и «поворачивается» (сужается по ширине), дёргано, шагами по 1 px.
 func _process(_delta: float) -> void:
 	var t: float = Time.get_ticks_msec() * 0.001 * 4.0 + _phase
 	_sprite.position.y = roundf(sin(t) * 1.5)
-	_sprite.scale.x = snappedf(0.65 + 0.35 * absf(cos(t * 0.8)), 0.1) * _k
+	if _sprite.hframes <= PIXEL_FRAMES:
+		_sprite.scale.x = snappedf(0.65 + 0.35 * absf(cos(t * 0.8)), 0.1) * _k
 
 
 func setup(at: Vector2, value: int) -> void:
 	global_position = at
 	reset_physics_interpolation()
+	if _sprite.hframes > PIXEL_FRAMES:
+		_sprite.frame = randi() % _sprite.hframes
 	_value = value
 	_target = null
 	_speed = 0.0
