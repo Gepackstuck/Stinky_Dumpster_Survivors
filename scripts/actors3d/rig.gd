@@ -1,7 +1,7 @@
 extends Node3D
 
-const TOON: Shader = preload("res://tools/char3d/toon.gdshader")
-const INK: Shader = preload("res://tools/char3d/ink.gdshader")
+const TOON: Shader = preload("res://assets/shaders/actor3d_toon.gdshader")
+const INK: Shader = preload("res://assets/shaders/actor3d_ink.gdshader")
 const BLACK: Color = Color(0.03, 0.02, 0.03)
 const WHITE: Color = Color(0.95, 0.94, 0.9)
 
@@ -78,6 +78,32 @@ func capsule(parent: Node3D, color: Color, at: Vector3, radius: float, height: f
 	mesh.radial_segments = 14
 	mesh.rings = 4
 	return part(parent, mesh, paint(color, extra), at, Vector3.ONE, turn)
+
+
+func box(parent: Node3D, color: Color, at: Vector3, size: Vector3, turn: Vector3 = Vector3.ZERO, extra: Dictionary = {}, outline: int = 2) -> MeshInstance3D:
+	var mesh: BoxMesh = BoxMesh.new()
+	mesh.size = size
+	return part(parent, mesh, paint(color, extra, outline), at, Vector3.ONE, turn)
+
+
+func puffs(group: Array[MeshInstance3D], from: Vector3, rise: float, size: float, t: float) -> void:
+	for i: int in group.size():
+		var life: float = fmod(t + float(i) / group.size(), 1.0)
+		group[i].visible = true
+		group[i].position = from + Vector3(sin(life * 8.0 + i) * 0.06, life * rise, 0.0)
+		group[i].scale = Vector3.ONE * (size * 0.35 + life * size) * (1.0 - pow(life, 4.0))
+
+
+func spray(group: Array[MeshInstance3D], from: Vector3, reach: float, t: float, size: float) -> void:
+	for i: int in group.size():
+		group[i].visible = t > 0.0 and t < 1.0
+		group[i].position = from + Vector3(cos(i * 1.7) * t * reach, sin(t * PI) * (0.25 + 0.07 * (i % 3)) - t * from.y * 0.8, sin(i * 2.9) * t * reach * 0.6)
+		group[i].scale = Vector3.ONE * size * (1.0 - t * 0.6)
+
+
+static func hide_all(group: Array[MeshInstance3D]) -> void:
+	for piece: MeshInstance3D in group:
+		piece.visible = false
 
 
 func eye(parent: Node3D, at: Vector3, size: float) -> Dictionary:

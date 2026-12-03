@@ -1,4 +1,4 @@
-extends "res://tools/char3d/rig.gd"
+extends "res://scripts/actors3d/rig.gd"
 
 const SKIN: Color = Color(1.0, 0.16, 0.85)
 const SKIN_DARK: Color = Color(0.72, 0.06, 0.7)
@@ -101,9 +101,11 @@ func pose(anim: String, time: float, length: float) -> void:
 	for i: int in 2:
 		var side: float = -1.0 if i == 0 else 1.0
 		_arms[i].rotation = Vector3(wave * 0.05, 0.0, side * wave * 0.04)
+		_arms[i].position = Vector3(0.24 * side, 0.43, 0.0)
 		_legs[i].rotation = Vector3.ZERO
 		_legs[i].position = Vector3(0.14 * side, 0.32, 0.0)
 	_bottle.visible = anim == "drink"
+	_bottle.position = Vector3(0.17, -0.26, 0.08)
 	_cigarette.visible = anim != "death"
 	_cigarette.rotation = Vector3.ZERO
 	_ink_pool.visible = false
@@ -195,7 +197,11 @@ func _drink_pose(t: float) -> void:
 	var lift: float = ease_out((t - 0.08) / 0.2) * (1.0 - ease_out((t - 0.74) / 0.18))
 	var gulp: float = sin(clampf((t - 0.3) / 0.42, 0.0, 1.0) * PI * 6.0) * gate(0.3, t) * (1.0 - gate(0.72, t))
 	_arms[1].rotation = Vector3(-2.15 * lift, -0.6 * lift, -0.25 * lift)
-	_bottle.basis = _arms[1].basis.inverse() * Basis(Vector3.RIGHT, -1.9 * lift) * Basis(Vector3.FORWARD, 0.5 * lift)
+	_arms[1].position = Vector3(0.24, 0.43 + 0.08 * lift, 0.22 * lift)
+	_part(lift)
+	_bottle.basis = _arms[1].basis.inverse() * Basis(Vector3.BACK, 1.3 * lift) * Basis(Vector3.RIGHT, -0.3 * lift)
+	var rest: Vector3 = _arms[1].transform * Vector3(0.17, -0.26, 0.08)
+	_bottle.position = _arms[1].transform.affine_inverse() * rest.lerp(Vector3(0.24, 0.7, 0.43), lift)
 	_head.rotation = Vector3(-0.32 * lift, 0.0, 0.05 * gulp)
 	_torso.scale = Vector3(1.0 + 0.04 * gulp, 1.0, 1.0 + 0.05 * gulp)
 	_cigarette.visible = lift < 0.35
@@ -206,6 +212,17 @@ func _drink_pose(t: float) -> void:
 			_smoke[i].visible = own > 0.0 and own < 1.0
 			_smoke[i].position = Vector3(0.05 + i * 0.06, 0.95 + own * 0.3, 0.45 + own * 0.2)
 			_smoke[i].scale = Vector3.ONE * 0.1 * sin(own * PI)
+
+
+func _part(lift: float) -> void:
+	for i: int in _tentacles.size():
+		var chain: Array = _tentacles[i]
+		var spread: float = float(i) / 6.0 - 0.5
+		var side: float = 1.0 if spread >= 0.0 else -1.0
+		var near: float = 1.0 - clampf(absf(spread - 0.1) * 2.2, 0.0, 1.0)
+		var first: Node3D = chain[0]
+		first.rotation.z += side * near * 1.35 * lift
+		first.rotation.x += near * 0.55 * lift
 
 
 func _dash_pose(t: float) -> void:

@@ -1,4 +1,4 @@
-extends "res://tools/char3d/rig.gd"
+extends "res://scripts/actors3d/rig.gd"
 
 const FUR: Color = Color(1.0, 0.45, 0.03)
 const FUR_DARK: Color = Color(0.62, 0.24, 0.02)
@@ -54,7 +54,7 @@ func build() -> void:
 			ball(paw, BONE, Vector3((toe - 1) * 0.15, -0.07, 0.43), Vector3(0.07, 0.06, 0.1), {}, 1)
 		_paws.append(paw)
 	_ball = joint(_body, Vector3(0.0, 0.82, 0.0))
-	ball(_ball, FUR, Vector3.ZERO, Vector3(1.46, 1.36, 1.24), {"dots": 14.0, "stripe": FUR_DARK})
+	ball(_ball, FUR, Vector3(0.0, -0.03, -0.05), Vector3(1.46, 1.3, 1.16), {"dots": 14.0, "stripe": FUR_DARK})
 	ball(_ball, BELLY, Vector3(0.0, -0.26, 0.4), Vector3(0.82, 0.74, 0.5), {"dots": 17.0, "stripe": SPOT})
 	for i: int in 4:
 		var crack: BoxMesh = BoxMesh.new()
@@ -81,7 +81,27 @@ func build() -> void:
 		ball(hand, PAW, Vector3(0.07 * side, -0.2, 0.15), Vector3(0.21, 0.18, 0.2))
 		_hands.append(hand)
 		_cheeks.append(ball(_ball, FUR, Vector3(0.52 * side, -0.02, 0.42), Vector3(0.5, 0.44, 0.44), {"dots": 19.0, "stripe": PAW}))
-	_head = joint(_ball, Vector3(0.0, 0.3, 0.46))
+	for side: float in [-1.0, 1.0]:
+		ball(_ball, FUR_DARK, Vector3(0.57 * side, -0.34, -0.2), Vector3(0.46, 0.66, 0.74), {"dots": 15.0, "stripe": FUR})
+		var heel: Node3D = joint(_body, Vector3(0.66 * side, 0.1, -0.3))
+		ball(heel, PAW, Vector3(0.0, -0.01, 0.06), Vector3(0.34, 0.2, 0.72))
+		ball(heel, EAR, Vector3(0.0, -0.02, -0.3), Vector3(0.2, 0.13, 0.1), {}, 1)
+		for toe: int in 3:
+			ball(heel, BONE, Vector3((toe - 1) * 0.1, -0.05, 0.44), Vector3(0.06, 0.05, 0.1), {}, 1)
+	for i: int in 7:
+		var along: float = -0.25 + i * 0.36
+		var spine: Vector3 = Vector3(0.0, cos(along) * 0.66, -sin(along) * 0.6)
+		ball(_ball, FUR_DARK.darkened(0.35), spine, Vector3(0.3 - absf(i - 2.5) * 0.025, 0.16, 0.2), {}, 1)
+	var tail: Node3D = joint(_ball, Vector3(0.0, -0.34, -0.58))
+	capsule(tail, EAR, Vector3(0.0, 0.02, -0.13), 0.085, 0.36, {}, Vector3(-68.0, 0.0, 0.0))
+	ball(tail, EAR.darkened(0.3), Vector3(0.0, 0.09, -0.3), Vector3.ONE * 0.14)
+	ball(_ball, BELLY, Vector3(0.0, -0.4, -0.48), Vector3(0.62, 0.4, 0.32), {"dots": 22.0, "stripe": PAW}, 1)
+	ball(_ball, MAW, Vector3(0.0, -0.37, -0.63), Vector3(0.1, 0.07, 0.05), {}, 0)
+	ball(_ball, FUR_DARK, Vector3(0.0, 0.26, 0.5), Vector3(0.7, 0.5, 0.46), {"dots": 18.0, "stripe": FUR}, 1)
+	for side: float in [-1.0, 1.0]:
+		ball(_ball, BELLY, Vector3(0.62 * side, -0.4, 0.1), Vector3(0.24, 0.34, 0.6), {"dots": 19.0, "stripe": PAW}, 1)
+	_head = joint(_ball, Vector3(0.0, 0.34, 0.66))
+	ball(_head, BELLY, Vector3(0.0, -0.08, 0.17), Vector3(0.44, 0.27, 0.34), {"dots": 24.0, "stripe": PAW})
 	ball(_head, FUR, Vector3(0.0, 0.06, -0.06), Vector3(0.92, 0.7, 0.52), {"dots": 18.0, "stripe": FUR_DARK})
 	_eyes = [eye(_head, Vector3(-0.2, 0.15, 0.18), 0.23), eye(_head, Vector3(0.22, 0.13, 0.19), 0.18)]
 	for entry: Dictionary in _eyes:
@@ -102,11 +122,11 @@ func build() -> void:
 	ball(skewer, MEAT, Vector3(0.18, 0.115, 0.0), Vector3(0.14, 0.12, 0.14), {"dots": 40.0, "stripe": MAW})
 	ball(skewer, Color(0.4, 0.85, 0.2), Vector3(0.1, 0.065, 0.0), Vector3(0.1, 0.09, 0.1))
 	ball(skewer, MEAT, Vector3(-0.2, -0.125, 0.0), Vector3(0.13, 0.12, 0.13), {"dots": 40.0, "stripe": MAW})
-	ball(_head, EAR, Vector3(0.0, -0.02, 0.24), Vector3(0.14, 0.1, 0.1))
+	ball(_head, EAR, Vector3(0.0, 0.0, 0.34), Vector3(0.16, 0.11, 0.12))
 	for side: float in [-1.0, 1.0]:
 		for hair: int in 3:
 			tube(_head, WHITE, Vector3(0.25 * side, -0.07 - hair * 0.035, 0.22), 0.004, 0.006, 0.34, {}, Vector3(0.0, 0.0, (78.0 + hair * 13.0) * side), 0)
-	_jaw = joint(_head, Vector3(0.0, -0.2, 0.17))
+	_jaw = joint(_head, Vector3(0.0, -0.2, 0.25))
 	ball(_jaw, MAW, Vector3.ZERO, Vector3(0.4, 0.17, 0.16), {}, 1)
 	for i: int in 5:
 		tube(_jaw, TOOTH, Vector3(-0.13 + i * 0.065, 0.055, 0.07), 0.032, 0.0, 0.09 + 0.02 * float(i % 2), {}, Vector3.ZERO, 1)

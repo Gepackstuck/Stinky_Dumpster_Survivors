@@ -1,4 +1,4 @@
-extends "res://tools/char3d/rig.gd"
+extends "res://scripts/actors3d/rig.gd"
 
 const BODY: Color = Color(0.12, 0.2, 0.95)
 const SCALES: Color = Color(0.1, 0.9, 0.95)

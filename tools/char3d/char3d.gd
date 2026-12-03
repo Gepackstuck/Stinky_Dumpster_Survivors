@@ -1,17 +1,13 @@
 extends Node
 
-const SQUID: GDScript = preload("res://tools/char3d/squid.gd")
-const BRUISER: GDScript = preload("res://tools/char3d/bruiser.gd")
-const HOBO: GDScript = preload("res://tools/char3d/hobo.gd")
-const CHASER: GDScript = preload("res://tools/char3d/chaser.gd")
-const HAMSTER: GDScript = preload("res://tools/char3d/hamster.gd")
 const CAST: Array[Dictionary] = [
-	{"id": "squid", "title": "КАЛЬМАР", "script": SQUID, "height": 1.85},
-	{"id": "hobo", "title": "ВАСЯ-БОМЖ", "script": HOBO, "height": 1.85},
-	{"id": "bruiser", "title": "АМБАЛ", "script": BRUISER, "height": 2.05},
-	{"id": "chaser", "title": "МУХА", "script": CHASER, "height": 1.7},
-	{"id": "hamster", "title": "МЕГА-ХОМЯК", "script": HAMSTER, "height": 2.75},
+	{"id": "squid", "title": "КАЛЬМАР", "group": "heroes", "height": 1.85},
+	{"id": "hobo", "title": "ВАСЯ-БОМЖ", "group": "heroes", "height": 1.85},
+	{"id": "bruiser", "title": "АМБАЛ", "group": "enemies", "height": 2.05},
+	{"id": "chaser", "title": "МУХА", "group": "enemies", "height": 1.7},
+	{"id": "boss_mega_hamster", "title": "МЕГА-ХОМЯК", "group": "bosses", "height": 2.75},
 ]
+const SOURCE: String = "res://scripts/actors3d/%s/%s.gd"
 const VIEW: Vector2i = Vector2i(220, 200)
 const OUT: String = "res://tools/_preview/char3d"
 const FPS: float = 20.0
@@ -95,7 +91,8 @@ func _disc(radius: float, color: Color, height: float) -> void:
 func _cast_actor() -> void:
 	if _actor != null:
 		_actor.free()
-	_actor = CAST[_who]["script"].new()
+	var source: GDScript = load(SOURCE % [CAST[_who]["group"], CAST[_who]["id"]])
+	_actor = source.new()
 	_stage.add_child(_actor)
 	_actor.build()
 	var middle: Vector3 = Vector3(0.0, CAST[_who]["height"] * 0.41, 0.0)
@@ -140,7 +137,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _capture() -> void:
+	var wanted: PackedStringArray = OS.get_environment("SHOTS").split(",")
 	for who: int in CAST.size():
+		if wanted[0] != "1" and not CAST[who]["id"] in wanted:
+			continue
 		_who = who
 		_cast_actor()
 		for index: int in _actor.ANIMS.size():

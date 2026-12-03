@@ -1,4 +1,4 @@
-extends "res://tools/char3d/rig.gd"
+extends "res://scripts/actors3d/rig.gd"
 
 const COAT: Color = Color(0.24, 0.95, 0.08)
 const FUR: Color = Color(0.6, 0.6, 0.66)
