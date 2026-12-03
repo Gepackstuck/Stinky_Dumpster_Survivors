@@ -95,6 +95,10 @@ static func title(perk_id: StringName) -> String:
 	return _TITLES[perk_id]
 
 
+static func has_icon(perk_id: StringName) -> bool:
+	return _ICONS.has(perk_id)
+
+
 static func icon(perk_id: StringName) -> Texture2D:
 	var big: Texture2D = ArtStyle.big_icon(String(_ICONS[perk_id]).get_file().get_basename())
 	if big != null:
