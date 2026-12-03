@@ -114,7 +114,7 @@ func _act(anim: String, t: float, time: float) -> void:
 		var jerk: float = fmod(t * 2.0, 1.0)
 		_head.position.z = _neck.z + 0.14 * (1.0 - ease_out(jerk * 2.2)) * 0.9
 		_head.rotation = Vector3.ZERO
-		_torso.rotation = Vector3(0.06, sin(t * TAU) * 0.14, sin(t * TAU) * 0.13)
+		_torso.rotation = Vector3(-0.05, sin(t * TAU) * 0.14, sin(t * TAU) * 0.13)
 		for i: int in _arms.size():
 			_arms[i].rotation = Vector3(0.0, 0.0, side_of(i) * absf(sin(t * TAU)) * 0.18)
 		_tail.rotation.y = -sin(t * TAU) * 0.3

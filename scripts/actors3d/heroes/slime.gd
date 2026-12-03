@@ -195,7 +195,7 @@ func _walk(t: float) -> void:
 	var hop: float = absf(cos(t * TAU))
 	_body.position = Vector3(swing * 0.05, hop * 0.09, 0.0)
 	_mass.scale = Vector3(1.0 + (1.0 - hop) * 0.16, 1.0 - (1.0 - hop) * 0.2 + hop * 0.06, 1.0 + (1.0 - hop) * 0.14)
-	_mass.rotation = Vector3(0.1, swing * 0.12, -swing * 0.09)
+	_mass.rotation = Vector3(-0.03, swing * 0.12, -swing * 0.09)
 	for i: int in _legs.size():
 		var side: float = -1.0 if i == 0 else 1.0
 		_legs[i].rotation.x = swing * side * 0.9

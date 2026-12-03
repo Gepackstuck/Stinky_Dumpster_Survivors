@@ -186,7 +186,7 @@ func _step_hero(delta: float) -> void:
 		_once("dash", Balance.ACTOR_DASH_SEC, delta)
 		return
 	if moving:
-		_loop("walk", delta)
+		_loop("walk", delta, clampf(hero.velocity.length() / Balance.PLAYER_MOVE_SPEED, Balance.ACTOR_HERO_PACE.x, Balance.ACTOR_HERO_PACE.y) * Balance.ACTOR_HERO_STRIDE)
 		return
 	_loop("idle", delta)
 	_rest += delta

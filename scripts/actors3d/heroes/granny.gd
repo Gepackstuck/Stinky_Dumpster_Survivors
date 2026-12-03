@@ -129,7 +129,7 @@ func _act(anim: String, t: float, time: float) -> void:
 		_seeds_pose(t)
 	elif anim == "walk":
 		var swing: float = sin(t * TAU)
-		_torso.rotation = Vector3(_stoop + 0.08, swing * 0.08, swing * 0.14)
+		_torso.rotation = Vector3(_stoop * 0.4, swing * 0.08, swing * 0.14)
 		_arms[1].rotation = Vector3(-0.6 - maxf(swing, 0.0) * 0.6, 0.0, 0.1)
 		upright(_cane, 1, -maxf(swing, 0.0) * 0.55 + maxf(-swing, 0.0) * 0.2, -0.05)
 		_bag.basis = _arms[0].basis.inverse() * Basis(Vector3.RIGHT, -swing * 0.5)
