@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/tilt_probe/tilt_probe.gd" id="1"]
+
+[node name="TiltProbe" type="Node"]
+script = ExtResource("1")
