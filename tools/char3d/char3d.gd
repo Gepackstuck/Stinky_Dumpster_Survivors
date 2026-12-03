@@ -40,6 +40,15 @@ const CAST: Array[Dictionary] = [
 	{"id": "glutton", "title": "ОБЖОРА", "group": "enemies", "height": 1.95},
 	{"id": "trash_bin", "title": "БАК", "group": "enemies", "height": 1.75},
 	{"id": "boss_mega_hamster", "title": "МЕГА-ХОМЯК", "group": "bosses", "height": 2.75},
+	{"id": "boss_zakhar", "title": "ЗАХАР", "group": "bosses", "height": 2.4},
+	{"id": "boss_minion", "title": "МИНЬОН", "group": "bosses", "height": 2.2},
+	{"id": "boss_mother_in_law", "title": "ТЁЩА", "group": "bosses", "height": 2.4},
+	{"id": "boss_roach_king", "title": "ТАРАКАН-КАЧОК", "group": "bosses", "height": 2.3},
+	{"id": "boss_trash_golem", "title": "ГОЛЕМ", "group": "bosses", "height": 2.7},
+	{"id": "boss_pigeon_papa", "title": "ГОЛУБИНЫЙ-ПАПА", "group": "bosses", "height": 2.6},
+	{"id": "boss_rat_queen", "title": "КОРОЛЕВА-КРЫС", "group": "bosses", "height": 2.5},
+	{"id": "boss_blue_whale", "title": "СИНИЙ-КИТ", "group": "bosses", "height": 2.5},
+	{"id": "boss_uk", "title": "УК", "group": "bosses", "height": 2.9},
 ]
 const SOURCE: String = "res://scripts/actors3d/%s/%s.gd"
 const VIEW: Vector2i = Vector2i(220, 200)

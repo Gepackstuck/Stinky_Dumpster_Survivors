@@ -101,6 +101,15 @@ func spray(group: Array[MeshInstance3D], from: Vector3, reach: float, t: float, 
 		group[i].scale = Vector3.ONE * size * (1.0 - t * 0.6)
 
 
+func fume(group: Array[MeshInstance3D], at: Vector3, spread: float, t: float) -> void:
+	for i: int in group.size():
+		var side: float = -1.0 if i % 2 == 0 else 1.0
+		var life: float = fmod(t * 2.0 + float(i / 2) * 0.23, 1.0)
+		group[i].visible = true
+		group[i].position = at + Vector3(side * (spread + life * 0.35), life * 0.4, 0.0)
+		group[i].scale = Vector3.ONE * (0.06 + life * 0.15) * (1.0 - life * life)
+
+
 static func hide_all(group: Array[MeshInstance3D]) -> void:
 	for piece: MeshInstance3D in group:
 		piece.visible = false
