@@ -51,6 +51,7 @@ var _ui_frozen_tex: Texture2D = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_window().window_input.connect(_on_window_input)
 	add_child(IconSpin.new())
 	if FileAccess.file_exists(MANIFEST):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
@@ -536,21 +537,20 @@ func mouse_to_view(p: Vector2) -> Vector2:
 	var lp: Vector2 = (bp - rect.position) / rect.size
 	if lp.x < 0.0 or lp.x > 1.0 or lp.y < 0.0 or lp.y > 1.0:
 		return Vector2(-1000.0, -1000.0)
-	if _live_target == 0:
-		var q: Vector2 = (lp - Vector2(0.5, 0.5)) * 2.0
-		var bulge: float = _barrel * lerpf(Balance.CRT_BARREL_GAIN, Balance.CRT_BARREL_GAIN_FLAT, _crt_flat)
-		var f: float = (1.0 + bulge * q.length_squared()) / (1.0 + bulge)
-		lp = q * f * 0.5 + Vector2(0.5, 0.5)
+	var gain: float = lerpf(Balance.CRT_BARREL_GAIN, Balance.CRT_BARREL_GAIN_FLAT, _crt_flat) if _live_target == 0 else Balance.CRT_BARREL_GAIN
+	var bulge: float = _barrel * gain
+	var q: Vector2 = (lp - Vector2(0.5, 0.5)) * 2.0
+	var f: float = (1.0 + bulge * q.length_squared()) / (1.0 + bulge)
+	lp = q * f * 0.5 + Vector2(0.5, 0.5)
 	return Vector2(((lp.x - 0.5) / wide + 0.5) * vp.x, lp.y * vp.y)
 
 
-func _input(event: InputEvent) -> void:
+func _on_window_input(event: InputEvent) -> void:
 	if _frame_flat >= 0.5:
 		return
 	if event is InputEventMouse:
 		var mouse: InputEventMouse = event
-		var k: float = float(get_window().size.y) / get_viewport().get_visible_rect().size.y
-		var mapped: Vector2 = mouse_to_view(mouse.position * k)
+		var mapped: Vector2 = get_viewport().get_final_transform() * mouse_to_view(mouse.position)
 		mouse.position = mapped
 		mouse.global_position = mapped
 

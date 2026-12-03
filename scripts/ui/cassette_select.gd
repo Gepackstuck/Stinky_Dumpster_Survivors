@@ -518,7 +518,7 @@ func _input(event: InputEvent) -> void:
 	if Profile.danger_unlocked > 0 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for d: int in _danger_nodes.size():
 			var icon: TextureRect = _danger_nodes[d]
-			if Rect2(icon.position, icon.texture.get_size() * icon.scale).has_point(event.position):
+			if icon.get_global_rect().has_point(event.position):
 				get_viewport().set_input_as_handled()
 				_set_danger(d)
 				return
