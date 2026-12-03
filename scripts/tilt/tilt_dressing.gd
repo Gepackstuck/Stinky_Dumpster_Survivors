@@ -73,5 +73,4 @@ func _ring_accents(lights: TiltLights) -> void:
 			var along: float = float(index) * step + _rng.randf_range(-step, step) * 0.3
 			var depth: float = _rng.randf_range(Balance.TILT_ACCENT_DEPTH.x, Balance.TILT_ACCENT_DEPTH.y)
 			var at: Vector2 = [Vector2(along, -depth), Vector2(along, arena + depth), Vector2(-depth, along), Vector2(arena + depth, along)][side]
-			var slot: String = "accent" if (index + side) % 2 == 0 else "accent2"
-			accents.append({"light": lights.add_accent(at, Color.WHITE), "slot": slot})
+			accents.append({"light": lights.add_accent(at, Color.WHITE)})

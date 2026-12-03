@@ -56,7 +56,6 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	add_child(floor_view)
 	floor_view.setup(level, level.get_node(^"Ground"), border, graffiti)
 	_mood = TiltMood.new()
-	_mood.pick()
 	add_child(_mood)
 	_add_sky()
 	var ground_material: ShaderMaterial = _add_floor(floor_view.get_texture())
@@ -84,7 +83,10 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	add_child(stink)
 	stink.setup()
 	var grounds: Array[ShaderMaterial] = [ground_material]
-	_mood.bind(_environment, _moon, grounds, outskirts.materials, thicket.material, _add_motes(), dressing.accents, air)
+	_mood.bind(_environment, _moon, grounds, outskirts.materials, thicket.material, _add_motes(), air)
+	var rig: TiltRig = TiltRig.new()
+	add_child(rig)
+	rig.setup(_lights, _moon, dressing.accents)
 	var angle: float = deg_to_rad(Balance.TILT_PITCH_DEG)
 	_ground_layer = TiltLayer.new()
 	add_child(_ground_layer)
@@ -247,7 +249,7 @@ func _add_motes() -> StandardMaterial3D:
 
 
 func _add_lights() -> void:
-	_hero_light = _make_light(Balance.HD_PLAYER_LIGHT_COLOR, Balance.TILT_HERO_LIGHT_ENERGY, Balance.HD_PLAYER_LIGHT_RADIUS)
+	_hero_light = _make_light(Balance.HD_PLAYER_LIGHT_COLOR, Balance.TILT_HERO_LIGHT_ENERGY, Balance.TILT_HERO_LIGHT_RANGE)
 	_flash = _make_light(Balance.HD_FLASH_COLOR, 0.0, Balance.HD_FLASH_RADIUS)
 	_flash.visible = false
 
