@@ -99,13 +99,8 @@ func _apply() -> void:
 	_flat.visible = _mode != 2
 	_deep.visible = _mode == 2
 	_flat.rebuild(flat_squash, _mode == 1)
-	var tilt: String = ""
-	if _mode == 1:
-		tilt = "   пол %d%%" % roundi(_squash * 100.0)
-	if _mode == 2:
-		tilt = "   угол камеры %d" % roundi(_pitch)
 	_deep.pitch = _pitch
-	_label.text = "%s%s   врагов %d\n1/2/3 вариант   R/F наклон   Q/E приближение   C толпа   WASD ходить   Esc выход" % [NAMES[_mode], tilt, CROWDS[_crowd]]
+	_label.text = "%s   врагов %d\nугол камеры (Б) %d   пол (А) %d%%   приближение %.2f\n1/2/3 вариант   R/F наклон   Q/E приближение   C толпа   WASD ходить   Esc выход" % [NAMES[_mode], CROWDS[_crowd], roundi(_pitch), roundi(_squash * 100.0), _zoom]
 
 
 func _shoot() -> void:
