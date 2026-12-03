@@ -24,6 +24,14 @@ func setup(owner_enemy: EnemyBase, player: Node2D) -> void:
 	_glow.visible = false
 
 
+func actor_action() -> String:
+	return "reflect" if _phase >= 1 else ""
+
+
+func action_seconds(_fallback: float) -> float:
+	return Balance.MIRROR_WARN_SEC + Balance.MIRROR_ON_SEC
+
+
 func physics_tick(delta: float) -> void:
 	_timer -= delta
 	_shard_left -= delta

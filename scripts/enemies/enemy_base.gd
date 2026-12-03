@@ -11,6 +11,9 @@ const HD_DECALS: String = "res://assets/sprites/ground_decals.png"
 const SPLAT: Texture2D = preload("res://assets/sprites/fx_splat.png")
 static var _textures: Dictionary[StringName, Texture2D] = {}
 
+signal cued(cue_name: StringName)
+signal fell(push: Vector2)
+
 @export var enemy_id: StringName = &"squid_gopnik"
 
 @onready var _sprite: Sprite2D = $Sprite2D
@@ -375,6 +378,7 @@ func hatch_into(id: StringName) -> void:
 	_dead = true
 	_stop_fire()
 	HitFx.burst(get_tree(), global_position, Color(0.968627, 1.0, 0.0), 10, 80.0, 3.0, 0.5)
+	fell.emit(Vector2.ZERO)
 	spawn_enemy.call_deferred(get_parent(), _target, id, global_position, WaveRules.hp_mult(GameState.wave))
 	PoolManager.release(self)
 
@@ -405,9 +409,28 @@ func set_anim_row(row: int, restart: bool = true) -> void:
 
 ## Детальный стиль: разовый ряд анимации (attack, hurt), если он нарисован у этого врага.
 func play_hd(row_name: StringName) -> void:
-	if _dead or not _hd_rows.has(row_name):
+	if _dead:
+		return
+	cued.emit(row_name)
+	if not _hd_rows.has(row_name):
 		return
 	_anim.play_once(int(_hd_rows[row_name][0]), int(_hd_rows[row_name][1]))
+
+
+func cue(cue_name: StringName) -> void:
+	cued.emit(cue_name)
+
+
+func anim_row() -> int:
+	return _anim.row
+
+
+func actor_action() -> String:
+	return _brain.actor_action() if _brain != null else ""
+
+
+func action_seconds(fallback: float) -> float:
+	return _brain.action_seconds(fallback) if _brain != null else fallback
 
 
 func flash(color: Color) -> void:
@@ -712,7 +735,9 @@ func _on_died() -> void:
 	var corpse_push: Vector2 = _pending_push if (_pending_push != Vector2.ZERO and fresh) else _knockback
 	if _death_force < Balance.CORPSE_FLY_FORCE:
 		corpse_push = Vector2.ZERO   # обычная смерть: тело не должно улетать, как от взрыва
-	if _hd_rows.has("death"):   # детальный стиль: тело доигрывает смерть и тает
+	if not fell.get_connections().is_empty():
+		fell.emit(corpse_push)
+	elif _hd_rows.has("death"):   # детальный стиль: тело доигрывает смерть и тает
 		HdCorpse.spawn(get_parent(), _sprite, global_position, int(_hd_rows["death"][0]), int(_hd_rows["death"][1]), _anim.fps, corpse_push)
 	EventBus.enemy_died.emit(enemy_id, global_position)
 	if _brain != null:

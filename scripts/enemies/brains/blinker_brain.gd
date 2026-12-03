@@ -15,6 +15,14 @@ func setup(owner_enemy: EnemyBase, player: Node2D) -> void:
 	_timer = randf_range(1.0, Balance.BLINKER_INTERVAL_SEC)
 
 
+func actor_action() -> String:
+	return "warp" if _warn_left > 0.0 else ""
+
+
+func action_seconds(_fallback: float) -> float:
+	return Balance.BLINKER_WARN_SEC / Balance.ACTOR_CAST_SHARE
+
+
 func physics_tick(delta: float) -> void:
 	if _warn_left > 0.0:
 		_warn_left -= delta

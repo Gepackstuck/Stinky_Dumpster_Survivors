@@ -11,6 +11,7 @@ var _cast_action: Callable = Callable()
 var _cast_stop: bool = true
 var _cast_hold_after: float = 0.0
 var _hold_left: float = 0.0
+var _cast_span: float = 0.0
 
 
 func setup(owner_enemy: EnemyBase, player: Node2D) -> void:
@@ -36,6 +37,7 @@ func start_cast(row: int, sec: float, action: Callable, stop: bool = true, hold_
 	_cast_stop = stop
 	_cast_hold_after = hold_after
 	_hold_left = 0.0
+	_cast_span = sec / Balance.ACTOR_CAST_SHARE if hold_after <= 0.0 else (sec + hold_after) / Balance.ACTOR_HOLD_SHARE
 
 
 func is_casting() -> bool:
@@ -64,6 +66,14 @@ func tick_cast(delta: float) -> bool:
 
 
 ## Урон, который дошёл до врага (щит, зеркало режут). Вызывается до вспышки и цифр.
+func actor_action() -> String:
+	return ""
+
+
+func action_seconds(fallback: float) -> float:
+	return _cast_span if is_casting() else fallback
+
+
 func filter_damage(damage: float) -> float:
 	return damage
 

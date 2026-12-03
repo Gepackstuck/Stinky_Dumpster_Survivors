@@ -31,4 +31,5 @@ func _heal_allies() -> void:
 			ally.heal_percent(Balance.HEALER_FRACTION)
 			healed = true
 	if healed:
+		boss.cue(&"heal")
 		HitFx.burst(boss.get_tree(), boss.global_position, Color(0.2235, 1.0, 0.0784), 10, Balance.HEALER_RADIUS, 2.0, 0.5, true)

@@ -1226,6 +1226,40 @@ const TILT_ZOOM_STEP: float = 0.05
 const TILT_ZOOM_OSD_SEC: float = 1.8
 const TILT_ENTITY_REACH: float = 120.0
 const TILT_AIR_FOOT: float = 18.0
+const ACTOR_DENSITY: float = 2.0
+const ACTOR_REST_YAW: float = 18.0
+const ACTOR_TURN_SPEED: float = 9.0
+const ACTOR_WALK_SPEED: float = 6.0
+const ACTOR_WALK_PACE: float = 55.0
+const ACTOR_HURT_SEC: float = 0.35
+const ACTOR_DASH_SEC: float = 0.45
+const ACTOR_LAST_SHARE: float = 0.999
+const ACTOR_CAST_SHARE: float = 0.5
+const ACTOR_HOLD_SHARE: float = 0.9
+const ACTOR_CUE_SEC: Dictionary = {"attack": 0.7, "heal": 1.0, "steal": 0.6, "eat": 0.8, "block": 0.45}
+const ACTOR_LOOP_ACTIONS: Array[String] = ["rage", "flee", "dash"]
+const ACTOR_HEADING_ACTIONS: Array[String] = ["dash", "flee", "roll", "kick", "charge", "dive"]
+const ACTOR_HERO_BASE: Array[String] = ["idle", "walk", "dash", "hurt", "death"]
+const ACTOR_BOSS_ROWS: Dictionary = {
+	&"boss_mega_hamster": ["walk", "spit", "slam", "roll", "rage"],
+	&"boss_zakhar": ["walk", "throw", "fart", "kick", "rage", "fan"],
+	&"boss_rat_queen": ["walk", "summon", "charge", "tail", "rage"],
+	&"boss_roach_king": ["walk", "dash", "eggs", "stomp", "rage"],
+	&"boss_trash_golem": ["walk", "throw", "pound", "summon", "rage"],
+	&"boss_pigeon_papa": ["walk", "dive", "bomb", "feathers", "rage"],
+	&"boss_mother_in_law": ["walk", "shout", "charge", "nag", "rage"],
+	&"boss_uk": ["walk", "stamp", "phone", "bills", "lunch"],
+	&"boss_blue_whale": ["walk", "tears", "flop", "spout", "rage"],
+	&"boss_minion": ["walk", "wrench", "poop", "rage", "whirl"],
+}
+const ACTOR_PROBE_YAW: float = 18.0
+const ACTOR_CENTER: float = 0.85
+const ACTOR_EXTENT: Dictionary = {"heroes": Vector2(3.6, 3.4), "enemies": Vector2(3.6, 3.4), "bosses": Vector2(4.8, 4.2)}
+const ACTOR_SIZE_MULT: Dictionary = {}
+const ACTOR_BAKE_YAWS: int = 8
+const ACTOR_BAKE_DEATH_YAWS: int = 4
+const ACTOR_BAKE_FRAMES_DEFAULT: int = 10
+const ACTOR_BAKE_FRAMES: Dictionary = {"walk": 8, "idle": 8, "hurt": 4, "death": 12, "dash": 6, "flee": 6}
 const TILT_BIG_SPRITE: float = 40.0
 const TILT_BIG_FOOT: float = 0.45
 const TILT_PART_DEPTH: float = 0.12

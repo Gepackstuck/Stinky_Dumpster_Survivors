@@ -5,6 +5,8 @@ extends CharacterBody2D
 const CHAIN_WEAPON: GDScript = preload("res://scripts/weapons/chain_weapon.gd")
 const HELD_WEAPON: GDScript = preload("res://scripts/weapons/held_weapon.gd")
 
+signal cued(cue_name: String)
+
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _animator: FrameAnimatorComponent = $FrameAnimator
 @onready var _flash: HitFlashComponent = $HitFlash
@@ -381,6 +383,10 @@ func _tick_turn(delta: float) -> void:
 	_sprite.flip_h = false
 
 
+func is_dashing() -> bool:
+	return _dash.is_dashing()
+
+
 func _on_hurt(raw_damage: float) -> void:
 	if _idle != null:
 		_idle.interrupt()
@@ -410,6 +416,7 @@ func _on_hurt(raw_damage: float) -> void:
 		if now_ms - _tv_hit_ms >= int(Balance.TV_HIT_SFX_GAP * 1000.0):
 			_tv_hit_ms = now_ms
 			AudioManager.play_sfx(&"tv_hit", 0.0)
+	cued.emit("hurt")
 	_flash.flash(Color(1.0, 0.0, 0.2))
 	var heavy: bool = damage >= _health.max_health * Balance.HEAVY_HIT_FRACTION
 	HitFx.hitstop(get_tree(), Balance.HITSTOP_HEAVY_SEC if heavy else Balance.HITSTOP_PLAYER_SEC)

@@ -1,0 +1,57 @@
+class_name ActorView
+extends RefCounted
+
+var id: StringName = &""
+var page: Dictionary = {}
+var stage: ActorStage = null
+var sheet: Texture2D = null
+
+
+static func create(host: Node, actor_id: StringName) -> ActorView:
+	var made: ActorView = ActorView.new()
+	made.id = actor_id
+	made.page = ActorBook.page(actor_id)
+	if ActorBook.group_of(actor_id) == ActorBook.BAKED_GROUP:
+		made.sheet = load(ActorBook.sheet_path(actor_id))
+	else:
+		made.stage = ActorStage.from_page(actor_id)
+		host.add_child(made.stage)
+	return made
+
+
+func has_anim(anim: String) -> bool:
+	return page["anims"].has(anim)
+
+
+func length_of(anim: String) -> float:
+	return ActorBook.length_of(page, anim)
+
+
+func show(sprite: Sprite2D, anim: String, share: float, yaw: float) -> void:
+	if stage != null:
+		var length: float = length_of(anim)
+		stage.show_pose(anim, share * length, length, yaw)
+		var texture: Texture2D = stage.get_texture()
+		if sprite.texture != texture:
+			sprite.texture = texture
+			sprite.region_enabled = false
+			sprite.offset = Vector2(stage.size) * 0.5 - stage.pivot
+		return
+	var record: Dictionary = page["anims"][anim]
+	var count: int = int(record["count"])
+	var yaws: int = int(record["yaws"])
+	var turn: int = posmod(roundi(yaw / (360.0 / yaws)), yaws)
+	var index: int = mini(int(share * count), count - 1)
+	var cut: Array = record["frames"][turn * count + index]
+	var region: Rect2 = Rect2(cut[0], cut[1], cut[2], cut[3])
+	if sprite.texture != sheet or sprite.region_rect != region:
+		sprite.texture = sheet
+		sprite.region_enabled = true
+		sprite.region_rect = region
+		sprite.offset = Vector2(region.size.x * 0.5 - cut[4], region.size.y * 0.5 - cut[5])
+
+
+func free_stage() -> void:
+	if stage != null:
+		stage.queue_free()
+		stage = null

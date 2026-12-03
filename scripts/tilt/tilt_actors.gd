@@ -1,0 +1,51 @@
+class_name TiltActors
+extends Node
+
+const GROUPS: Array[StringName] = [&"enemies", &"neutrals"]
+
+var _player: Node2D
+var _hero: ActorBody = null
+var _bodies: Dictionary = {}
+
+
+func setup(player: Node2D) -> void:
+	process_priority = 95
+	_player = player
+	_request_sheets()
+	if player is PlayerController:
+		_hero = ActorBody.new()
+		_hero.setup(self, player)
+		var controller: PlayerController = player
+		controller.cued.connect(_hero.cue)
+		EventBus.player_died.connect(_hero.fall)
+
+
+func _process(delta: float) -> void:
+	if _hero != null and is_instance_valid(_player):
+		_hero.step(delta, _player)
+		for part: Node in _player.find_children("*", "Sprite2D", true, false):
+			if part.get_parent() is HeroShoes:
+				var sprite: Sprite2D = part
+				_hero.hide_part(sprite)
+	for group: StringName in GROUPS:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			if not node is EnemyBase:
+				continue
+			var id: int = node.get_instance_id()
+			if not _bodies.has(id):
+				var body: ActorBody = ActorBody.new()
+				body.setup(self, node)
+				_bodies[id] = body
+			var enemy: EnemyBase = node
+			if enemy.is_alive() and enemy.visible:
+				_bodies[id].step(delta, _player)
+	for id: int in _bodies.keys():
+		if not is_instance_valid(_bodies[id].node):
+			_bodies[id].drop()
+			_bodies.erase(id)
+
+
+func _request_sheets() -> void:
+	for key: String in ActorBook.all():
+		if ActorBook.group_of(key) == ActorBook.BAKED_GROUP:
+			ResourceLoader.load_threaded_request(ActorBook.sheet_path(key))

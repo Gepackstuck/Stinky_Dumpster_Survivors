@@ -5,13 +5,19 @@ const INK: Shader = preload("res://assets/shaders/actor3d_ink.gdshader")
 const BLACK: Color = Color(0.03, 0.02, 0.03)
 const WHITE: Color = Color(0.95, 0.94, 0.9)
 
+static var _paints: Dictionary = {}
+static var _meshes: Dictionary = {}
+static var _ink: ShaderMaterial = null
+static var _thin: ShaderMaterial = null
+
 var skins: Array[MeshInstance3D] = []
-var _paints: Dictionary = {}
-var _ink: ShaderMaterial = ShaderMaterial.new()
-var _thin: ShaderMaterial = ShaderMaterial.new()
 
 
 func prepare() -> void:
+	if _ink != null:
+		return
+	_ink = ShaderMaterial.new()
+	_thin = ShaderMaterial.new()
 	_ink.shader = INK
 	_thin.shader = INK
 	_thin.set_shader_parameter(&"width", 0.012)
@@ -33,6 +39,15 @@ func paint(color: Color, extra: Dictionary = {}, outline: int = 2) -> ShaderMate
 	return _paints[key]
 
 
+static func _shared(mesh: Mesh) -> Mesh:
+	var key: Array = [mesh.get_class()]
+	for property: StringName in [&"size", &"radius", &"height", &"top_radius", &"bottom_radius", &"inner_radius", &"outer_radius", &"radial_segments", &"rings", &"ring_segments"]:
+		key.append(mesh.get(property))
+	if not _meshes.has(key):
+		_meshes[key] = mesh
+	return _meshes[key]
+
+
 func joint(parent: Node3D, at: Vector3) -> Node3D:
 	var made: Node3D = Node3D.new()
 	made.position = at
@@ -42,7 +57,7 @@ func joint(parent: Node3D, at: Vector3) -> Node3D:
 
 func part(parent: Node3D, mesh: Mesh, material: Material, at: Vector3, size: Vector3 = Vector3.ONE, turn: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var made: MeshInstance3D = MeshInstance3D.new()
-	made.mesh = mesh
+	made.mesh = _shared(mesh)
 	made.material_override = material
 	made.position = at
 	made.scale = size
@@ -53,37 +68,64 @@ func part(parent: Node3D, mesh: Mesh, material: Material, at: Vector3, size: Vec
 
 
 func ball(parent: Node3D, color: Color, at: Vector3, size: Vector3, extra: Dictionary = {}, outline: int = 2) -> MeshInstance3D:
-	var mesh: SphereMesh = SphereMesh.new()
-	mesh.radius = 0.5
-	mesh.height = 1.0
-	mesh.radial_segments = 18
-	mesh.rings = 10
-	return part(parent, mesh, paint(color, extra, outline), at, size)
+	return part(parent, ball_mesh(), paint(color, extra, outline), at, size)
 
 
 func tube(parent: Node3D, color: Color, at: Vector3, top: float, bottom: float, height: float, extra: Dictionary = {}, turn: Vector3 = Vector3.ZERO, outline: int = 2) -> MeshInstance3D:
-	var mesh: CylinderMesh = CylinderMesh.new()
-	mesh.top_radius = top
-	mesh.bottom_radius = bottom
-	mesh.height = height
-	mesh.radial_segments = 16
-	mesh.rings = 2
-	return part(parent, mesh, paint(color, extra, outline), at, Vector3.ONE, turn)
+	var key: Array = [&"tube", top, bottom, height]
+	if not _meshes.has(key):
+		var mesh: CylinderMesh = CylinderMesh.new()
+		mesh.top_radius = top
+		mesh.bottom_radius = bottom
+		mesh.height = height
+		mesh.radial_segments = 14
+		mesh.rings = 1
+		_meshes[key] = mesh
+	return part(parent, _meshes[key], paint(color, extra, outline), at, Vector3.ONE, turn)
 
 
 func capsule(parent: Node3D, color: Color, at: Vector3, radius: float, height: float, extra: Dictionary = {}, turn: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	var mesh: CapsuleMesh = CapsuleMesh.new()
-	mesh.radius = radius
-	mesh.height = height
-	mesh.radial_segments = 14
-	mesh.rings = 4
-	return part(parent, mesh, paint(color, extra), at, Vector3.ONE, turn)
+	var key: Array = [&"capsule", radius, height]
+	if not _meshes.has(key):
+		var mesh: CapsuleMesh = CapsuleMesh.new()
+		mesh.radius = radius
+		mesh.height = height
+		mesh.radial_segments = 12
+		mesh.rings = 3
+		_meshes[key] = mesh
+	return part(parent, _meshes[key], paint(color, extra), at, Vector3.ONE, turn)
+
+
+static func ball_mesh() -> Mesh:
+	if not _meshes.has(&"ball"):
+		var mesh: SphereMesh = SphereMesh.new()
+		mesh.radius = 0.5
+		mesh.height = 1.0
+		mesh.radial_segments = 16
+		mesh.rings = 9
+		_meshes[&"ball"] = mesh
+	return _meshes[&"ball"]
 
 
 func box(parent: Node3D, color: Color, at: Vector3, size: Vector3, turn: Vector3 = Vector3.ZERO, extra: Dictionary = {}, outline: int = 2) -> MeshInstance3D:
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = size
-	return part(parent, mesh, paint(color, extra, outline), at, Vector3.ONE, turn)
+	var key: Array = [&"box", size]
+	if not _meshes.has(key):
+		var mesh: BoxMesh = BoxMesh.new()
+		mesh.size = size
+		_meshes[key] = mesh
+	return part(parent, _meshes[key], paint(color, extra, outline), at, Vector3.ONE, turn)
+
+
+func ring(parent: Node3D, material: Material, at: Vector3, inner: float, outer: float, turn: Vector3 = Vector3.ZERO, size: Vector3 = Vector3.ONE) -> MeshInstance3D:
+	var key: Array = [&"ring", inner, outer]
+	if not _meshes.has(key):
+		var mesh: TorusMesh = TorusMesh.new()
+		mesh.inner_radius = inner
+		mesh.outer_radius = outer
+		mesh.rings = 24
+		mesh.ring_segments = 8
+		_meshes[key] = mesh
+	return part(parent, _meshes[key], material, at, size, turn)
 
 
 func puffs(group: Array[MeshInstance3D], from: Vector3, rise: float, size: float, t: float) -> void:
@@ -122,15 +164,11 @@ func eye(parent: Node3D, at: Vector3, size: float) -> Dictionary:
 	var pupil: MeshInstance3D = ball(open, BLACK, Vector3(0.0, 0.0, size * 0.3), Vector3.ONE * size * 0.42, {}, 0)
 	ball(open, WHITE, Vector3(size * 0.08, size * 0.09, size * 0.5), Vector3.ONE * size * 0.13, {"glow": 1.0}, 0)
 	for vein: int in 3:
-		var line: BoxMesh = BoxMesh.new()
-		line.size = Vector3(size * 0.26, size * 0.035, size * 0.03)
 		var angle: float = float(vein) * 2.3 + size * 40.0
-		part(open, line, paint(Color(0.8, 0.05, 0.08), {"glow": 0.2}, 0), Vector3(cos(angle) * size * 0.32, sin(angle) * size * 0.36, size * 0.265), Vector3.ONE, Vector3(0.0, 0.0, rad_to_deg(angle)))
+		box(open, Color(0.8, 0.05, 0.08), Vector3(cos(angle) * size * 0.32, sin(angle) * size * 0.36, size * 0.265), Vector3(size * 0.26, size * 0.035, size * 0.03), Vector3(0.0, 0.0, rad_to_deg(angle)), {"glow": 0.2}, 0)
 	var dead: Node3D = joint(holder, Vector3(0.0, 0.0, size * 0.34))
 	for angle: float in [45.0, -45.0]:
-		var bar: BoxMesh = BoxMesh.new()
-		bar.size = Vector3(size * 1.05, size * 0.22, size * 0.12)
-		part(dead, bar, paint(BLACK, {}, 0), Vector3.ZERO, Vector3.ONE, Vector3(0.0, 0.0, angle))
+		box(dead, BLACK, Vector3.ZERO, Vector3(size * 1.05, size * 0.22, size * 0.12), Vector3(0.0, 0.0, angle), {}, 0)
 	dead.visible = false
 	return {"open": open, "dead": dead, "pupil": pupil, "size": size}
 

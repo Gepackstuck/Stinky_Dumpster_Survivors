@@ -19,6 +19,7 @@ func physics_tick(_delta: float) -> void:
 		return
 	if best_sq < 64.0:
 		_eaten += best.amount()
+		boss.cue(&"eat")
 		PoolManager.release(best)
 		boss.grow(Balance.GLUTTON_GROW_STEP)
 		boss.heal_percent(0.1)

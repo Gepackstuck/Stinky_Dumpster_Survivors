@@ -7,6 +7,8 @@ const SETTLE_SEC: float = 1.0
 const MEASURE_SEC: float = 3.0
 
 var _level: Node
+var _probe: Array[Dictionary] = []
+var _clock: float = 0.0
 var _hurt: HurtboxComponent
 
 
@@ -17,7 +19,14 @@ func _ready() -> void:
 	_run.call_deferred()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_clock += delta
+	for entry: Dictionary in _probe:
+		var enemy: Node2D = entry["enemy"]
+		var actor: Node3D = entry["actor"]
+		if is_instance_valid(enemy):
+			actor.position = TiltSprite.ground_point(enemy.global_position)
+			actor.pose("walk", fmod(_clock + entry["shift"], 0.8), 0.8)
 	if _hurt != null:
 		_hurt.grant_invulnerability(1.0)
 		GameState.xp = 0
@@ -115,6 +124,25 @@ func _toggle(mode: String, off: bool) -> void:
 		"monitors":
 			for vp: SubViewport in [ArtStyle._mon_top, ArtStyle._mon_bottom, ArtStyle._scale_view]:
 				vp.render_target_update_mode = SubViewport.UPDATE_DISABLED if off else SubViewport.UPDATE_ALWAYS
+		"actors3d":
+			for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+				if off and node is EnemyBase:
+					var enemy: EnemyBase = node
+					var path: String = "res://scripts/actors3d/enemies/%s.gd" % enemy.enemy_id
+					if ResourceLoader.exists(path):
+						var source: GDScript = load(path)
+						var actor: Node3D = source.new()
+						actor.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+						tilt.add_child(actor)
+						actor.build()
+						actor.scale = Vector3.ONE * 0.26
+						_probe.append({"enemy": enemy, "actor": actor, "shift": randf()})
+			if off:
+				print("PROBE actors=", _probe.size())
+			else:
+				for entry: Dictionary in _probe:
+					entry["actor"].queue_free()
+				_probe.clear()
 		"enemies":
 			_level.get_node(^"Enemies").process_mode = Node.PROCESS_MODE_DISABLED if off else Node.PROCESS_MODE_INHERIT
 

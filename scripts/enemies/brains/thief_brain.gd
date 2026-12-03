@@ -22,6 +22,10 @@ func setup(owner_enemy: EnemyBase, player: Node2D) -> void:
 	_last_pos = boss.global_position
 
 
+func actor_action() -> String:
+	return "flee" if _fleeing else ""
+
+
 func physics_tick(delta: float) -> void:
 	_left -= delta
 	if not _fleeing and (_left <= 0.0 or _stolen >= Balance.THIEF_MAX_STEAL):
@@ -59,6 +63,7 @@ func physics_tick(delta: float) -> void:
 	if boss.global_position.distance_to(_goal.global_position) < 8.0 and (_goal as XpPickup) != null:
 		var p: XpPickup = _goal as XpPickup
 		_stolen += p.amount()
+		boss.cue(&"steal")
 		p.set_physics_process(false)
 		PoolManager.release(p)
 		_goal = null

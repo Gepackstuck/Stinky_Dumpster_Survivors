@@ -252,7 +252,7 @@ func _sync_sprite(entry: TiltEntry) -> void:
 	var sprite: Sprite2D = entry.sprite
 	if entry.root == null or not is_instance_valid(entry.root):
 		_settle(entry)
-	if entry.replaced:
+	if entry.replaced or sprite.has_meta(ActorBody.SKIP):
 		entry.copy.visible = false
 		if entry.shadow != null:
 			entry.shadow.visible = false
@@ -353,7 +353,7 @@ func _settle(entry: TiltEntry) -> void:
 func _casts(sprite: Sprite2D, root: Node2D, cell: Vector2) -> bool:
 	if sprite.has_meta(&"tilt_stand"):
 		return false
-	var body: Node = root.get_node_or_null(^"Sprite2D")
+	var body: Node = root.get_meta(ActorBody.BODY) if root.has_meta(ActorBody.BODY) else root.get_node_or_null(^"Sprite2D")
 	if root.has_node(^"HdShadow"):
 		return sprite == body or sprite == root
 	return cell.y * absf(sprite.global_scale.y) >= Balance.TILT_BIG_SPRITE and (sprite == body or sprite == root)

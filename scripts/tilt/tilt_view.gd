@@ -96,6 +96,9 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	_mirror.process_priority = 100
 	add_child(_mirror)
 	_mirror.setup(level, player)
+	var actors: TiltActors = TiltActors.new()
+	add_child(actors)
+	actors.setup(player)
 	_add_lights()
 	EventBus.weapon_fired.connect(_on_weapon_fired)
 	_focus = _focus_goal()

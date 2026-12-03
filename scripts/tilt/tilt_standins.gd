@@ -23,7 +23,7 @@ static func kind_of(root: Node) -> String:
 
 
 static func replaces(root: Node2D, sprite: Sprite2D) -> bool:
-	if kind_of(root) == "":
+	if kind_of(root) in ["", "trash_bin"]:
 		return false
 	return sprite == root or sprite.get_parent() == root and sprite.name != &"HdShadow" and (sprite.name == &"Sprite2D" or not root is EnemyBase)
 
@@ -119,6 +119,11 @@ func _follow(entry: Dictionary, node: Node2D) -> void:
 			if amount != null:
 				tint = tint.lerp(Color(3.0, 3.0, 2.6, tint.a), clampf(float(amount) * 3.0, 0.0, 1.0))
 	var at: Vector2 = node.global_position + Vector2(0.0, Balance.TILT_STANDIN_FOOT[kind]) + shake
+	if kind == "trash_bin":
+		var marker: Node3D = entry["holder"]
+		marker.position = TiltSprite.ground_point(node.global_position + Vector2(0.0, Balance.TILT_STANDIN_FOOT[kind]))
+		marker.visible = node.modulate.a > 0.5
+		return
 	if entry["variant"] != variant:
 		if entry["solid"] != null:
 			entry["solid"].free_parts()

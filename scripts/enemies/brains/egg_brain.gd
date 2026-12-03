@@ -6,6 +6,14 @@ var _left: float = Balance.EGG_HATCH_SEC
 var _blink: float = 0.0
 
 
+func actor_action() -> String:
+	return "hatch" if _left < 1.5 else ""
+
+
+func action_seconds(_fallback: float) -> float:
+	return 1.5
+
+
 func physics_tick(delta: float) -> void:
 	boss.speed_mult = 0.0
 	_left -= delta

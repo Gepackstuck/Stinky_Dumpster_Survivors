@@ -12,6 +12,16 @@ func setup(owner_enemy: EnemyBase, player: Node2D) -> void:
 	_cooldown = randf_range(1.2, 3.0)
 
 
+func actor_action() -> String:
+	if _windup_left > 0.0:
+		return "windup"
+	return "dash" if boss.forced_sec > 0.0 else ""
+
+
+func action_seconds(fallback: float) -> float:
+	return Balance.CHARGER_WINDUP_SEC if _windup_left > 0.0 else fallback
+
+
 func physics_tick(delta: float) -> void:
 	if _windup_left > 0.0:
 		_windup_left -= delta

@@ -16,6 +16,7 @@ func setup(owner_enemy: EnemyBase, player: Node2D) -> void:
 		_lid = Sprite2D.new()
 		_lid.texture = LID
 		_lid.z_index = 1
+		_lid.set_meta(ActorBody.SKIP, true)
 		boss.add_child(_lid)
 	_lid.visible = false
 
@@ -49,6 +50,7 @@ func filter_damage(damage: float) -> float:
 	HitFx.sparks(tree, boss.global_position + _facing * 10.0, Color(0.85, 0.85, 0.9))
 	if _ding_left <= 0.0:
 		_ding_left = 0.6
+		boss.cue(&"block")
 		HitFx.chatter(tree, boss.global_position + Vector2(0.0, -14.0), TranslationServer.translate("ДЗЫНЬ"), Color(0.75, 0.75, 0.8))
 	return damage * Balance.SHIELD_BLOCK
 

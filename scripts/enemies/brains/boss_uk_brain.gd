@@ -24,6 +24,10 @@ func idle_row() -> int:
 	return ROW_LUNCH if _lunch_left > 0.0 else ROW_WALK
 
 
+func action_seconds(fallback: float) -> float:
+	return Balance.UK_LUNCH_SEC if _lunch_left > 0.0 else super.action_seconds(fallback)
+
+
 func filter_damage(damage: float) -> float:
 	if _lunch_left <= 0.0:
 		return damage
