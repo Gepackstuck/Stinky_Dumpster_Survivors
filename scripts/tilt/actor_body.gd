@@ -7,6 +7,7 @@ const BODY: StringName = &"tilt_body"
 var node: Node2D
 var view: ActorView = null
 var proxy: Sprite2D = null
+var _wardrobe: ActorWardrobe = null
 var _host: Node
 var _source: Sprite2D
 var _yaw: float = 0.0
@@ -77,6 +78,10 @@ func _dress(wanted: StringName) -> void:
 	if view != null:
 		view.free_stage()
 	view = ActorView.create(_host, wanted) if ActorBook.has(wanted) else null
+	_wardrobe = null
+	if view != null and node is PlayerController:
+		_wardrobe = ActorWardrobe.new(view.stage.actor)
+		dress_items()
 	_cue = ""
 	_row = -1
 	_anim = ""
@@ -188,6 +193,12 @@ func _step_hero(delta: float) -> void:
 	if not gestures.is_empty():
 		var chosen: String = gestures.pick_random()
 		_start(chosen, view.length_of(chosen))
+
+
+func dress_items() -> void:
+	if _wardrobe != null and view != null:
+		var chosen: Array[StringName] = ActorWardrobe.chosen()
+		_wardrobe.wear(chosen[0], chosen[1])
 
 
 func cue(anim: String) -> void:

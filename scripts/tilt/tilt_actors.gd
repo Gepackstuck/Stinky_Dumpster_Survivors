@@ -18,6 +18,8 @@ func setup(player: Node2D) -> void:
 		var controller: PlayerController = player
 		controller.cued.connect(_hero.cue)
 		EventBus.player_died.connect(_hero.fall)
+		EventBus.items_changed.connect(_hero.dress_items)
+		EventBus.run_started.connect(_hero.dress_items)
 
 
 func _process(delta: float) -> void:

@@ -185,11 +185,18 @@ static func load_texture(path: String) -> Texture2D:
 
 
 ## Шапка-трофей героя: за самую высокую опасность, на которой он победил (как медаль). null - побед нет.
-static func trophy_hat(id: StringName) -> Texture2D:
+static func trophy_rank(id: StringName) -> int:
 	var won: Array = Profile.hero_wins.get(id, [])
 	if won.is_empty():
-		return null
+		return -1
 	var best: int = 0
 	for d: Variant in won:
 		best = maxi(best, int(d))
-	return load("res://assets/sprites/trophy_hat_%d.png" % clampi(best, 0, 5)) as Texture2D
+	return clampi(best, 0, 5)
+
+
+static func trophy_hat(id: StringName) -> Texture2D:
+	var rank: int = trophy_rank(id)
+	if rank < 0:
+		return null
+	return load("res://assets/sprites/trophy_hat_%d.png" % rank) as Texture2D
