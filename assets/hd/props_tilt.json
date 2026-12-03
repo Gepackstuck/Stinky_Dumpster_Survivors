@@ -1,0 +1,442 @@
+{
+ "junk_rubber_boot": {
+  "scale": 0.25,
+  "width": 20,
+  "junk": true
+ },
+ "boot_0": {
+  "scale": 0.30434782608695654,
+  "width": 14.0,
+  "junk": true
+ },
+ "boot_1": {
+  "scale": 0.42857142857142855,
+  "width": 18.0,
+  "junk": true
+ },
+ "boot_2": {
+  "scale": 0.47058823529411764,
+  "width": 24.0,
+  "junk": true
+ },
+ "bottle_cap_0": {
+  "scale": 0.34615384615384615,
+  "width": 9.0,
+  "junk": true
+ },
+ "bottle_cap_1": {
+  "scale": 0.48,
+  "width": 12.0,
+  "junk": true
+ },
+ "bottle_cap_2": {
+  "scale": 0.6,
+  "width": 15.0,
+  "junk": true
+ },
+ "plastic_bag_0": {
+  "scale": 0.35135135135135137,
+  "width": 13.0,
+  "junk": true
+ },
+ "plastic_bag_1": {
+  "scale": 0.4722222222222222,
+  "width": 17.0,
+  "junk": true
+ },
+ "plastic_bag_2": {
+  "scale": 0.5897435897435898,
+  "width": 23.0,
+  "junk": true
+ },
+ "sandwich_0": {
+  "scale": 0.3142857142857143,
+  "width": 11.0,
+  "junk": true
+ },
+ "sandwich_1": {
+  "scale": 0.45454545454545453,
+  "width": 15.0,
+  "junk": true
+ },
+ "sandwich_2": {
+  "scale": 0.5128205128205128,
+  "width": 20.0,
+  "junk": true
+ },
+ "dead_rat_0": {
+  "scale": 0.2708333333333333,
+  "width": 13.0,
+  "junk": true
+ },
+ "dead_rat_1": {
+  "scale": 0.34615384615384615,
+  "width": 18.0,
+  "junk": true
+ },
+ "dead_rat_2": {
+  "scale": 0.5333333333333333,
+  "width": 24.0,
+  "junk": true
+ },
+ "bandage_0": {
+  "scale": 0.25,
+  "width": 10.0,
+  "junk": true
+ },
+ "bandage_1": {
+  "scale": 0.3888888888888889,
+  "width": 14.0,
+  "junk": true
+ },
+ "bandage_2": {
+  "scale": 0.4418604651162791,
+  "width": 19.0,
+  "junk": true
+ },
+ "cigarette_0": {
+  "scale": 0.23529411764705882,
+  "width": 8.0,
+  "junk": true
+ },
+ "cigarette_1": {
+  "scale": 0.3235294117647059,
+  "width": 11.0,
+  "junk": true
+ },
+ "cigarette_2": {
+  "scale": 0.4117647058823529,
+  "width": 14.0,
+  "junk": true
+ },
+ "holey_sock_0": {
+  "scale": 0.3548387096774194,
+  "width": 11.0,
+  "junk": true
+ },
+ "holey_sock_1": {
+  "scale": 0.46875,
+  "width": 15.0,
+  "junk": true
+ },
+ "holey_sock_2": {
+  "scale": 0.6896551724137931,
+  "width": 20.0,
+  "junk": true
+ },
+ "gum_0": {
+  "scale": 0.2857142857142857,
+  "width": 8.0,
+  "junk": true
+ },
+ "gum_1": {
+  "scale": 0.3548387096774194,
+  "width": 11.0,
+  "junk": true
+ },
+ "gum_2": {
+  "scale": 0.5769230769230769,
+  "width": 15.0,
+  "junk": true
+ },
+ "vodka_0": {
+  "scale": 0.29411764705882354,
+  "width": 10.0,
+  "junk": true
+ },
+ "vodka_1": {
+  "scale": 0.3611111111111111,
+  "width": 13.0,
+  "junk": true
+ },
+ "vodka_2": {
+  "scale": 0.5483870967741935,
+  "width": 17.0,
+  "junk": true
+ },
+ "energy_can_0": {
+  "scale": 0.28125,
+  "width": 9.0,
+  "junk": true
+ },
+ "energy_can_1": {
+  "scale": 0.42857142857142855,
+  "width": 12.0,
+  "junk": true
+ },
+ "energy_can_2": {
+  "scale": 0.42857142857142855,
+  "width": 15.0,
+  "junk": true
+ },
+ "dried_fish_0": {
+  "scale": 0.3111111111111111,
+  "width": 14.0,
+  "junk": true
+ },
+ "dried_fish_1": {
+  "scale": 0.4634146341463415,
+  "width": 19.0,
+  "junk": true
+ },
+ "dried_fish_2": {
+  "scale": 0.7222222222222222,
+  "width": 26.0,
+  "junk": true
+ },
+ "hot_dog_0": {
+  "scale": 0.2972972972972973,
+  "width": 11.0,
+  "junk": true
+ },
+ "hot_dog_1": {
+  "scale": 0.4411764705882353,
+  "width": 15.0,
+  "junk": true
+ },
+ "hot_dog_2": {
+  "scale": 0.5128205128205128,
+  "width": 20.0,
+  "junk": true
+ },
+ "coupon_0": {
+  "scale": 0.3103448275862069,
+  "width": 9.0,
+  "junk": true
+ },
+ "coupon_1": {
+  "scale": 0.46153846153846156,
+  "width": 12.0,
+  "junk": true
+ },
+ "coupon_2": {
+  "scale": 0.5,
+  "width": 16.0,
+  "junk": true
+ },
+ "bloody_rag_0": {
+  "scale": 0.34285714285714286,
+  "width": 12.0,
+  "junk": true
+ },
+ "bloody_rag_1": {
+  "scale": 0.53125,
+  "width": 17.0,
+  "junk": true
+ },
+ "bloody_rag_2": {
+  "scale": 0.6216216216216216,
+  "width": 23.0,
+  "junk": true
+ },
+ "bone_club_0": {
+  "scale": 0.32558139534883723,
+  "width": 14.0,
+  "junk": true
+ },
+ "bone_club_1": {
+  "scale": 0.5135135135135135,
+  "width": 19.0,
+  "junk": true
+ },
+ "bone_club_2": {
+  "scale": 0.5777777777777777,
+  "width": 26.0,
+  "junk": true
+ },
+ "pot_0": {
+  "scale": 0.375,
+  "width": 12.0,
+  "junk": true
+ },
+ "pot_1": {
+  "scale": 0.5714285714285714,
+  "width": 16.0,
+  "junk": true
+ },
+ "pot_2": {
+  "scale": 0.6285714285714286,
+  "width": 22.0,
+  "junk": true
+ },
+ "helmet_0": {
+  "scale": 0.375,
+  "width": 12.0,
+  "junk": true
+ },
+ "helmet_1": {
+  "scale": 0.5517241379310345,
+  "width": 16.0,
+  "junk": true
+ },
+ "helmet_2": {
+  "scale": 0.6285714285714286,
+  "width": 22.0,
+  "junk": true
+ },
+ "cursed_teeth_0": {
+  "scale": 0.2702702702702703,
+  "width": 10.0,
+  "junk": true
+ },
+ "cursed_teeth_1": {
+  "scale": 0.3939393939393939,
+  "width": 13.0,
+  "junk": true
+ },
+ "cursed_teeth_2": {
+  "scale": 0.45,
+  "width": 18.0,
+  "junk": true
+ },
+ "old_milk_0": {
+  "scale": 0.37037037037037035,
+  "width": 10.0,
+  "junk": true
+ },
+ "old_milk_1": {
+  "scale": 0.41935483870967744,
+  "width": 13.0,
+  "junk": true
+ },
+ "old_milk_2": {
+  "scale": 0.6071428571428571,
+  "width": 17.0,
+  "junk": true
+ },
+ "lamp_0": {
+  "scale": 0.5714285714285714,
+  "width": 20.0,
+  "junk": false
+ },
+ "lamp_1": {
+  "scale": 0.6153846153846154,
+  "width": 24.0,
+  "junk": false
+ },
+ "lamp_2": {
+  "scale": 0.5833333333333334,
+  "width": 28.0,
+  "junk": false
+ },
+ "bones_0": {
+  "scale": 0.45,
+  "width": 18.0,
+  "junk": false
+ },
+ "bones_1": {
+  "scale": 0.4406779661016949,
+  "width": 26.0,
+  "junk": false
+ },
+ "bones_2": {
+  "scale": 0.4470588235294118,
+  "width": 38.0,
+  "junk": false
+ },
+ "corpse_0": {
+  "scale": 0.4533333333333333,
+  "width": 34.0,
+  "junk": false
+ },
+ "corpse_1": {
+  "scale": 0.4583333333333333,
+  "width": 44.0,
+  "junk": false
+ },
+ "corpse_2": {
+  "scale": 0.4566929133858268,
+  "width": 58.0,
+  "junk": false
+ },
+ "trash_pile_0": {
+  "scale": 0.5777777777777777,
+  "width": 26.0,
+  "junk": false
+ },
+ "trash_pile_1": {
+  "scale": 0.6666666666666666,
+  "width": 42.0,
+  "junk": false
+ },
+ "trash_pile_2": {
+  "scale": 0.88,
+  "width": 66.0,
+  "junk": false
+ },
+ "gravestone_0": {
+  "scale": 0.48148148148148145,
+  "width": 13.0,
+  "junk": false
+ },
+ "gravestone_1": {
+  "scale": 0.5862068965517241,
+  "width": 17.0,
+  "junk": false
+ },
+ "gravestone_2": {
+  "scale": 0.71875,
+  "width": 23.0,
+  "junk": false
+ },
+ "mailbox_0": {
+  "scale": 0.4,
+  "width": 12.0,
+  "junk": false
+ },
+ "mailbox_1": {
+  "scale": 0.4166666666666667,
+  "width": 15.0,
+  "junk": false
+ },
+ "mailbox_2": {
+  "scale": 0.41304347826086957,
+  "width": 19.0,
+  "junk": false
+ },
+ "bush_dead_0": {
+  "scale": 0.4864864864864865,
+  "width": 18.0,
+  "junk": false
+ },
+ "bush_dead_1": {
+  "scale": 0.5957446808510638,
+  "width": 28.0,
+  "junk": false
+ },
+ "bush_dead_2": {
+  "scale": 0.5128205128205128,
+  "width": 40.0,
+  "junk": false
+ },
+ "sign_post_0": {
+  "scale": 0.3783783783783784,
+  "width": 14.0,
+  "junk": false
+ },
+ "sign_post_1": {
+  "scale": 0.3695652173913043,
+  "width": 17.0,
+  "junk": false
+ },
+ "sign_post_2": {
+  "scale": 0.3888888888888889,
+  "width": 21.0,
+  "junk": false
+ },
+ "mannequin_0": {
+  "scale": 0.4782608695652174,
+  "width": 22.0,
+  "junk": false
+ },
+ "mannequin_1": {
+  "scale": 0.45161290322580644,
+  "width": 28.0,
+  "junk": false
+ },
+ "mannequin_2": {
+  "scale": 0.4444444444444444,
+  "width": 36.0,
+  "junk": false
+ }
+}

@@ -44,12 +44,9 @@ func _process(delta: float) -> void:
 		_owed -= 1.0
 		_next = (_next + 1) % _animated.size()
 		var entry: Dictionary = _animated[_next]
-		var cell: Vector2 = entry["cell"]
-		var made: TiltSprite = entry["copy"]
+		var made: TiltSolid = entry["copy"]
 		var frame: int = (step + int(entry["phase"])) % FRAMES
-		var region: Rect2 = Rect2(Vector2((int(entry["kind"]) * FRAMES + frame) * cell.x, 0.0), cell)
-		made.body.region_rect = region
-		made.shadow.region_rect = region
+		made.slide_frame(float(frame * int(entry["width"])) / float(entry["sheet"]))
 
 
 func _add_backdrop(arena: float, far: float) -> void:
@@ -134,14 +131,11 @@ func _add_sheet(at: Vector2, texture: Texture2D, cell: Vector2, kinds: int = 0) 
 		return
 	var count: int = kinds if kinds > 0 else int(texture.get_width() / (cell.x * FRAMES))
 	var kind: int = _rng.randi() % maxi(count, 1)
-	var source: Sprite2D = Sprite2D.new()
-	source.texture = texture
-	source.region_enabled = true
-	source.region_rect = Rect2(Vector2(kind * FRAMES * cell.x, 0.0), cell)
-	source.flip_h = _rng.randf() < 0.5
-	add_child(source)
-	var made: TiltSprite = _stand(source, at, cell.y)
-	_animated.append({"copy": made, "kind": kind, "cell": cell, "phase": _rng.randi_range(0, FRAMES - 1)})
+	var region: Rect2 = Rect2(Vector2(kind * FRAMES * cell.x, 0.0), cell)
+	var depth: float = clampf(cell.x * Balance.TILT_BORDER_DEPTH_SHARE, Balance.TILT_BORDER_DEPTH.x, Balance.TILT_BORDER_DEPTH.y)
+	var yaw: float = deg_to_rad(_rng.randf_range(-0.5, 0.5) * Balance.TILT_PROP_YAW_DEG)
+	var made: TiltSolid = TiltSolid.slab(self, texture, region, at, 1.0, depth, yaw, _rng.randf() < 0.5, Balance.TILT_OUTSKIRTS_TINT)
+	_animated.append({"copy": made, "width": int(cell.x), "sheet": texture.get_width(), "phase": _rng.randi_range(0, FRAMES - 1)})
 
 
 func _add_hd_prop(at: Vector2) -> void:
@@ -157,12 +151,7 @@ func _add_hd_prop(at: Vector2) -> void:
 	var world_w: float = float(info["world_w"]) * _rng.randf_range(Balance.HD_PROPS_SIZE_MIN, Balance.HD_PROPS_SIZE_MAX)
 	if not _claim(at, world_w * 0.5):
 		return
-	var source: Sprite2D = Sprite2D.new()
-	source.texture = load(ArenaProps.DIR + pick + ".png")
-	source.flip_h = _rng.randf() < 0.5
-	source.scale = Vector2.ONE * world_w / float(info["w"])
-	add_child(source)
-	_stand(source, at, float(info["h"]) * source.scale.y)
+	TiltSolid.prop(self, pick, at, world_w, _rng.randf() < 0.5, Balance.TILT_OUTSKIRTS_TINT)
 
 
 func _add_lamps(arena: float) -> void:
@@ -184,12 +173,9 @@ func _add_lamps(arena: float) -> void:
 
 func _add_lamp(pick: String, at: Vector2) -> void:
 	var info: Dictionary = _meta[pick]
-	var source: Sprite2D = Sprite2D.new()
-	source.texture = load(ArenaProps.DIR + pick + ".png")
-	source.scale = Vector2.ONE * float(info["world_w"]) / float(info["w"])
-	add_child(source)
-	var height: float = float(info["h"]) * source.scale.y
-	_stand(source, at, height)
+	var world_w: float = float(info["world_w"])
+	var height: float = float(info["h"]) * world_w / float(info["w"])
+	TiltSolid.prop(self, pick, at, world_w, false, Balance.TILT_OUTSKIRTS_TINT)
 	var spec: Dictionary = info["light"]
 	var color: Array = spec["color"]
 	var light: OmniLight3D = OmniLight3D.new()
@@ -200,14 +186,6 @@ func _add_lamp(pick: String, at: Vector2) -> void:
 	light.omni_attenuation = Balance.TILT_LIGHT_ATTENUATION
 	light.position = TiltSprite.ground_point(at) + Vector3(0.0, maxf(height * 0.7, Balance.TILT_LIGHT_MIN_HEIGHT) * Balance.TILT_UNIT, 0.0)
 	add_child(light)
-
-
-func _stand(source: Sprite2D, at: Vector2, height: float) -> TiltSprite:
-	var made: TiltSprite = TiltSprite.standing(self)
-	made.copy(source, at, height * 0.5, Balance.TILT_OUTSKIRTS_TINT)
-	remove_child(source)
-	source.free()
-	return made
 
 
 func _claim(at: Vector2, radius: float) -> bool:

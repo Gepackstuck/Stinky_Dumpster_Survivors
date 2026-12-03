@@ -27,8 +27,10 @@ func _process(delta: float) -> void:
 	for i: int in range(_live.size() - 1, -1, -1):
 		var entry: Dictionary = _live[i]
 		if not is_instance_valid(entry["source"]):
-			for made: TiltSprite in entry["copies"]:
-				made.free_parts()
+			if entry["fence"]:
+				entry["plane"].free_parts()
+			else:
+				entry["solid"].free_parts()
 			_live.remove_at(i)
 			continue
 		var source: Sprite2D = entry["source"]
@@ -36,9 +38,10 @@ func _process(delta: float) -> void:
 			_copy_upright(entry)
 	for entry: Dictionary in _tall:
 		var prop: Node2D = entry["holder"]
-		var made: TiltSprite = entry["copy"]
-		made.body.modulate.a = prop.modulate.a
-		made.shadow.modulate.a = Balance.TILT_SHADOW_COLOR.a * prop.modulate.a
+		if prop.modulate.a != entry["alpha"]:
+			entry["alpha"] = prop.modulate.a
+			var made: TiltSolid = entry["copy"]
+			made.paint(Color(Balance.TILT_SOLID_TINT, prop.modulate.a))
 	for entry: Dictionary in _lamps:
 		var source_light: PointLight2D = entry["source"]
 		var light: OmniLight3D = entry["light"]
@@ -57,12 +60,11 @@ func _add_prop(holder: Node2D) -> void:
 			sprite = part
 	if sprite == null:
 		return
-	var made: TiltSprite = TiltSprite.standing(self)
-	var height: float = float(sprite.texture.get_height()) * absf(sprite.global_scale.y)
-	made.copy(sprite, holder.global_position, height * 0.5, holder.modulate)
-	if height >= Balance.HD_PROPS_FADE_MIN_H:
-		made.let_fade()
-		_tall.append({"holder": holder, "copy": made})
+	var name: String = sprite.texture.resource_path.get_file().get_basename()
+	var world_w: float = float(sprite.texture.get_width()) * absf(sprite.global_scale.x)
+	var made: TiltSolid = TiltSolid.prop(self, name, holder.global_position, world_w, sprite.flip_h, Color(Balance.TILT_SOLID_TINT, 1.0))
+	if float(sprite.texture.get_height()) * absf(sprite.global_scale.y) >= Balance.HD_PROPS_FADE_MIN_H:
+		_tall.append({"holder": holder, "copy": made, "alpha": 1.0})
 	if lamp != null:
 		var light: OmniLight3D = OmniLight3D.new()
 		light.light_color = lamp.color
@@ -80,43 +82,52 @@ func _take_uprights() -> void:
 		_taken += 1
 		if not is_instance_valid(info["sprite"]):
 			continue
-		var copies: Array[TiltSprite] = []
 		var source: Sprite2D = info["sprite"]
-		if info["shape"] == &"wall":
-			copies.append(TiltSprite.wall(self, info["yaw"], 0.0))
+		var wall: bool = info["shape"] == &"wall"
+		var fence: bool = info.get("fence", false)
+		var entry: Dictionary = {"source": source, "wall": wall, "fence": fence, "region": source.region_rect, "base": source.region_rect, "at": Vector2.INF, "alpha": 1.0}
+		var region: Rect2 = source.region_rect if source.region_enabled else Rect2(Vector2.ZERO, source.texture.get_size())
+		var size: float = absf(source.global_scale.x)
+		if fence:
+			entry["plane"] = TiltSprite.wall(self, info["yaw"], 0.0)
+		elif wall:
+			entry["solid"] = TiltSolid.slab(self, source.texture, region, source.global_position, size, Balance.TILT_CAR_DEPTH, info["yaw"], source.flip_h, Color.WHITE)
 		else:
-			var made: TiltSprite = TiltSprite.standing(self)
-			if source.global_position.y > Balance.ARENA_SIZE:
-				made.let_fade()
-			copies.append(made)
-		var entry: Dictionary = {"source": source, "copies": copies, "wall": info["shape"] == &"wall", "fence": info.get("fence", false), "region": Rect2(), "at": Vector2.INF, "alpha": 1.0}
+			var depth: float = clampf(region.size.x * size * Balance.TILT_BORDER_DEPTH_SHARE, Balance.TILT_BORDER_DEPTH.x, Balance.TILT_BORDER_DEPTH.y)
+			var yaw: float = deg_to_rad(float(absi(hash(Vector2i(source.global_position))) % 100) / 100.0 - 0.5) * Balance.TILT_PROP_YAW_DEG
+			entry["solid"] = TiltSolid.slab(self, source.texture, region, _sole(source), size, depth, yaw, source.flip_h, Balance.TILT_OUTSKIRTS_TINT)
 		_copy_upright(entry)
 		_live.append(entry)
-		if not entry["wall"] and source.global_position.y > Balance.ARENA_SIZE:
+		if not wall and source.global_position.y > Balance.ARENA_SIZE:
 			_front.append(entry)
+
+
+func _sole(source: Sprite2D) -> Vector2:
+	var cell: Vector2 = _cell(source) * absf(source.global_scale.x)
+	var sole: Vector2 = source.global_position
+	if sole.y > 0.0 and sole.y < Balance.ARENA_SIZE:
+		if sole.x < 0.0:
+			sole.x = minf(sole.x, -cell.x * 0.5)
+		elif sole.x > Balance.ARENA_SIZE:
+			sole.x = maxf(sole.x, Balance.ARENA_SIZE + cell.x * 0.5)
+	sole.y += cell.y * 0.5
+	return sole
 
 
 func _copy_upright(entry: Dictionary) -> void:
 	var source: Sprite2D = entry["source"]
-	var height: float = _cell(source).y * absf(source.global_scale.y)
-	var sole: Vector2 = source.global_position
-	var foot: float = height * 0.5
-	if not entry["wall"]:
-		var half: float = _cell(source).x * absf(source.global_scale.x) * 0.5
-		if sole.x < 0.0 and sole.y > 0.0 and sole.y < Balance.ARENA_SIZE:
-			sole.x = minf(sole.x, -half)
-		elif sole.x > Balance.ARENA_SIZE and sole.y > 0.0 and sole.y < Balance.ARENA_SIZE:
-			sole.x = maxf(sole.x, Balance.ARENA_SIZE + half)
-		sole.y += foot
-	var tint: Color = source.modulate * Color(1.0, 1.0, 1.0, entry["alpha"])
-	if not entry["wall"]:
-		tint *= Balance.TILT_OUTSKIRTS_TINT
-	for made: TiltSprite in entry["copies"]:
-		made.copy(source, sole, foot, tint)
-		if entry["fence"]:
-			made.dress(FENCE, Rect2(source.region_rect.position.x, 0.0, source.region_rect.size.x, FENCE.get_height()), absf(source.global_scale.x))
 	entry["region"] = source.region_rect
 	entry["at"] = source.global_position
+	if entry["fence"]:
+		var plane: TiltSprite = entry["plane"]
+		plane.copy(source, source.global_position, _cell(source).y * absf(source.global_scale.y) * 0.5, source.modulate)
+		plane.dress(FENCE, Rect2(source.region_rect.position.x, 0.0, source.region_rect.size.x, FENCE.get_height()), absf(source.global_scale.x))
+		return
+	var solid: TiltSolid = entry["solid"]
+	var base: Rect2 = entry["base"]
+	solid.slide_frame((source.region_rect.position.x - base.position.x) / float(source.texture.get_width()))
+	solid.move_to(source.global_position if entry["wall"] else _sole(source))
+	solid.paint(source.modulate * Color(Color.WHITE if entry["wall"] else Balance.TILT_OUTSKIRTS_TINT, entry["alpha"]))
 
 
 func _fade_front(delta: float) -> void:
