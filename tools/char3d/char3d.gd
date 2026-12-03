@@ -2,15 +2,21 @@ extends Node
 
 const SQUID: GDScript = preload("res://tools/char3d/squid.gd")
 const BRUISER: GDScript = preload("res://tools/char3d/bruiser.gd")
+const HOBO: GDScript = preload("res://tools/char3d/hobo.gd")
+const CHASER: GDScript = preload("res://tools/char3d/chaser.gd")
+const HAMSTER: GDScript = preload("res://tools/char3d/hamster.gd")
 const CAST: Array[Dictionary] = [
 	{"id": "squid", "title": "КАЛЬМАР", "script": SQUID, "height": 1.85},
+	{"id": "hobo", "title": "ВАСЯ-БОМЖ", "script": HOBO, "height": 1.85},
 	{"id": "bruiser", "title": "АМБАЛ", "script": BRUISER, "height": 2.05},
+	{"id": "chaser", "title": "МУХА", "script": CHASER, "height": 1.7},
+	{"id": "hamster", "title": "МЕГА-ХОМЯК", "script": HAMSTER, "height": 2.75},
 ]
 const VIEW: Vector2i = Vector2i(220, 200)
 const OUT: String = "res://tools/_preview/char3d"
 const FPS: float = 20.0
 const PITCH_DEG: float = 26.0
-const DEFAULT_YAW: float = 28.0
+const DEFAULT_YAW: float = 18.0
 const TURN_FRAMES: int = 48
 
 var _view: SubViewport

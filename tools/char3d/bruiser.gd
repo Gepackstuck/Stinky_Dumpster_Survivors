@@ -32,6 +32,7 @@ var _chunks: Array[MeshInstance3D] = []
 var _dust: Array[MeshInstance3D] = []
 var _pool: MeshInstance3D
 var _stars: Array[MeshInstance3D] = []
+var _sweat: Array[MeshInstance3D] = []
 
 
 func build() -> void:
@@ -75,6 +76,11 @@ func build() -> void:
 	tube(_hat, HAT, Vector3(0.0, 0.07, 0.0), 0.17, 0.23, 0.17)
 	tube(_hat, HAT.darkened(0.25), Vector3(0.0, -0.01, 0.0), 0.245, 0.245, 0.05)
 	ball(_hat, HAT.darkened(0.25), Vector3(0.0, -0.015, 0.2), Vector3(0.3, 0.04, 0.2))
+	for hair: int in 22:
+		var side: float = -1.0 if hair % 2 == 0 else 1.0
+		tube(_arms[hair % 2], BLACK, Vector3((0.1 + (hair % 5) * 0.022) * side, -0.06 - (hair % 7) * 0.034, 0.11), 0.002, 0.007, 0.07, {}, Vector3(70.0, 0.0, float(hair % 3 - 1) * 25.0), 0)
+	ball(_torso, Color(0.62, 0.16, 0.36), Vector3(0.43, 0.24, 0.16), Vector3(0.24, 0.22, 0.2), {"dots": 40.0, "stripe": GUT})
+	_sweat = swarm(3, Color(0.7, 0.95, 1.0), 0.04, {"glow": 0.3})
 	var torus: TorusMesh = TorusMesh.new()
 	torus.inner_radius = 0.9
 	torus.outer_radius = 1.0
@@ -122,6 +128,11 @@ func pose(anim: String, time: float, length: float) -> void:
 		_hurt_pose(t)
 	elif anim == "death":
 		_death_pose(time)
+	var brow: Vector3 = Vector3(0.0, 1.42, 0.24) + _body.position
+	drips(_sweat, [brow + Vector3(-0.17, 0.0, 0.0), brow + Vector3(0.18, -0.03, -0.02)], 0.35, t, 0.032)
+	if anim == "death" or anim == "attack":
+		for drop: MeshInstance3D in _sweat:
+			drop.visible = false
 
 
 func _walk_pose(t: float) -> void:

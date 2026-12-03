@@ -23,6 +23,8 @@ func paint(color: Color, extra: Dictionary = {}, outline: int = 2) -> ShaderMate
 		var material: ShaderMaterial = ShaderMaterial.new()
 		material.shader = TOON
 		material.set_shader_parameter(&"base", color)
+		if not extra.has("glow"):
+			material.set_shader_parameter(&"grime", 0.25 if color == WHITE or color == BLACK else 1.0)
 		for name: String in extra:
 			material.set_shader_parameter(name, extra[name])
 		if outline > 0:
@@ -84,6 +86,11 @@ func eye(parent: Node3D, at: Vector3, size: float) -> Dictionary:
 	ball(open, WHITE, Vector3.ZERO, Vector3(size, size * 1.1, size * 0.6))
 	var pupil: MeshInstance3D = ball(open, BLACK, Vector3(0.0, 0.0, size * 0.3), Vector3.ONE * size * 0.42, {}, 0)
 	ball(open, WHITE, Vector3(size * 0.08, size * 0.09, size * 0.5), Vector3.ONE * size * 0.13, {"glow": 1.0}, 0)
+	for vein: int in 3:
+		var line: BoxMesh = BoxMesh.new()
+		line.size = Vector3(size * 0.26, size * 0.035, size * 0.03)
+		var angle: float = float(vein) * 2.3 + size * 40.0
+		part(open, line, paint(Color(0.8, 0.05, 0.08), {"glow": 0.2}, 0), Vector3(cos(angle) * size * 0.32, sin(angle) * size * 0.36, size * 0.265), Vector3.ONE, Vector3(0.0, 0.0, rad_to_deg(angle)))
 	var dead: Node3D = joint(holder, Vector3(0.0, 0.0, size * 0.34))
 	for angle: float in [45.0, -45.0]:
 		var bar: BoxMesh = BoxMesh.new()
@@ -99,6 +106,38 @@ func look(eyes: Array[Dictionary], lid: float, dead: bool, aim: Vector2 = Vector
 		entry["dead"].visible = dead
 		entry["open"].scale = Vector3(1.0, maxf(1.0 - lid, 0.08), 1.0)
 		entry["pupil"].position = Vector3(aim.x * entry["size"] * 0.18, aim.y * entry["size"] * 0.18, entry["size"] * 0.3)
+
+
+func swarm(count: int, color: Color, size: float, extra: Dictionary = {}) -> Array[MeshInstance3D]:
+	var made: Array[MeshInstance3D] = []
+	for i: int in count:
+		made.append(ball(self, color, Vector3.ZERO, Vector3.ONE * size, extra, 1))
+	return made
+
+
+func flies(group: Array[MeshInstance3D], middle: Vector3, reach: float, t: float) -> void:
+	for i: int in group.size():
+		var speed: float = float(1 + i % 3)
+		var angle: float = t * TAU * speed + float(i) * 2.4
+		group[i].visible = true
+		group[i].position = middle + Vector3(cos(angle) * reach, sin(angle * 2.0 + i) * reach * 0.4, sin(angle) * reach * 0.7)
+
+
+func drips(group: Array[MeshInstance3D], from: Array[Vector3], fall: float, t: float, size: float) -> void:
+	for i: int in group.size():
+		var life: float = fmod(t * 2.0 + float(i) * 0.37, 1.0)
+		var origin: Vector3 = from[i % from.size()]
+		group[i].visible = true
+		group[i].position = origin + Vector3(0.0, -fall * life * life, 0.0)
+		group[i].scale = Vector3(size, size * (1.0 + life * 1.3), size) * (1.0 - pow(life, 6.0))
+
+
+func bottle(parent: Node3D, at: Vector3, glass: Color) -> Node3D:
+	var holder: Node3D = joint(parent, at)
+	tube(holder, glass, Vector3.ZERO, 0.065, 0.07, 0.22)
+	tube(holder, glass, Vector3(0.0, 0.15, 0.0), 0.025, 0.045, 0.09)
+	tube(holder, Color(0.85, 0.85, 0.7), Vector3(0.0, -0.01, 0.0), 0.072, 0.072, 0.07, {}, Vector3.ZERO, 0)
+	return holder
 
 
 func flash(amount: float) -> void:

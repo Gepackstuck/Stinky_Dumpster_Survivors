@@ -7,13 +7,13 @@ const STRIPE: Color = Color(0.55, 0.1, 0.75)
 const BERET: Color = Color(0.98, 0.03, 0.2)
 const BELT: Color = Color(0.4, 0.2, 0.12)
 const FLESH: Color = Color(0.96, 0.68, 0.52)
-const METAL: Color = Color(0.45, 0.46, 0.55)
-const WOOD: Color = Color(0.55, 0.32, 0.16)
+const SLIME: Color = Color(0.55, 1.0, 0.2)
+const HUSK: Color = Color(0.12, 0.09, 0.07)
 const ANIMS: Array[Dictionary] = [
 	{"id": "idle", "title": "СТОИТ", "length": 2.4},
-	{"id": "smoke", "title": "ПЕРЕКУР", "length": 3.0},
+	{"id": "smoke", "title": "ЗАТЯЖКА", "length": 3.0},
+	{"id": "drink", "title": "ПЬЁТ", "length": 3.0},
 	{"id": "walk", "title": "ХОДЬБА", "length": 0.8},
-	{"id": "shoot", "title": "СТРЕЛЬБА", "length": 0.9, "turn": 44.0},
 	{"id": "dash", "title": "РЫВОК", "length": 0.9, "turn": 38.0},
 	{"id": "hurt", "title": "ПОЛУЧИЛ", "length": 0.8},
 	{"id": "death", "title": "СМЕРТЬ", "length": 2.6},
@@ -29,8 +29,8 @@ var _tentacles: Array[Array] = []
 var _eyes: Array[Dictionary] = []
 var _cigarette: Node3D
 var _ember: MeshInstance3D
-var _gun: Node3D
-var _muzzle: Node3D
+var _bottle: Node3D
+var _drips: Array[MeshInstance3D] = []
 var _smoke: Array[MeshInstance3D] = []
 var _ink_pool: MeshInstance3D
 var _trail: Array[MeshInstance3D] = []
@@ -47,22 +47,13 @@ func build() -> void:
 	_torso = joint(_body, Vector3(0.0, 0.32, 0.0))
 	tube(_torso, COAT, Vector3(0.0, 0.24, 0.0), 0.2, 0.37, 0.52, {"stripes": 10.0, "stripe": STRIPE})
 	tube(_torso, BELT, Vector3(0.0, 0.1, 0.0), 0.33, 0.35, 0.07, {}, Vector3.ZERO, 1)
-	ball(_torso, Color(1.0, 0.82, 0.15), Vector3(0.0, 0.1, 0.34), Vector3(0.11, 0.09, 0.05))
 	ball(_torso, COAT, Vector3(0.0, 0.48, 0.0), Vector3(0.44, 0.2, 0.36))
 	for side: float in [-1.0, 1.0]:
 		var arm: Node3D = joint(_torso, Vector3(0.24 * side, 0.43, 0.0))
 		capsule(arm, COAT, Vector3(0.07 * side, -0.13, 0.0), 0.075, 0.34, {}, Vector3(0.0, 0.0, 28.0 * side))
 		ball(arm, FLESH, Vector3(0.15 * side, -0.29, 0.02), Vector3.ONE * 0.15)
 		_arms.append(arm)
-	_gun = joint(_arms[1], Vector3(0.17, -0.29, 0.1))
-	tube(_gun, METAL, Vector3(0.0, 0.03, 0.2), 0.04, 0.045, 0.42, {}, Vector3(90.0, 0.0, 0.0))
-	tube(_gun, WOOD, Vector3(0.0, -0.02, 0.0), 0.055, 0.075, 0.2, {}, Vector3(70.0, 0.0, 0.0))
-	_muzzle = joint(_gun, Vector3(0.0, 0.03, 0.48))
-	for spoke: int in 7:
-		var angle: float = TAU * spoke / 7.0
-		var reach: float = 0.34 if spoke % 2 == 0 else 0.22
-		tube(_muzzle, Color(1.0, 0.72, 0.08), Vector3(-sin(angle), cos(angle), 0.0) * reach * 0.5, 0.0, 0.065, reach, {"glow": 1.0}, Vector3(0.0, 0.0, rad_to_deg(angle)), 0)
-	ball(_muzzle, Color(1.0, 0.98, 0.7), Vector3.ZERO, Vector3.ONE * 0.2, {"glow": 1.0}, 0)
+	_bottle = bottle(_arms[1], Vector3(0.17, -0.26, 0.08), Color(0.2, 0.55, 0.22))
 	_head = joint(_torso, Vector3(0.0, 0.54, 0.0))
 	ball(_head, SKIN, Vector3(0.0, 0.26, 0.0), Vector3(0.62, 0.62, 0.56), {"dots": 26.0, "stripe": SKIN_DARK})
 	_eyes = [eye(_head, Vector3(-0.115, 0.32, 0.25), 0.21), eye(_head, Vector3(0.125, 0.3, 0.255), 0.17)]
@@ -75,6 +66,8 @@ func build() -> void:
 		var at: Node3D = root
 		for segment: int in 3:
 			capsule(at, SKIN if segment < 2 else SKIN_DARK, Vector3(0.0, -0.055, 0.0), thick * (1.0 - segment * 0.24), 0.14)
+			if segment == 1 and index % 2 == 0:
+				ball(at, HUSK, Vector3(0.015, -0.06, thick * 0.9), Vector3(0.03, 0.045, 0.015), {}, 0)
 			at = joint(at, Vector3(0.0, -0.1, 0.0))
 			chain.append(at)
 		_tentacles.append(chain)
@@ -85,6 +78,7 @@ func build() -> void:
 	_cigarette = joint(_head, Vector3(-0.1, 0.13, 0.29))
 	tube(_cigarette, WHITE, Vector3(-0.08, 0.0, 0.06), 0.018, 0.018, 0.2, {}, Vector3(0.0, 35.0, 90.0), 1)
 	_ember = ball(_cigarette, Color(1.0, 0.45, 0.05), Vector3(-0.165, 0.0, 0.12), Vector3.ONE * 0.05, {"glow": 1.0}, 0)
+	_drips = swarm(4, SLIME, 0.035, {"glow": 0.4})
 	for index: int in 9:
 		_smoke.append(ball(self, Color(0.78, 0.76, 0.84), Vector3.ZERO, Vector3.ONE * 0.1, {}, 1))
 	for index: int in 3:
@@ -109,8 +103,7 @@ func pose(anim: String, time: float, length: float) -> void:
 		_arms[i].rotation = Vector3(wave * 0.05, 0.0, side * wave * 0.04)
 		_legs[i].rotation = Vector3.ZERO
 		_legs[i].position = Vector3(0.14 * side, 0.32, 0.0)
-	_gun.visible = anim == "shoot" or anim == "walk" or anim == "dash"
-	_muzzle.visible = false
+	_bottle.visible = anim == "drink"
 	_cigarette.visible = anim != "death"
 	_cigarette.rotation = Vector3.ZERO
 	_ink_pool.visible = false
@@ -128,16 +121,20 @@ func pose(anim: String, time: float, length: float) -> void:
 		_smoke_pose(t)
 	elif anim == "walk":
 		_walk_pose(t)
-	elif anim == "shoot":
-		_shoot_pose(t)
+	elif anim == "drink":
+		_drink_pose(t)
 	elif anim == "dash":
 		_dash_pose(t)
 	elif anim == "hurt":
 		_hurt_pose(t)
 	else:
 		_death_pose(time)
-	var tip: float = -0.55 * (1.0 - ease_out((t - 0.3) / 0.4)) * gate(0.3, t) if anim == "shoot" else 0.1
-	_gun.basis = _arms[1].basis.inverse() * Basis(Vector3.UP, 0.12) * Basis(Vector3.RIGHT, tip)
+	var fall: float = 0.42 if anim != "death" else 0.08
+	var chin: Vector3 = Vector3(0.0, 0.84, 0.3) + _body.position
+	drips(_drips, [chin + Vector3(-0.13, 0.0, 0.0), chin + Vector3(0.05, 0.02, 0.02), chin + Vector3(0.16, 0.01, -0.03)], fall, t, 0.035)
+	if anim == "death" or anim == "dash":
+		for drop: MeshInstance3D in _drips:
+			drop.visible = false
 
 
 func _sway(t: float, power: float, speed: float, drag: float) -> void:
@@ -194,33 +191,28 @@ func _walk_pose(t: float) -> void:
 	_sway(t, 0.22, 2.0, 0.35)
 
 
-func _shoot_pose(t: float) -> void:
-	var kick: float = (1.0 - ease_out((t - 0.3) / 0.4)) * gate(0.3, t)
-	var aim: float = ease_out(t / 0.2)
-	_arms[1].rotation = Vector3(-1.25 * aim - kick * 0.7, -0.45 * aim, 0.0)
-	_arms[0].rotation = Vector3(-0.9 * aim, 0.75 * aim, 0.2)
-	_torso.rotation = Vector3(0.1 - kick * 0.32, -0.18, 0.0)
-	_body.position.z = -kick * 0.12
-	_head.rotation = Vector3(-kick * 0.2, 0.12, 0.0)
-	_beret.position.y = 0.53 + kick * 0.12
-	_muzzle.visible = t > 0.3 and t < 0.43
-	_muzzle.scale = Vector3.ONE * (1.4 - (t - 0.3) * 5.0)
-	_muzzle.rotation.z = t * 30.0
-	look(_eyes, 0.45 if t < 0.3 else 0.0, false)
-	_sway(t, 0.06 + kick * 0.3, 2.0, -kick * 0.5)
-	if t > 0.38:
-		for i: int in 4:
-			var own: float = clampf((t - 0.38) / 0.55 - i * 0.07, 0.0, 1.0)
+func _drink_pose(t: float) -> void:
+	var lift: float = ease_out((t - 0.08) / 0.2) * (1.0 - ease_out((t - 0.74) / 0.18))
+	var gulp: float = sin(clampf((t - 0.3) / 0.42, 0.0, 1.0) * PI * 6.0) * gate(0.3, t) * (1.0 - gate(0.72, t))
+	_arms[1].rotation = Vector3(-2.15 * lift, -0.6 * lift, -0.25 * lift)
+	_bottle.basis = _arms[1].basis.inverse() * Basis(Vector3.RIGHT, -1.9 * lift) * Basis(Vector3.FORWARD, 0.5 * lift)
+	_head.rotation = Vector3(-0.32 * lift, 0.0, 0.05 * gulp)
+	_torso.scale = Vector3(1.0 + 0.04 * gulp, 1.0, 1.0 + 0.05 * gulp)
+	_cigarette.visible = lift < 0.35
+	look(_eyes, 0.8 if lift > 0.8 else 0.0, false)
+	if t > 0.8:
+		for i: int in 3:
+			var own: float = clampf((t - 0.8) / 0.2 - i * 0.15, 0.0, 1.0)
 			_smoke[i].visible = own > 0.0 and own < 1.0
-			_smoke[i].position = Vector3(0.28 + sin(i * 3.0) * own * 0.15, 0.6 + own * 0.4, 0.9 + own * 0.2)
-			_smoke[i].scale = Vector3.ONE * (0.06 + own * 0.13) * (1.0 - own * own)
+			_smoke[i].position = Vector3(0.05 + i * 0.06, 0.95 + own * 0.3, 0.45 + own * 0.2)
+			_smoke[i].scale = Vector3.ONE * 0.1 * sin(own * PI)
 
 
 func _dash_pose(t: float) -> void:
 	var wind: float = ease_out(t / 0.22) * (1.0 - gate(0.22, t))
 	var fly: float = sin(clampf((t - 0.22) / 0.55, 0.0, 1.0) * PI)
 	var land: float = sin(clampf((t - 0.77) / 0.23, 0.0, 1.0) * PI)
-	_body.position = Vector3(0.0, fly * 0.18, lerpf(-0.55, 0.1, ease_out((t - 0.22) / 0.55)) * gate(0.22, t) - 0.55 * (1.0 - gate(0.22, t)) * wind)
+	_body.position = Vector3(0.0, fly * 0.18, lerpf(-0.55, -0.05, ease_out((t - 0.22) / 0.55)) * gate(0.22, t) - 0.55 * (1.0 - gate(0.22, t)) * wind)
 	_body.rotation.x = fly * 0.75 - wind * 0.2
 	_body.scale = Vector3(1.0 + wind * 0.16 + land * 0.2 - fly * 0.14, 1.0 - wind * 0.22 - land * 0.24 + fly * 0.2, 1.0)
 	for i: int in 2:
