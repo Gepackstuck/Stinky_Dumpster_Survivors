@@ -8,6 +8,7 @@ var node: Node2D
 var view: ActorView = null
 var proxy: Sprite2D = null
 var _wardrobe: ActorWardrobe = null
+var _held: HeldModels = null
 var _host: Node
 var _source: Sprite2D
 var _yaw: float = 0.0
@@ -54,6 +55,8 @@ func step(delta: float, player: Node2D) -> void:
 	else:
 		_step_hero(delta)
 	_follow()
+	if _held != null:
+		_held.sync(delta, node, proxy.position.y - _source.position.y, _cue != "death")
 	view.show(proxy, _anim, _share, _yaw)
 
 
@@ -79,8 +82,10 @@ func _dress(wanted: StringName) -> void:
 		view.free_stage()
 	view = ActorView.create(_host, wanted) if ActorBook.has(wanted) else null
 	_wardrobe = null
+	_held = null
 	if view != null and node is PlayerController:
 		_wardrobe = ActorWardrobe.new(view.stage.actor)
+		_held = HeldModels.new(view.stage, view.page)
 		dress_items()
 	_cue = ""
 	_row = -1

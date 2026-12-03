@@ -6,9 +6,6 @@ extends Node2D
 ## Висит ребёнком узла оружия (там же сигнал `fired`).
 
 const OUTLINE: GDScript = preload("res://scripts/systems/outline_fx.gd")
-const RING_X: float = 23.0
-const RING_Y: float = 16.0
-const FIRST_ANGLE: float = 0.5      # первое оружие у правой руки, остальные по кругу
 const TRACK_SEC: float = 0.12       # как часто искать цель для поворота
 const KICK_DECAY: float = 5.0
 const RECOIL_PX: float = 3.0
@@ -29,6 +26,10 @@ var slot_count: int = 1
 var _sprite: Sprite2D
 var _weapon_id: StringName = &""
 var _home: Vector2 = Vector2.ZERO
+var _target: Node2D = null
+var _hold_left: float = 0.0
+static var _ring_angle: float = 0.5
+static var _ring_frame: int = -1
 var _aim: Vector2 = Vector2.RIGHT
 var _kick: float = 0.0
 var _track_left: float = 0.0
@@ -42,8 +43,7 @@ var _smoke_cd: float = 0.0
 func _ready() -> void:
 	_weapon_id = get_parent().weapon_id
 	_range_sq = Balance.WEAPON_TARGET_RANGE * Balance.WEAPON_TARGET_RANGE
-	var angle: float = FIRST_ANGLE + TAU * float(slot_index) / float(maxi(slot_count, 1))
-	_home = Vector2(cos(angle) * RING_X, sin(angle) * RING_Y)
+	_home = Vector2.from_angle(_ring_angle + TAU * float(slot_index) / float(maxi(slot_count, 1))) * Balance.HELD_RING_RADIUS
 	_aim = _home.normalized()
 	_sprite = Sprite2D.new()
 	var held_path: String = "res://assets/sprites/held_%s.png" % _weapon_id
@@ -58,12 +58,8 @@ func _ready() -> void:
 	_build_frames(held_tex, get_parent().tier)
 	_sprite.texture = _frames[0] if not _frames.is_empty() else null
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var back_layer: Node = get_parent().get_parent().get_node_or_null("HeldBack")
-	if back_layer != null and _home.y < -1.0:
-		back_layer.add_child(_sprite)   # верхние оружия за телом
-		tree_exiting.connect(_sprite.queue_free)
-	else:
-		add_child(_sprite)
+	_sprite.set_meta(ActorBody.SKIP, true)
+	add_child(_sprite)
 	if get_parent().has_signal(&"fired"):
 		get_parent().connect(&"fired", _on_fired)
 	_place()
@@ -75,8 +71,15 @@ func sprite_global() -> Vector2:
 
 
 func _on_fired(direction: Vector2) -> void:
-	if direction != Vector2.ZERO:
+	if get_parent() is WeaponBase:
+		var base: WeaponBase = get_parent()
+		if is_instance_valid(base.aimed_at):
+			_target = base.aimed_at
+			_aim = (base.aimed_at.global_position - sprite_global()).normalized()
+			_hold_left = Balance.HELD_AIM_HOLD
+	elif direction != Vector2.ZERO:
 		_aim = direction
+		_hold_left = Balance.HELD_AIM_HOLD
 	_kick = 1.0
 	if _weapon_id in [&"mop", &"frying_pan", &"rolling_pin", &"plunger", &"shiv", &"shovel", &"sock", &"rotten_cheese"]:
 		return
@@ -160,28 +163,73 @@ func _process(delta: float) -> void:
 			_frame_idx = idx
 			_sprite.texture = _frames[idx]
 	_kick = maxf(_kick - delta * KICK_DECAY, 0.0)
+	_hold_left -= delta
+	_spin_ring(delta)
+	var angle: float = _ring_angle + TAU * float(slot_index) / float(maxi(slot_count, 1))
+	_home = Vector2.from_angle(angle) * Balance.HELD_RING_RADIUS
 	_track_left -= delta
 	if _track_left <= 0.0:
 		_track_left = TRACK_SEC
-		_track_target()
+		_target = _pick_target()
+	_turn_to_target(delta)
 	_place()
 
 
-## Смотрим на ближайшего врага в радиусе атаки (без врагов остаёмся как были).
-func _track_target() -> void:
+func _spin_ring(delta: float) -> void:
+	var frame: int = Engine.get_process_frames()
+	if frame == _ring_frame:
+		return
+	_ring_frame = frame
+	var hero: Node2D = get_parent().get_parent()
 	var best_sq: float = _range_sq
 	var found: Vector2 = Vector2.ZERO
-	var origin: Vector2 = get_parent().global_position
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
-		var enemy: Node2D = node as Node2D
-		if enemy == null:
-			continue
-		var d: float = origin.distance_squared_to(enemy.global_position)
+		var enemy: Node2D = node
+		var d: float = hero.global_position.distance_squared_to(enemy.global_position)
 		if d < best_sq:
 			best_sq = d
-			found = enemy.global_position - origin
+			found = enemy.global_position - hero.global_position
 	if found != Vector2.ZERO:
-		_aim = found.normalized()
+		_ring_angle = lerp_angle(_ring_angle, found.angle(), 1.0 - exp(-Balance.HELD_RING_TURN * delta))
+
+
+func _pick_target() -> Node2D:
+	if get_parent().has_method(&"preview_target"):
+		return get_parent().preview_target()
+	return null
+
+
+func _turn_to_target(delta: float) -> void:
+	if _hold_left > 0.0:
+		return
+	var goal: Vector2 = _home.normalized()
+	if is_instance_valid(_target) and _target.is_inside_tree():
+		var hero: Node2D = get_parent().get_parent()
+		goal = (_target.global_position - hero.global_position - _home).normalized()
+	_aim = Vector2.from_angle(lerp_angle(_aim.angle(), goal.angle(), 1.0 - exp(-Balance.HELD_AIM_TURN * delta)))
+
+
+func ground_offset() -> Vector2:
+	var hero: Node2D = get_parent().get_parent()
+	return sprite_global() - hero.global_position
+
+
+func facing() -> Vector2:
+	if get_parent() is MeleeWeapon and _kick > 0.0:
+		return _aim.rotated(-0.9 + 1.8 * (1.0 - _kick))
+	return _aim
+
+
+func kick() -> float:
+	return _kick
+
+
+func weapon_id() -> StringName:
+	return _weapon_id
+
+
+func tier() -> int:
+	return get_parent().tier
 
 
 func _place() -> void:
@@ -204,9 +252,8 @@ func _place() -> void:
 			var lift: float = -1.0 if not _sprite.flip_v else 1.0
 			_sprite.rotation = angle + lift * KICK_LIFT * k
 			_sprite.scale = Vector2(_held_scale * (1.0 - 0.12 * k), _held_scale * (1.0 + 0.12 * k))
-	var base: Vector2 = Vector2(roundf(_home.x), roundf(_home.y))
-	var shifted: Vector2 = base + offset
-	_sprite.position = Vector2(roundf(shifted.x), roundf(shifted.y))
+	_sprite.z_index = -1 if _home.y < -1.0 else 0
+	_sprite.position = _home + offset
 
 
 ## Лист из кадров (квадраты шириной = высоте) режем на текстуры, каждая получает обводку тира.

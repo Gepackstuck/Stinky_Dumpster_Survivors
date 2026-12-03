@@ -32,6 +32,7 @@ var _texture: Texture2D = preload("res://assets/sprites/projectile.png")
 
 
 var tier: int = 1  # тир I-IV, ставится до add_child
+var aimed_at: Node2D = null
 
 
 func _ready() -> void:
@@ -79,9 +80,14 @@ func _physics_process(delta: float) -> void:
 	_fire(target)
 	var fire_dir: Vector2 = global_position.direction_to(target.global_position)
 	HitFx.muzzle(get_tree(), _muzzle(target), fire_dir, Color(1.0, 0.5, 0.05) if _burn_dps > 0.0 else Color(1.0, 0.92, 0.25), _muzzle_length(), _muzzle_kind())
+	aimed_at = target
 	fired.emit(global_position.direction_to(target.global_position))
 	EventBus.weapon_fired.emit(&"shoot", weapon_id)
 	_cooldown_left = GameState.cooldown_for(_cooldown_sec)
+
+
+func preview_target() -> Node2D:
+	return _find_nearest_enemy()
 
 
 ## Ближайшая цель: враги в приоритете, бак считается «в 1.5 раза дальше» — но если он заметно ближе, бьём по нему.

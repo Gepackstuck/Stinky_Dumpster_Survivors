@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_front;
 
 uniform float width = 0.022;
+instance uniform vec4 rim : source_color = vec4(0.0);
 
 float hash(vec3 p) {
 	return fract(sin(dot(p, vec3(12.9, 78.2, 37.7))) * 43758.5453);
@@ -15,5 +16,5 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = vec3(0.006, 0.003, 0.004);
+	ALBEDO = mix(vec3(0.006, 0.003, 0.004), rim.rgb, rim.a);
 }

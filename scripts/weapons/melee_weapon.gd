@@ -34,6 +34,18 @@ func cooldown_ratio() -> float:
 	return 1.0 - clampf(_cooldown_left / maxf(GameState.cooldown_for(_cooldown_sec), 0.001), 0.0, 1.0)
 
 
+func preview_target() -> Node2D:
+	var target: Node2D = null
+	var best_sq: float = _reach * _reach * 2.25
+	for node: Node in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"neutrals"):
+		var enemy: Node2D = node
+		var d: float = global_position.distance_squared_to(enemy.global_position)
+		if d < best_sq:
+			best_sq = d
+			target = enemy
+	return target
+
+
 func _physics_process(delta: float) -> void:
 	if _swing >= 0.0:
 		_swing += delta * 6.0
@@ -43,15 +55,7 @@ func _physics_process(delta: float) -> void:
 	_cooldown_left -= delta
 	if _cooldown_left > 0.0:
 		return
-	var target: Node2D = null
-	var best_sq: float = _reach * _reach * 2.25  # замахиваемся, если враг в 1.5 длины
-	var candidates: Array[Node] = get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"neutrals")
-	for node: Node in candidates:
-		var enemy: Node2D = node as Node2D
-		var d: float = global_position.distance_squared_to(enemy.global_position)
-		if enemy != null and d < best_sq:
-			best_sq = d
-			target = enemy
+	var target: Node2D = preview_target()
 	if target == null:
 		return
 	_cooldown_left = GameState.cooldown_for(_cooldown_sec)

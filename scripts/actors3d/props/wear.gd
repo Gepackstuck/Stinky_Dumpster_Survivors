@@ -1,4 +1,4 @@
-extends "res://scripts/actors3d/rig.gd"
+extends "res://scripts/actors3d/prop.gd"
 
 const RUSTY: Color = Color(0.68, 0.28, 0.08)
 const STAIN: Color = Color(0.3, 0.14, 0.05)
