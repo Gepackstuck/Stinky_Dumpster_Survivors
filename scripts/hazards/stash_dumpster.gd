@@ -8,6 +8,7 @@ const SHEET: Texture2D = preload("res://assets/sprites/stash_dumpster.png")
 var _sprite: Sprite2D
 var _progress: float = 0.0
 var _opened: bool = false
+var _bar: WorldBar = null
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _ready() -> void:
 	add_child(_sprite)
 	EventBus.wave_ended.connect(func(_w: int) -> void: queue_free())
 	EventBus.player_died.connect(queue_free)
+	_bar = WorldBar.attach(self, Balance.STASH_BAR_LIFT, Balance.STASH_BAR_COLOR)
 
 
 func _process(delta: float) -> void:
@@ -30,6 +32,7 @@ func _process(delta: float) -> void:
 	var near: bool = player != null and player.global_position.distance_to(global_position) <= Balance.STASH_RADIUS
 	_progress = clampf(_progress + (delta if near else -delta * 0.6), 0.0, Balance.STASH_OPEN_SEC)
 	queue_redraw()
+	_bar.put(_progress / Balance.STASH_OPEN_SEC, "%.1f" % (Balance.STASH_OPEN_SEC - _progress))
 	if _progress >= Balance.STASH_OPEN_SEC:
 		_open()
 
@@ -49,6 +52,7 @@ func _draw() -> void:
 
 func _open() -> void:
 	_opened = true
+	_bar.hide()
 	_sprite.frame = 1
 	queue_redraw()
 	var item: StringName = ItemLibrary.roll_free_item(GameState.wave)

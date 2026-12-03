@@ -24,6 +24,7 @@ func _ready() -> void:
 	set_physics_process(false)
 	if ArtStyle.has_hd(TEX_PATH):   # детальный стиль: светящийся сгусток, виден и во тьме
 		_k = ArtStyle.apply(_sprite, TEX_PATH)
+		_k *= Balance.XP_PICKUP_SCALE
 		_sprite.scale = Vector2.ONE * _k
 		var glow: CanvasItemMaterial = CanvasItemMaterial.new()
 		glow.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED

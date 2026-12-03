@@ -22,6 +22,7 @@ const PICKUP_RADIUS_BASE: float = 36.0       # радиус притягиван
 const XP_PICKUP_START_SPEED: float = 60.0
 const XP_PICKUP_ACCELERATION: float = 500.0
 const XP_COLLECT_DISTANCE: float = 5.0
+const XP_PICKUP_SCALE: float = 0.65
 const XP_DROP_SCATTER: float = 4.0           # разброс места падения XP
 const PERK_DOUBLE_SHOT_SPREAD_DEG: float = 10.0
 
@@ -819,6 +820,16 @@ const BIN_COUNT_WAVES_PER_EXTRA: int = 4            # +1 бак за столь�
 const BIN_VARIANTS: int = 4                         # видов бака с разной начинкой
 const BIN_HEAL_CHANCE: float = 0.4
 const BIN_HEAL_HP: float = 3.0
+const WORLD_BAR_SIZE: Vector2 = Vector2(48.0, 8.0)
+const WORLD_BAR_NOTCHES: int = 5
+const WORLD_BAR_FONT: int = 16
+const WORLD_BAR_DEPTH: int = 30
+const BIN_BAR_LIFT: float = 56.0
+const BIN_BAR_COLOR: Color = Color(0.86, 0.12, 0.1)
+const STASH_BAR_LIFT: float = 46.0
+const STASH_BAR_COLOR: Color = Color(0.97, 0.86, 0.1)
+const PILE_BAR_LIFT: float = 46.0
+const PILE_BAR_COLOR: Color = Color(0.3, 0.92, 0.12)
 const HEALER_RADIUS: float = 60.0
 const HEALER_INTERVAL_SEC: float = 2.5
 const HEALER_FRACTION: float = 0.15
@@ -837,7 +848,7 @@ const ENEMIES: Dictionary = {
 	&"wifi_ghost": {"hp": 50.0, "damage": 2.4, "speed": 70.0, "xp": 4, "coins": 2, "flying": true},
 	# Враги Шага 4 (поведение как в Brotato): group_mult — множитель размера группы.
 	&"chaser": {"hp": 10.0, "damage": 0.8, "speed": 78.0, "xp": 1, "coins": 1, "radius": 5.0, "group_mult": 1.4, "flying": true},
-	&"charger": {"hp": 50.0, "damage": 2.0, "speed": 70.0, "xp": 3, "coins": 1, "radius": 8.0, "group_mult": 0.7,
+	&"charger": {"hp": 50.0, "damage": 2.0, "speed": 70.0, "xp": 3, "coins": 1, "radius": 15.0, "group_mult": 0.7,
 			"brain": "res://scripts/enemies/brains/charger_brain.gd"},
 	&"spitter": {"hp": 34.0, "damage": 2.0, "speed": 60.0, "xp": 3, "coins": 1, "radius": 7.0, "group_mult": 1.0,
 			"brain": "res://scripts/enemies/brains/spitter_brain.gd"},
@@ -862,7 +873,7 @@ const ENEMIES: Dictionary = {
 			"brain": "res://scripts/enemies/brains/mirror_brain.gd"},
 	&"thief": {"hp": 26.0, "damage": 0.0, "speed": 78.0, "xp": 2, "coins": 1, "radius": 7.0, "group_mult": 0.0, "contact": false,
 			"brain": "res://scripts/enemies/brains/thief_brain.gd"},
-	&"trash_bin": {"hp": 40.0, "damage": 0.0, "speed": 0.0, "xp": 6, "coins": 0, "radius": 12.0, "group_mult": 0.0,
+	&"trash_bin": {"hp": 40.0, "damage": 0.0, "speed": 0.0, "xp": 6, "coins": 0, "radius": 18.0, "group_mult": 0.0,
 			"contact": false, "neutral": true, "brain": "res://scripts/enemies/brains/bin_brain.gd"},
 	# Босс-заглушка Шага 3 (особое поведение — позже); radius — размер тела в px.
 	&"boss_mega_hamster": {"hp": 600.0, "damage": 5.0, "speed": 35.0, "xp": 30, "coins": 20, "radius": 28.0, "anim_rows": 5,
@@ -1276,7 +1287,7 @@ const ACTOR_PROBE_YAW: float = 18.0
 const ACTOR_CENTER: float = 0.85
 const ACTOR_EXTENT: Dictionary = {"heroes": Vector2(3.6, 3.4), "enemies": Vector2(4.4, 4.0), "bosses": Vector2(4.8, 4.2)}
 const ACTOR_WORN: Dictionary = {"heroes": 0.0, "enemies": 1.0, "bosses": 0.85}
-const ACTOR_SIZE_MULT: Dictionary = {}
+const ACTOR_SIZE_MULT: Dictionary = {"chaser": 0.65, "charger": 2.1, "trash_bin": 1.6}
 const ACTOR_BAKE_YAWS: int = 8
 const ACTOR_BAKE_DEATH_YAWS: int = 4
 const ACTOR_BAKE_FRAMES_DEFAULT: int = 10
@@ -1332,14 +1343,14 @@ const TILT_AURA_ENERGY: float = 0.6
 const TILT_AURA_BIN: Color = Color(1.0, 0.86, 0.12, 1.0)
 const TILT_AURA_STASH: Color = Color(1.0, 0.7, 0.1, 1.0)
 const TILT_AURA_PILE: Color = Color(0.5, 1.0, 0.12, 1.0)
-const TILT_BIN_WIDTH: float = 32.0
+const TILT_BIN_WIDTH: float = 50.0
 const TILT_STASH_WIDTH: float = 50.0
 const TILT_PILE_WIDTH: float = 42.0
 const TILT_STANDIN_FOOT: Dictionary = {"trash_bin": 16.0, "stash": 8.0, "poop_pile": 6.0}
 const TILT_STINK_MAX: int = 700
 const TILT_PICKUP_FOOT: float = 7.0
-const TILT_STINK_RING: float = 36.0
-const TILT_STINK_FUME: Vector2 = Vector2(30.0, 42.0)
+const TILT_STINK_RING: float = 23.0
+const TILT_STINK_FUME: Vector2 = Vector2(19.0, 27.0)
 const TILT_DEBRIS_CELL: float = 74.0
 const TILT_DEBRIS_FILL: float = 0.58
 const TILT_DEBRIS_SCALE: Vector2 = Vector2(0.55, 1.05)

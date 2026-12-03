@@ -11,6 +11,7 @@ var _sound: AudioStreamPlayer2D
 var _t: float = 0.0
 var _done: bool = false
 var _progress: float = 0.0
+var _bar: WorldBar = null
 
 
 func _ready() -> void:
@@ -34,6 +35,7 @@ func _ready() -> void:
 		_sound.play()
 	EventBus.wave_ended.connect(func(_w: int) -> void: _vanish())
 	EventBus.player_died.connect(_vanish)
+	_bar = WorldBar.attach(self, Balance.PILE_BAR_LIFT, Balance.PILE_BAR_COLOR)
 	var tw: Tween = create_tween()   # плюхается с неба
 	scale = Vector2(1.4, 0.4)
 	tw.tween_property(self, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
@@ -49,6 +51,7 @@ func _process(delta: float) -> void:
 	var inside: bool = player != null and player.global_position.distance_to(global_position) < Balance.PILE_RADIUS
 	_progress = clampf(_progress + (delta if inside else -delta * 1.5), 0.0, Balance.PILE_HOLD_SEC)
 	queue_redraw()
+	_bar.put(_progress / Balance.PILE_HOLD_SEC, "%.1f" % (Balance.PILE_HOLD_SEC - _progress))
 	if _progress >= Balance.PILE_HOLD_SEC:
 		_step()
 
