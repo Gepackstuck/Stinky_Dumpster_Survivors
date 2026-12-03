@@ -5,6 +5,7 @@ var id: StringName = &""
 var page: Dictionary = {}
 var stage: ActorStage = null
 var sheet: Texture2D = null
+var _drawn: Array = []
 
 
 static func create(host: Node, actor_id: StringName, detail: float = 0.0) -> ActorView:
@@ -42,6 +43,10 @@ func show(sprite: Sprite2D, anim: String, share: float, yaw: float) -> void:
 	var yaws: int = int(record["yaws"])
 	var turn: int = posmod(roundi(yaw / (360.0 / yaws)), yaws)
 	var index: int = mini(int(share * count), count - 1)
+	var key: Array = [sprite, anim, turn * count + index]
+	if key == _drawn and sprite.texture == sheet:
+		return
+	_drawn = key
 	var cut: Array = record["frames"][turn * count + index]
 	var region: Rect2 = Rect2(cut[0], cut[1], cut[2], cut[3])
 	if sprite.texture != sheet or sprite.region_rect != region:

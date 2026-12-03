@@ -94,10 +94,16 @@ func _dress(wanted: StringName) -> void:
 
 func _follow() -> void:
 	var ratio: Vector2 = _source.scale.abs() / float(view.page["nominal"])
-	proxy.scale = ratio * float(view.page["world"])
-	proxy.position = Vector2(0.0, float(view.page["foot"]) * ratio.y) + _source.position
-	proxy.visible = _source.visible
-	proxy.self_modulate = _source.self_modulate
+	var size: Vector2 = ratio * float(view.page["world"])
+	var place: Vector2 = Vector2(0.0, float(view.page["foot"]) * ratio.y) + _source.position
+	if proxy.scale != size:
+		proxy.scale = size
+	if proxy.position != place:
+		proxy.position = place
+	if proxy.visible != _source.visible:
+		proxy.visible = _source.visible
+	if proxy.self_modulate != _source.self_modulate:
+		proxy.self_modulate = _source.self_modulate
 	if proxy.material != _source.material:
 		proxy.material = _source.material
 		for parameter: StringName in [&"hue_shift", &"sat_mul", &"val_mul"]:

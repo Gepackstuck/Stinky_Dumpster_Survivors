@@ -30,6 +30,8 @@ var _target: Node2D = null
 var _speed: float = 0.0
 var _dead: bool = false
 var _shapes_ready: bool = false
+var _push: Vector2 = Vector2.ZERO
+var _sep_turn: int = randi() % Balance.SEPARATION_EVERY
 var _knockback: Vector2 = Vector2.ZERO
 var _brain: BossBrain = null
 var _neutral: bool = false
@@ -187,6 +189,7 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 	_burn_left = 0.0
 	_slow_left = 0.0
 	extra_velocity = Vector2.ZERO
+	_push = Vector2.ZERO
 	forced_sec = 0.0
 	_health.setup(stats["hp"] * hp_mult)
 	_hitbox.damage = stats["damage"] * WaveRules.damage_mult(GameState.wave)
@@ -222,7 +225,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = global_position.direction_to(_target.global_position) * _speed * speed_mult * (_slow_factor if _slow_left > 0.0 else 1.0) + extra_velocity
 	_knockback = _knockback.move_toward(Vector2.ZERO, Balance.KNOCKBACK_DECAY * delta)
-	velocity += _knockback + _separation()
+	if (Engine.get_physics_frames() + _sep_turn) % Balance.SEPARATION_EVERY == 0:
+		_push = _separation()
+	velocity += _knockback + _push
 	if velocity.x != 0.0:
 		_sprite.flip_h = velocity.x < 0.0
 	move_and_slide()

@@ -522,6 +522,7 @@ const WIRE_SHOCK_DAMAGE: float = 5.0     # удар током/огнём от �
 const ENEMY_PLAYER_MIN_DISTANCE: float = 10.0  # ближе враг не подходит — игрок его расталкивает
 const BOSS_VISUAL_SCALE: float = 0.9        # боссы и элиты чуть мельче, но остаются крупными
 const ENEMY_VISUAL_SCALE: float = 0.8      # враги мельче (плейтест: меньше, но больше; читаемость)
+const SEPARATION_EVERY: int = 2
 const SEPARATION_CELL: float = 24.0        # клетка сетки поиска соседей
 const SEPARATION_SPEED: float = 130.0       # скорость разъезда налезших врагов (px/с при полном наложении)
 const ENEMY_BODY_FILL: float = 0.36        # тело врага = такая доля ширины кадра: соседи не залезают друг в друга
@@ -1289,6 +1290,8 @@ const TILT_FX_SCALE: float = 1.0
 const TILT_GROUND_FX_HEIGHT: float = 0.4
 const TILT_FLASH_ENERGY: float = 2.4
 const TILT_SNAP_DISTANCE: float = 40.0
+const TILT_LABEL_ALPHA_STEP: float = 0.125
+const TILT_LABEL_SIZE_STEP: float = 0.05
 const TILT_ENTITY_TINT: Color = Color(0.84, 0.82, 0.88)
 const TILT_RING_SORTING: float = -4.0
 const TILT_SORT_STEP: float = 0.05

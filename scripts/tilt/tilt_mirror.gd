@@ -47,6 +47,9 @@ func _process(_delta: float) -> void:
 			_drop(id)
 			continue
 		if entry.sprite != null:
+			if entry.replaced or entry.sprite.has_meta(ActorBody.SKIP):
+				_show(entry, false)
+				continue
 			_show(entry, entry.sprite.texture != null and entry.sprite.is_visible_in_tree() and view.has_point(entry.sprite.global_position))
 			if entry.shown:
 				_sync_sprite(entry)
@@ -252,21 +255,20 @@ func _sync_sprite(entry: TiltEntry) -> void:
 	var sprite: Sprite2D = entry.sprite
 	if entry.root == null or not is_instance_valid(entry.root):
 		_settle(entry)
-	if entry.replaced or sprite.has_meta(ActorBody.SKIP):
-		entry.copy.visible = false
-		if entry.shadow != null:
-			entry.shadow.visible = false
+	if entry.replaced:
+		_show(entry, false)
 		return
 	entry.age += 1
 	var refresh: bool = entry.fresh or entry.age % Balance.TILT_REFRESH_FRAMES == 0
 	var changed: bool = refresh
-	if sprite.texture != entry.texture or sprite.region_rect != entry.region:
+	var swapped: bool = sprite.texture != entry.texture
+	if swapped or sprite.region_rect != entry.region:
 		entry.texture = sprite.texture
 		entry.region = sprite.region_rect
 		entry.plain = TiltSprite.plain(sprite.texture)
 		entry.cell = sprite.region_rect.size if sprite.region_enabled else Vector2(float(entry.plain.get_width()) / sprite.hframes, float(entry.plain.get_height()) / sprite.vframes)
 		changed = true
-		refresh = true
+		refresh = refresh or swapped or entry.shade == null
 	if refresh:
 		entry.shade = entry.root.get_node_or_null(^"HdShadow")
 		entry.foot = 0.0 if entry.flat else _foot_of(entry)
@@ -447,9 +449,10 @@ func _sync_label(entry: TiltEntry) -> void:
 		copy.outline_size = maxi(outline, 2)
 		entry.flash_source = null
 		entry.look = [label.get_theme_color(&"font_color"), label.get_theme_color(&"font_outline_color") if outline > 0 else Color.BLACK]
+	tint.a = snappedf(tint.a, Balance.TILT_LABEL_ALPHA_STEP)
 	copy.modulate = entry.look[0] * tint
 	var edge: Color = entry.look[1]
 	copy.outline_modulate = Color(edge, tint.a)
-	copy.pixel_size = Balance.TILT_UNIT * absf(shape.get_scale().y)
+	copy.pixel_size = Balance.TILT_UNIT * snappedf(absf(shape.get_scale().y), Balance.TILT_LABEL_SIZE_STEP)
 	var rise: Vector3 = _up * Balance.TILT_AIR_FOOT * Balance.TILT_UNIT
 	copy.position = TiltSprite.ground_point(middle + Vector2(0.0, Balance.TILT_AIR_FOOT)) + rise
