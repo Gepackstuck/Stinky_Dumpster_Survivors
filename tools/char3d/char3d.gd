@@ -7,6 +7,10 @@ const CAST: Array[Dictionary] = [
 	{"id": "janitor", "title": "ПАЛЫЧ", "group": "heroes", "height": 1.85},
 	{"id": "uncle_vitya", "title": "ДЯДЯ ВИТЯ", "group": "heroes", "height": 1.85},
 	{"id": "blogger", "title": "БЛОГЕР", "group": "heroes", "height": 1.85},
+	{"id": "granny", "title": "БАБКА", "group": "heroes", "height": 1.85},
+	{"id": "courier", "title": "КУРЬЕР", "group": "heroes", "height": 1.95},
+	{"id": "pigeon", "title": "ГОЛУБЬ", "group": "heroes", "height": 1.7},
+	{"id": "punk", "title": "КРЫС-ПАНК", "group": "heroes", "height": 1.9},
 	{"id": "bruiser", "title": "АМБАЛ", "group": "enemies", "height": 2.05},
 	{"id": "chaser", "title": "МУХА", "group": "enemies", "height": 1.7},
 	{"id": "boss_mega_hamster", "title": "МЕГА-ХОМЯК", "group": "bosses", "height": 2.75},
@@ -56,6 +60,7 @@ func _build_stage() -> void:
 	_camera.fov = 28.0
 	_view.add_child(_camera)
 	_stage = Node3D.new()
+	_stage.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_view.add_child(_stage)
 	_disc(1.35, Color(0.3, 0.22, 0.42), -0.03)
 	_disc(0.95, Color(0.4, 0.28, 0.52), -0.02)
