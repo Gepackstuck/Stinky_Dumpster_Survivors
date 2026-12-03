@@ -11,10 +11,17 @@ const ROAD: Texture2D = preload("res://assets/ui/victory_road.png")
 const YARD: Texture2D = preload("res://assets/ui/victory_yard.png")
 const LENGTH_SEC: float = 8.0
 
+const HERO_HEIGHT: float = 108.0
+const HERO_FROM_Y: float = 306.0
+const HERO_TO_Y: float = 190.0
+const HERO_FAR_SCALE: float = 0.33
+
+var _hero_scale: Vector2 = Vector2.ONE
+var _arrived: bool = false
 var _t: float = 0.0
 var _far: TextureRect
 var _near: TextureRect
-var _hero: Sprite2D
+var _hero: ActorPortrait
 var _lines: Array[Label] = []
 var _leaving: bool = false
 
@@ -27,15 +34,13 @@ func _ready() -> void:
 	_layer(YARD, Vector2(180.0, 140.0))   # кладбище посреди помойки: ближние кучи его частично закрывают
 	_near = _layer(NEAR, Vector2(0.0, 140.0))
 	_layer(ROAD, Vector2(0.0, 180.0))
-	_hero = Sprite2D.new()
-	_hero.texture = CharacterLibrary.sprite_sheet(GameState.character)
-	_hero.hframes = 4
-	_hero.vframes = 3
-	_hero.frame = 4   # спиной к камере: уходит вдаль
-	_hero.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_hero.position = Vector2(240.0, 290.0)
-	_hero.scale = Vector2(3.0, 3.0)
+	_hero = ActorPortrait.create(GameState.character, HERO_HEIGHT)
+	_hero.yaw = 180.0
+	_hero.play("walk")
+	_hero.stay()
+	_hero.position = Vector2(240.0, HERO_FROM_Y)
 	add_child(_hero)
+	_hero_scale = _hero.scale
 	var texts: Array[String] = [tr("ТЫ ВЫБРАЛСЯ..."), tr("...КАССЕТА ПЕРЕМОТАНА."), tr("А ВОКРУГ ПОМОЙКА ДО ГОРИЗОНТА. ЭТО ТОЛЬКО НАЧАЛО.")]
 	var colors: Array[Color] = [OsdStyle.HILITE, OsdStyle.TEXT, OsdStyle.LINE]
 	OsdStyle.header(self, "", "REW <<", 0.0, 480.0)
@@ -82,9 +87,11 @@ func _process(delta: float) -> void:
 	_far.position.x = roundf(-k * 120.0)    # параллакс: дальнее ползёт медленно, ближнее быстрее
 	_near.position.x = roundf(-k * 160.0)
 	var walk: float = clampf(_t / 5.0, 0.0, 1.0)   # герой уходит по дороге вдаль и уменьшается
-	_hero.position = Vector2(240.0, lerpf(290.0, 186.0, walk)).round()   # к воротам кладбища на горизонте
-	_hero.scale = Vector2.ONE * (3.0 if walk < 0.4 else (2.0 if walk < 0.8 else 1.0))
-	_hero.frame = 4 + (int(_t * 8.0) % 4 if walk < 1.0 else 0)
+	_hero.position = Vector2(240.0, lerpf(HERO_FROM_Y, HERO_TO_Y, walk)).round()   # к воротам кладбища на горизонте
+	_hero.scale = _hero_scale * lerpf(1.0, HERO_FAR_SCALE, walk)
+	if walk >= 1.0 and not _arrived:
+		_arrived = true
+		_hero.play("idle")
 	var starts: Array[float] = [1.2, 3.0, 4.8]
 	for i: int in _lines.size():
 		_lines[i].modulate.a = clampf((_t - starts[i]) * 2.0, 0.0, 1.0)

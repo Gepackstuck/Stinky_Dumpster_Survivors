@@ -3,7 +3,9 @@ extends Control
 ## Комментатор-бомж: редкие злобные реплики внизу экрана в ключевые моменты (не чаще Balance.COMMENT_GAP_SEC).
 ## Портрет - голова Бомжа Васи, реплики - FlavorText.COMMENTS[повод].
 
-var _icon: Sprite2D
+const ICON_HEIGHT: float = 28.0
+const ICON_FEET: Vector2 = Vector2(13.0, 28.0)
+var _icon: ActorPortrait
 var _label: Label
 var _last: float = -100.0
 var _was_low: bool = false
@@ -12,14 +14,8 @@ var _was_low: bool = false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = Vector2(4.0, 238.0)
-	_icon = Sprite2D.new()
-	_icon.texture = CharacterLibrary.sprite_sheet(&"hobo")
-	_icon.hframes = 4
-	_icon.vframes = 3
-	_icon.frame = 8
-	_icon.region_enabled = false
-	_icon.position = Vector2(12.0, 14.0)
-	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_icon = ActorPortrait.create(&"hobo", ICON_HEIGHT)
+	_icon.position = ICON_FEET
 	add_child(_icon)
 	_label = Label.new()
 	_label.position = Vector2(26.0, 6.0)

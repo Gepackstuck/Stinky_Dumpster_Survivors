@@ -10,6 +10,8 @@ const UI_BUTTONS: GDScript = preload("res://scripts/ui/ui_buttons.gd")
 const KINDS: Array[StringName] = [&"trader", &"fortune", &"cop", &"bet"]
 const BETS: Array[StringName] = [&"no_dash", &"kills", &"few_hits", &"half_hp"]
 
+const FACE_HEIGHT: float = 66.0
+const FACE_FEET: Vector2 = Vector2(116.0, 142.0)
 var _kind: StringName = &"trader"
 var _bet: StringName = &"no_dash"
 var _buttons: Array[Button] = []
@@ -38,14 +40,8 @@ func setup(kind: StringName) -> void:
 	back.size = Vector2(320.0, 150.0)
 	add_child(back)
 	var data: Dictionary = _texts()
-	var face: Sprite2D = Sprite2D.new()
-	face.texture = CharacterLibrary.sprite_sheet(data["face"])
-	face.hframes = 4
-	face.vframes = 3
-	face.frame = 8
-	face.scale = Vector2.ONE * 2.0
-	face.position = Vector2(118.0, 112.0)
-	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var face: ActorPortrait = ActorPortrait.create(data["face"], FACE_HEIGHT)
+	face.position = FACE_FEET
 	add_child(face)
 	_add_label(data["title"], Vector2(150.0, 68.0), 240.0, Color(0.97, 1.0, 0.0))
 	var text: Label = _add_label(data["text"], Vector2(150.0, 84.0), 240.0, Color.WHITE)

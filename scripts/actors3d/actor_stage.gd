@@ -28,9 +28,9 @@ static func create(id: StringName, ppu: float, frame: Vector2i, center: float) -
 	return stage
 
 
-static func from_page(id: StringName) -> ActorStage:
+static func from_page(id: StringName, detail: float = 1.0) -> ActorStage:
 	var entry: Dictionary = ActorBook.page(id)
-	return create(id, entry["ppu"], Vector2i(int(entry["frame"][0]), int(entry["frame"][1])), entry["center"])
+	return create(id, entry["ppu"] * detail, Vector2i(Vector2(entry["frame"][0], entry["frame"][1]) * detail), entry["center"])
 
 
 func show_pose(anim: String, time: float, length: float, yaw: float) -> void:

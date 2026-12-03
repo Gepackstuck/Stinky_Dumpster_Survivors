@@ -61,12 +61,17 @@ func _bake(id: StringName, group: String) -> Dictionary:
 	var entry: Dictionary = {"ppu": ppu, "frame": [frame.x, frame.y], "center": Balance.ACTOR_CENTER, "world": 1.0 / Balance.ACTOR_DENSITY, "nominal": nominal, "foot": float(info.get("foot", 12.0)) * vis, "anims": {}}
 	var stage: ActorStage = ActorStage.create(id, ppu, frame, Balance.ACTOR_CENTER)
 	add_child(stage)
+	var rest: Image = await _render(stage, first["id"], 0.0, first["length"], Balance.ACTOR_REST_YAW)
+	var used_rest: Rect2i = rest.get_used_rect()
+	var corner: Vector2 = Vector2(used_rest.position) - stage.pivot
+	entry["box"] = [corner.x, corner.y, used_rest.size.x, used_rest.size.y]
 	var shots: Array[Dictionary] = []
+	var baked: bool = group == ActorBook.BAKED_GROUP and OS.get_environment("BOOK") == ""
 	for anim: Dictionary in stage.actor.ANIMS:
 		var name: String = anim["id"]
 		var length: float = anim["length"]
 		var record: Dictionary = {"length": length}
-		if group == ActorBook.BAKED_GROUP:
+		if baked:
 			var count: int = Balance.ACTOR_BAKE_FRAMES.get(name, Balance.ACTOR_BAKE_FRAMES_DEFAULT)
 			var yaws: int = Balance.ACTOR_BAKE_DEATH_YAWS if name == "death" else Balance.ACTOR_BAKE_YAWS
 			record["count"] = count
@@ -83,6 +88,8 @@ func _bake(id: StringName, group: String) -> Dictionary:
 					shots.append({"image": image.get_region(used), "anim": name, "slot": yaw * count + index, "pivot": Vector2i(stage.pivot.round()) - used.position})
 		entry["anims"][name] = record
 	stage.free()
+	if group == ActorBook.BAKED_GROUP and not baked:
+		entry["anims"] = ActorBook.page(id)["anims"]
 	if not shots.is_empty():
 		_pack(id, entry, shots)
 	return entry

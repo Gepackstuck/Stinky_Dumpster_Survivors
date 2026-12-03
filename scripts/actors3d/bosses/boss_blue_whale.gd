@@ -244,5 +244,5 @@ func _act(anim: String, t: float, time: float) -> void:
 	else:
 		for i: int in 4:
 			_tears[i].visible = false
-	var hole: Vector3 = _whale.global_transform * Vector3(0.0, 0.55, 0.22) if is_inside_tree() else Vector3(0.0, 1.07, 0.22)
-	_fountain(global_transform.affine_inverse() * hole, 0.3 + gush * 0.65, minf(gush + 0.2, 1.0) if gush > 0.05 else 0.0, t)
+	var hole: Vector3 = _body.transform * (_whale.transform * Vector3(0.0, 0.55, 0.22))
+	_fountain(hole, 0.3 + gush * 0.65, minf(gush + 0.2, 1.0) if gush > 0.05 else 0.0, t)

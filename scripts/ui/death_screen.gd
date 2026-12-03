@@ -39,6 +39,7 @@ const WIRE_TEXTURE: Texture2D = preload("res://assets/sprites/arena_wire.png")
 
 var _hint_label: Label = null
 var _killer_sprite: Sprite2D = null
+var _killer_actor: ActorPortrait = null
 var _killer_label: Label = null
 var _killer_id: StringName = &""
 var _killer_time: float = 0.0
@@ -129,7 +130,11 @@ func _build_killer() -> void:
 func _show_killer(enemy_id: StringName) -> void:
 	_killer_id = enemy_id
 	_killer_time = 0.0
-	_killer_sprite.show()
+	if _killer_actor != null:
+		_killer_actor.queue_free()
+		_killer_actor = null
+	_killer_actor = ActorPortrait.create(enemy_id, KILLER_MAX_SIZE)
+	_killer_sprite.visible = _killer_actor == null
 	_killer_label.show()
 	_killer_label.text = "УБИЛ ТЕБЯ:\n%s" % EnemyNames.title(enemy_id)
 	_killer_label.add_theme_color_override(&"font_color", EnemyNames.color(enemy_id))
@@ -139,6 +144,10 @@ func _show_killer(enemy_id: StringName) -> void:
 		_killer_sprite.hframes = 2 if enemy_id == &"garbage_truck" else 1
 		_killer_sprite.vframes = 1
 		_killer_sprite.frame = 0
+	elif _killer_actor != null:
+		_killer_actor.position = KILLER_POS + Vector2(0.0, KILLER_MAX_SIZE * 0.5)
+		_root.add_child(_killer_actor)
+		return
 	elif enemy_id == &"bottle":
 		_killer_sprite.texture = load("res://assets/sprites/bottle_grenade.png") as Texture2D
 		_killer_sprite.hframes = 2

@@ -15,7 +15,11 @@ const COLORS: Array[Color] = [Color(1.0, 0.0, 0.2), Color(0.97, 1.0, 0.0), Color
 var _root: Control
 var _wheel: Node2D
 var _tire: Sprite2D
+const RUNNER_HEIGHT: float = 52.0
+const RUNNER_YAW: float = -70.0
+
 var _spinner: Sprite2D
+var _runner: ActorPortrait = null
 var _title: Label
 var _sub: Label
 var _segments: Array[StringName] = []
@@ -109,7 +113,15 @@ func _spin() -> void:
 	for i: int in Balance.ROULETTE_SEGMENTS:
 		_segments.append(result if i == at else others[i if i < at else i - 1])
 	var hero: StringName = Balance.CHARACTER_ORDER[randi() % Balance.CHARACTER_ORDER.size()]
-	_spinner.texture = CharacterLibrary.sprite_sheet(hero)
+	if _runner != null:
+		_runner.queue_free()
+	_runner = ActorPortrait.create(hero, RUNNER_HEIGHT)
+	_runner.position = _spinner.position + Vector2(0.0, RUNNER_HEIGHT * 0.5)
+	_runner.yaw = RUNNER_YAW
+	_runner.play("walk")
+	_runner.stay()
+	_root.add_child(_runner)
+	_spinner.visible = false
 	_title.text = "КРУТИТ %s" % CharacterLibrary.title(hero)
 	_sub.text = "НОГА В ГОВНЕ - КРУТИ БАРАБАН"
 	_wheel.rotation = 0.0
@@ -151,4 +163,3 @@ func _set_angle(a: float) -> void:
 	if seg != _last_tick:
 		_last_tick = seg
 		AudioManager.play_sfx(&"roulette_tick", 0.05)
-	_spinner.frame = int(absf(a) * 3.0) % 4   # толкает колесо

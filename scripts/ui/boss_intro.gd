@@ -3,6 +3,9 @@ extends CanvasLayer
 ## Выход босса: чёрные полосы кино, замедление, спрайт босса крупно, имя с трясущимся зумом и подпись. Длится ~2 секунды реального времени.
 
 const HOLD_SEC: float = 3.4
+const PORTRAIT_HEIGHT: float = 118.0
+const PORTRAIT_GROW_FROM: float = 0.4
+const PORTRAIT_FEET: Vector2 = Vector2(240.0, 172.0)
 
 var _root: Control = null
 
@@ -25,20 +28,10 @@ func show_boss(boss_id: StringName) -> void:
 	_root.add_child(vignette)
 	var top: ColorRect = _bar(-40.0)
 	var bottom: ColorRect = _bar(270.0)
-	var path: String = "res://assets/sprites/enemy_%s.png" % boss_id
-	var hd: Dictionary = ArtStyle.info(path)
-	var sprite: Sprite2D = null
-	if not hd.is_empty():
-		sprite = Sprite2D.new()
-		sprite.texture = ArtStyle.tex(path)
-		sprite.hframes = int(hd.get("h", 1))
-		sprite.vframes = int(hd.get("v", 1))
-		sprite.frame = 0
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		var cell_h: float = float(sprite.texture.get_height()) / float(sprite.vframes)
-		var k: float = 120.0 / cell_h
-		sprite.scale = Vector2.ONE * k * 0.4
-		sprite.position = Vector2(240.0, 140.0)
+	var sprite: ActorPortrait = ActorPortrait.create(boss_id, PORTRAIT_HEIGHT)
+	if sprite != null:
+		sprite.position = PORTRAIT_FEET
+		sprite.scale *= PORTRAIT_GROW_FROM
 		sprite.modulate = Color(0.1, 0.1, 0.1)
 		_root.add_child(sprite)
 	var title: Label = Label.new()
@@ -73,7 +66,7 @@ func show_boss(boss_id: StringName) -> void:
 	tw.tween_property(sub, "modulate:a", 1.0, 0.3).set_delay(0.6)
 	if sprite != null:
 		tw.tween_property(sprite, "modulate", Color.WHITE, 0.5).set_delay(0.1)
-		tw.tween_property(sprite, "scale", sprite.scale * 2.6, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(sprite, "scale", sprite.scale / PORTRAIT_GROW_FROM, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await get_tree().create_timer(HOLD_SEC, true, false, true).timeout
 	get_tree().paused = false
 	var out: Tween = create_tween().set_parallel(true)

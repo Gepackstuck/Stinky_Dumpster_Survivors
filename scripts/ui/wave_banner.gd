@@ -16,7 +16,10 @@ const SHOWN_Y: float = 48.0
 
 var _tween: Tween = null
 var _small_tween: Tween = null
+const BOSS_FACE_HEIGHT: float = 40.0
+
 var _preview: TextureRect = null
+var _boss_face: ActorPortrait = null
 var _mini: Label = null
 var _mini_sub: Label = null
 
@@ -119,18 +122,16 @@ func _show_small(title: String, subtitle: String, color: Color) -> void:
 
 
 func _on_boss_spawned(boss_id: StringName) -> void:
-	var sheet_path: String = "res://assets/sprites/enemy_%s.png" % boss_id
-	var hd: Dictionary = ArtStyle.info(sheet_path)
-	var sheet: Texture2D = ArtStyle.tex(sheet_path) if not hd.is_empty() else load(sheet_path) as Texture2D
-	var cols: float = float(hd.get("h", 4)) if not hd.is_empty() else 4.0
-	var rows: float = float(hd.get("v", 1)) if not hd.is_empty() else float(Balance.ENEMIES[boss_id].get("anim_rows", 1))
-	var texture: AtlasTexture = AtlasTexture.new()
-	texture.atlas = sheet
-	texture.region = Rect2(0.0, 0.0, sheet.get_width() / cols, sheet.get_height() / rows)
+	if _boss_face != null:
+		_boss_face.queue_free()
+	_boss_face = ActorPortrait.create(boss_id, BOSS_FACE_HEIGHT)
+	_boss_face.visible = false
+	_boss_face.keep_alive = true
+	add_child(_boss_face)
 	var intro: BossIntro = BossIntro.new()
 	get_tree().root.add_child(intro)
 	intro.show_boss(boss_id)
-	_show(1, Balance.BOSS_NAMES.get(boss_id, "???"), FlavorText.boss_tagline(boss_id), Color(1, 0.0627451, 0.2, 1), texture)
+	_show(1, Balance.BOSS_NAMES.get(boss_id, "???"), FlavorText.boss_tagline(boss_id), Color(1, 0.0627451, 0.2, 1), _boss_face.crop())
 
 
 func _show(variant: int, title: String, subtitle: String, color: Color, preview: Texture2D = null) -> void:

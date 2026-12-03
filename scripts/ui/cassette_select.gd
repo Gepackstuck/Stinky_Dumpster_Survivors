@@ -32,6 +32,7 @@ const CARD_W: float = 198.0
 const CARD_H: float = 186.0
 const PORTRAIT_SCALE: float = 1.5
 const PORTRAIT_ROW_H: float = 36.0
+const PORTRAIT_PAD: float = 3.0
 
 var selected_index: int = 0
 var _ids: Array[StringName] = []
@@ -62,6 +63,7 @@ var _trait: Label
 var _locked: Label
 var _status: Label
 var _preview: Sprite2D
+var _portrait: ActorPortrait = null
 var _play: Node2D
 var _danger_nodes: Array[TextureRect] = []
 var _danger_label: Label
@@ -379,8 +381,11 @@ func _refresh() -> void:
 			_preview.hframes = 4
 			_preview.vframes = 3
 			ArtStyle.show_hero(_preview, id, PORTRAIT_SCALE)
-		_preview.visible = true
+		_preview.visible = false
+		_show_portrait(id)
 	else:
+		if _portrait != null:
+			_portrait.visible = false
 		_tagline.visible = false
 		_plus.visible = false
 		_minus.visible = false
@@ -397,6 +402,13 @@ func _refresh() -> void:
 	for i: int in _cassette_pics.size():
 		_set_cassette_state(i)
 	_layout_card()
+
+
+func _show_portrait(id: StringName) -> void:
+	if _portrait != null:
+		_portrait.queue_free()
+	_portrait = ActorPortrait.create(id, PORTRAIT_ROW_H - PORTRAIT_PAD * 2.0, true, CARD_W - 16.0)
+	add_child(_portrait)
 
 
 func _set_cassette_state(i: int) -> void:
@@ -421,8 +433,8 @@ func _layout_card() -> void:
 	_title.position = Vector2(x, y)
 	y += _label_h(_title)
 	if unlocked:
-		var portrait_w: float = float(_preview.texture.get_width()) / float(maxi(_preview.hframes, 1)) * _preview.scale.x
-		_preview.position = Vector2(roundf(CARD_X + (CARD_W - portrait_w) * 0.5), y)
+		if _portrait != null:
+			_portrait.position = Vector2(CARD_X + CARD_W * 0.5, y + PORTRAIT_ROW_H - PORTRAIT_PAD)
 		y += PORTRAIT_ROW_H
 		for l: Label in [_tagline, _plus, _minus, _weapon, _dash, _trait]:
 			l.position = Vector2(x, y)
