@@ -5,6 +5,8 @@ extends Node
 signal changed
 
 const PATH: String = "user://settings.cfg"
+const DISPLAY_OVERRIDE: String = "user://display.cfg"
+const RETINA_DPI: int = 170
 
 var sfx_volume: float = 0.8     # 0..1
 var music_volume: float = 0.6
@@ -42,6 +44,7 @@ func _ready() -> void:
 			art_style = "new"
 	TranslationServer.set_locale(language)
 	_apply_window()
+	_tune_display()
 
 
 func save() -> void:
@@ -67,6 +70,18 @@ func save() -> void:
 func change_zoom(direction: int) -> void:
 	tilt_zoom = clampf(snappedf(tilt_zoom + Balance.TILT_ZOOM_STEP * direction, 0.01), Balance.TILT_ZOOM_MIN, Balance.TILT_ZOOM_MAX)
 	save()
+
+
+func _tune_display() -> void:
+	if OS.get_name() != "macOS" or DisplayServer.get_name() == "headless":
+		return
+	var screen: int = DisplayServer.window_get_current_screen()
+	var wanted: bool = DisplayServer.screen_get_dpi(screen) >= RETINA_DPI
+	if ProjectSettings.get_setting("display/window/dpi/allow_hidpi", true):
+		wanted = DisplayServer.screen_get_scale(screen) >= DisplayServer.screen_get_max_scale()
+	var cfg: ConfigFile = ConfigFile.new()
+	cfg.set_value("display", "window/dpi/allow_hidpi", wanted)
+	cfg.save(DISPLAY_OVERRIDE)
 
 
 func _apply_window() -> void:

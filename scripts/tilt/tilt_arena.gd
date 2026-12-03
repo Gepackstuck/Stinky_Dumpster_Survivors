@@ -7,6 +7,7 @@ var _border: ArenaBorder
 var _player: Node2D
 var _taken: int = 0
 var _live: Array[Dictionary] = []
+var _front: Array[Dictionary] = []
 var _tall: Array[Dictionary] = []
 var _lamps: Array[Dictionary] = []
 
@@ -91,6 +92,8 @@ func _take_uprights() -> void:
 		var entry: Dictionary = {"source": source, "copies": copies, "wall": info["shape"] == &"wall", "fence": info.get("fence", false), "region": Rect2(), "at": Vector2.INF, "alpha": 1.0}
 		_copy_upright(entry)
 		_live.append(entry)
+		if not entry["wall"] and source.global_position.y > Balance.ARENA_SIZE:
+			_front.append(entry)
 
 
 func _copy_upright(entry: Dictionary) -> void:
@@ -118,12 +121,10 @@ func _copy_upright(entry: Dictionary) -> void:
 
 func _fade_front(delta: float) -> void:
 	var hero: Vector2 = _player.global_position
-	for entry: Dictionary in _live:
-		if entry["wall"] or not is_instance_valid(entry["source"]):
+	for entry: Dictionary in _front:
+		if not is_instance_valid(entry["source"]):
 			continue
 		var source: Sprite2D = entry["source"]
-		if source.global_position.y <= Balance.ARENA_SIZE:
-			continue
 		var cell: Vector2 = _cell(source) * absf(source.global_scale.x)
 		var offset: Vector2 = hero - source.global_position - Vector2(0.0, cell.y * 0.5)
 		var covered: bool = absf(offset.x) < cell.x * 0.5 and offset.y < 0.0 and offset.y > -cell.y - Balance.HD_PROPS_FADE_BELOW * 6.0

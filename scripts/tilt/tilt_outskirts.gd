@@ -9,7 +9,8 @@ var _meta: Dictionary = {}
 var _placed: Array[Vector3] = []
 var _animated: Array[Dictionary] = []
 var _time: float = 0.0
-var _step: int = 0
+var _next: int = 0
+var _owed: float = 0.0
 
 
 func setup(border: ArenaBorder) -> void:
@@ -34,12 +35,15 @@ func setup(border: ArenaBorder) -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
-	var step: int = int(_time / ArenaBorder.DECOR_STEP_SEC)
-	if step == _step:
+	if _animated.is_empty():
 		return
-	_step = step
-	for entry: Dictionary in _animated:
+	_time += delta
+	_owed = minf(_owed + float(_animated.size()) * delta / ArenaBorder.DECOR_STEP_SEC, float(_animated.size()))
+	var step: int = int(_time / ArenaBorder.DECOR_STEP_SEC)
+	while _owed >= 1.0:
+		_owed -= 1.0
+		_next = (_next + 1) % _animated.size()
+		var entry: Dictionary = _animated[_next]
 		var cell: Vector2 = entry["cell"]
 		var made: TiltSprite = entry["copy"]
 		var frame: int = (step + int(entry["phase"])) % FRAMES

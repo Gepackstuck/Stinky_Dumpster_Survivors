@@ -4,7 +4,7 @@ render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, blen
 #include "res://assets/shaders/tilt_paint.gdshaderinc"
 
 void fragment() {
-	vec4 color = paint(UV, COLOR);
+	vec4 color = paint(UV, tint);
 	ALBEDO = linear_color(color.rgb);
 	ALPHA = color.a;
 }

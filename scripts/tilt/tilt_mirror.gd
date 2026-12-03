@@ -4,6 +4,7 @@ extends Node3D
 const SHADER_CUT: Shader = preload("res://assets/shaders/tilt_sprite.gdshader")
 const SHADER_TOP: Shader = preload("res://assets/shaders/tilt_sprite_top.gdshader")
 const SHADER_ADD: Shader = preload("res://assets/shaders/tilt_sprite_add.gdshader")
+const SHADER_SOFT: Shader = preload("res://assets/shaders/tilt_sprite_soft.gdshader")
 const GROUND_SCRIPTS: Array[String] = ["telegraph.gd", "shape_fx.gd", "aura_weapon.gd"]
 const SKIPPED_NAMES: Array[StringName] = [&"HdShadow", &"HeroAura"]
 const CONTAINER_NAMES: Array[StringName] = [&"Enemies", &"Pickups", &"Ground"]
@@ -13,11 +14,21 @@ var _player: Node2D
 var _ground: Node
 var _entries: Dictionary = {}
 var _materials: Dictionary = {}
+var _quad: QuadMesh = QuadMesh.new()
+var _slides: Dictionary = {}
 var _tracks: Dictionary = {}
+var _up: Vector3 = Vector3.UP
+var _normal: Vector3 = Vector3.BACK
+var _cast: Vector3 = Vector3.RIGHT
+var focus: Vector2 = Vector2.ZERO
 
 
 func setup(level: CanvasItem, player: Node2D) -> void:
 	process_physics_priority = 100
+	var angle: float = deg_to_rad(Balance.TILT_PITCH_DEG)
+	_up = Vector3(0.0, cos(angle), -sin(angle))
+	_normal = Vector3(0.0, sin(angle), cos(angle))
+	_cast = Vector3(Balance.TILT_SHADOW_DIR.x, 0.0, Balance.TILT_SHADOW_DIR.y)
 	_level = level
 	_player = player
 	_ground = level.get_node_or_null(^"Ground")
@@ -27,22 +38,31 @@ func setup(level: CanvasItem, player: Node2D) -> void:
 
 
 func _process(_delta: float) -> void:
+	var view: Rect2 = Rect2(focus + Vector2(0.0, Balance.TILT_FX_SHIFT) - Balance.TILT_FX_SPAN * 0.5, Balance.TILT_FX_SPAN)
+	_slides.clear()
 	for id: int in _entries.keys():
-		var entry: Dictionary = _entries[id]
-		if not is_instance_valid(entry["node"]) or not entry["node"].is_inside_tree():
+		var entry: TiltEntry = _entries[id]
+		if not is_instance_valid(entry.node) or not entry.node.is_inside_tree():
 			_drop(id)
 			continue
-		var node: CanvasItem = entry["node"]
-		var shown: bool = node.is_visible_in_tree()
-		entry["copy"].visible = shown
-		if entry["shadow"] != null:
-			entry["shadow"].visible = shown
-		if not shown:
-			continue
-		if node is Sprite2D:
-			_sync_sprite(entry)
+		if entry.sprite != null:
+			_show(entry, entry.sprite.texture != null and entry.sprite.is_visible_in_tree() and view.has_point(entry.sprite.global_position))
+			if entry.shown:
+				_sync_sprite(entry)
 		else:
-			_sync_label(entry)
+			_show(entry, entry.node.is_visible_in_tree())
+			if entry.shown:
+				_sync_label(entry)
+
+
+func _show(entry: TiltEntry, on: bool) -> void:
+	if entry.shown == on:
+		return
+	entry.shown = on
+	entry.fresh = true
+	entry.copy.visible = on
+	if entry.shadow != null:
+		entry.shadow.visible = on and entry.casts
 
 
 func _physics_process(_delta: float) -> void:
@@ -129,7 +149,9 @@ func _add(item: CanvasItem) -> void:
 	var id: int = item.get_instance_id()
 	if _entries.has(id):
 		_drop(id)
-	var copy: GeometryInstance3D
+	var entry: TiltEntry = TiltEntry.new()
+	entry.node = item
+	entry.age = _entries.size()
 	if item is Label:
 		var text: Label3D = Label3D.new()
 		text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -137,20 +159,31 @@ func _add(item: CanvasItem) -> void:
 		text.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		text.render_priority = 20
 		text.outline_render_priority = 19
-		copy = text
+		entry.copy = text
 	else:
-		copy = Sprite3D.new()
-	copy.visible = false
-	add_child(copy)
-	_entries[id] = {"node": item, "copy": copy, "shadow": null, "root": null}
+		entry.sprite = item
+		entry.body = _make_quad()
+		entry.copy = entry.body
+	entry.copy.visible = false
+	if entry.copy.get_parent() == null:
+		add_child(entry.copy)
+	_entries[id] = entry
 
 
 func _drop(id: int) -> void:
-	var entry: Dictionary = _entries[id]
-	entry["copy"].queue_free()
-	if entry["shadow"] != null:
-		entry["shadow"].queue_free()
+	var entry: TiltEntry = _entries[id]
+	entry.copy.queue_free()
+	if entry.shadow != null:
+		entry.shadow.queue_free()
 	_entries.erase(id)
+
+
+func _make_quad() -> MeshInstance3D:
+	var made: MeshInstance3D = MeshInstance3D.new()
+	made.mesh = _quad
+	made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(made)
+	return made
 
 
 func _root_of(node: Node2D) -> Node2D:
@@ -166,10 +199,10 @@ func _root_of(node: Node2D) -> Node2D:
 	return at
 
 
-func _foot_of(root: Node2D, height: float) -> float:
-	var shade: Sprite2D = root.get_node_or_null(^"HdShadow")
-	if shade != null:
-		return (shade.position.y + shade.scale.x * 64.0 / Balance.HD_SHADOW_WIDTH * 0.04) * absf(root.global_scale.y)
+func _foot_of(entry: TiltEntry) -> float:
+	if entry.shade != null:
+		return (entry.shade.position.y + entry.shade.scale.x * 64.0 / Balance.HD_SHADOW_WIDTH * 0.04) * absf(entry.root.global_scale.y)
+	var height: float = entry.cell.y * absf(entry.sprite.global_scale.y)
 	if height >= Balance.TILT_BIG_SPRITE:
 		return height * Balance.TILT_BIG_FOOT
 	return Balance.TILT_AIR_FOOT
@@ -212,67 +245,92 @@ func _tint_of(item: CanvasItem) -> Color:
 	return tint
 
 
-func _sync_sprite(entry: Dictionary) -> void:
-	var sprite: Sprite2D = entry["node"]
-	var copy: Sprite3D = entry["copy"]
-	if sprite.texture == null:
-		copy.visible = false
+func _sync_sprite(entry: TiltEntry) -> void:
+	var sprite: Sprite2D = entry.sprite
+	if entry.root == null or not is_instance_valid(entry.root):
+		_settle(entry)
+	entry.age += 1
+	var refresh: bool = entry.fresh or entry.age % Balance.TILT_REFRESH_FRAMES == 0
+	var changed: bool = refresh
+	if sprite.texture != entry.texture or sprite.region_rect != entry.region:
+		entry.texture = sprite.texture
+		entry.region = sprite.region_rect
+		entry.plain = TiltSprite.plain(sprite.texture)
+		entry.cell = sprite.region_rect.size if sprite.region_enabled else Vector2(float(entry.plain.get_width()) / sprite.hframes, float(entry.plain.get_height()) / sprite.vframes)
+		changed = true
+		refresh = true
+	if refresh:
+		entry.shade = entry.root.get_node_or_null(^"HdShadow")
+		entry.foot = 0.0 if entry.flat else _foot_of(entry)
+		entry.casts = not entry.flat and not entry.added and _casts(sprite, entry.root, entry.cell)
+		entry.flash_source = sprite.material if sprite.material is ShaderMaterial and sprite.material.shader == HitFlashComponent.FLASH_SHADER else null
+		if entry.hero and not entry.flat:
+			entry.order = _order_of(sprite, entry.root) * Balance.TILT_PART_DEPTH
+	var tint: Color = _tint_of(sprite)
+	if not entry.hero and not entry.added:
+		tint *= Balance.TILT_ENTITY_TINT
+	var shape: Transform2D = sprite.global_transform
+	var key: int = entry.root.get_instance_id()
+	if not _slides.has(key):
+		_slides[key] = drift(entry.root)
+	var slide: Vector2 = _slides[key]
+	if sprite.frame != entry.frame or sprite.flip_h != entry.flip or tint != entry.tint:
+		entry.frame = sprite.frame
+		entry.flip = sprite.flip_h
+		entry.tint = tint
+		changed = true
+	_dress(entry, refresh)
+	if not changed and shape == entry.shape and slide == entry.slide:
 		return
-	if entry["root"] == null or not is_instance_valid(entry["root"]):
-		entry["root"] = _root_of(sprite)
-		entry["flat"] = _lies_flat(sprite, entry["root"])
-		entry["order"] = 0.0 if entry["flat"] else _order_of(sprite, entry["root"]) * Balance.TILT_PART_DEPTH
-	var root: Node2D = entry["root"]
-	var flat: bool = entry["flat"]
-	var texture: Texture2D = TiltSprite.plain(sprite.texture)
-	var cell: Vector2 = sprite.region_rect.size if sprite.region_enabled else Vector2(float(texture.get_width()) / sprite.hframes, float(texture.get_height()) / sprite.vframes)
-	var hero: bool = root == _player and (not flat or sprite.name == &"HeroRing")
-	var added: bool = sprite.material is CanvasItemMaterial and sprite.material.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD
+	entry.shape = shape
+	entry.slide = slide
+	entry.fresh = false
 	var anchor: Vector2 = sprite.global_position
 	var up: Vector3 = Vector3(0.0, 0.0, -1.0)
 	var normal: Vector3 = Vector3.UP
 	var lift: float = Balance.TILT_GROUND_FX_HEIGHT
-	var foot: float = 0.0
 	var order: float = 0.0
-	if not flat:
-		var angle: float = deg_to_rad(Balance.TILT_PITCH_DEG)
-		up = Vector3(0.0, cos(angle), -sin(angle))
-		normal = Vector3(0.0, sin(angle), cos(angle))
-		foot = _foot_of(root, cell.y * absf(sprite.global_scale.y))
-		anchor = root.global_position + Vector2(0.0, foot)
+	if not entry.flat:
+		up = _up
+		normal = _normal
+		anchor = entry.root.global_position + Vector2(0.0, entry.foot)
 		lift = 0.0
-		order = _order_of(sprite, root) * Balance.TILT_PART_DEPTH if hero else entry["order"]
-		if added and not hero:
-			order = -Balance.TILT_GLOW_BACK
-	var slide: Vector2 = drift(root)
-	var tint: Color = _tint_of(sprite)
-	if not hero and not added:
-		tint *= Balance.TILT_ENTITY_TINT
-	_fill(copy, sprite, texture, tint)
-	_place(copy, sprite, cell, anchor, Vector3.RIGHT, up, normal * (lift + order) * Balance.TILT_UNIT + TiltSprite.ground_point(slide))
-	var shader: Shader = SHADER_TOP if hero else (SHADER_ADD if added else SHADER_CUT)
-	var material: ShaderMaterial = _material(texture, shader)
-	if copy.material_override != material:
-		copy.material_override = material
-	var priority: int = (Balance.TILT_RING_PRIORITY if flat else clampi(int(order * 4.0), -60, 60)) if hero else 0
-	if copy.render_priority != priority:
-		copy.render_priority = priority
-	_dress(entry, copy, sprite)
-	var casts: bool = not flat and not added and _casts(sprite, root, cell)
-	if casts and entry["shadow"] == null:
-		var made: Sprite3D = Sprite3D.new()
-		made.shaded = false
-		made.double_sided = true
-		made.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		add_child(made)
-		entry["shadow"] = made
-	if entry["shadow"] != null:
-		var shadow: Sprite3D = entry["shadow"]
-		shadow.visible = casts
-		if casts:
-			_fill(shadow, sprite, texture, Color(0.0, 0.0, 0.0, Balance.TILT_SHADOW_COLOR.a * copy.modulate.a))
-			var cast: Vector3 = Vector3(Balance.TILT_SHADOW_DIR.x, 0.0, Balance.TILT_SHADOW_DIR.y)
-			_place(shadow, sprite, cell, anchor, Vector3.RIGHT, cast, Vector3.UP * Balance.TILT_GROUND_FX_HEIGHT * Balance.TILT_UNIT + TiltSprite.ground_point(slide))
+		order = entry.order
+	var push: Vector3 = TiltSprite.ground_point(slide)
+	var copy: MeshInstance3D = entry.body
+	if changed:
+		var shader: Shader = SHADER_TOP if entry.hero else (SHADER_ADD if entry.added else SHADER_CUT)
+		_fill(copy, sprite, entry, shader, tint)
+		var sorting: float = (Balance.TILT_RING_SORTING if entry.flat else order * Balance.TILT_SORT_STEP) if entry.hero else 0.0
+		if copy.sorting_offset != sorting:
+			copy.sorting_offset = sorting
+	_place(copy, shape, sprite, entry.cell, anchor, Vector3.RIGHT, up, normal * (lift + order) * Balance.TILT_UNIT + push)
+	if entry.casts and entry.shadow == null:
+		entry.shadow = _make_quad()
+		entry.shadow.visible = false
+		changed = true
+	if entry.shadow != null:
+		var shadow: MeshInstance3D = entry.shadow
+		if shadow.visible != entry.casts:
+			shadow.visible = entry.casts
+		if not entry.casts:
+			return
+		if changed:
+			_fill(shadow, sprite, entry, SHADER_SOFT, Color(0.0, 0.0, 0.0, Balance.TILT_SHADOW_COLOR.a * tint.a))
+		_place(shadow, shape, sprite, entry.cell, anchor, Vector3.RIGHT, _cast, Vector3.UP * Balance.TILT_GROUND_FX_HEIGHT * Balance.TILT_UNIT + push)
+
+
+func _settle(entry: TiltEntry) -> void:
+	var sprite: Sprite2D = entry.sprite
+	entry.root = _root_of(sprite)
+	entry.flat = _lies_flat(sprite, entry.root)
+	entry.hero = entry.root == _player and (not entry.flat or sprite.name == &"HeroRing")
+	entry.added = sprite.material is CanvasItemMaterial and sprite.material.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD
+	if not entry.flat:
+		entry.order = _order_of(sprite, entry.root) * Balance.TILT_PART_DEPTH
+		if entry.added and not entry.hero:
+			entry.order = -Balance.TILT_GLOW_BACK
+	entry.fresh = true
 
 
 func _casts(sprite: Sprite2D, root: Node2D, cell: Vector2) -> bool:
@@ -284,32 +342,31 @@ func _casts(sprite: Sprite2D, root: Node2D, cell: Vector2) -> bool:
 	return cell.y * absf(sprite.global_scale.y) >= Balance.TILT_BIG_SPRITE and (sprite == body or sprite == root)
 
 
-func _fill(copy: Sprite3D, sprite: Sprite2D, texture: Texture2D, tint: Color) -> void:
-	if copy.texture != texture:
-		copy.texture = texture
-	copy.region_enabled = sprite.region_enabled
-	if sprite.region_enabled:
-		copy.region_rect = sprite.region_rect
-	else:
-		copy.hframes = sprite.hframes
-		copy.vframes = sprite.vframes
-		copy.frame = sprite.frame
-	copy.flip_h = sprite.flip_h
-	copy.flip_v = sprite.flip_v
-	copy.modulate = tint
-	copy.pixel_size = Balance.TILT_UNIT
+func _fill(copy: MeshInstance3D, sprite: Sprite2D, entry: TiltEntry, shader: Shader, tint: Color) -> void:
+	var material: ShaderMaterial = _material(entry.plain, shader)
+	if copy.material_override != material:
+		copy.material_override = material
+	var size: Vector2 = Vector2(entry.plain.get_size())
+	var from: Vector2 = sprite.region_rect.position if sprite.region_enabled else Vector2(sprite.frame_coords) * entry.cell
+	var span: Vector2 = entry.cell
+	if sprite.flip_h:
+		from.x += span.x
+		span.x = -span.x
+	if sprite.flip_v:
+		from.y += span.y
+		span.y = -span.y
+	copy.set_instance_shader_parameter(&"uv_rect", Vector4(from.x / size.x, from.y / size.y, span.x / size.x, span.y / size.y))
+	copy.set_instance_shader_parameter(&"tint", Vector4(tint.r, tint.g, tint.b, tint.a))
 
 
-func _place(copy: Sprite3D, sprite: Sprite2D, cell: Vector2, anchor: Vector2, right: Vector3, up: Vector3, push: Vector3) -> void:
-	var shape: Transform2D = sprite.global_transform
+func _place(copy: MeshInstance3D, shape: Transform2D, sprite: Sprite2D, cell: Vector2, anchor: Vector2, right: Vector3, up: Vector3, push: Vector3) -> void:
 	var away: Vector2 = shape.origin - anchor
 	var middle: Vector2 = sprite.offset + (Vector2.ZERO if sprite.centered else cell * 0.5)
-	copy.offset = Vector2(middle.x, -middle.y)
 	var basis_x: Vector3 = right * shape.x.x - up * shape.x.y
 	var basis_y: Vector3 = up * shape.y.y - right * shape.y.x
 	var basis_z: Vector3 = basis_x.cross(basis_y).normalized()
-	var origin: Vector3 = TiltSprite.ground_point(anchor) + (right * away.x - up * away.y) * Balance.TILT_UNIT + push
-	copy.transform = Transform3D(Basis(basis_x, basis_y, basis_z), origin)
+	var origin: Vector3 = TiltSprite.ground_point(anchor) + (right * away.x - up * away.y + basis_x * middle.x - basis_y * middle.y) * Balance.TILT_UNIT + push
+	copy.transform = Transform3D(Basis(basis_x * cell.x * Balance.TILT_UNIT, basis_y * cell.y * Balance.TILT_UNIT, basis_z), origin)
 
 
 func _material(texture: Texture2D, shader: Shader) -> ShaderMaterial:
@@ -324,48 +381,57 @@ func _material(texture: Texture2D, shader: Shader) -> ShaderMaterial:
 	return made[texture]
 
 
-func _dress(entry: Dictionary, copy: Sprite3D, sprite: Sprite2D) -> void:
-	var flash: Color = Color(0.0, 0.0, 0.0, 0.0)
-	var outline: Color = Color(0.0, 0.0, 0.0, 0.0)
-	var variant: Vector4 = Vector4(0.0, 1.0, 1.0, 0.0)
-	if sprite.material is ShaderMaterial and sprite.material.shader == HitFlashComponent.FLASH_SHADER:
-		var source: ShaderMaterial = sprite.material
-		var color: Variant = source.get_shader_parameter(&"flash_color")
-		var amount: Variant = source.get_shader_parameter(&"amount")
-		var rim: Variant = source.get_shader_parameter(&"outline_color")
-		if color != null and amount != null:
-			flash = Color(color.r, color.g, color.b, amount)
-		if rim != null:
-			outline = rim
-		var hue: Variant = sprite.get_instance_shader_parameter(&"hue_shift")
-		var saturation: Variant = sprite.get_instance_shader_parameter(&"sat_mul")
-		var value: Variant = sprite.get_instance_shader_parameter(&"val_mul")
-		var volume: Variant = source.get_shader_parameter(&"volume")
-		variant = Vector4(hue if hue != null else 0.0, saturation if saturation != null else 1.0, value if value != null else 1.0, volume if volume != null else 0.0)
-	var look: Array = [Vector4(flash.r, flash.g, flash.b, flash.a), Vector4(outline.r, outline.g, outline.b, outline.a), variant]
-	if entry.get("look") == look:
+func _dress(entry: TiltEntry, refresh: bool) -> void:
+	var source: ShaderMaterial = entry.flash_source
+	if source == null:
+		if refresh and not entry.look.is_empty():
+			_apply_look(entry, [Vector4.ZERO, Vector4.ZERO, Vector4(0.0, 1.0, 1.0, 0.0)])
 		return
-	entry["look"] = look
-	copy.set_instance_shader_parameter(&"flash", look[0])
-	copy.set_instance_shader_parameter(&"outline", look[1])
-	copy.set_instance_shader_parameter(&"variant", look[2])
+	var amount: Variant = source.get_shader_parameter(&"amount")
+	var flash: Vector4 = Vector4.ZERO
+	if amount != null and amount > 0.0:
+		var color: Color = source.get_shader_parameter(&"flash_color")
+		flash = Vector4(color.r, color.g, color.b, amount)
+	if not refresh and flash == entry.flash:
+		return
+	entry.flash = flash
+	var rim: Variant = source.get_shader_parameter(&"outline_color")
+	var outline: Color = rim if rim != null else Color(0.0, 0.0, 0.0, 0.0)
+	var hue: Variant = entry.sprite.get_instance_shader_parameter(&"hue_shift")
+	var saturation: Variant = entry.sprite.get_instance_shader_parameter(&"sat_mul")
+	var value: Variant = entry.sprite.get_instance_shader_parameter(&"val_mul")
+	var volume: Variant = source.get_shader_parameter(&"volume")
+	var variant: Vector4 = Vector4(hue if hue != null else 0.0, saturation if saturation != null else 1.0, value if value != null else 1.0, volume if volume != null else 0.0)
+	_apply_look(entry, [flash, Vector4(outline.r, outline.g, outline.b, outline.a), variant])
 
 
-func _sync_label(entry: Dictionary) -> void:
-	var label: Label = entry["node"]
-	var copy: Label3D = entry["copy"]
+func _apply_look(entry: TiltEntry, look: Array) -> void:
+	if entry.look == look:
+		return
+	entry.look = look
+	entry.body.set_instance_shader_parameter(&"flash", look[0])
+	entry.body.set_instance_shader_parameter(&"outline", look[1])
+	entry.body.set_instance_shader_parameter(&"variant", look[2])
+
+
+func _sync_label(entry: TiltEntry) -> void:
+	var label: Label = entry.node
+	var copy: Label3D = entry.copy
 	var tint: Color = _tint_of(label)
-	var size: float = absf(label.get_global_transform().get_scale().y)
-	var middle: Vector2 = label.get_global_transform() * (label.size * 0.5)
-	copy.text = label.text
-	copy.font = label.get_theme_font(&"font")
-	copy.font_size = label.get_theme_font_size(&"font_size")
-	copy.modulate = label.get_theme_color(&"font_color") * tint
-	var outline: int = label.get_theme_constant(&"outline_size")
-	copy.outline_size = maxi(outline, 2)
-	var edge: Color = label.get_theme_color(&"font_outline_color") if outline > 0 else Color.BLACK
+	var shape: Transform2D = label.get_global_transform()
+	var middle: Vector2 = shape * (label.size * 0.5)
+	if entry.fresh or copy.text != label.text:
+		entry.fresh = false
+		copy.text = label.text
+		copy.font = label.get_theme_font(&"font")
+		copy.font_size = label.get_theme_font_size(&"font_size")
+		var outline: int = label.get_theme_constant(&"outline_size")
+		copy.outline_size = maxi(outline, 2)
+		entry.flash_source = null
+		entry.look = [label.get_theme_color(&"font_color"), label.get_theme_color(&"font_outline_color") if outline > 0 else Color.BLACK]
+	copy.modulate = entry.look[0] * tint
+	var edge: Color = entry.look[1]
 	copy.outline_modulate = Color(edge, tint.a)
-	copy.pixel_size = Balance.TILT_UNIT * size
-	var angle: float = deg_to_rad(Balance.TILT_PITCH_DEG)
-	var rise: Vector3 = Vector3(0.0, cos(angle), -sin(angle)) * Balance.TILT_AIR_FOOT * Balance.TILT_UNIT
+	copy.pixel_size = Balance.TILT_UNIT * absf(shape.get_scale().y)
+	var rise: Vector3 = _up * Balance.TILT_AIR_FOOT * Balance.TILT_UNIT
 	copy.position = TiltSprite.ground_point(middle + Vector2(0.0, Balance.TILT_AIR_FOOT)) + rise

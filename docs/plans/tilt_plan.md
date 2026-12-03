@@ -27,6 +27,8 @@ DeepSeek Flash: пользователь разрешил отдавать ем�
 - Приближение: `TiltZoomKeys` (`-`/`=` в бою), `TiltZoomScreen` (строка в настройках; из меню демо-сцена `TiltDemo`).
 - Числа: `Balance.TILT_*`. Секции забора: `tools/paint/fence_tilt.py`.
 - Размытие дальнего плана убрано: отнимало около 25 FPS.
+- Разрешение: на macOS с ретина-экраном плюс обычным монитором Godot рисует на мониторе вдвое больше пикселей; `Settings._tune_display` пишет `user://display.cfg` (`allow_hidpi`), подхватывается со следующего запуска.
+- Замер скорости: `tools/smoke/tilt_bench.tscn` (`BENCH=mirror,post,...` отключает части по одной).
 
 ## Проверка
 `tools/smoke/tilt_arena.tscn` (арена без волн), `tilt_battle.tscn` (толпа, замер FPS, приближение), `tilt_zoo.tscn` (боссы, питомцы, опасности). Окно на большом экране: `--screen 0 --audio-driver Dummy --quit-after 4000`.

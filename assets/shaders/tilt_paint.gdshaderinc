@@ -1,4 +1,6 @@
 uniform sampler2D sheet : filter_nearest;
+instance uniform vec4 uv_rect = vec4(0.0, 0.0, 1.0, 1.0);
+instance uniform vec4 tint = vec4(1.0);
 instance uniform vec4 flash = vec4(0.0);
 instance uniform vec4 outline = vec4(0.0);
 instance uniform vec4 variant = vec4(0.0, 1.0, 1.0, 0.0);
@@ -18,14 +20,15 @@ vec3 hsv2rgb(vec3 c) {
 	return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
 }
 
-vec4 paint(vec2 uv, vec4 tint) {
-	vec4 base = texture(sheet, uv) * tint;
+vec4 paint(vec2 quad, vec4 color) {
+	vec2 uv = uv_rect.xy + quad * uv_rect.zw;
+	vec4 base = texture(sheet, uv) * color;
 	vec2 px = 1.0 / vec2(textureSize(sheet, 0));
 	if (outline.a > 0.0 && base.a < 0.1) {
 		float around = max(max(texture(sheet, uv + vec2(px.x, 0.0)).a, texture(sheet, uv - vec2(px.x, 0.0)).a),
 				max(texture(sheet, uv + vec2(0.0, px.y)).a, texture(sheet, uv - vec2(0.0, px.y)).a));
 		if (around > 0.1) {
-			return vec4(outline.rgb, outline.a * tint.a);
+			return vec4(outline.rgb, outline.a * color.a);
 		}
 	}
 	vec3 rgb = base.rgb;

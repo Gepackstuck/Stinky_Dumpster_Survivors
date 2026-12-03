@@ -35,7 +35,7 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	_lens = player.get_node_or_null(^"Camera2D")
 	level.get_viewport().canvas_cull_mask &= ~TiltFloor.ALL_BITS
 	if air != null:
-		air.fit_tilt()
+		air.drop_flat_ambient()
 	if level.get_viewport() == get_tree().root:
 		active = self
 	var border: ArenaBorder = level.get_node(^"ArenaBorder")
@@ -96,6 +96,7 @@ func _process(delta: float) -> void:
 func _aim(delta: float) -> void:
 	var weight: float = 1.0 - exp(-Balance.CAMERA_SMOOTH_SPEED * delta)
 	_focus = _focus.lerp(_focus_goal(), weight)
+	_mirror.focus = _focus
 	var base_zoom: float = Balance.CAMERA_ZOOM * Balance.HD_ZOOM_MULT * Settings.tilt_zoom
 	var view_height: float = Balance.SAFE_BASE_SIZE.y / base_zoom
 	var distance: float = view_height * Balance.TILT_UNIT * 0.5 / tan(deg_to_rad(Balance.TILT_FOV_DEG) * 0.5)
