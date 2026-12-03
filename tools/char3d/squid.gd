@@ -220,7 +220,7 @@ func _dash_pose(t: float) -> void:
 	var wind: float = ease_out(t / 0.22) * (1.0 - gate(0.22, t))
 	var fly: float = sin(clampf((t - 0.22) / 0.55, 0.0, 1.0) * PI)
 	var land: float = sin(clampf((t - 0.77) / 0.23, 0.0, 1.0) * PI)
-	_body.position = Vector3(0.0, fly * 0.18, lerpf(-0.45, 0.45, ease_out((t - 0.22) / 0.55)) * gate(0.22, t) - 0.45 * (1.0 - gate(0.22, t)) * wind)
+	_body.position = Vector3(0.0, fly * 0.18, lerpf(-0.55, 0.1, ease_out((t - 0.22) / 0.55)) * gate(0.22, t) - 0.55 * (1.0 - gate(0.22, t)) * wind)
 	_body.rotation.x = fly * 0.75 - wind * 0.2
 	_body.scale = Vector3(1.0 + wind * 0.16 + land * 0.2 - fly * 0.14, 1.0 - wind * 0.22 - land * 0.24 + fly * 0.2, 1.0)
 	for i: int in 2:
