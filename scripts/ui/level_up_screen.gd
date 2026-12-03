@@ -44,7 +44,7 @@ var _counter_base: String = ""
 var _header: Control = null
 var _stats_button: Button = null
 var _stats_panel: WaveStatsPanel = null
-const STATS_BUTTON_RECT: Rect2 = Rect2(272.0, 20.0, 90.0, 17.0)
+const STATS_BUTTON_RECT: Rect2 = Rect2(319.0, 246.0, 31.0, 20.0)
 var _item_grid: GridContainer = null     # рюкзак предметов (слева внизу в Ларьке)
 const ITEM_GRID_COLUMNS: int = 7
 const ITEM_GRID_MAX: int = 14
@@ -117,7 +117,10 @@ func _build_stats_button() -> void:
 	_stats_button.size = STATS_BUTTON_RECT.size
 	OsdStyle.skin_button(_stats_button)
 	_stats_button.pressed.connect(_open_stats)
-	_stats_button.focus_entered.connect(func() -> void: _zone = 2)
+	_stats_button.focus_entered.connect(func() -> void:
+		_zone = 1
+		_bottom_index = maxi(_bottom_items().find(_stats_button), 0)
+		_slot_info.text = tr("MON_DMG_WAVE"))
 	_stats_button.hide()
 	_root.add_child(_stats_button)
 
@@ -133,7 +136,6 @@ func _open_stats() -> void:
 func _close_stats() -> void:
 	_stats_panel.queue_free()
 	_stats_panel = null
-	_zone = 2
 	_stats_button.grab_focus()
 
 
@@ -336,11 +338,6 @@ func _move_sideways(step: int) -> void:
 		_select(_selected + step)
 	elif _zone == 1:
 		_focus_bottom(_bottom_index + step)
-	elif _stats_button.visible:
-		if _stats_button.has_focus() and not _reroll_button.disabled:
-			_reroll_button.grab_focus()
-		else:
-			_stats_button.grab_focus()
 
 
 ## Как в Brotato: уровни копятся во время волны, выбор — после её конца.
@@ -466,7 +463,7 @@ func _refresh_shop() -> void:
 	_refresh_items()
 	_refresh_offer_cards()
 	_stats_button.visible = _shop_mode and not _start_mode
-	_stats_button.text = tr("MON_DMG_WAVE")
+	_stats_button.text = tr("SHOP_DMG_SHORT")
 	if _start_mode:
 		_title.text = "ВЫБЕРИ СВОЙ ХЛАМ"
 		_title.add_theme_color_override(&"font_color", OsdStyle.HILITE)
@@ -547,6 +544,8 @@ func _bottom_items() -> Array[Control]:
 	var items: Array[Control] = []
 	if _next_button.visible and not _next_button.disabled:
 		items.append(_next_button)
+	if _stats_button.visible:
+		items.append(_stats_button)
 	if _slots_box.visible:
 		for i: int in GameState.weapons.size():
 			items.append(_slot_buttons[i])
@@ -559,10 +558,6 @@ func _focus_top() -> void:
 		_zone = 2
 		_reroll_button.grab_focus()
 		_slot_info.text = _sets_text()
-	elif _stats_button.visible:
-		_zone = 2
-		_stats_button.grab_focus()
-		_slot_info.text = _sets_text()
 	elif _reroll_button.visible:
 		_on_reroll_pressed()  # не хватает говна: тряска и сообщение
 
@@ -574,7 +569,7 @@ func _focus_bottom(index: int) -> void:
 	_zone = 1
 	_bottom_index = posmod(index, items.size())
 	items[_bottom_index].grab_focus()
-	if not (items[_bottom_index] in _slot_buttons):
+	if not (items[_bottom_index] in _slot_buttons) and items[_bottom_index] != _stats_button:
 		_slot_info.text = _sets_text()
 
 

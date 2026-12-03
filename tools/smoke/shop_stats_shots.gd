@@ -46,8 +46,8 @@ func _run() -> void:
 	shop._show_choices()
 	await get_tree().create_timer(1.6).timeout
 	await _shot("1_shop")
-	await _key(KEY_W)
-	await _key(KEY_A)
+	await _key(KEY_S)
+	await _key(KEY_D)
 	print("STATS focus on button=", shop._stats_button.has_focus())
 	await _shot("2_focus")
 	await _key(KEY_SPACE)

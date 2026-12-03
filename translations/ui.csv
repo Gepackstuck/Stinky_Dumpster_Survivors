@@ -369,6 +369,7 @@ SET_ZOOM,ПРИБЛИЖЕНИЕ,ZOOM
 ZOOM_HINT,A/D - МЕНЯТЬ   ESC - НАЗАД,A/D - CHANGE   ESC - BACK
 ZOOM_HINT_PAD,СТРЕЛКИ - МЕНЯТЬ   B - НАЗАД,D-PAD - CHANGE   B - BACK
 MON_DMG_WAVE,УРОН ЗА ВОЛНУ,WAVE DAMAGE
+SHOP_DMG_SHORT,УРОН,DMG
 MON_DMG_RUN,УРОН ЗА ЗАБЕГ,RUN DAMAGE
 STATS_TITLE,УРОН ЗА ВОЛНУ %d,DAMAGE IN WAVE %d
 STATS_OTHER,"ТУРЕЛИ, ПИТОМЦЫ, ПРОЧЕЕ","TURRETS, PETS, OTHER"
