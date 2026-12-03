@@ -7,6 +7,7 @@ const MODELS_PATH: String = "res://assets/hd/props3d.json"
 const MODELS_DIR: String = "res://assets/hd/props3d/"
 const TRIMMED_PATH: String = "res://assets/hd/props_tilt.json"
 const TRIMMED_DIR: String = "res://assets/hd/props_tilt/"
+const KINDS_PATH: String = "res://assets/hd/props3d_new.json"
 const SHADE_FRONT: Color = Color(1.0, 1.0, 1.0)
 const SHADE_BACK: Color = Color(0.62, 0.62, 0.66)
 const SHADE_SIDE: Color = Color(0.74, 0.74, 0.8)
@@ -20,12 +21,14 @@ static var _models: Dictionary = {}
 static var _trimmed: Dictionary = {}
 static var _meshes: Dictionary = {}
 static var _materials: Dictionary = {}
+static var _kinds: Dictionary = {}
 
 var body: MeshInstance3D
 var shadow: MeshInstance3D
+var _basis: Basis = Basis.IDENTITY
 
 
-static func prop(parent: Node3D, name: String, at: Vector2, world_w: float, mirrored: bool, tint: Color) -> TiltSolid:
+static func prop(parent: Node3D, name: String, at: Vector2, world_w: float, mirrored: bool, tint: Color, casts: bool = true) -> TiltSolid:
 	_load()
 	var base: String = ArenaProps._base(name)
 	var chance: int = absi(hash(Vector2i(at)))
@@ -34,7 +37,11 @@ static func prop(parent: Node3D, name: String, at: Vector2, world_w: float, mirr
 	if _models.has(variant):
 		var model: Dictionary = _models[variant]
 		var texture: Texture2D = load(MODELS_DIR + variant + ".png")
-		return _stand(parent, _model_mesh(variant, model, texture), texture, at, world_w / float(model["width"]), yaw + (PI if mirrored else 0.0), 0.0, tint)
+		var built: TiltSolid = _stand(parent, _model_mesh(variant, model, texture), texture, at, world_w / float(model["width"]), yaw + (PI if mirrored else 0.0), 0.0, tint)
+		built.shadow.visible = casts
+		if TiltLights.target != null and not parent is TiltStandins:
+			TiltLights.target.attach(model, built.body.transform)
+		return built
 	var picture: Texture2D = load((TRIMMED_DIR if _trimmed.has(name) else ArenaProps.DIR) + name + ".png")
 	var whole: Rect2 = Rect2(Vector2.ZERO, picture.get_size())
 	var lying: bool = base in Balance.TILT_LYING or _is_junk(name)
@@ -43,12 +50,52 @@ static func prop(parent: Node3D, name: String, at: Vector2, world_w: float, mirr
 	if _trimmed.has(name):
 		size *= world_w / maxf(float(_trimmed[name]["width"]), 1.0)
 	var mesh: ArrayMesh = _slab_mesh(picture, whole, depth / maxf(size, 0.001))
-	return _stand(parent, mesh, picture, at, size, yaw * (3.0 if lying else 1.0), -PI * 0.5 if lying else 0.0, tint, mirrored)
+	var made: TiltSolid = _stand(parent, mesh, picture, at, size, yaw * (3.0 if lying else 1.0), -PI * 0.5 if lying else 0.0, tint, mirrored)
+	made.shadow.visible = casts and not lying
+	return made
 
 
 static func slab(parent: Node3D, texture: Texture2D, region: Rect2, at: Vector2, size: float, depth: float, yaw: float, mirrored: bool, tint: Color) -> TiltSolid:
 	var picture: Texture2D = TiltSprite.plain(texture)
-	return _stand(parent, _slab_mesh(picture, region, depth / maxf(size, 0.001)), picture, at, size, yaw, 0.0, tint, mirrored)
+	var lying: bool = region.size.x > region.size.y * Balance.TILT_LYING_ASPECT
+	var thick: float = Balance.TILT_LYING_DEPTH if lying else depth
+	return _stand(parent, _slab_mesh(picture, region, thick / maxf(size, 0.001)), picture, at, size, yaw, -PI * 0.5 if lying else 0.0, tint, mirrored)
+
+
+static func new_kinds(widest: float) -> Array:
+	_load()
+	var fitting: Array = _kinds["new"].reduce(func(found: Array, kind: String) -> Array:
+		if model_width(kind + "_0") <= widest:
+			found.append(kind)
+		return found
+	, [])
+	return fitting
+
+
+static func debris_kinds() -> Array:
+	_load()
+	return _kinds["debris"]
+
+
+static func model_width(name: String) -> float:
+	_load()
+	return float(_models[name]["width"])
+
+
+static func swappable(name: String) -> bool:
+	_load()
+	var base: String = ArenaProps._base(name)
+	return not base in Balance.TILT_LYING and not _is_junk(name)
+
+
+static func burns(name: String) -> bool:
+	_load()
+	return _models.has(name) and _models[name].has("fires")
+
+
+func pose(at: Vector2, size: float) -> void:
+	body.transform = Transform3D(_basis * Basis.from_scale(Vector3.ONE * size), TiltSprite.ground_point(at))
+	shadow.transform = body.transform
 
 
 func slide_frame(offset: float) -> void:
@@ -80,6 +127,7 @@ static func _load() -> void:
 		return
 	_models = JSON.parse_string(FileAccess.get_file_as_string(MODELS_PATH))
 	_trimmed = JSON.parse_string(FileAccess.get_file_as_string(TRIMMED_PATH))
+	_kinds = JSON.parse_string(FileAccess.get_file_as_string(KINDS_PATH))
 
 
 static func _stand(parent: Node3D, mesh: ArrayMesh, texture: Texture2D, at: Vector2, size: float, yaw: float, tip: float, tint: Color, mirrored: bool = false) -> TiltSolid:
@@ -90,6 +138,7 @@ static func _stand(parent: Node3D, mesh: ArrayMesh, texture: Texture2D, at: Vect
 	made.body = _instance(parent, mesh, _material(texture, SHADER))
 	made.shadow = _instance(parent, mesh, _material(texture, SHADOW_SHADER))
 	made.shadow.custom_aabb = mesh.get_aabb().grow(mesh.get_aabb().get_longest_axis_size())
+	made._basis = basis
 	made.body.transform = Transform3D(basis, TiltSprite.ground_point(at) + Vector3(0.0, lift, 0.0))
 	made.shadow.transform = made.body.transform
 	made.paint(tint)
@@ -114,6 +163,8 @@ static func _material(texture: Texture2D, shader: Shader) -> ShaderMaterial:
 		if shader == SHADOW_SHADER:
 			material.set_shader_parameter(&"cast", Balance.TILT_SHADOW_DIR)
 			material.render_priority = -1
+		else:
+			material.set_shader_parameter(&"self_light", Balance.TILT_SOLID_SELF_LIGHT)
 		_materials[key] = material
 	return _materials[key]
 

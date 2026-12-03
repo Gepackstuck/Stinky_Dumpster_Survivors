@@ -67,12 +67,19 @@ func _run() -> void:
 		EnemyBase.spawn_enemy(level.get_node(^"Enemies"), player, ids[k], here + Vector2(-190.0 + k * 190.0, -170.0), 30.0)
 	level.get_node(^"Spawner").spawn_group(&"chaser", 10, 1.0)
 	level.get_node(^"Spawner").spawn_group_near(&"chaser", 6, 1.0, here)
+	for offset: Vector2 in [Vector2(-70.0, 50.0), Vector2(75.0, 40.0)]:
+		EnemyBase.spawn_enemy(level.get_node(^"Enemies"), player, &"trash_bin", here + offset, 400.0)
 	var truck: Node2D = TRUCK.instantiate()
 	level.add_child(truck)
 	truck.global_position = here + Vector2(-260.0, 130.0)
 	for i: int in 40:
 		hurt.grant_invulnerability(1.0)
 		GameState.xp = 0
+		if i == 18:
+			GameState.wave_kind = &"boss"
+			EventBus.wave_started.emit(1)
+		if i == 6:
+			HitFx.explosion(get_tree(), here + Vector2(110.0, 30.0), 45.0)
 		await get_tree().create_timer(0.15).timeout
 		if i in [2, 5, 14, 26, 39]:
 			await RenderingServer.frame_post_draw

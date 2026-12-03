@@ -54,6 +54,12 @@ func drop_flat_ambient() -> void:
 	_dark.visible = false
 
 
+func tint(shade: Color, shine: Color, wash: Color) -> void:
+	_post.set_shader_parameter(&"shadow_tint", Vector3(shade.r, shade.g, shade.b))
+	_post.set_shader_parameter(&"light_tint", Vector3(shine.r, shine.g, shine.b))
+	_post.set_shader_parameter(&"toxic_tint", Vector3(wash.r, wash.g, wash.b))
+
+
 ## Качество эффектов из настроек: 0 низкое, 1 среднее, 2 высокое.
 func _apply_quality() -> void:
 	if _post != null:

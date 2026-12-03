@@ -11,6 +11,7 @@ var shade: Sprite2D = null
 var flash_source: ShaderMaterial = null
 var flat: bool = false
 var shrink: float = 1.0
+var replaced: bool = false
 var hero: bool = false
 var added: bool = false
 var casts: bool = false

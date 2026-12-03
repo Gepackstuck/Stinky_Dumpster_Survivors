@@ -5,7 +5,8 @@ const SHADER_CUT: Shader = preload("res://assets/shaders/tilt_sprite.gdshader")
 const SHADER_TOP: Shader = preload("res://assets/shaders/tilt_sprite_top.gdshader")
 const SHADER_ADD: Shader = preload("res://assets/shaders/tilt_sprite_add.gdshader")
 const SHADER_SOFT: Shader = preload("res://assets/shaders/tilt_sprite_soft.gdshader")
-const GROUND_SCRIPTS: Array[String] = ["telegraph.gd", "shape_fx.gd", "aura_weapon.gd"]
+const GROUND_SCRIPTS: Array[String] = ["telegraph.gd", "shape_fx.gd", "aura_weapon.gd", "stash_dumpster.gd", "mod_pile.gd"]
+const PICKUP_OUTLINE: Vector4 = Vector4(1.0, 0.84, 0.22, 0.95)
 const SKIPPED_NAMES: Array[StringName] = [&"HdShadow", &"HeroAura"]
 const CONTAINER_NAMES: Array[StringName] = [&"Enemies", &"Pickups", &"Ground"]
 
@@ -200,6 +201,8 @@ func _root_of(node: Node2D) -> Node2D:
 
 
 func _foot_of(entry: TiltEntry) -> float:
+	if entry.root is XpPickup:
+		return Balance.TILT_PICKUP_FOOT
 	if entry.shade != null:
 		return (entry.shade.position.y + entry.shade.scale.x * 64.0 / Balance.HD_SHADOW_WIDTH * 0.04) * absf(entry.root.global_scale.y)
 	var height: float = entry.cell.y * absf(entry.sprite.global_scale.y)
@@ -249,6 +252,11 @@ func _sync_sprite(entry: TiltEntry) -> void:
 	var sprite: Sprite2D = entry.sprite
 	if entry.root == null or not is_instance_valid(entry.root):
 		_settle(entry)
+	if entry.replaced:
+		entry.copy.visible = false
+		if entry.shadow != null:
+			entry.shadow.visible = false
+		return
 	entry.age += 1
 	var refresh: bool = entry.fresh or entry.age % Balance.TILT_REFRESH_FRAMES == 0
 	var changed: bool = refresh
@@ -325,6 +333,7 @@ func _sync_sprite(entry: TiltEntry) -> void:
 func _settle(entry: TiltEntry) -> void:
 	var sprite: Sprite2D = entry.sprite
 	entry.root = _root_of(sprite)
+	entry.replaced = TiltStandins.replaces(entry.root, sprite)
 	entry.flat = _lies_flat(sprite, entry.root)
 	entry.hero = entry.root == _player and (not entry.flat or sprite.name == &"HeroRing")
 	entry.added = sprite.material is CanvasItemMaterial and sprite.material.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD
@@ -392,8 +401,9 @@ func _material(texture: Texture2D, shader: Shader) -> ShaderMaterial:
 func _dress(entry: TiltEntry, refresh: bool) -> void:
 	var source: ShaderMaterial = entry.flash_source
 	if source == null:
-		if refresh and not entry.look.is_empty():
-			_apply_look(entry, [Vector4.ZERO, Vector4.ZERO, Vector4(0.0, 1.0, 1.0, 0.0)])
+		var gem: bool = entry.root is XpPickup and not entry.added
+		if refresh and (gem or not entry.look.is_empty()):
+			_apply_look(entry, [Vector4.ZERO, PICKUP_OUTLINE if gem else Vector4.ZERO, Vector4(0.0, 1.0, 1.0, 0.0)])
 		return
 	var amount: Variant = source.get_shader_parameter(&"amount")
 	var flash: Vector4 = Vector4.ZERO

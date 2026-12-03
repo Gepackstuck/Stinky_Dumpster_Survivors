@@ -26,6 +26,7 @@ DeepSeek Flash: пользователь разрешил отдавать ем�
 - `TiltLayer` x2: всё, что рисуется кодом (`_draw`, частицы, линии), идёт на прозрачный слой пола или воздуха.
 - Приближение: `TiltZoomKeys` (`-`/`=` в бою), `TiltZoomScreen` (строка в настройках; из меню демо-сцена `TiltDemo`).
 - Декорации: `TiltSolid` строит меши из `assets/hd/props3d.json` (крупные формы) и по силуэту картинки (тонкое и зона за забором); обе заготовки делает `tools/paint/props_3d.py`; витрина `tools/smoke/tilt_props.tscn`.
+- Свет и цвет: палитры `Balance.TILT_MOODS` (`MOOD=violet|swamp|hell|dusk|frost` для проверки), `TiltMood`, `TiltLights` (огонь, источники из моделей, вспышки), `TiltThicket`, `TiltDressing` (новые предметы, обломки, факелы), `TiltStandins` (баки, заначка, куча), `TiltStink`. Арт: `tools/paint/tilt_scenery.py`.
 - Числа: `Balance.TILT_*`. Секции забора: `tools/paint/fence_tilt.py`.
 - Размытие дальнего плана убрано: отнимало около 25 FPS.
 - Разрешение: на macOS с ретина-экраном плюс обычным монитором Godot рисует на мониторе вдвое больше пикселей; `Settings._tune_display` пишет `user://display.cfg` (`allow_hidpi`), подхватывается со следующего запуска.

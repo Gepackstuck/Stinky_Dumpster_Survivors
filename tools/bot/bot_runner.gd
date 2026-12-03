@@ -80,7 +80,7 @@ var _ults: int = 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Profile.sandbox = true
-	Settings.tilt_view = false
+	Settings.tilt_view = OS.get_environment("TILT_BOT") != ""
 	_parse_args()
 	seed(_seed)
 	DirAccess.make_dir_recursive_absolute(_out_dir)

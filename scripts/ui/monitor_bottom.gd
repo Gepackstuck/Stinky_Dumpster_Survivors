@@ -203,7 +203,7 @@ func _apply_visibility() -> void:
 	_key_label.visible = loud
 	_scope_label.visible = loud and _mode == 0
 	if _empty != null:
-		_empty.visible = loud and _rows.is_empty()
+		_empty.visible = loud and (_rows.is_empty() if _mode == 0 else _player_node() == null)
 	for i: int in _values.size():
 		_values[i].visible = loud and i < _rows.size()
 

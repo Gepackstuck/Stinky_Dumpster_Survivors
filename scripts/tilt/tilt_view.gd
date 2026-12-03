@@ -1,6 +1,10 @@
 class_name TiltView
 extends Node3D
 
+const FLOOR_SHADER: Shader = preload("res://assets/shaders/tilt_floor.gdshader")
+const RELIEF: Texture2D = preload("res://assets/hd/tilt/floor_relief.png")
+const DAPPLE: Texture2D = preload("res://assets/hd/tilt/floor_dapple.png")
+
 static var active: TiltView = null
 
 var _player: Node2D
@@ -13,6 +17,10 @@ var _flash_left: float = 0.0
 var _ground_layer: TiltLayer
 var _air_layer: TiltLayer
 var _mirror: TiltMirror
+var _lights: TiltLights
+var _mood: TiltMood
+var _moon: DirectionalLight3D
+var _motes: GPUParticles3D
 var _focus: Vector2 = Vector2.ZERO
 
 
@@ -47,14 +55,36 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	var floor_view: TiltFloor = TiltFloor.new()
 	add_child(floor_view)
 	floor_view.setup(level, level.get_node(^"Ground"), border, graffiti)
+	_mood = TiltMood.new()
+	_mood.pick()
+	add_child(_mood)
 	_add_sky()
-	_add_floor(floor_view.get_texture())
+	var ground_material: ShaderMaterial = _add_floor(floor_view.get_texture())
+	_lights = TiltLights.new()
+	add_child(_lights)
+	_lights.setup(level)
+	TiltLights.target = _lights
 	var outskirts: TiltOutskirts = TiltOutskirts.new()
 	add_child(outskirts)
 	outskirts.setup(border)
 	var arena: TiltArena = TiltArena.new()
 	add_child(arena)
 	arena.setup(props, border, player)
+	var dressing: TiltDressing = TiltDressing.new()
+	add_child(dressing)
+	dressing.setup(props, _lights)
+	var thicket: TiltThicket = TiltThicket.new()
+	add_child(thicket)
+	thicket.setup()
+	TiltLights.target = null
+	var standins: TiltStandins = TiltStandins.new()
+	add_child(standins)
+	standins.setup()
+	var stink: TiltStink = TiltStink.new()
+	add_child(stink)
+	stink.setup()
+	var grounds: Array[ShaderMaterial] = [ground_material]
+	_mood.bind(_environment, _moon, grounds, outskirts.materials, thicket.material, _add_motes(), dressing.accents, air)
 	var angle: float = deg_to_rad(Balance.TILT_PITCH_DEG)
 	_ground_layer = TiltLayer.new()
 	add_child(_ground_layer)
@@ -97,6 +127,8 @@ func _aim(delta: float) -> void:
 	var weight: float = 1.0 - exp(-Balance.CAMERA_SMOOTH_SPEED * delta)
 	_focus = _focus.lerp(_focus_goal(), weight)
 	_mirror.focus = _focus
+	_lights.focus = _focus
+	_motes.position = TiltSprite.ground_point(_focus) + Vector3(0.0, Balance.TILT_MOTE_BOX.y, 0.0)
 	var base_zoom: float = Balance.CAMERA_ZOOM * Balance.HD_ZOOM_MULT * Settings.tilt_zoom
 	var view_height: float = Balance.SAFE_BASE_SIZE.y / base_zoom
 	var distance: float = view_height * Balance.TILT_UNIT * 0.5 / tan(deg_to_rad(Balance.TILT_FOV_DEG) * 0.5)
@@ -131,12 +163,16 @@ func _add_sky() -> void:
 	_environment.background_mode = Environment.BG_COLOR
 	_environment.background_color = Balance.TILT_FOG_COLOR
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_environment.ambient_light_color = Balance.HD_AMBIENT
 	_environment.ambient_light_energy = Balance.TILT_AMBIENT_ENERGY
 	_environment.fog_enabled = true
 	_environment.fog_mode = Environment.FOG_MODE_DEPTH
 	_environment.fog_light_color = Balance.TILT_FOG_COLOR
 	_environment.fog_depth_curve = Balance.TILT_FOG_CURVE
+	_moon = DirectionalLight3D.new()
+	_moon.light_energy = Balance.TILT_MOON_ENERGY
+	_moon.light_specular = 0.3
+	_moon.rotation_degrees = Vector3(Balance.TILT_MOON_ANGLE.x, Balance.TILT_MOON_ANGLE.y, 0.0)
+	add_child(_moon)
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.environment = _environment
 	add_child(world)
@@ -147,14 +183,14 @@ func _add_sky() -> void:
 	_camera.make_current()
 
 
-func _add_floor(texture: Texture2D) -> void:
+func _add_floor(texture: Texture2D) -> ShaderMaterial:
 	var span: float = Balance.ARENA_SIZE + Balance.ARENA_BORDER_THICKNESS * 2.0
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_texture = texture
-	material.albedo_color = Balance.TILT_GROUND_LIFT
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-	material.roughness = 1.0
-	material.metallic_specular = 0.0
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = FLOOR_SHADER
+	material.set_shader_parameter(&"baked", texture)
+	material.set_shader_parameter(&"relief", RELIEF)
+	material.set_shader_parameter(&"dapple", DAPPLE)
+	material.set_shader_parameter(&"patch_strength", Balance.TILT_FLOOR_PATCH)
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2.ONE * span * Balance.TILT_UNIT
 	plane.material = material
@@ -162,6 +198,49 @@ func _add_floor(texture: Texture2D) -> void:
 	mesh.mesh = plane
 	mesh.position = TiltSprite.ground_point(Vector2.ONE * Balance.ARENA_SIZE * 0.5)
 	add_child(mesh)
+	return material
+
+
+func _add_motes() -> StandardMaterial3D:
+	var motion: ParticleProcessMaterial = ParticleProcessMaterial.new()
+	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	motion.emission_box_extents = Balance.TILT_MOTE_BOX
+	motion.direction = Vector3(0.4, 1.0, 0.0)
+	motion.spread = 60.0
+	motion.initial_velocity_min = 0.03
+	motion.initial_velocity_max = 0.2
+	motion.gravity = Vector3(0.015, 0.01, 0.0)
+	motion.scale_min = 0.35
+	motion.scale_max = 1.3
+	motion.turbulence_enabled = true
+	motion.turbulence_noise_strength = 0.4
+	motion.turbulence_influence_min = 0.02
+	motion.turbulence_influence_max = 0.08
+	var fade: Gradient = Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.2, 0.75, 1.0])
+	fade.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.6), Color(1, 1, 1, 0)])
+	var ramp: GradientTexture1D = GradientTexture1D.new()
+	ramp.gradient = fade
+	motion.color_ramp = ramp
+	var paint: StandardMaterial3D = StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	paint.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	paint.vertex_color_use_as_albedo = true
+	var speck: QuadMesh = QuadMesh.new()
+	speck.size = Vector2.ONE * Balance.TILT_MOTE_SIZE
+	speck.material = paint
+	_motes = GPUParticles3D.new()
+	_motes.amount = Balance.TILT_MOTES
+	_motes.lifetime = 7.0
+	_motes.preprocess = 7.0
+	_motes.local_coords = false
+	_motes.process_material = motion
+	_motes.draw_pass_1 = speck
+	_motes.visibility_aabb = AABB(-Balance.TILT_MOTE_BOX * 2.0, Balance.TILT_MOTE_BOX * 4.0)
+	add_child(_motes)
+	return paint
 
 
 func _add_lights() -> void:

@@ -105,6 +105,8 @@ class Model:
         self.width = width
         self.faces = []
         self.parts = []
+        self.fires = []
+        self.glow = None
 
     def face(self, image):
         self.faces.append(image)
@@ -138,7 +140,12 @@ class Model:
         atlas.save(os.path.join(OUT, name + ".png"))
         for part in self.parts:
             part["faces"] = {key: list(rects[index]) for key, index in part["faces"].items()}
-        return {"width": self.width, "parts": self.parts}
+        entry = {"width": self.width, "parts": self.parts}
+        if self.fires:
+            entry["fires"] = [list(fire) for fire in self.fires]
+        if self.glow:
+            entry["glow"] = [self.glow[0], self.glow[1], self.glow[2], list(self.glow[3][:3])]
+        return entry
 
 
 def plain(m, w, h, color, rng, **kw):
@@ -350,14 +357,7 @@ def barrel_fire(rng, v):
     color = [(124, 70, 40, 255), (88, 82, 92, 255), (104, 62, 36, 255)][v]
     m = Model(16.0)
     barrel(m, rng, (0, 0, 0), color, 8.0, 19.0)
-    for index, yaw in enumerate((0.0, 90.0, 45.0)):
-        flame = Face(14, 15, (0, 0, 0, 0), rng, rust=0.0, grime=0.0, border=False)
-        flame.img = Image.new("RGBA", flame.img.size, (0, 0, 0, 0))
-        flame.d = ImageDraw.Draw(flame.img)
-        flame.poly([(0.02, 1.0), (0.1, 0.5), (0.28, 0.66), (0.36, 0.08 + 0.1 * index), (0.56, 0.52), (0.74, 0.2), (0.82, 0.62), (0.98, 0.48), (0.98, 1.0)], (232, 96, 24, 255))
-        flame.poly([(0.2, 1.0), (0.3, 0.7), (0.42, 0.45), (0.56, 0.74), (0.7, 0.55), (0.8, 1.0)], (255, 196, 60, 255), None)
-        flame.poly([(0.38, 1.0), (0.48, 0.74), (0.62, 1.0)], (255, 244, 180, 255), None)
-        m.panel((0, 18, 0), (14, 15), m.face(flame.done()), yaw=yaw)
+    m.fires = [(0, 19, 0, 13.0)]
     return m
 
 
@@ -658,11 +658,17 @@ def clean(image):
 def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(STANDING, exist_ok=True)
+    import props_3d_more
+    for extra in props_3d_more.NEW + props_3d_more.SPECIAL + props_3d_more.DEBRIS:
+        BUILDERS[extra.__name__] = extra
     models = {}
     for kind, builder in BUILDERS.items():
         for variant in range(VARIANTS):
             name = "%s_%d" % (kind, variant)
             models[name] = builder(random.Random(sum(ord(c) for c in name) * 31), variant).save(name)
+    kinds = {"new": [extra.__name__ for extra in props_3d_more.NEW], "debris": [extra.__name__ for extra in props_3d_more.DEBRIS]}
+    with open(os.path.join(ROOT, "assets", "hd", "props3d_new.json"), "w") as file:
+        json.dump(kinds, file, indent=1)
     with open(os.path.join(ROOT, "assets", "hd", "props3d.json"), "w") as file:
         json.dump(models, file, indent=1)
     meta = json.load(open(META))

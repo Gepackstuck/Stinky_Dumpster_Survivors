@@ -2,7 +2,9 @@ class_name TiltOutskirts
 extends Node3D
 
 const FRAMES: int = 4
+const FLOOR_SHADER: Shader = preload("res://assets/shaders/tilt_floor.gdshader")
 
+var materials: Array[ShaderMaterial] = []
 var _border: ArenaBorder
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _meta: Dictionary = {}
@@ -56,7 +58,15 @@ func _add_backdrop(arena: float, far: float) -> void:
 
 func _add_ground(zone: Rect2, theme: int) -> void:
 	var texture: Texture2D = _border.ground_texture(theme)
-	_add_plane(zone, -0.01, _material(texture, Balance.TILT_OUTSKIRTS_GROUND, zone.size / Vector2(texture.get_size())))
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = FLOOR_SHADER
+	material.set_shader_parameter(&"baked", texture)
+	material.set_shader_parameter(&"relief", TiltView.RELIEF)
+	material.set_shader_parameter(&"dapple", TiltView.DAPPLE)
+	material.set_shader_parameter(&"uv_scale", zone.size / Vector2(texture.get_size()))
+	material.set_shader_parameter(&"patch_strength", Balance.TILT_FLOOR_PATCH)
+	materials.append(material)
+	_add_plane(zone, -0.01, material)
 
 
 func _material(texture: Texture2D, color: Color, repeat: Vector2) -> StandardMaterial3D:
@@ -70,7 +80,7 @@ func _material(texture: Texture2D, color: Color, repeat: Vector2) -> StandardMat
 	return material
 
 
-func _add_plane(zone: Rect2, height: float, material: StandardMaterial3D) -> void:
+func _add_plane(zone: Rect2, height: float, material: Material) -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = zone.size * Balance.TILT_UNIT
 	plane.material = material
@@ -149,6 +159,10 @@ func _add_hd_prop(at: Vector2) -> void:
 	var pick: String = names[_rng.randi() % names.size()]
 	var info: Dictionary = _meta[pick]
 	var world_w: float = float(info["world_w"]) * _rng.randf_range(Balance.HD_PROPS_SIZE_MIN, Balance.HD_PROPS_SIZE_MAX)
+	if _rng.randf() < Balance.TILT_NEW_OUTSKIRTS_SHARE:
+		var kinds: Array = TiltSolid.new_kinds(INF)
+		pick = "%s_%d" % [kinds[_rng.randi() % kinds.size()], _rng.randi() % 3]
+		world_w = TiltSolid.model_width(pick) * _rng.randf_range(Balance.TILT_NEW_SIZE.x, Balance.TILT_NEW_SIZE.y) * 1.25
 	if not _claim(at, world_w * 0.5):
 		return
 	TiltSolid.prop(self, pick, at, world_w, _rng.randf() < 0.5, Balance.TILT_OUTSKIRTS_TINT)
@@ -176,6 +190,8 @@ func _add_lamp(pick: String, at: Vector2) -> void:
 	var world_w: float = float(info["world_w"])
 	var height: float = float(info["h"]) * world_w / float(info["w"])
 	TiltSolid.prop(self, pick, at, world_w, false, Balance.TILT_OUTSKIRTS_TINT)
+	if TiltSolid.burns(pick):
+		return
 	var spec: Dictionary = info["light"]
 	var color: Array = spec["color"]
 	var light: OmniLight3D = OmniLight3D.new()

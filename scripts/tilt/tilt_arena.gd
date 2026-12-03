@@ -62,10 +62,16 @@ func _add_prop(holder: Node2D) -> void:
 		return
 	var name: String = sprite.texture.resource_path.get_file().get_basename()
 	var world_w: float = float(sprite.texture.get_width()) * absf(sprite.global_scale.x)
+	if lamp == null and TiltSolid.swappable(name) and randf() < Balance.TILT_NEW_SHARE:
+		var at: Vector2 = holder.global_position
+		var edge: bool = minf(minf(at.x, Balance.ARENA_SIZE - at.x), minf(at.y, Balance.ARENA_SIZE - at.y)) < Balance.TILT_NEW_EDGE_BAND
+		var kinds: Array = TiltSolid.new_kinds(INF if edge else Balance.TILT_NEW_INNER_WIDTH)
+		name = "%s_%d" % [kinds.pick_random(), randi() % 3]
+		world_w = TiltSolid.model_width(name) * randf_range(Balance.TILT_NEW_SIZE.x, Balance.TILT_NEW_SIZE.y)
 	var made: TiltSolid = TiltSolid.prop(self, name, holder.global_position, world_w, sprite.flip_h, Color(Balance.TILT_SOLID_TINT, 1.0))
 	if float(sprite.texture.get_height()) * absf(sprite.global_scale.y) >= Balance.HD_PROPS_FADE_MIN_H:
 		_tall.append({"holder": holder, "copy": made, "alpha": 1.0})
-	if lamp != null:
+	if lamp != null and not TiltSolid.burns(name):
 		var light: OmniLight3D = OmniLight3D.new()
 		light.light_color = lamp.color
 		light.light_specular = 0.0

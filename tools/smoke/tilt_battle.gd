@@ -52,6 +52,14 @@ func _run() -> void:
 	if OS.get_environment("FLAT") != "":
 		get_tree().quit()
 		return
+	for down: bool in [true, false]:
+		var scope: InputEventKey = InputEventKey.new()
+		scope.physical_keycode = KEY_Y
+		scope.pressed = down
+		Input.parse_input_event(scope)
+		await get_tree().create_timer(0.1).timeout
+	await get_tree().create_timer(0.5).timeout
+	await _shot("scope_run")
 	var keys: TiltZoomKeys = null
 	for child: Node in level.get_children():
 		if child is TiltZoomKeys:

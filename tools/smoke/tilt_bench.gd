@@ -78,6 +78,8 @@ func _measure(label: String) -> void:
 func _toggle(mode: String, off: bool) -> void:
 	var tilt: TiltView = TiltView.active
 	match mode:
+		"bigscreen":
+			get_viewport().scaling_3d_scale = 1.86 if off else 1.0
 		"scale3d":
 			get_viewport().scaling_3d_scale = 0.5 if off else 1.0
 		"post":
@@ -99,6 +101,11 @@ func _toggle(mode: String, off: bool) -> void:
 			for node: Node in tilt.find_children("*", "OmniLight3D", true, false):
 				var light: OmniLight3D = node
 				light.light_cull_mask = 0 if off else 0xFFFFF
+		"stink", "thicket", "dressing", "lightsystem", "standins":
+			var wanted: String = {"stink": "TiltStink", "thicket": "TiltThicket", "dressing": "TiltDressing", "lightsystem": "TiltLights", "standins": "TiltStandins"}[mode]
+			for node: Node in _find(tilt, wanted):
+				node.visible = not off
+				node.process_mode = Node.PROCESS_MODE_DISABLED if off else Node.PROCESS_MODE_INHERIT
 		"outskirts":
 			for node: Node in _find(tilt, "TiltOutskirts"):
 				node.visible = not off
