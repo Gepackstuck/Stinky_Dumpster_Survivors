@@ -35,8 +35,16 @@ static func _late(wave: int) -> float:
 
 
 static func hp_mult(wave: int) -> float:
+	return _hp_curve(wave, Balance.ENEMY_HP_MULT, Balance.WAVE_HP_GROWTH, Balance.WAVE_HP_QUAD)
+
+
+static func boss_hp_mult(wave: int) -> float:
+	return _hp_curve(wave, Balance.BOSS_CURVE_BASE, Balance.BOSS_CURVE_GROWTH, Balance.BOSS_CURVE_QUAD)
+
+
+static func _hp_curve(wave: int, base: float, growth: float, quad: float) -> float:
 	var n: float = float(maxi(wave, 1) - 1)
-	return (1.0 + n * Balance.WAVE_HP_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_HP_QUAD) * (1.0 + Balance.WAVE_INTRA_HP * GameState.wave_progress) * (1.0 + GameState.chain_value(3)) * Balance.ENEMY_HP_MULT * mod_f("enemy_hp", 1.0) * danger_f("hp") * season_f("enemy_hp")
+	return (1.0 + n * growth + _late(wave) * _late(wave) * quad) * (1.0 + Balance.WAVE_INTRA_HP * GameState.wave_progress) * (1.0 + GameState.chain_value(3)) * base * mod_f("enemy_hp", 1.0) * danger_f("hp") * season_f("enemy_hp")
 
 
 static func damage_mult(wave: int) -> float:
@@ -132,6 +140,15 @@ static func pick_enemy_id(wave: int) -> StringName:
 			if roll <= 0.0:
 				return id
 	return &"squid_gopnik"
+
+
+static func alive_cap(id: StringName, wave: int) -> int:
+	if not Balance.ENEMY_ALIVE_CAPS.has(id):
+		return Balance.MAX_ALIVE_ENEMIES
+	var cap: Dictionary = Balance.ENEMY_ALIVE_CAPS[id]
+	var span: float = float(maxi(cap["to_wave"] - cap["from_wave"], 1))
+	var t: float = clampf(float(wave - cap["from_wave"]) / span, 0.0, 1.0)
+	return roundi(lerpf(cap["from"], cap["to"], t))
 
 
 static func enemy_pool(from_wave: int, to_wave: int) -> Array[StringName]:

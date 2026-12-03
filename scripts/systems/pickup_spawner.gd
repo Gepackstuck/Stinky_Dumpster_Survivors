@@ -6,6 +6,8 @@ const XP_PICKUP_SCENE: PackedScene = preload("res://scenes/pickups/xp_pickup.tsc
 
 @export var pickups_root: Node
 
+var _drop_remainder: float = 0.0
+
 
 func _ready() -> void:
 	EventBus.enemy_died.connect(_on_enemy_died)
@@ -14,8 +16,12 @@ func _ready() -> void:
 
 func _on_enemy_died(enemy_id: StringName, death_position: Vector2) -> void:
 	var stats: Dictionary = Balance.ENEMIES[enemy_id]
+	var share: float = Balance.KILL_DROP_BY_WAVE[clampi(GameState.wave - 1, 0, Balance.KILL_DROP_BY_WAVE.size() - 1)]
+	_drop_remainder += float(stats["xp"]) * share
+	var value: int = floori(_drop_remainder)
+	_drop_remainder -= float(value)
 	# Отложенно: враг умирает внутри физического колбэка, а добавлять Area2D в дерево тогда нельзя.
-	_spawn_xp.call_deferred(death_position, stats["xp"])
+	_spawn_xp.call_deferred(death_position, value)
 
 
 func _spawn_xp(at: Vector2, value: int) -> void:

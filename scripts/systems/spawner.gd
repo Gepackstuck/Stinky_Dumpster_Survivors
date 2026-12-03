@@ -54,6 +54,18 @@ func spawn_group_near(enemy_id: StringName, count: int, hp_mult: float, around: 
 		_add_marker((center + offset).clamp(Vector2.ZERO, _arena_max), enemy_id, hp_mult)
 
 
+func count_of(enemy_id: StringName) -> int:
+	var alive: int = get_tree().get_nodes_in_group(&"enemies").reduce(func(total: int, node: Node) -> int:
+		return total + (1 if node is EnemyBase and node.get(&"enemy_id") == enemy_id else 0)
+	, 0)
+	var marked: int = _markers.reduce(func(total: int, marker: SpawnMarker) -> int:
+		return total + (1 if is_instance_valid(marker) and marker.enemy_id == enemy_id else 0)
+	, alive)
+	return _queue.reduce(func(total: int, entry: Dictionary) -> int:
+		return total + (1 if entry["id"] == enemy_id else 0)
+	, marked)
+
+
 ## Одиночный спавн (элита/босс) в случайной точке.
 func spawn_single(enemy_id: StringName, hp_mult: float) -> void:
 	_add_marker(_random_arena_point(), enemy_id, hp_mult)

@@ -5,7 +5,7 @@ import json, os, sys, glob
 
 DIR = os.path.expanduser("~/Library/Application Support/Godot/app_userdata/StinkyDumpsterSurvivors/playlog")
 arg = sys.argv[1] if len(sys.argv) > 1 else "all"
-files = sorted(glob.glob(f"{DIR}/*.jsonl")) if arg == "all" else [f"{DIR}/{arg}.jsonl"]
+files = sorted(glob.glob(f"{DIR}/2*.jsonl")) if arg == "all" else [f"{DIR}/{arg}.jsonl"]
 runs = {}
 for f in files:
     for line in open(f, encoding="utf-8"):

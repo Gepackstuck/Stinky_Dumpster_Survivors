@@ -37,8 +37,8 @@ const WAVE_DURATION_FIRST_SEC: float = 20.0
 const WAVE_DURATION_STEP_SEC: float = 4.0
 const WAVE_DURATION_MAX_SEC: float = 70.0
 const WAVE_DURATION_FINAL_SEC: float = 120.0      # последняя волна (боссы)
-const WAVE_ENEMIES_BASE: int = 52   # врагов за 1-ю волну (баланс по Brotato: старт спокойный)
-const WAVE_ENEMIES_PER_WAVE: int = 34   # + столько за каждую следующую (толпа плотнее в 1.4 раза)
+const WAVE_ENEMIES_BASE: int = 30   # врагов за 1-ю волну (баланс по Brotato: старт спокойный)
+const WAVE_ENEMIES_PER_WAVE: int = 19   # + столько за каждую следующую (толпа плотнее в 1.4 раза)
 const SPAWN_PER_FRAME: int = 3                          # сколько врагов за кадр выходит из-под красных крестов (пачка в 25 штук тормозила кадр)
 const SPAWN_POOL_WARM: int = 80                          # врагов создаётся заранее по одному за кадр в начале забега
 const PREWARM_WAVES_AHEAD: int = 2
@@ -48,7 +48,7 @@ const WAVE_GROUP_SIZE_BASE: int = 3               # размер группы = 
 const WAVE_GROUP_SIZE_WAVES_PER_STEP: int = 3
 const WAVE_MAX_GAP_SEC: float = 4.0               # максимум секунд между группами врагов (минимум групп = длительность / это)
 const WAVE_FIRST_GROUP_SEC: float = 0.5
-const WAVE_SPAWN_END_FRACTION: float = 0.85       # последняя группа не позже 85% времени волны
+const WAVE_SPAWN_END_FRACTION: float = 0.8       # последняя группа не позже 85% времени волны
 const CAMP_WAIT_SEC: float = 2.5                  # стоишь дольше — начинается облава
 const CAMP_RAID_PERIOD_SEC: float = 1.4          # как часто облава подкидывает группу рядом с тобой
 const CAMP_RAID_DISTANCE: float = 95.0
@@ -67,17 +67,20 @@ const FINAL_BOSS_SPAWN_SEC: float = 1.5
 const WAVE_END_BONUS_XP_BASE: int = 6          # «копание в помойке» в конце волны (аналог Harvesting в Brotato)
 const WAVE_END_BONUS_XP_PER_WAVE: int = 2
 const WAVE_END_COLLECT_SEC: float = 0.9           # время на авто-сбор материалов после волны
-const ENEMY_HP_MULT: float = 0.45                 # общий множитель HP врагов (под Brotato: на 1-й волне 1-2 удара; было 0.8 - на 5-й волне кальмар 120 ХП против зажигалки 9)
+const ENEMY_HP_MULT: float = 0.32                 # общий множитель HP врагов (под Brotato: на 1-й волне 1-2 удара; было 0.8 - на 5-й волне кальмар 120 ХП против зажигалки 9)
 # Поздние волны растут быстрее (как в Brotato: к 10-й волне экран уже забит, к 15-й это настоящая орда).
 const WAVE_LATE_START: int = 7
-const WAVE_ENEMIES_LATE: float = 7.0        # + это * (волна - LATE_START)^2 врагов за волну
-const WAVE_HP_QUAD: float = 0.8           # + это * (волна-1)^2 к множителю HP
+const WAVE_ENEMIES_LATE: float = 3.0        # + это * (волна - LATE_START)^2 врагов за волну
+const WAVE_HP_QUAD: float = 0.35           # + это * (волна-1)^2 к множителю HP
 const WAVE_DAMAGE_QUAD: float = 0.08       # + это * (волна-1)^2 к множителю урона
+const BOSS_CURVE_BASE: float = 0.45
+const BOSS_CURVE_GROWTH: float = 0.85
+const BOSS_CURVE_QUAD: float = 0.8
 const BOSS_HP_MULT: float = 1.3                   # боссы последней волны крепче обычного роста
 const ELITE_HP_MULT: float = 3.5
 const ENEMY_SPEED_GLOBAL: float = 1.2             # игра быстрее целиком: герой +25%, враги +20% (уворот, манёвр)
 const REGEN_OFFER_SKIP: float = 0.6               # шанс выкинуть «заживление» из предложений (раньше падало слишком часто)
-const WAVE_HP_GROWTH: float = 0.85  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
+const WAVE_HP_GROWTH: float = 0.5  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
 const PLAYER_MAX_HIT_FRACTION: float = 0.22   # один удар не снимает больше этой доли максимума HP (нет быстрых убийств тремя ударами)
 const HP_PER_LEVEL: float = 1.0
 const HEAVY_HIT_FRACTION: float = 0.15
@@ -88,6 +91,7 @@ const HIT_VIGNETTE_MIN: float = 0.3
 const HIT_VIGNETTE_FADE: float = 1.6
 const LOW_HP_WARN_FRACTION: float = 0.35
 const LOW_HP_VIGNETTE_MAX: float = 0.6
+const KILL_DROP_BY_WAVE: Array[float] = [1.3, 0.85, 0.65, 0.55, 0.55, 0.55, 0.6, 0.7]
 const COIN_LATE_START: int = 5
 const COIN_LATE_DECAY: float = 0.05
 const COIN_LATE_MIN: float = 0.35
@@ -99,9 +103,9 @@ const PROP_BODY_LAYER: int = 128                       # слой 8: твёрд�
 const GROUND_BODY_MASK: int = 160   # только стена: друг друга враги мягко расталкивают (жёсткие тела вставали пробкой)
 const FLYER_BODY_LAYER: int = 64                 # летающие: свой слой, сталкиваются только со стеной (бит 6)
 const FLYER_BODY_MASK: int = 32
-const ENEMY_DAMAGE_MULT: float = 1.0   # общий множитель урона врагов по игроку
+const ENEMY_DAMAGE_MULT: float = 1.15   # общий множитель урона врагов по игроку
 const WAVE_ENEMY_UNLOCK: Dictionary = {     # с какой волны тип может выпасть (15 волн)
-	&"squid_gopnik": 1, &"chaser": 3, &"microbe": 3, &"charger": 3, &"npc_bot": 3, &"spitter": 3,
+	&"squid_gopnik": 1, &"chaser": 3, &"microbe": 3, &"charger": 4, &"npc_bot": 3, &"spitter": 3,
 	&"looter": 4, &"cockroach": 5, &"bruiser": 5, &"wifi_ghost": 6,
 	&"healer": 5, &"glutton": 6, &"egg": 8, &"mamka": 9,
 	&"blinker": 7, &"shield_bearer": 8, &"mirror": 10,
@@ -112,6 +116,11 @@ const WAVE_ENEMY_WEIGHTS: Dictionary = {    # вес в взвешенном р�
 	&"healer": 3, &"glutton": 3, &"egg": 2, &"mamka": 2,
 	&"blinker": 3, &"shield_bearer": 3, &"mirror": 2,
 }
+const ENEMY_ALIVE_CAPS: Dictionary = {
+	&"charger": {"from_wave": 4, "from": 3, "to_wave": 11, "to": 6},
+	&"healer": {"from_wave": 1, "from": 4, "to_wave": 1, "to": 4},
+}
+const ENEMY_PICK_ATTEMPTS: int = 6
 const FINAL_BOSS_POOL: Array[StringName] = [&"boss_zakhar", &"boss_minion", &"boss_blue_whale", &"boss_trash_golem", &"boss_pigeon_papa", &"boss_mother_in_law", &"boss_uk"]
 const ELITE_POOL: Array[StringName] = [&"boss_mega_hamster", &"boss_rat_queen", &"boss_roach_king"]   # элита окна - одна из них
 const FINAL_BOSS_MAX: int = 2      # одновременно в финале не больше стольких боссов (на ТРУПНЯКЕ+ - всегда столько)  # боссы 20-й волны: один или оба

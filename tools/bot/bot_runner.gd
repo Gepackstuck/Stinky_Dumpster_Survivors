@@ -8,6 +8,7 @@ extends Node
 
 const MAIN: PackedScene = preload("res://scenes/levels/main.tscn")
 const GAME_TIMEOUT_SEC: float = 3600.0
+const ALIVE_SAMPLE_FRAMES: int = 15
 const SHOP_ACTIONS_MAX: int = 300         # защита от зацикливания в Ларьке (человек скупает всё - бот тоже)
 const SKILLS: Dictionary = {
 	# react - как часто бот пересматривает направление (с); noise - ошибка оценки позиции врагов (px);
@@ -167,7 +168,7 @@ func _on_hit(damage: float) -> void:
 
 func _on_wave_started(wave: int) -> void:
 	_wave = {"w": wave, "kind": String(GameState.wave_kind), "min_hp": GameState.hp, "max_hp": GameState.max_hp,
-			"dmg": 0.0, "kills0": GameState.kills, "src": {}, "t0": _game_time}
+			"dmg": 0.0, "kills0": GameState.kills, "coins0": GameState.coins, "src": {}, "t0": _game_time, "left": 0, "alive_max": 0}
 	_rerolls = 0
 	_surround_max = 0.0
 
@@ -182,6 +183,8 @@ func _close_wave() -> void:
 	_wave["min_hp_ratio"] = snappedf(float(_wave["min_hp"]) / maxf(float(_wave["max_hp"]), 1.0), 0.01)
 	_wave["surround_max"] = snappedf(_surround_max, 0.01)
 	_wave["coins"] = GameState.coins
+	_wave["earned"] = GameState.coins - int(_wave["coins0"])
+	_wave.erase("coins0")
 	_wave["level"] = GameState.level
 	_waves.append(_wave)
 	_wave = {}
@@ -247,6 +250,10 @@ func _physics_process(delta: float) -> void:
 		if GameState.hp < _last_hp:
 			_wave["dmg"] = float(_wave["dmg"]) + _last_hp - GameState.hp
 		_wave["min_hp"] = minf(float(_wave["min_hp"]), GameState.hp)
+		if _frame % ALIVE_SAMPLE_FRAMES == 0 and GameState.wave_time_left > 0.0:
+			var alive: int = get_tree().get_nodes_in_group(&"enemies").size()
+			_wave["left"] = alive
+			_wave["alive_max"] = maxi(_wave["alive_max"], alive)
 	_last_hp = GameState.hp
 	if _game_time > GAME_TIMEOUT_SEC:
 		_end_run("timeout")

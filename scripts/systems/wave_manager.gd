@@ -94,9 +94,8 @@ func _chain_heat(delta: float) -> void:
 	_heat_timer += delta
 	if _heat_timer >= Balance.CHAIN_EXTRA_GROUP_SEC:
 		_heat_timer = 0.0
-		var enemy_id: StringName = WaveRules.pick_enemy_id(GameState.wave)
-		var size: int = maxi(roundi(WaveRules.group_size(GameState.wave) * float(Balance.ENEMIES[enemy_id].get("group_mult", 1.0))), 1)
-		spawner.spawn_group(enemy_id, size, WaveRules.hp_mult(GameState.wave))
+		var enemy_id: StringName = _pick_limited(GameState.wave)
+		spawner.spawn_group(enemy_id, _limited_size(enemy_id, GameState.wave, 1), WaveRules.hp_mult(GameState.wave))
 
 
 ## Анти-кемпинг: пока игрок стоит, вокруг него появляются новые группы — стоять нельзя, надо маневрировать.
@@ -116,9 +115,8 @@ func _camp_raid(delta: float) -> void:
 		if player2 == null:
 			return
 		var wave: int = GameState.wave
-		var enemy_id: StringName = WaveRules.pick_enemy_id(wave)
-		var size: int = maxi(roundi(WaveRules.group_size(wave) * float(Balance.ENEMIES[enemy_id].get("group_mult", 1.0))), 2)
-		spawner.spawn_group_near(enemy_id, size, WaveRules.hp_mult(wave), player2.global_position)
+		var enemy_id: StringName = _pick_limited(wave)
+		spawner.spawn_group_near(enemy_id, _limited_size(enemy_id, wave, 2), WaveRules.hp_mult(wave), player2.global_position)
 
 
 func _start_wave(wave: int) -> void:
@@ -154,24 +152,21 @@ func _spawn_due_groups() -> void:
 	while not _spawn_times.is_empty() and _spawn_times[0] <= _wave_elapsed:
 		_spawn_times.remove_at(0)
 		var enemy_id: StringName = _pick_limited(wave)
-		var size: int = maxi(roundi(WaveRules.group_size(wave) * float(Balance.ENEMIES[enemy_id].get("group_mult", 1.0))), 1)
-		spawner.spawn_group(enemy_id, size, WaveRules.hp_mult(wave))
+		spawner.spawn_group(enemy_id, _limited_size(enemy_id, wave, 1), WaveRules.hp_mult(wave))
 
 
-## Выбор типа врага с лимитом лекарей: не больше 4 живых одновременно.
+## Выбор типа врага с потолком живых (Balance.ENEMY_ALIVE_CAPS).
 func _pick_limited(wave: int) -> StringName:
-	var id: StringName = WaveRules.pick_enemy_id(wave)
-	for attempt: int in 6:
-		if id != &"healer":
+	for attempt: int in Balance.ENEMY_PICK_ATTEMPTS:
+		var id: StringName = WaveRules.pick_enemy_id(wave)
+		if spawner.count_of(id) < WaveRules.alive_cap(id, wave):
 			return id
-		var alive: int = 0
-		for node: Node in get_tree().get_nodes_in_group(&"enemies"):
-			if (node as EnemyBase) != null and (node as EnemyBase).enemy_id == &"healer":
-				alive += 1
-		if alive < 4:
-			return id
-		id = WaveRules.pick_enemy_id(wave)
 	return &"squid_gopnik"
+
+
+func _limited_size(enemy_id: StringName, wave: int, minimum: int) -> int:
+	var size: int = maxi(roundi(WaveRules.group_size(wave) * float(Balance.ENEMIES[enemy_id].get("group_mult", 1.0))), minimum)
+	return mini(size, WaveRules.alive_cap(enemy_id, wave) - spawner.count_of(enemy_id))
 
 
 func _spawn_special_units() -> void:
@@ -179,7 +174,7 @@ func _spawn_special_units() -> void:
 	if GameState.wave_kind == &"elite" and not _elite_spawned and _wave_elapsed >= Balance.ELITE_SPAWN_SEC:
 		_elite_spawned = true
 		var elite: StringName = Balance.ELITE_POOL[randi() % Balance.ELITE_POOL.size()]
-		spawner.spawn_single(elite, WaveRules.hp_mult(wave) * Balance.ELITE_HP_MULT)
+		spawner.spawn_single(elite, WaveRules.boss_hp_mult(wave) * Balance.ELITE_HP_MULT)
 		EventBus.boss_spawned.emit(elite)
 	elif GameState.wave_kind == &"boss" and not _bosses_spawned and _wave_elapsed >= Balance.FINAL_BOSS_SPAWN_SEC:
 		_bosses_spawned = true
@@ -187,7 +182,7 @@ func _spawn_special_units() -> void:
 		pool.shuffle()
 		var count: int = Balance.FINAL_BOSS_MAX if WaveRules.danger_v("both_bosses") else randi_range(1, Balance.FINAL_BOSS_MAX)
 		for i: int in count:
-			spawner.spawn_single(pool[i], WaveRules.hp_mult(wave) * Balance.BOSS_HP_MULT)
+			spawner.spawn_single(pool[i], WaveRules.boss_hp_mult(wave) * Balance.BOSS_HP_MULT)
 			_bosses_alive += 1
 			EventBus.boss_spawned.emit(pool[i])
 
