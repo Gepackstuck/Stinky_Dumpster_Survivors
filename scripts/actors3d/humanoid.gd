@@ -120,8 +120,8 @@ func upright(prop: Node3D, index: int, tip: float = 0.0, roll: float = 0.0) -> v
 	prop.basis = _arms[index].basis.inverse() * Basis(Vector3.RIGHT, tip) * Basis(Vector3.FORWARD, roll)
 
 
-static func window(t: float, rise: float, hold: float, fall: float, span: float = 0.18) -> float:
-	return ease_out((t - rise) / span) * (1.0 - ease_out((t - fall) / span)) if hold >= 0.0 else 0.0
+static func window(t: float, rise: float, fall: float, span: float = 0.18) -> float:
+	return ease_out((t - rise) / span) * (1.0 - ease_out((t - fall) / span))
 
 
 static func swell(t: float, from: float, to: float) -> float:

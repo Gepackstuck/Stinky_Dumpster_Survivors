@@ -3,6 +3,10 @@ extends Node
 const CAST: Array[Dictionary] = [
 	{"id": "squid", "title": "КАЛЬМАР", "group": "heroes", "height": 1.85},
 	{"id": "hobo", "title": "ВАСЯ-БОМЖ", "group": "heroes", "height": 1.85},
+	{"id": "clerk", "title": "ПЛАНКТОН", "group": "heroes", "height": 1.85},
+	{"id": "janitor", "title": "ПАЛЫЧ", "group": "heroes", "height": 1.85},
+	{"id": "uncle_vitya", "title": "ДЯДЯ ВИТЯ", "group": "heroes", "height": 1.85},
+	{"id": "blogger", "title": "БЛОГЕР", "group": "heroes", "height": 1.85},
 	{"id": "bruiser", "title": "АМБАЛ", "group": "enemies", "height": 2.05},
 	{"id": "chaser", "title": "МУХА", "group": "enemies", "height": 1.7},
 	{"id": "boss_mega_hamster", "title": "МЕГА-ХОМЯК", "group": "bosses", "height": 2.75},
