@@ -24,7 +24,6 @@ const PAGER_STEP: float = 7.0
 const PAGER_KEY_GAP: float = 3.0
 const KEY_BOX: float = 11.0
 const PAGER_KEY_TEXT: String = "T"
-const SCOPE_KEY_TEXT: String = "Y"
 const SCOPE_TITLES: Array[StringName] = [&"MON_DMG_WAVE", &"MON_DMG_RUN"]
 const WEAPON_SLOTS: int = 6
 const COLUMNS: int = 2
@@ -54,8 +53,6 @@ const PICKUP_GREEN: Color = Color(0.3, 1.0, 0.4)
 
 var _title: Label = null
 var _key_label: Label = null
-var _scope_label: Label = null
-var _scope_box: Rect2 = Rect2()
 var _whole_run: bool = false
 var _empty: Label = null
 var _labels: Array[Label] = []
@@ -73,6 +70,18 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build()
 	_sync()
+	EventBus.player_died.connect(_show_run.bind(true))
+	EventBus.run_won.connect(_show_run.bind(true))
+	EventBus.wave_started.connect(func(_wave: int) -> void: _show_run(false))
+
+
+func _show_run(whole: bool) -> void:
+	if _whole_run == whole:
+		return
+	_whole_run = whole
+	_glitch_t = GLITCH_SEC
+	_build()
+	_sync()
 
 
 func _process(delta: float) -> void:
@@ -80,11 +89,6 @@ func _process(delta: float) -> void:
 	_glitch_t = maxf(_glitch_t - delta, 0.0)
 	if Input.is_action_just_pressed(&"monitor_next"):
 		_cycle_mode()
-	if _mode == 0 and Input.is_action_just_pressed(&"damage_scope"):
-		_whole_run = not _whole_run
-		_glitch_t = GLITCH_SEC
-		_build()
-		_sync()
 	_refresh_t += delta
 	if _refresh_t >= REFRESH_SEC:
 		_refresh_t = 0.0
@@ -114,22 +118,16 @@ func _draw_pager() -> void:
 		else:
 			draw_circle(at, PAGER_R, OsdStyle.LINE, false, 1.0)
 	draw_rect(_pager_box, OsdStyle.LINE, false, 1.0)
-	if _mode == 0:
-		draw_rect(_scope_box, OsdStyle.HILITE, false, 1.0)
 
 
 func _build() -> void:
 	_clear_labels()
 	_pager_box = _key_box_rect()
-	_scope_box = Rect2(_pager_box.position - Vector2(KEY_BOX + PAGER_KEY_GAP, 0.0), _pager_box.size)
-	var title_w: float = (_scope_box.position.x if _mode == 0 else _pager_box.position.x) - EDGE - HEADER_GAP
+	var title_w: float = _pager_box.position.x - EDGE - HEADER_GAP
 	_title = _make_label(Vector2(EDGE, HEADER_TOP), Vector2(title_w, HEADER_H), OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_LEFT, FONT_TEXT)
 	_title.text = tr(SCOPE_TITLES[int(_whole_run)] if _mode == 0 else MODE_TITLES[_mode])
 	_key_label = _make_label(_pager_box.position, _pager_box.size, OsdStyle.TEXT, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
 	_key_label.text = PAGER_KEY_TEXT
-	_scope_label = _make_label(_scope_box.position, _scope_box.size, OsdStyle.HILITE, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
-	_scope_label.text = SCOPE_KEY_TEXT
-	_scope_label.visible = _mode == 0
 	_empty = _make_label(Vector2(EDGE, BODY_TOP), Vector2(CONTENT_W, BODY_BOTTOM - BODY_TOP), OsdStyle.LINE, HORIZONTAL_ALIGNMENT_CENTER, FONT_TEXT)
 	_empty.text = tr("MON_NO_WEAPONS") if _mode == 0 else tr("MON_NO_SIGNAL")
 	if _mode == 0:
@@ -184,7 +182,6 @@ func _clear_labels() -> void:
 	_empty = null
 	_title = null
 	_key_label = null
-	_scope_label = null
 
 
 func _sync() -> void:
@@ -201,7 +198,6 @@ func _apply_visibility() -> void:
 	var loud: bool = _glitch_t <= 0.0
 	_title.visible = loud
 	_key_label.visible = loud
-	_scope_label.visible = loud and _mode == 0
 	if _empty != null:
 		_empty.visible = loud and (_rows.is_empty() if _mode == 0 else _player_node() == null)
 	for i: int in _values.size():
