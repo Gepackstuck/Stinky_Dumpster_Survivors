@@ -17,6 +17,7 @@ var impact: int = 1                 # импакт боя: 0 выкл, 1 обы�
 var show_fps: bool = true        # счётчик FPS в углу экрана (F3 - вкл/выкл)
 var art_style: String = "new"   # new - рабочая HD-рисовка; pixel - старая классика, заморожена и будет удалена
 const ART_STYLES: Array[String] = ["pixel", "new"]
+var tilt_view: bool = OS.get_environment("TILT") != ""
 var language: String = "ru"     # ru / en (строки - translations/ui.csv, через tr())
 const LANGUAGES: Array[String] = ["ru", "en"]
 

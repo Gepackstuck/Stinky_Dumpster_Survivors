@@ -1,3 +1,4 @@
+class_name ArenaBorder
 extends Node2D
 ## Граница арены: ряд проволоки (в каждом забеге один случайный вид), за ним редкие декорации.
 ## Электрическая и горящая проволока бьют игрока. Расстановка новая при каждом старте/рестарте.
@@ -34,6 +35,8 @@ const STATIC_WIRE_KINDS: int = 6
 const ELECTRIC_CELL: int = 6
 const FIRE_CELL: int = 8
 
+var floor_items: Array[CanvasItem] = []
+var uprights: Array[Dictionary] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _wire_cell: int = 0  # один вид проволоки на весь забег
 var _animated: Array[Dictionary] = []
@@ -115,6 +118,7 @@ func _build_side(origin: Vector2, angle: float, from_along: float, to_along: flo
 	side.position = origin
 	side.rotation = angle
 	add_child(side)
+	floor_items.append(side)
 	_add_ground(side, from_along, to_along, theme)
 	if theme == Zone.HOUSES:
 		_place_big(side, from_along, to_along, HOUSE_TEXS, 2 + _rng.randi_range(0, 1))
@@ -136,12 +140,8 @@ func _build_side(origin: Vector2, angle: float, from_along: float, to_along: flo
 
 ## Земля темы: тайл повторяется по зоне за проволокой (в координатах стороны).
 func _add_ground(side: Node2D, from_along: float, to_along: float, theme: int) -> void:
-	var idx: int = GROUND_INDEX[theme]
-	if not _ground_textures.has(idx):
-		var img: Image = GROUND_SHEET.get_image()
-		_ground_textures[idx] = ImageTexture.create_from_image(img.get_region(Rect2i(idx * 48, 0, 48, 48)))
 	var ground: Sprite2D = Sprite2D.new()
-	ground.texture = _ground_textures[idx]
+	ground.texture = ground_texture(theme)
 	ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	ground.centered = false
@@ -151,12 +151,10 @@ func _add_ground(side: Node2D, from_along: float, to_along: float, theme: int) -
 	ground.region_rect = Rect2(0.0, 0.0, to_along - from_along, near_h)
 	ground.position = Vector2(from_along, -(WIRE_SIZE.y + near_h))
 	side.add_child(ground)
+	floor_items.append(ground)
 	if theme == Zone.ROAD:
-		var verge_idx: int = GROUND_INDEX[Zone.HOUSES]
-		if not _ground_textures.has(verge_idx):
-			_ground_textures[verge_idx] = ImageTexture.create_from_image(GROUND_SHEET.get_image().get_region(Rect2i(verge_idx * 48, 0, 48, 48)))
 		var verge: Sprite2D = Sprite2D.new()
-		verge.texture = _ground_textures[verge_idx]
+		verge.texture = ground_texture(Zone.HOUSES)
 		verge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		verge.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		verge.centered = false
@@ -164,6 +162,18 @@ func _add_ground(side: Node2D, from_along: float, to_along: float, theme: int) -
 		verge.region_rect = Rect2(0.0, 0.0, to_along - from_along, far_depth - near_h)
 		verge.position = Vector2(from_along, -(WIRE_SIZE.y + far_depth))
 		side.add_child(verge)
+		floor_items.append(verge)
+
+
+func ground_texture(theme: int) -> Texture2D:
+	var idx: int = GROUND_INDEX[theme]
+	if not _ground_textures.has(idx):
+		_ground_textures[idx] = ImageTexture.create_from_image(GROUND_SHEET.get_image().get_region(Rect2i(idx * 48, 0, 48, 48)))
+	return _ground_textures[idx]
+
+
+func side_theme(index: int) -> int:
+	return _themes[index]
 
 
 func _fill_cell(side: Node2D, cx: float, theme: int) -> void:
@@ -215,6 +225,7 @@ func _add_themed(side: Node2D, tex: Texture2D, bag_name: String, x: float, cell:
 	sprite.position = Vector2(x, -(WIRE_SIZE.y + cell.y * 0.5 + _rng.randf_range(0.0, Balance.ARENA_BORDER_THICKNESS - WIRE_SIZE.y - cell.y)))
 	sprite.rotation = -side.rotation
 	side.add_child(sprite)
+	uprights.append({"sprite": sprite, "shape": &"stand"})
 	_decor_anim.append({"sprite": sprite, "kind": kind, "phase": _rng.randi_range(0, DECOR_FRAMES - 1), "cell": cell})
 
 
@@ -242,6 +253,7 @@ func _place_big(side: Node2D, from_along: float, to_along: float, texs: Array[Te
 		if absf(absf(side.rotation) - PI * 0.5) > 0.1:   # сверху/снизу большие объекты стоят ровно; по бокам - лёжа вдоль стороны
 			sprite.rotation = -side.rotation
 		side.add_child(sprite)
+		uprights.append({"sprite": sprite, "shape": &"stand"})
 		_decor_anim.append({"sprite": sprite, "kind": 0, "phase": _rng.randi_range(0, DECOR_FRAMES - 1), "cell": cell})
 		x += cell.x + gap
 
@@ -291,6 +303,7 @@ func _spawn_car() -> void:
 	sprite.position = Vector2(start_x, lane_y)
 	sprite.z_index = 1
 	side.add_child(sprite)
+	uprights.append({"sprite": sprite, "shape": &"wall", "yaw": -side.rotation, "fence": false})
 	_cars.append({"sprite": sprite, "kind": kind, "speed": dir * _rng.randf_range(70.0, 130.0), "end_x": span.y + CAR_SIZE.x if dir > 0.0 else span.x - CAR_SIZE.x})
 
 
@@ -309,6 +322,7 @@ func _add_wire(side: Node2D, center_x: float, cell: int) -> void:
 	sprite.region_rect = Rect2(Vector2(cell * WIRE_SIZE.x, 0.0), WIRE_SIZE)
 	sprite.position = Vector2(center_x, -WIRE_SIZE.y * 0.5)
 	side.add_child(sprite)
+	uprights.append({"sprite": sprite, "shape": &"wall", "yaw": -side.rotation, "fence": true})
 	if cell >= ELECTRIC_CELL:
 		_animated.append({"sprite": sprite, "cell": cell})
 		_add_shock_area(side, center_x)
@@ -345,6 +359,7 @@ func _add_decor(side: Node2D, center_x: float, depth_min: float = 0.0, depth_max
 	sprite.position = Vector2(center_x, -depth)
 	sprite.rotation = -side.rotation   # предметы стоят ровно, а не лежат на боку
 	side.add_child(sprite)
+	uprights.append({"sprite": sprite, "shape": &"stand"})
 
 
 func _next_kind(kinds: int) -> int:
@@ -366,6 +381,7 @@ func _add_backdrop(arena: float, thickness: float) -> void:
 		fill.size = rect.size
 		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(fill)
+		floor_items.append(fill)
 
 
 func _add_colliders(arena: float, thickness: float) -> void:

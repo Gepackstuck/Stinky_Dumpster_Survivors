@@ -25,7 +25,12 @@ func _ready() -> void:
 		y_sort_enabled = true   # вид 3/4: герой, враги и декорации сортируются по высоте экрана (кто ниже - тот ближе)
 		$Enemies.y_sort_enabled = true
 		$Pickups.z_index = -1
-		add_child(ArenaProps.new())
+		var props: ArenaProps = ArenaProps.new()
+		add_child(props)
+		if Settings.tilt_view:
+			var tilt: TiltView = TiltView.new()
+			add_child(tilt)
+			tilt.setup(self, _player, props, air)
 	ArtStyle.prewarm_wave(1, _kinds_ahead(1))
 	EventBus.wave_started.connect(_prewarm_for_wave)
 	EventBus.run_won.connect(_open_gate)

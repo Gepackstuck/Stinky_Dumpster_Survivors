@@ -7,6 +7,7 @@ extends Node2D
 const OVERLAY: Shader = preload("res://assets/shaders/post_valheim.gdshader")
 
 var _player: Node2D
+var _dark: CanvasModulate
 var _light: PointLight2D
 var _flash: PointLight2D
 var _flash_left: float = 0.0
@@ -17,9 +18,9 @@ static var _noise_tex: Texture2D = null
 
 func setup(player: Node2D) -> void:
 	_player = player
-	var dark: CanvasModulate = CanvasModulate.new()
-	dark.color = Balance.HD_AMBIENT
-	add_child(dark)
+	_dark = CanvasModulate.new()
+	_dark.color = Balance.HD_AMBIENT
+	add_child(_dark)
 	var moon: DirectionalLight2D = DirectionalLight2D.new()
 	moon.color = Balance.HD_MOON_COLOR
 	moon.energy = Balance.HD_MOON_ENERGY
@@ -47,6 +48,10 @@ func setup(player: Node2D) -> void:
 	rect.material = mat
 	layer.add_child(rect)
 	EventBus.weapon_fired.connect(func(_k: StringName, _w: StringName) -> void: _flash_left = Balance.HD_FLASH_SEC)
+
+
+func drop_flat_ambient() -> void:
+	_dark.visible = false
 
 
 ## Качество эффектов из настроек: 0 низкое, 1 среднее, 2 высокое.
