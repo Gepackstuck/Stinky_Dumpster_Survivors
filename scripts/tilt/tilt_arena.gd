@@ -45,7 +45,6 @@ func _process(delta: float) -> void:
 	for entry: Dictionary in _lamps:
 		var source_light: PointLight2D = entry["source"]
 		var light: OmniLight3D = entry["light"]
-		light.visible = source_light.visible
 		light.light_energy = source_light.energy * Balance.TILT_LAMP_ENERGY
 	_fade_front(delta)
 

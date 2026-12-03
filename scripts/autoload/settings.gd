@@ -5,6 +5,8 @@ extends Node
 signal changed
 
 const PATH: String = "user://settings.cfg"
+const BALANCE: GDScript = preload("res://scripts/autoload/balance.gd")
+const ZOOM_KEY: String = "tilt_view_zoom"
 const DISPLAY_OVERRIDE: String = "user://display.cfg"
 const RETINA_DPI: int = 170
 const TOOL_SCENES: String = "res://tools/"
@@ -21,7 +23,7 @@ var show_fps: bool = true        # счётчик FPS в углу экрана (
 var art_style: String = "new"   # new - рабочая HD-рисовка; pixel - старая классика, заморожена и будет удалена
 const ART_STYLES: Array[String] = ["pixel", "new"]
 var tilt_view: bool = OS.get_environment("FLAT") == ""
-var tilt_zoom: float = 1.24
+var tilt_zoom: float = BALANCE.TILT_ZOOM_DEFAULT
 var language: String = "ru"     # ru / en (строки - translations/ui.csv, через tr())
 const LANGUAGES: Array[String] = ["ru", "en"]
 
@@ -39,7 +41,7 @@ func _ready() -> void:
 		fx_quality = clampi(int(cfg.get_value("video", "fx_quality", fx_quality)), 0, 2)
 		impact = clampi(int(cfg.get_value("video", "impact", impact)), 0, 2)
 		language = str(cfg.get_value("general", "language", language))
-		tilt_zoom = clampf(float(cfg.get_value("video", "tilt_zoom", tilt_zoom)), 0.9, 1.7)
+		tilt_zoom = clampf(float(cfg.get_value("video", ZOOM_KEY, tilt_zoom)), BALANCE.TILT_ZOOM_MIN, BALANCE.TILT_ZOOM_MAX)
 		art_style = str(cfg.get_value("video", "art_style", art_style))
 		if art_style == "real":   # старое имя убранного реалистичного стиля
 			art_style = "new"
@@ -59,7 +61,7 @@ func save() -> void:
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("video", "fx_quality", fx_quality)
 	cfg.set_value("video", "impact", impact)
-	cfg.set_value("video", "tilt_zoom", tilt_zoom)
+	cfg.set_value("video", ZOOM_KEY, tilt_zoom)
 	cfg.set_value("general", "language", language)
 	cfg.set_value("video", "art_style", art_style)
 	TranslationServer.set_locale(language)
