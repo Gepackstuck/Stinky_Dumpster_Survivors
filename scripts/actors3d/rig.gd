@@ -11,6 +11,7 @@ static var _ink: ShaderMaterial = null
 static var _thin: ShaderMaterial = null
 
 var skins: Array[MeshInstance3D] = []
+var worn: float = 0.0
 
 
 func prepare() -> void:
@@ -24,11 +25,12 @@ func prepare() -> void:
 
 
 func paint(color: Color, extra: Dictionary = {}, outline: int = 2) -> ShaderMaterial:
-	var key: Array = [color, extra, outline]
+	var key: Array = [color, extra, outline, worn]
 	if not _paints.has(key):
 		var material: ShaderMaterial = ShaderMaterial.new()
 		material.shader = TOON
 		material.set_shader_parameter(&"base", color)
+		material.set_shader_parameter(&"worn", worn)
 		if not extra.has("glow"):
 			material.set_shader_parameter(&"grime", 0.25 if color == WHITE or color == BLACK else 1.0)
 		for name: String in extra:
@@ -160,7 +162,7 @@ static func hide_all(group: Array[MeshInstance3D]) -> void:
 func eye(parent: Node3D, at: Vector3, size: float) -> Dictionary:
 	var holder: Node3D = joint(parent, at)
 	var open: Node3D = joint(holder, Vector3.ZERO)
-	ball(open, WHITE, Vector3.ZERO, Vector3(size, size * 1.1, size * 0.6))
+	ball(open, WHITE, Vector3.ZERO, Vector3(size, size * 1.1, size * 0.6), {"vivid": 1.0})
 	var pupil: MeshInstance3D = ball(open, BLACK, Vector3(0.0, 0.0, size * 0.3), Vector3.ONE * size * 0.42, {}, 0)
 	ball(open, WHITE, Vector3(size * 0.08, size * 0.09, size * 0.5), Vector3.ONE * size * 0.13, {"glow": 1.0}, 0)
 	for vein: int in 3:

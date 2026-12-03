@@ -525,7 +525,7 @@ const ENEMY_VISUAL_SCALE: float = 0.8      # враги мельче (плейт
 const SEPARATION_CELL: float = 24.0        # клетка сетки поиска соседей
 const SEPARATION_SPEED: float = 130.0       # скорость разъезда налезших врагов (px/с при полном наложении)
 const ENEMY_BODY_FILL: float = 0.36        # тело врага = такая доля ширины кадра: соседи не залезают друг в друга
-const ENEMY_VARIANTS: Array[Vector3] = [Vector3(0.0, 1.0, 1.0), Vector3(0.05, 1.0, 1.0), Vector3(-0.05, 1.0, 1.0), Vector3(0.0, 0.7, 1.12), Vector3(0.07, 1.15, 0.85), Vector3(-0.07, 0.85, 1.05), Vector3(0.12, 1.0, 1.0), Vector3(-0.12, 1.0, 1.0), Vector3(0.2, 0.9, 1.1), Vector3(-0.2, 1.1, 0.9), Vector3(0.33, 0.8, 1.0), Vector3(0.5, 1.0, 0.9), Vector3(-0.3, 0.75, 1.15), Vector3(0.0, 0.4, 1.2), Vector3(0.1, 1.3, 0.7), Vector3(-0.1, 0.6, 0.85)]
+const ENEMY_VARIANTS: Array[Vector3] = [Vector3(0.0, 0.85, 1.0), Vector3(0.025, 0.85, 1.0), Vector3(-0.025, 0.85, 1.0), Vector3(0.0, 0.59, 1.05), Vector3(0.035, 0.88, 0.85), Vector3(-0.035, 0.72, 1.05), Vector3(0.06, 0.85, 1.0), Vector3(-0.06, 0.85, 1.0), Vector3(0.1, 0.77, 1.05), Vector3(-0.1, 0.87, 0.9), Vector3(0.165, 0.68, 1.0), Vector3(0.25, 0.85, 0.9), Vector3(-0.15, 0.64, 1.05), Vector3(0.0, 0.34, 1.05), Vector3(0.05, 0.91, 0.7), Vector3(-0.05, 0.51, 0.85)]
 const ENEMY_VARIANT_BASE_CHANCE: float = 0.08
 const ENEMY_VARIANT_JITTER_HUE: float = 0.035
 const ENEMY_VARIANT_JITTER_VAL: float = 0.12
@@ -1272,6 +1272,7 @@ const ACTOR_BOSS_ROWS: Dictionary = {
 const ACTOR_PROBE_YAW: float = 18.0
 const ACTOR_CENTER: float = 0.85
 const ACTOR_EXTENT: Dictionary = {"heroes": Vector2(3.6, 3.4), "enemies": Vector2(4.4, 4.0), "bosses": Vector2(4.8, 4.2)}
+const ACTOR_WORN: Dictionary = {"heroes": 0.0, "enemies": 1.0, "bosses": 0.85}
 const ACTOR_SIZE_MULT: Dictionary = {}
 const ACTOR_BAKE_YAWS: int = 8
 const ACTOR_BAKE_DEATH_YAWS: int = 4

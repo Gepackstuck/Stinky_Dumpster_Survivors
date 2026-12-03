@@ -18,8 +18,10 @@ static func group_of(id: StringName) -> String:
 
 
 static func make(id: StringName) -> Node3D:
-	var source: GDScript = load(SOURCE % [group_of(id), id])
+	var group: String = group_of(id)
+	var source: GDScript = load(SOURCE % [group, id])
 	var actor: Node3D = source.new()
+	actor.worn = Balance.ACTOR_WORN[group]
 	actor.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	actor.build()
 	return actor

@@ -9,6 +9,8 @@ uniform float dots = 0.0;
 uniform float grime = 0.0;
 instance uniform float flash = 0.0;
 uniform float glow = 0.0;
+uniform float worn = 0.0;
+uniform float vivid = 0.0;
 
 varying vec3 local;
 varying vec3 facing;
@@ -40,6 +42,26 @@ void fragment() {
 	}
 	if (dots > 0.0 && hash(floor(local * dots * 0.7)) > 0.94) {
 		paint = mix(paint, stripe, 0.7);
+	}
+	float decay = worn * (1.0 - vivid) * (1.0 - smoothstep(0.0, 0.5, glow));
+	if (decay > 0.0) {
+		vec3 crumb = floor(local * 26.0) / 26.0;
+		float luma = dot(paint, vec3(0.3, 0.55, 0.15));
+		paint = mix(paint, vec3(luma) * vec3(1.04, 1.0, 0.86), 0.38 * decay);
+		paint *= mix(1.0, 0.76, decay);
+		float rot = noise(crumb * 6.5 + base * 11.0 + 17.0) * 0.72 + noise(crumb * 19.0 + 5.0) * 0.28;
+		float sunk = clamp(0.5 - height * 0.5, 0.0, 1.0);
+		if (rot + sunk * 0.12 > 0.68) {
+			paint = mix(paint, vec3(0.13, 0.09, 0.045), 0.68 * decay);
+		} else if (rot > 0.6) {
+			paint = mix(paint, vec3(0.24, 0.22, 0.1), 0.42 * decay);
+		}
+		if (noise(crumb * 4.2 + 41.0) > 0.74) {
+			paint = mix(paint, vec3(0.22, 0.03, 0.035), 0.6 * decay);
+		}
+		if (hash(floor(local * 34.0) + 9.0) > 0.94) {
+			paint *= mix(1.0, 0.55, decay);
+		}
 	}
 	vec2 pixel = floor(FRAGCOORD.xy);
 	float checker = mod(pixel.x + pixel.y, 2.0);
@@ -76,7 +98,11 @@ void fragment() {
 	} else if (lit > 0.965 && checker < 0.5) {
 		shaded = mix(paint, vec3(1.0, 0.95, 0.8), 0.18);
 	}
+	if (lit < 0.1) {
+		shaded *= mix(1.0, 0.66, decay);
+	}
 	float rim = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	shaded += vec3(0.55, 0.2, 0.9) * smoothstep(0.72, 0.9, rim) * step(facing.x, 0.2) * 0.3;
-	ALBEDO = mix(mix(shaded, base * 1.3, glow), vec3(1.0), flash);
+	shaded += vec3(0.55, 0.2, 0.9) * smoothstep(0.72, 0.9, rim) * step(facing.x, 0.2) * 0.3 * (1.0 - 0.55 * decay);
+	vec3 lamp = vec3(1.0, 0.86, 0.16) * (lit < 0.1 ? 0.85 : 1.35);
+	ALBEDO = mix(mix(mix(shaded, base * 1.3, glow), lamp, vivid * worn * 0.85), vec3(1.0), flash);
 }
