@@ -10,6 +10,7 @@ const LINES: Array[String] = ["ГАВ!", "ВУФ!", "РРРР...", "ХРУМ", "
 var player: Node2D = null
 var stray: bool = false
 var _sprite: Sprite2D = null
+var _moving: bool = false
 var _wear: Sprite2D = null
 var _bite_left: float = 0.0
 var _bone_left: float = 0.0
@@ -18,18 +19,36 @@ var _home: Vector2 = Vector2(-18.0, 10.0)
 var _talk_left: float = 6.0
 
 
+signal cued(anim: StringName)
+
+
+func actor_id() -> StringName:
+	return &"buddy_dog" if stray or Profile.dog_wear == "" else StringName("buddy_dog_%s" % Profile.dog_wear)
+
+
+func actor_calm() -> String:
+	return "walk" if _moving else "idle"
+
+
+func actor_aim() -> Vector2:
+	return Vector2.ZERO
+
+
 func _ready() -> void:
 	z_index = 2
 	_sprite = Sprite2D.new()
 	_sprite.texture = TEX.load_tex("res://assets/sprites/buddy_dog.png")
 	_sprite.hframes = 6
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite.name = "Sprite2D"
 	add_child(_sprite)
+	add_to_group(ActorBody.COMPANIONS)
 	if Profile.dog_wear != "" and not stray:
 		_wear = Sprite2D.new()
 		_wear.texture = TEX.load_tex("res://assets/sprites/buddy_wear_%s.png" % Profile.dog_wear)
 		_wear.hframes = 6
 		_wear.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_wear.set_meta(ActorBody.SKIP, true)
 		add_child(_wear)
 	var tag: Label = Label.new()
 	tag.text = Profile.dog_name if (Profile.dog_name != "" and not stray) else "?"
@@ -73,6 +92,7 @@ func _physics_process(delta: float) -> void:
 		goal = target.global_position
 		if global_position.distance_squared_to(goal) <= 144.0 and _bite_left <= 0.0:
 			_bite_left = Balance.DOG_BITE_SEC
+			cued.emit(&"attack")
 			target.hit_by_weapon(Balance.DOG_DAMAGE * GameState.damage_mult * (1.0 + Balance.DOG_LEVEL_DAMAGE * (lvl - 1)), (goal - global_position).normalized() * 90.0, &"pets")
 			HitFx.burst(get_tree(), goal, Color(1.0, 0.0, 0.2), 4, 40.0, 2.0, 0.25, true)
 	var step: Vector2 = goal - global_position
@@ -81,6 +101,7 @@ func _physics_process(delta: float) -> void:
 		global_position += step.normalized() * minf(Balance.DOG_SPEED * (1.0 + Balance.DOG_LEVEL_SPEED * (lvl - 1)) * delta, step.length())
 		_sprite.flip_h = step.x < 0.0
 		moving = true
+	_moving = moving
 	_sprite.frame = int(_anim * 11.0) % 4 if moving else 4 + int(_anim * 3.0) % 2
 	if _wear != null:
 		_wear.frame = _sprite.frame

@@ -9,12 +9,29 @@ var _anim: float = 0.0
 var _armed: bool = true
 
 
+signal cued(anim: StringName)
+
+
+func actor_id() -> StringName:
+	return &"structure_mine"
+
+
+func actor_calm() -> String:
+	return "idle"
+
+
+func actor_aim() -> Vector2:
+	return Vector2.ZERO
+
+
 func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.texture = TEX.load_tex("res://assets/sprites/structure_mine.png")
 	_sprite.hframes = 4
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite.name = "Sprite2D"
 	add_child(_sprite)
+	add_to_group(ActorBody.COMPANIONS)
 	_anim = randf()
 
 

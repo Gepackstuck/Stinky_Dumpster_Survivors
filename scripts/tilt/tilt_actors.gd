@@ -41,6 +41,15 @@ func _process(delta: float) -> void:
 			var enemy: EnemyBase = node
 			if enemy.is_alive() and enemy.visible:
 				_bodies[id].step(delta, _player)
+	for node: Node in get_tree().get_nodes_in_group(ActorBody.COMPANIONS):
+		var id: int = node.get_instance_id()
+		if not _bodies.has(id):
+			var body: ActorBody = ActorBody.new()
+			body.setup(self, node)
+			_bodies[id] = body
+		var companion: Node2D = node
+		if companion.visible:
+			_bodies[id].step(delta, _player)
 	for id: int in _bodies.keys():
 		if not is_instance_valid(_bodies[id].node):
 			_bodies[id].drop()
@@ -49,5 +58,5 @@ func _process(delta: float) -> void:
 
 func _request_sheets() -> void:
 	for key: String in ActorBook.all():
-		if ActorBook.group_of(key) == ActorBook.BAKED_GROUP:
+		if ActorBook.group_of(key) in ActorBook.BAKED_GROUPS:
 			ResourceLoader.load_threaded_request(ActorBook.sheet_path(key))

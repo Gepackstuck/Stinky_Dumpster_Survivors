@@ -14,12 +14,29 @@ var _anim: float = 0.0
 var _orbit: float = 0.0
 
 
+signal cued(anim: StringName)
+
+
+func actor_id() -> StringName:
+	return &"pet_pigeon"
+
+
+func actor_calm() -> String:
+	return "walk"
+
+
+func actor_aim() -> Vector2:
+	return Vector2.ZERO
+
+
 func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.texture = TEX.load_tex("res://assets/sprites/pet_pigeon.png")
 	_sprite.hframes = 4
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite.name = "Sprite2D"
 	add_child(_sprite)
+	add_to_group(ActorBody.COMPANIONS)
 	_orbit = randf() * TAU
 	_bomb_left = randf_range(0.5, 1.5)
 
@@ -46,6 +63,7 @@ func _physics_process(delta: float) -> void:
 		if target != null:
 			_bomb_left = Balance.PIGEON_BOMB_SEC
 			_drop(target)
+			cued.emit(&"attack")
 		else:
 			_bomb_left = 0.2
 

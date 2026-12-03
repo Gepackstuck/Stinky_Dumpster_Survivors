@@ -14,9 +14,25 @@ var _talk_left: float = 5.0
 var kind: StringName = &"drunk"
 var player: Node2D = null
 var _sprite: Sprite2D = null
+var _look: Vector2 = Vector2.ZERO
 var _act_left: float = 0.0
 var _anim: float = 0.0
 var _home: Vector2 = Vector2.ZERO
+
+
+signal cued(anim: StringName)
+
+
+func actor_id() -> StringName:
+	return StringName("pet_ghost_%s" % kind)
+
+
+func actor_calm() -> String:
+	return "walk"
+
+
+func actor_aim() -> Vector2:
+	return _look
 
 
 func _ready() -> void:
@@ -25,7 +41,9 @@ func _ready() -> void:
 	_sprite.hframes = 4
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.modulate = Color(1.0, 1.0, 1.0, Balance.GHOST_ALPHA)
+	_sprite.name = "Sprite2D"
 	add_child(_sprite)
+	add_to_group(ActorBody.COMPANIONS)
 	_home = Vector2.from_angle(randf() * TAU) * Balance.PET_LEASH_DIST
 	_act_left = randf_range(0.3, 1.0)
 
@@ -68,6 +86,8 @@ func _act() -> void:
 	var target: Node2D = _nearest_enemy()
 	if target == null:
 		return
+	_look = global_position.direction_to(target.global_position)
+	cued.emit(&"attack")
 	var damage: float = Balance.GHOST_DRUNK_DAMAGE if kind == &"drunk" else Balance.GHOST_GRANNY_SLIPPER_DAMAGE
 	var projectile: Projectile = PoolManager.acquire(PROJECTILE_SCENE) as Projectile
 	get_tree().current_scene.add_child(projectile)

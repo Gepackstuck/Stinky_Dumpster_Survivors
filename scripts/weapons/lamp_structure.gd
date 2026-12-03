@@ -8,6 +8,21 @@ var _anim: float = 0.0
 var _slow_left: float = 0.0
 
 
+signal cued(anim: StringName)
+
+
+func actor_id() -> StringName:
+	return &"structure_lamp"
+
+
+func actor_calm() -> String:
+	return "idle"
+
+
+func actor_aim() -> Vector2:
+	return Vector2.ZERO
+
+
 func _ready() -> void:
 	weapon_id = &"stink_lamp"
 	super._ready()
@@ -16,7 +31,9 @@ func _ready() -> void:
 	_sprite.hframes = 4
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.position = Vector2(0.0, -8.0)
+	_sprite.name = "Sprite2D"
 	add_child(_sprite)
+	add_to_group(ActorBody.COMPANIONS)
 
 
 func _physics_process(delta: float) -> void:

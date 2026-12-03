@@ -12,6 +12,21 @@ var _kick: float = 0.0       # отдача после выстрела (0..1)
 var _anim: float = 0.0
 
 
+signal cued(anim: StringName)
+
+
+func actor_id() -> StringName:
+	return &"structure_turret"
+
+
+func actor_calm() -> String:
+	return "windup" if _charging else "idle"
+
+
+func actor_aim() -> Vector2:
+	return Vector2.from_angle(float(_aim) * PI / 4.0)
+
+
 func _ready() -> void:
 	super._ready()
 	_sprite = Sprite2D.new()
@@ -19,7 +34,9 @@ func _ready() -> void:
 	_sprite.hframes = 8
 	_sprite.vframes = 2
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite.name = "Sprite2D"
 	add_child(_sprite)
+	add_to_group(ActorBody.COMPANIONS)
 	_apply_frame()
 
 
@@ -57,4 +74,5 @@ func _fire(target: Node2D) -> void:
 	global_position = saved
 	_charging = false
 	_kick = 1.0
+	cued.emit(&"attack")
 	HitFx.burst(get_tree(), muzzle, Color(0.968627, 1.0, 0.0), 4, 40.0, 2.0, 0.25, true)

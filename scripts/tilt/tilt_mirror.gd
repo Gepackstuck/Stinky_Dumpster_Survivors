@@ -204,6 +204,8 @@ func _root_of(node: Node2D) -> Node2D:
 
 
 func _foot_of(entry: TiltEntry) -> float:
+	if entry.sprite.has_meta(ActorBody.FOOT):
+		return float(entry.sprite.get_meta(ActorBody.FOOT)) * absf(entry.root.global_scale.y)
 	if entry.root is XpPickup:
 		return Balance.TILT_PICKUP_FOOT
 	if entry.shade != null:
@@ -355,6 +357,8 @@ func _settle(entry: TiltEntry) -> void:
 func _casts(sprite: Sprite2D, root: Node2D, cell: Vector2) -> bool:
 	if sprite.has_meta(&"tilt_stand"):
 		return false
+	if sprite.has_meta(ActorBody.FOOT):
+		return true
 	var body: Node = root.get_meta(ActorBody.BODY) if root.has_meta(ActorBody.BODY) else root.get_node_or_null(^"Sprite2D")
 	if root.has_node(^"HdShadow"):
 		return sprite == body or sprite == root

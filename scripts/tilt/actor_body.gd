@@ -3,6 +3,8 @@ extends RefCounted
 
 const SKIP: StringName = &"tilt_skip"
 const BODY: StringName = &"tilt_body"
+const FOOT: StringName = &"tilt_foot"
+const COMPANIONS: StringName = &"actor_companions"
 
 var node: Node2D
 var view: ActorView = null
@@ -22,6 +24,7 @@ var _cue_span: float = 1.0
 var _row: int = -1
 var _rest: float = 0.0
 var _gesture_in: float = 0.0
+var _was: Vector2 = Vector2.ZERO
 
 
 func setup(host: Node, owner_node: Node2D) -> void:
@@ -41,6 +44,9 @@ func setup(host: Node, owner_node: Node2D) -> void:
 		var enemy: EnemyBase = node
 		enemy.cued.connect(_on_cued)
 		enemy.fell.connect(_on_fell)
+	elif node.is_in_group(COMPANIONS):
+		_was = node.global_position
+		node.connect(&"cued", _on_cued)
 
 
 func step(delta: float, player: Node2D) -> void:
@@ -52,8 +58,10 @@ func step(delta: float, player: Node2D) -> void:
 	_clock += delta
 	if node is EnemyBase:
 		_step_enemy(delta, player)
-	else:
+	elif node is PlayerController:
 		_step_hero(delta)
+	else:
+		_step_companion(delta)
 	_follow()
 	if _held != null:
 		_held.sync(delta, node, proxy.position.y - _source.position.y, _cue != "death")
@@ -74,7 +82,9 @@ func _id() -> StringName:
 	if node is EnemyBase:
 		var enemy: EnemyBase = node
 		return enemy.enemy_id
-	return GameState.character
+	if node is PlayerController:
+		return GameState.character
+	return node.call(&"actor_id")
 
 
 func _dress(wanted: StringName) -> void:
@@ -96,6 +106,9 @@ func _follow() -> void:
 	var ratio: Vector2 = _source.scale.abs() / float(view.page["nominal"])
 	var size: Vector2 = ratio * float(view.page["world"])
 	var place: Vector2 = Vector2(0.0, float(view.page["foot"]) * ratio.y) + _source.position
+	if not node is EnemyBase and not node is PlayerController:
+		proxy.set_meta(FOOT, float(view.page["foot"]) * ratio.y)
+		proxy.modulate = _source.modulate
 	if proxy.scale != size:
 		proxy.scale = size
 	if proxy.position != place:
@@ -204,6 +217,23 @@ func _step_hero(delta: float) -> void:
 	if not gestures.is_empty():
 		var chosen: String = gestures.pick_random()
 		_start(chosen, view.length_of(chosen))
+
+
+func _step_companion(delta: float) -> void:
+	var moved: Vector2 = node.global_position - _was
+	_was = node.global_position
+	var aim: Vector2 = node.call(&"actor_aim")
+	if aim == Vector2.ZERO and moved.length() > Balance.ACTOR_COMPANION_STEP:
+		aim = moved
+	_face(aim, delta)
+	if _cue != "":
+		_cue_time += delta
+		if _cue_time < _cue_span:
+			_once(_cue, _cue_span, delta)
+			return
+		_cue = ""
+	var calm: String = node.call(&"actor_calm")
+	_loop(calm if view.has_anim(calm) else "idle", delta)
 
 
 func dress_items() -> void:

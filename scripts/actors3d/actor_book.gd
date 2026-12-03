@@ -4,8 +4,8 @@ extends RefCounted
 const SOURCE: String = "res://scripts/actors3d/%s/%s.gd"
 const SHEET: String = "res://assets/hd/actors/%s.png"
 const BOOK: String = "res://assets/hd/actors/book.json"
-const BAKED_GROUP: String = "enemies"
-const GROUPS: Array[String] = ["heroes", "enemies", "bosses"]
+const BAKED_GROUPS: Array[String] = ["enemies", "companions"]
+const GROUPS: Array[String] = ["heroes", "enemies", "bosses", "companions"]
 
 static var _book: Dictionary = {}
 

@@ -1,7 +1,7 @@
 extends SceneTree
 
 const ROOT: String = "res://scripts/actors3d/%s"
-const GROUPS: Array[String] = ["heroes", "enemies", "bosses"]
+const GROUPS: Array[String] = ["heroes", "enemies", "bosses", "companions"]
 const SAMPLES: int = 12
 
 

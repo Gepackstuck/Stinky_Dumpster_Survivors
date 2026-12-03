@@ -8,12 +8,11 @@ signal closed
 const UI_BUTTONS: GDScript = preload("res://scripts/ui/ui_buttons.gd")
 const TEX: GDScript = preload("res://scripts/systems/tex.gd")
 
-var _dog: Sprite2D
-var _wear: Sprite2D
+var _dog: ActorPortrait = null
+var _dog_id: StringName = &""
 var _info: Label
 var _buttons: Array[Button] = []
 var _name_edit: LineEdit = null
-var _anim: float = 0.0
 
 
 func _ready() -> void:
@@ -32,19 +31,7 @@ func _ready() -> void:
 	kennel.position = Vector2(84.0, 70.0)
 	kennel.scale = Vector2(2.0, 2.0)
 	add_child(kennel)
-	_dog = Sprite2D.new()
-	_dog.texture = TEX.load_tex("res://assets/sprites/buddy_dog.png")
-	_dog.hframes = 6
-	_dog.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_dog.scale = Vector2(3.0, 3.0)
-	_dog.position = Vector2(230.0, 150.0)
-	add_child(_dog)
-	_wear = Sprite2D.new()
-	_wear.hframes = 6
-	_wear.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_wear.scale = _dog.scale
-	_wear.position = _dog.position
-	add_child(_wear)
+	_show_dog()
 	_info = _label("", Vector2(80.0, 220.0), 320.0, OsdStyle.HILITE)
 	if Profile.dog_pending_name or Profile.dog_name == "":
 		_ask_name()
@@ -104,9 +91,7 @@ func _build_buttons() -> void:
 func _refresh() -> void:
 	var cost: int = Profile.dog_feed_cost()
 	_info.text = tr("%s   УР. %d/%d   КОСТИ: %d") % [Profile.dog_name if Profile.dog_name != "" else "?", Profile.dog_level, Balance.DOG_MAX_LEVEL, Profile.bones]
-	_wear.visible = Profile.dog_wear != ""
-	if _wear.visible:
-		_wear.texture = TEX.load_tex("res://assets/sprites/buddy_wear_%s.png" % Profile.dog_wear)
+	_show_dog()
 	if _buttons.size() >= 3 and _name_edit == null:
 		_buttons[0].text = tr("ПОКОРМИТЬ: %d КОСТЕЙ") % cost if cost > 0 else tr("СЫТ, УР. МАКС")
 		_buttons[0].disabled = cost == 0 or Profile.bones < cost
@@ -114,10 +99,16 @@ func _refresh() -> void:
 		_buttons[2].text = tr("В ЗАБЕГ: ДА") if Profile.dog_enabled else tr("В ЗАБЕГ: НЕТ")
 
 
-func _process(delta: float) -> void:
-	_anim += delta
-	_dog.frame = 4 + int(_anim * 2.0) % 2
-	_wear.frame = _dog.frame
+func _show_dog() -> void:
+	var wanted: StringName = &"buddy_dog" if Profile.dog_wear == "" else StringName("buddy_dog_%s" % Profile.dog_wear)
+	if _dog != null and _dog_id == wanted:
+		return
+	if _dog != null:
+		_dog.queue_free()
+	_dog_id = wanted
+	_dog = ActorPortrait.create(wanted, Balance.KENNEL_DOG_HEIGHT)
+	_dog.position = Balance.KENNEL_DOG_AT
+	add_child(_dog)
 
 
 func _input(event: InputEvent) -> void:

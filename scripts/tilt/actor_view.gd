@@ -12,7 +12,7 @@ static func create(host: Node, actor_id: StringName, detail: float = 0.0) -> Act
 	var made: ActorView = ActorView.new()
 	made.id = actor_id
 	made.page = ActorBook.page(actor_id)
-	if detail <= 0.0 and ActorBook.group_of(actor_id) == ActorBook.BAKED_GROUP:
+	if detail <= 0.0 and ActorBook.group_of(actor_id) in ActorBook.BAKED_GROUPS:
 		made.sheet = load(ActorBook.sheet_path(actor_id))
 	else:
 		made.stage = ActorStage.from_page(actor_id, maxf(detail, 1.0))

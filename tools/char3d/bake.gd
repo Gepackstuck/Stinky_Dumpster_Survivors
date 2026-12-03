@@ -35,10 +35,12 @@ func _run() -> void:
 func _bake(id: StringName, group: String) -> Dictionary:
 	var hero: bool = group == "heroes"
 	var path: String = "res://assets/sprites/%s_%s.png" % ["player" if hero else "enemy", id]
+	if group == "companions":
+		path = "res://assets/sprites/%s.png" % ("buddy_dog" if String(id).begins_with("buddy_dog") else String(id))
 	var info: Dictionary = ArtStyle.info(path)
 	var sprite: Sprite2D = Sprite2D.new()
 	var vis: float = 1.0
-	if not hero:
+	if group == "enemies" or group == "bosses":
 		vis = Balance.BOSS_VISUAL_SCALE if Balance.ENEMIES[id].has("anim_rows") else Balance.ENEMY_VISUAL_SCALE
 	var nominal: float = ArtStyle.apply(sprite, path) * vis
 	var sheet: Image = TiltSprite.plain(sprite.texture).get_image()
@@ -66,7 +68,7 @@ func _bake(id: StringName, group: String) -> Dictionary:
 	var corner: Vector2 = Vector2(used_rest.position) - stage.pivot
 	entry["box"] = [corner.x, corner.y, used_rest.size.x, used_rest.size.y]
 	var shots: Array[Dictionary] = []
-	var baked: bool = group == ActorBook.BAKED_GROUP and OS.get_environment("BOOK") == ""
+	var baked: bool = group in ActorBook.BAKED_GROUPS and OS.get_environment("BOOK") == ""
 	for anim: Dictionary in stage.actor.ANIMS:
 		var name: String = anim["id"]
 		var length: float = anim["length"]
@@ -88,7 +90,7 @@ func _bake(id: StringName, group: String) -> Dictionary:
 					shots.append({"image": image.get_region(used), "anim": name, "slot": yaw * count + index, "pivot": Vector2i(stage.pivot.round()) - used.position})
 		entry["anims"][name] = record
 	stage.free()
-	if group == ActorBook.BAKED_GROUP and not baked:
+	if group in ActorBook.BAKED_GROUPS and not baked:
 		entry["anims"] = ActorBook.page(id)["anims"]
 	if not shots.is_empty():
 		_pack(id, entry, shots)
