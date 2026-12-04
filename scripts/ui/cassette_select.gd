@@ -21,16 +21,7 @@ const CARD_W: float = 198.0
 const CARD_H: float = 190.0
 const HERO_AT: Vector2 = Vector2(253.0, 204.0)
 const HERO_BOX: Vector2 = Vector2(42.0, 66.0)
-const DANGER_X: float = 112.0
-const DANGER_STEP: float = 28.0
-const DANGER_BOARD: Rect2 = Rect2(97.0, 213.0, 172.0, 23.0)
-const ARROW_LEFT: Vector2 = Vector2(75.0, 214.0)
-const ARROW_RIGHT: Vector2 = Vector2(272.0, 214.0)
-const POINTER_AT: Vector2 = Vector2(318.0, 225.0)
-const POINTER: Texture2D = preload("res://assets/hd/ui/gate_arrow.png")
-const SKULL_Y: float = 224.0
-const SIGN: Rect2 = Rect2(172.0, 2.0, 150.0, 15.0)
-const DANGER_TAPE: Rect2 = Rect2(80.0, 237.0, 206.0, 12.0)
+const SIGN: Rect2 = Rect2(222.0, 2.0, 104.0, 15.0)
 const HINT_TAPE: Rect2 = Rect2(3.0, 248.0, 372.0, 22.0)
 
 var selected_index: int = 0
@@ -39,8 +30,9 @@ var _fresh: Array[StringName] = []
 var _cassettes: Array[Control] = []
 var _cassette_pics: Array[TextureRect] = []
 var _danger: int = 0
-var _zone: int = 0
-var _danger_step: bool = false
+var _asking: bool = false
+var _ask_ui: Control = null
+var _danger_view: DangerScreen = null
 var _time: float = 0.0
 var _inserting: bool = false
 var _shaking: bool = false
@@ -66,11 +58,7 @@ var _trait: Label
 var _locked: Label
 var _status: Label
 var _portrait: ActorPortrait = null
-var _danger_nodes: Array[TextureRect] = []
-var _danger_label: Label
-var _danger_card: DangerCard = null
 var _pointer: Sprite2D = null
-var _insert_button: Button = null
 var _hint: Label
 var _hint2: Label
 
@@ -92,16 +80,13 @@ func _ready() -> void:
 	_build_header()
 	_build_grid()
 	_build_card()
-	_build_danger()
 	_build_hint()
-	_build_shelf_button()
 	_build_insert_button()
 	_build_top_buttons()
 	_build_marks()
 	_build_ask()
-	_dress_stage()
+	_room.unlocked = Profile.danger_unlocked
 	_refresh()
-	_refresh_danger()
 	Profile.announce(_fresh)
 	var kind: StringName = SceneFlow.return_kind if SceneFlow.from_arena else &""
 	SceneFlow.from_arena = false
@@ -120,19 +105,6 @@ func _build_stage() -> void:
 	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_host.add_child(_ui)
 	SafeFrame.attach(_ui)
-
-
-func _dress_stage() -> void:
-	if _danger_nodes.is_empty():
-		return
-	var niches: Array[float] = []
-	for d: int in _danger_nodes.size():
-		niches.append(DANGER_X + d * DANGER_STEP)
-	_room.skull_board(DANGER_BOARD, niches)
-	for d: int in _danger_nodes.size():
-		var icon: TextureRect = _danger_nodes[d]
-		_room.skull(Vector2(niches[d], SKULL_Y), 8.0, d > Profile.danger_unlocked)
-		icon.self_modulate = Color.TRANSPARENT
 
 
 func _cell_size() -> Vector2:
@@ -174,7 +146,7 @@ func _build_grid() -> void:
 		click.focus_mode = Control.FOCUS_NONE
 		click.size = _cell_size()
 		click.pressed.connect(_on_cassette_clicked.bind(i))
-		click.mouse_entered.connect(_hover.bind(i))
+		click.mouse_entered.connect(_select.bind(i))
 		root.add_child(click)
 
 
@@ -192,62 +164,36 @@ func _build_card() -> void:
 	_status = _label("", Vector2(CARD_X + 11.0, 0.0), CARD_W - 22.0, WHITE)
 
 
-func _build_danger() -> void:
-	if Profile.danger_unlocked <= 0:
-		return
-	_arrow(ARROW_LEFT, "l", -1)
-	_arrow(ARROW_RIGHT, "r", 1)
-	_ui.add_child(ShelfStyle.panel(ShelfStyle.TAPE, DANGER_TAPE.position, DANGER_TAPE.size, Vector2(6.0, 4.0)))
-	_danger_label = _label("", DANGER_TAPE.position + Vector2(0.0, 2.0), DANGER_TAPE.size.x, ShelfStyle.INK, HORIZONTAL_ALIGNMENT_CENTER)
-	for d: int in Balance.DANGER_LEVELS.size():
-		var icon: TextureRect = TextureRect.new()
-		icon.texture = TEX.load_tex("res://assets/ui/danger_%d.png" % d)
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.scale = Vector2.ONE * 1.25
-		icon.position = Vector2(DANGER_X + d * DANGER_STEP - 10.0, SKULL_Y - 10.0)
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_ui.add_child(icon)
-		_danger_nodes.append(icon)
-
-
-func _arrow(at: Vector2, side: String, step: int) -> void:
-	var button: TextureButton = TextureButton.new()
-	button.texture_normal = load("res://assets/hd/ui/shelf/arrow_%s.png" % side)
-	button.texture_hover = load("res://assets/hd/ui/shelf/arrow_%s_lit.png" % side)
-	button.texture_pressed = button.texture_hover
-	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	button.position = at
-	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(func() -> void: _set_danger(_danger + step))
-	_ui.add_child(button)
-
-
 func _build_ask() -> void:
-	if _danger_nodes.is_empty():
-		return
-	_danger_card = DangerCard.new()
-	_ui.add_child(_danger_card)
-	_danger_card.build(Rect2(CARD_X, CARD_Y, CARD_W, CARD_H))
-	_danger_card.visible = false
-	_pointer = Sprite2D.new()
-	_pointer.texture = POINTER
-	_pointer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_pointer.flip_h = true
-	_pointer.visible = false
-	_ui.add_child(_pointer)
+	_ask_ui = Control.new()
+	_ask_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ask_ui.visible = false
+	_host.add_child(_ask_ui)
+	SafeFrame.attach(_ask_ui)
+	_danger_view = DangerScreen.new()
+	_ask_ui.add_child(_danger_view)
+	_danger_view.build(_room.screen_area())
+	_danger_view.stepped.connect(_set_danger)
+	_danger_view.accepted.connect(_choose)
 
 
-func _drive_ask() -> void:
-	if _danger_card == null:
-		return
-	var asking: bool = _zone == 1 and not _inserting
-	var beat: float = absf(sin(_time * Balance.BOARD_BEAT))
-	_room.asking = asking
-	_pointer.visible = asking
-	_pointer.position = POINTER_AT + Vector2(beat * Balance.BOARD_SWING, 0.0)
-	_pointer.scale = Vector2.ONE * Balance.BOARD_POINTER * (1.0 + 0.1 * beat)
-	_insert_button.pivot_offset = _insert_button.size * 0.5
-	_insert_button.scale = Vector2.ONE * (1.0 + (Balance.BOARD_PULSE * beat if asking else 0.0))
+func _drive_ask(delta: float) -> void:
+	_room.ask = move_toward(_room.ask, 1.0 if _asking else 0.0, delta / Balance.PICK_ASK_SEC)
+	var leaving: float = clampf(_starting / Balance.PICK_FADE_SEC, 0.0, 1.0)
+	_ask_ui.modulate.a = clampf(_room.ask * 3.0 - 2.0, 0.0, 1.0) * (1.0 - leaving)
+	_ask_ui.visible = _ask_ui.modulate.a > 0.0
+	if not _inserting and not _returning:
+		_ui.modulate.a = 1.0 - clampf(_room.ask * 3.0, 0.0, 1.0)
+	_ui.visible = _ui.modulate.a > 0.01
+
+
+func _ask(on: bool) -> void:
+	_asking = on
+	if on:
+		_danger_view.show_level(_danger, Profile.danger_unlocked)
+		AudioManager.play_sfx(&"tape_rattle", 0.0)
+	else:
+		_danger = mini(_danger, Profile.danger_unlocked)
 
 
 func _build_hint() -> void:
@@ -256,17 +202,6 @@ func _build_hint() -> void:
 	_hint = _label("", HINT_TAPE.position + Vector2(8.0, 11.0), HINT_TAPE.size.x - 12.0, ShelfStyle.INK)
 	_update_hint()
 	InputMode.changed.connect(func(_pad: bool) -> void: _update_hint())
-
-
-func _build_shelf_button() -> void:
-	var button: Button = Button.new()
-	button.text = tr("CASSETTE_SHELF")
-	button.position = Vector2(16.0, 219.0)
-	button.size = Vector2(56.0, 14.0)
-	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(_toggle_shelf)
-	ShelfStyle.skin_button(button)
-	_ui.add_child(button)
 
 
 func _top_button(text: String, pos: Vector2, width: float, action: Callable) -> void:
@@ -281,6 +216,7 @@ func _top_button(text: String, pos: Vector2, width: float, action: Callable) -> 
 
 
 func _build_top_buttons() -> void:
+	_top_button(tr("БРАК (B)"), Vector2(164.0, 1.0), 54.0, _toggle_shelf)
 	_top_button(tr("МЕНЮ (ESC)"), Vector2(4.0, 1.0), 80.0, _to_menu)
 	_top_button(tr("ЗАПИСКИ (N)"), Vector2(88.0, 1.0), 72.0, _toggle_notes)
 	_top_button(tr("ОРУЖИЕ (TAB)"), Vector2(SCREEN.x - 84.0, 1.0), 80.0, _toggle_book)
@@ -325,7 +261,6 @@ func _build_insert_button() -> void:
 	button.pressed.connect(_choose)
 	ShelfStyle.skin_button(button)
 	_ui.add_child(button)
-	_insert_button = button
 
 
 func _cell_pos(i: int) -> Vector2:
@@ -436,8 +371,6 @@ func _set_cassette_state(i: int) -> void:
 		pic.texture = _cassette_tex(id, "")
 	pic.z_index = 10 if i == selected_index else 0
 	pic.modulate = Color.WHITE if (i == selected_index or unlocked) else Color(0.7, 0.7, 0.75)
-	if _zone == 1 and i != selected_index:
-		pic.modulate = Balance.PICK_ASK_TAPE
 
 
 func _layout_card() -> void:
@@ -457,36 +390,13 @@ func _layout_card() -> void:
 		_status.position = Vector2(x, y)
 
 
-func _set_danger(value: int) -> void:
-	var next: int = clampi(value, 0, Profile.danger_unlocked)
-	if next == _danger:
+func _set_danger(by: int) -> void:
+	var next: int = clampi(_danger + by, 0, Balance.DANGER_LEVELS.size() - 1)
+	if next == _danger or _inserting:
 		return
 	_danger = next
 	AudioManager.play_sfx(&"tape_rattle", 0.0)
-	_refresh_danger()
-
-
-func _refresh_danger() -> void:
-	if _danger_nodes.is_empty():
-		return
-	for d: int in _danger_nodes.size():
-		var open: bool = d <= Profile.danger_unlocked
-		var chosen: bool = d == _danger
-		_danger_nodes[d].modulate = Color.WHITE if chosen else Color(0.65, 0.65, 0.68)
-		if not open:
-			_danger_nodes[d].modulate = Color(0.16, 0.16, 0.2)
-		_danger_nodes[d].position.y = SKULL_Y - 10.0
-	if _danger_card != null:
-		_danger_card.visible = _zone == 1
-		_danger_card.show_level(_danger)
-	if _portrait != null:
-		_portrait.visible = Profile.is_unlocked(_ids[selected_index])
-	for i: int in _cassette_pics.size():
-		_set_cassette_state(i)
-	var data: Dictionary = Balance.DANGER_LEVELS[_danger]
-	var text: String = tr("CASSETTE_DANGER_SHELF") % [_danger, data["name"]]
-	_danger_label.text = text
-	_danger_label.add_theme_color_override(&"font_color", RED if _zone == 1 else ShelfStyle.INK)
+	_danger_view.show_level(_danger, Profile.danger_unlocked)
 
 
 func _update_hint() -> void:
@@ -504,13 +414,23 @@ func _input(event: InputEvent) -> void:
 		return
 	if _notes != null or _kennel != null or _shelf != null:
 		return
+	if _asking:
+		if event.is_action_pressed(&"menu_back"):
+			get_viewport().set_input_as_handled()
+			_ask(false)
+		elif event.is_action_pressed(&"ui_accept"):
+			get_viewport().set_input_as_handled()
+			_choose()
+		elif event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left"):
+			get_viewport().set_input_as_handled()
+			_set_danger(-1)
+		elif event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right"):
+			get_viewport().set_input_as_handled()
+			_set_danger(1)
+		return
 	if event.is_action_pressed(&"menu_back"):
 		get_viewport().set_input_as_handled()
-		if _danger_step and _book == null:
-			_danger_step = false
-			_zone = 0
-			_refresh_danger()
-		elif _book != null:
+		if _book != null:
 			_toggle_book()
 		else:
 			_to_menu()
@@ -534,50 +454,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if _book != null:
 		return
-	if Profile.danger_unlocked > 0 and event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_Q or event.physical_keycode == KEY_E):
-		get_viewport().set_input_as_handled()
-		_set_danger(_danger + (1 if event.physical_keycode == KEY_E else -1))
-		return
-	if Profile.danger_unlocked > 0 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		for d: int in _danger_nodes.size():
-			var icon: TextureRect = _danger_nodes[d]
-			if icon.get_global_rect().has_point(event.position):
-				get_viewport().set_input_as_handled()
-				_set_danger(d)
-				return
 	if event.is_action_pressed(&"ui_accept"):
 		get_viewport().set_input_as_handled()
 		_choose()
-		return
-	var up: bool = event.is_action_pressed(&"move_up") or event.is_action_pressed(&"ui_up")
-	var down: bool = event.is_action_pressed(&"move_down") or event.is_action_pressed(&"ui_down")
-	if Profile.danger_unlocked > 0 and (up or down):
-		get_viewport().set_input_as_handled()
-		var cols: int = Balance.CASSETTE_GRID_COLS
-		if _zone == 1:
-			_zone = 0
-		elif down and selected_index + cols >= _ids.size():
-			_zone = 1
-		elif up and selected_index < cols:
-			_zone = 1
-		else:
-			_select(selected_index + cols if down else selected_index - cols)
-			return
-		_danger_step = _zone == 1
-		_refresh_danger()
-		AudioManager.play_sfx(&"tape_rattle", 0.0)
-		return
-	if _zone == 1:
-		if event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left"):
-			get_viewport().set_input_as_handled()
-			_danger = maxi(_danger - 1, 0)
-			AudioManager.play_sfx(&"tape_rattle", 0.0)
-			_refresh_danger()
-		elif event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right"):
-			get_viewport().set_input_as_handled()
-			_danger = mini(_danger + 1, Profile.danger_unlocked)
-			AudioManager.play_sfx(&"tape_rattle", 0.0)
-			_refresh_danger()
 		return
 	if event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left"):
 		get_viewport().set_input_as_handled()
@@ -633,19 +512,11 @@ func _toggle_book() -> void:
 
 
 func _select(i: int) -> void:
-	if _returning or i == selected_index:
+	if _returning or _inserting or _asking or i == selected_index:
 		return
 	selected_index = i
-	_danger_step = false
-	_zone = 0
 	AudioManager.play_sfx(&"tape_rattle", 0.0)
 	_refresh()
-	_refresh_danger()
-
-
-func _hover(i: int) -> void:
-	if _zone != 1:
-		_select(i)
 
 
 func _on_cassette_clicked(i: int) -> void:
@@ -656,15 +527,16 @@ func _on_cassette_clicked(i: int) -> void:
 func _choose() -> void:
 	if _inserting or _returning:
 		return
+	if _asking and _danger > Profile.danger_unlocked:
+		AudioManager.play_sfx(&"tape_stop", 0.0)
+		return
 	AudioManager.play_sfx(&"console_grab", 0.0)
 	var id: StringName = _ids[selected_index]
 	if not Profile.is_unlocked(id):
 		_shake()
 		return
-	if Profile.danger_unlocked > 0 and not _danger_step:
-		_danger_step = true
-		_zone = 1
-		_refresh_danger()
+	if Profile.danger_unlocked > 0 and not _asking:
+		_ask(true)
 		return
 	_insert(id)
 
@@ -688,7 +560,7 @@ func _drive_start(delta: float) -> void:
 	_starting += minf(delta, Balance.LAUNCH_MAX_DELTA)
 	var shut: float = Balance.PICK_SEAT_SEC * Balance.PICK_DOOR.w
 	_room.seated = clampf(_starting / Balance.PICK_SEAT_SEC, 0.0, 1.0)
-	_ui.modulate.a = 1.0 - clampf(_starting / Balance.PICK_FADE_SEC, 0.0, 1.0)
+	_ui.modulate.a = minf(_ui.modulate.a, 1.0 - clampf(_starting / Balance.PICK_FADE_SEC, 0.0, 1.0))
 	_room.blinking = _starting >= shut
 	if before < shut and _starting >= shut:
 		AudioManager.play_sfx(&"console_grab", 0.0)
@@ -803,7 +675,7 @@ func _process(delta: float) -> void:
 				base.y += sin(TAU * _time / Balance.CASSETTE_BOB_PERIOD) * Balance.CASSETTE_BOB_PX
 			_cassettes[i].position = base
 	_drive_start(delta)
-	_drive_ask()
+	_drive_ask(delta)
 	if _launched:
 		return
 	_room.danger = _danger
