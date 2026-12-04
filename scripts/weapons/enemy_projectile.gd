@@ -22,6 +22,8 @@ const GROUP: StringName = &"enemy_shots"
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	if ArtStyle.is_hd():
+		ArtStyle.add_halo(_sprite, Balance.ENEMY_SHOT_HALO, Balance.ENEMY_SHOT_HALO_SIZE)
 	area_entered.connect(_on_area_entered)
 
 

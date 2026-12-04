@@ -224,6 +224,13 @@ func kick() -> float:
 	return _kick
 
 
+func lunge() -> float:
+	if not get_parent() is MeleeWeapon:
+		return 0.0
+	var blade: MeleeWeapon = get_parent()
+	return blade.lunge() * sin(_kick * PI)
+
+
 func weapon_id() -> StringName:
 	return _weapon_id
 
@@ -242,7 +249,7 @@ func _place() -> void:
 		&"mop", &"frying_pan", &"rolling_pin", &"plunger", &"shiv", &"shovel":
 			var side: float = -1.0 if _sprite.flip_v else 1.0
 			_sprite.rotation = angle + side * (-0.5 + SWING_RAD * sin(_kick * PI))   # взмах
-			offset = _aim * 3.0 * _kick
+			offset = _aim * lunge()
 		&"sock", &"rotten_cheese":
 			_sprite.scale = Vector2.ONE * _held_scale * (1.0 + 0.4 * _kick)                          # раздувается при вони
 			offset = Vector2(roundf(sin(_kick * 40.0)), 0.0)

@@ -67,6 +67,7 @@ const FINAL_BOSS_SPAWN_SEC: float = 1.5
 const WAVE_END_BONUS_XP_BASE: int = 6          # «копание в помойке» в конце волны (аналог Harvesting в Brotato)
 const WAVE_END_BONUS_XP_PER_WAVE: int = 2
 const WAVE_END_COLLECT_SEC: float = 0.9           # время на авто-сбор материалов после волны
+const WAVE_EARLY_HP: Array[float] = [0.5, 0.45, 0.42, 0.42, 0.48, 0.56, 0.72, 0.88]
 const ENEMY_HP_MULT: float = 0.32                 # общий множитель HP врагов (под Brotato: на 1-й волне 1-2 удара; было 0.8 - на 5-й волне кальмар 120 ХП против зажигалки 9)
 # Поздние волны растут быстрее (как в Brotato: к 10-й волне экран уже забит, к 15-й это настоящая орда).
 const WAVE_LATE_START: int = 7
@@ -558,6 +559,17 @@ const CAMERA_LOOKAHEAD_RATE: float = 3.0         # как быстро каме�
 const SPAWN_POP_SEC: float = 0.22                # враг появляется из точки с отскоком, а не включается сразу
 const CORPSE_SLIDE_FRICTION: float = 520.0       # трупы отлетают по удару и тормозят (px/с²)
 const CORPSE_FLY_FORCE: float = 1.2             # от такой силы оружия тело выбивает из кадра
+const CORPSE_PLAY_SPEED: float = 2.4
+const HIT_WHITE_SEC: float = 0.08
+const HIT_WHITE_GAP_SEC: float = 0.2
+const KILL_STAR_RADIUS: float = 15.0
+const KILL_STAR_SEC: float = 0.1
+const KILL_CHUNKS: int = 7
+const KILL_CHUNK_COLOR: Color = Color(0.36, 0.03, 0.05)
+const MELEE_SIGHT: float = 1.1
+const MELEE_ARC_ALPHA: float = 0.45
+const ENEMY_SHOT_HALO: Color = Color(1.0, 0.08, 0.12)
+const ENEMY_SHOT_HALO_SIZE: float = 30.0
 const SHAKE_DECAY: float = 28.0              # px/с — затухание тряски
 
 # --- Арена и камера ---
@@ -570,10 +582,13 @@ const BOSS_VISUAL_SCALE: float = 0.9        # боссы и элиты чуть 
 const ENEMY_VISUAL_SCALE: float = 0.8      # враги мельче (плейтест: меньше, но больше; читаемость)
 const SEPARATION_EVERY: int = 2
 const SEPARATION_CELL: float = 24.0        # клетка сетки поиска соседей
-const SEPARATION_SPEED: float = 130.0       # скорость разъезда налезших врагов (px/с при полном наложении)
+const SEPARATION_SPACING: float = 1.3
+const SEPARATION_SPEED: float = 200.0       # скорость разъезда налезших врагов (px/с при полном наложении)
 const ENEMY_BODY_FILL: float = 0.36        # тело врага = такая доля ширины кадра: соседи не залезают друг в друга
 const ENEMY_VARIANTS: Array[Vector3] = [Vector3(0.0, 0.85, 1.0), Vector3(0.025, 0.85, 1.0), Vector3(-0.025, 0.85, 1.0), Vector3(0.0, 0.59, 1.05), Vector3(0.035, 0.88, 0.85), Vector3(-0.035, 0.72, 1.05), Vector3(0.06, 0.85, 1.0), Vector3(-0.06, 0.85, 1.0), Vector3(0.1, 0.77, 1.05), Vector3(-0.1, 0.87, 0.9), Vector3(0.165, 0.68, 1.0), Vector3(0.25, 0.85, 0.9), Vector3(-0.15, 0.64, 1.05), Vector3(0.0, 0.34, 1.05), Vector3(0.05, 0.91, 0.7), Vector3(-0.05, 0.51, 0.85)]
 const ENEMY_VARIANT_BASE_CHANCE: float = 0.08
+const ENEMY_MUTE_SAT: float = 0.62
+const ENEMY_MUTE_HUE: float = 0.35
 const ENEMY_VARIANT_JITTER_HUE: float = 0.035
 const ENEMY_VARIANT_JITTER_VAL: float = 0.12
 const ENEMY_SIZE_JITTER: float = 0.1
@@ -1102,8 +1117,8 @@ const WEAPONS: Dictionary = {
 	&"lighter": {"projectile": "res://assets/sprites/proj_spark.png", "damage": 12.0, "cooldown": 0.35, "burn_dps": 2.0, "burn_duration": 3.0, "pierce": 1, "tag": "ПОДЖИГАЕТ"},
 	&"sock": {"damage": 9.0, "cooldown": 1.0, "radius": 66.0, "tag": "ВОНЬ ВОКРУГ"},
 	&"slingshot": {"damage": 14.0, "cooldown": 0.55, "ricochets": 2, "ricochet_range": 110.0, "tag": "ОТСКОКИ"},
-	&"laser_pointer": {"damage": 3.0, "cooldown": 0.2, "beam_half_width": 5.0, "tag": "ПРОБИВАЕТ"},
-	&"mop": {"damage": 15.0, "cooldown": 0.8, "knockback": 240.0, "reach": 56.0, "arc_deg": 140.0, "tag": "ОТБРОС"},
+	&"laser_pointer": {"damage": 3.8, "cooldown": 0.2, "beam_half_width": 5.0, "tag": "ПРОБИВАЕТ"},
+	&"mop": {"damage": 15.0, "cooldown": 0.8, "knockback": 240.0, "reach": 100.0, "arc_deg": 140.0, "tag": "ОТБРОС"},
 	&"slipper": {"damage": 27.0, "cooldown": 2.5, "aoe_radius": 40.0, "flight_sec": 0.5, "tag": "ВЗРЫВ"},
 	&"condensed_milk": {"damage": 14.0, "cooldown": 0.45, "slow_factor": 0.5, "slow_duration": 2.0,
 			"projectile": "res://assets/sprites/proj_milk.png", "pierce": 2, "tag": "ЗАМЕДЛЯЕТ"},
@@ -1114,16 +1129,16 @@ const WEAPONS: Dictionary = {
 	# --- Пачка 2: pellets/spread_deg/jitter_deg/proj_speed/proj_life/pierce - у стрелков; reach/arc_deg/knockback - у ближних; radius - у аур
 	&"pipe_gun": {"projectile": "res://assets/sprites/proj_pellet.png", "damage": 8.0, "cooldown": 1.0, "pellets": 5, "spread_deg": 9.0, "proj_life": 0.45, "pierce": 1, "tag": "ДРОБЬ"},
 	&"crossbow": {"projectile": "res://assets/sprites/proj_bolt.png", "damage": 26.0, "cooldown": 1.0, "pierce": 4, "proj_speed": 300.0, "tag": "ПРОБИВАЕТ"},
-	&"frying_pan": {"damage": 32.0, "cooldown": 0.95, "knockback": 420.0, "reach": 38.0, "arc_deg": 100.0, "tag": "ОТБРОС"},
-	&"rolling_pin": {"damage": 7.2, "cooldown": 0.3, "knockback": 90.0, "reach": 40.0, "arc_deg": 90.0, "tag": "БЫСТРАЯ"},
+	&"frying_pan": {"damage": 32.0, "cooldown": 0.95, "knockback": 420.0, "reach": 68.0, "arc_deg": 100.0, "tag": "ОТБРОС"},
+	&"rolling_pin": {"damage": 7.2, "cooldown": 0.3, "knockback": 90.0, "reach": 72.0, "arc_deg": 90.0, "tag": "БЫСТРАЯ"},
 	&"rotten_cheese": {"damage": 3.8, "cooldown": 0.5, "radius": 85.0, "tag": "ВОНЬ ВОКРУГ"},
 	&"spray_can": {"projectile": "res://assets/sprites/proj_paint.png", "damage": 3.5, "cooldown": 0.1, "jitter_deg": 12.0, "proj_life": 0.32, "burn_dps": 3.0, "burn_duration": 2.0, "pierce": 1, "tag": "ПОДЖИГАЕТ"},
 	&"bottle": {"damage": 18.0, "cooldown": 0.8, "ricochets": 4, "ricochet_range": 140.0, "projectile": "res://assets/sprites/proj_bottle.png", "tag": "ОТСКОКИ"},
 	&"mosin": {"projectile": "res://assets/sprites/proj_slug.png", "damage": 62.0, "cooldown": 1.9, "pierce": 2, "proj_speed": 520.0, "proj_life": 1.2, "tag": "СНАЙПЕР"},
 	# --- Пачка 3: range - дальность прицела (меньше общей), chain_* - цепная молния
-	&"plunger": {"damage": 23.0, "cooldown": 0.8, "knockback": 340.0, "reach": 44.0, "arc_deg": 90.0, "tag": "ОТБРОС"},
-	&"shiv": {"damage": 6.3, "cooldown": 0.2, "knockback": 40.0, "reach": 30.0, "arc_deg": 70.0, "tag": "ОЧЕНЬ БЫСТРАЯ"},
-	&"shovel": {"damage": 30.0, "cooldown": 1.35, "knockback": 220.0, "reach": 48.0, "arc_deg": 120.0, "tag": "ТЯЖЁЛАЯ"},
+	&"plunger": {"damage": 23.0, "cooldown": 0.8, "knockback": 340.0, "reach": 80.0, "arc_deg": 90.0, "tag": "ОТБРОС"},
+	&"shiv": {"damage": 6.3, "cooldown": 0.2, "knockback": 40.0, "reach": 54.0, "arc_deg": 70.0, "tag": "ОЧЕНЬ БЫСТРАЯ"},
+	&"shovel": {"damage": 30.0, "cooldown": 1.35, "knockback": 220.0, "reach": 86.0, "arc_deg": 120.0, "tag": "ТЯЖЁЛАЯ"},
 	&"blowtorch": {"damage": 3.0, "cooldown": 0.11, "jitter_deg": 9.0, "proj_speed": 300.0, "proj_life": 0.3, "pierce": 2, "range": 95.0,
 			"burn_dps": 3.0, "burn_duration": 2.5, "projectile": "res://assets/sprites/proj_flame.png", "tag": "ПОДЖИГАЕТ"},
 	&"syringe": {"damage": 11.0, "cooldown": 0.5, "proj_speed": 380.0, "pierce": 2, "burn_dps": 6.0, "burn_duration": 4.0,
@@ -1238,7 +1253,7 @@ const HD_FLASH_SEC: float = 0.08
 const HD_VIGNETTE: float = 0.5
 const HD_GRAIN: float = 0.05
 const HD_FOG: float = 0.12
-const HD_CORPSE_FADE_SEC: float = 0.7                       # тело после анимации смерти тает
+const HD_CORPSE_FADE_SEC: float = 0.18                      # тело после анимации смерти тает
 const HD_SPLAT_SCALE: float = 0.9                            # лужа крови от убитого врага относительно декали пола
 const HD_DECAL_AREA_PX2: float = 40000.0                     # одна декаль (кровь, потроха) на столько квадратных единиц арены
 const HD_DECAL_ALPHA: float = 0.6
@@ -1415,9 +1430,11 @@ const TILT_FIRE_LIGHT_SIZE: float = 4.0
 const TILT_FIRE_ENERGY: float = 2.6
 const TILT_FIRE_RANGE: float = 15.0
 const TILT_FIRE_EMBERS_SIZE: float = 9.0
+const TILT_FIRE_FLOOR_ALPHA: float = 0.1
+const TILT_SOURCE_GLOW_ALPHA: float = 0.18
 const TILT_FIRE_COLOR: Color = Color(1.0, 0.52, 0.14)
-const TILT_FIRE_GLOW: Color = Color(1.0, 0.42, 0.08, 0.34)
-const TILT_MODEL_GLOW_ENERGY: float = 1.6
+const TILT_FIRE_GLOW: Color = Color(1.0, 0.42, 0.08, 0.2)
+const TILT_MODEL_GLOW_ENERGY: float = 0.9
 const TILT_MODEL_GLOW_RANGE: float = 120.0
 const TILT_DYNAMIC_LIGHTS: int = 20
 const TILT_BURST_SEC: float = 0.45
@@ -1463,7 +1480,7 @@ const TILT_TORCH_STEP: float = 185.0
 const TILT_TORCH_DEPTH: Vector2 = Vector2(24.0, 46.0)
 const TILT_ACCENT_STEP: float = 270.0
 const TILT_ACCENT_DEPTH: Vector2 = Vector2(70.0, 380.0)
-const TILT_ACCENT_ENERGY: float = 2.3
+const TILT_ACCENT_ENERGY: float = 1.0
 const TILT_ACCENT_RANGE: float = 210.0
 const TILT_MOTES: int = 150
 const TILT_MOTE_BOX: Vector3 = Vector3(8.0, 0.9, 5.5)

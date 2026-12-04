@@ -35,7 +35,12 @@ static func _late(wave: int) -> float:
 
 
 static func hp_mult(wave: int) -> float:
-	return _hp_curve(wave, Balance.ENEMY_HP_MULT, Balance.WAVE_HP_GROWTH, Balance.WAVE_HP_QUAD)
+	return _hp_curve(wave, Balance.ENEMY_HP_MULT, Balance.WAVE_HP_GROWTH, Balance.WAVE_HP_QUAD) * early_hp(wave)
+
+
+static func early_hp(wave: int) -> float:
+	var index: int = maxi(wave, 1) - 1
+	return Balance.WAVE_EARLY_HP[index] if index < Balance.WAVE_EARLY_HP.size() else 1.0
 
 
 static func boss_hp_mult(wave: int) -> float:

@@ -14,6 +14,7 @@ var _reach: float = 50.0
 var _half_arc: float = 1.2
 var _swing: float = -1.0
 var _swing_dir: float = 0.0
+var _lunge: float = 0.0
 
 
 var tier: int = 1  # тир I-IV, ставится до add_child
@@ -36,7 +37,7 @@ func cooldown_ratio() -> float:
 
 func preview_target() -> Node2D:
 	var target: Node2D = null
-	var best_sq: float = _reach * _reach * 2.25
+	var best_sq: float = _reach * _reach * Balance.MELEE_SIGHT * Balance.MELEE_SIGHT
 	for node: Node in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"neutrals"):
 		var enemy: Node2D = node
 		var d: float = global_position.distance_squared_to(enemy.global_position)
@@ -44,6 +45,10 @@ func preview_target() -> Node2D:
 			best_sq = d
 			target = enemy
 	return target
+
+
+func lunge() -> float:
+	return _lunge
 
 
 func _physics_process(delta: float) -> void:
@@ -61,6 +66,7 @@ func _physics_process(delta: float) -> void:
 	_cooldown_left = GameState.cooldown_for(_cooldown_sec)
 	_swing_dir = global_position.direction_to(target.global_position).angle()
 	_swing = 0.0
+	_lunge = maxf(minf(global_position.distance_to(target.global_position), _reach) - Balance.HELD_RING_RADIUS, Balance.HELD_MODEL_LUNGE)
 	fired.emit(Vector2.from_angle(_swing_dir))
 	EventBus.weapon_fired.emit(&"swing", &"")   # на взмахе - свист; свой звук оружия - на попадании
 	var hits: int = 0
@@ -84,5 +90,4 @@ func _draw() -> void:
 	var a: float = 1.0 - _swing
 	var start: float = _swing_dir - _half_arc
 	var sweep: float = _half_arc * 2.0 * minf(_swing * 2.0, 1.0)
-	draw_arc(Vector2.ZERO, _reach, start, start + sweep, 16, Color(0.9686, 1.0, 0.0, a), 3.0)
-	draw_arc(Vector2.ZERO, _reach - 4.0, start, start + sweep, 16, Color(1.0, 0.0627, 0.9412, a), 2.0)
+	draw_arc(Vector2.ZERO, _reach, start, start + sweep, 16, Color(0.9686, 1.0, 0.8, a * Balance.MELEE_ARC_ALPHA), 2.0)

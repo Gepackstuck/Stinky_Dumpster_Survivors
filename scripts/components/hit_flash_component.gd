@@ -9,6 +9,7 @@ const FLASH_SEC: float = 0.09
 
 var _material: ShaderMaterial = ShaderMaterial.new()
 var _tween: Tween = null
+var _white_ms: int = 0
 
 
 func _ready() -> void:
@@ -40,4 +41,18 @@ func flash(color: Color) -> void:
 	_material.set_shader_parameter(&"flash_color", color)
 	_material.set_shader_parameter(&"amount", Balance.HD_FLASH_AMOUNT if ArtStyle.is_hd() else 1.0)   # новый стиль: вспышка тонирует, а не заливает силуэт
 	_tween = create_tween()
+	_tween.tween_property(_material, "shader_parameter/amount", 0.0, FLASH_SEC)
+
+
+func burn_white() -> void:
+	var now: int = Time.get_ticks_msec()
+	if now - _white_ms < int(Balance.HIT_WHITE_GAP_SEC * 1000.0):
+		return
+	_white_ms = now
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_material.set_shader_parameter(&"flash_color", Color.WHITE)
+	_material.set_shader_parameter(&"amount", 1.0)
+	_tween = create_tween()
+	_tween.tween_interval(Balance.HIT_WHITE_SEC)
 	_tween.tween_property(_material, "shader_parameter/amount", 0.0, FLASH_SEC)

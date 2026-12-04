@@ -51,7 +51,7 @@ func add_fire(at: Vector3, size: float) -> void:
 	var light: OmniLight3D = _omni(Balance.TILT_FIRE_COLOR, Balance.TILT_FIRE_ENERGY * strength, size * Balance.TILT_FIRE_RANGE)
 	light.position = at + Vector3(0.0, maxf(size, 10.0) * Balance.TILT_UNIT, 0.0)
 	light.light_specular = 0.6
-	var floor_glow: MeshInstance3D = add_glow(Vector3(at.x, 0.02, at.z), Color(Balance.TILT_FIRE_GLOW, 0.2), size * 10.0, true)
+	var floor_glow: MeshInstance3D = add_glow(Vector3(at.x, 0.02, at.z), Color(Balance.TILT_FIRE_GLOW, Balance.TILT_FIRE_FLOOR_ALPHA), size * 10.0, true)
 	_flickers.append({"light": light, "base": light.light_energy, "at": light.position, "phase": randf() * 100.0, "halo": halo, "floor": floor_glow})
 	if size >= Balance.TILT_FIRE_EMBERS_SIZE:
 		_add_embers(at + Vector3(0.0, size * 0.6 * Balance.TILT_UNIT, 0.0), size)
@@ -66,7 +66,7 @@ func add_glow(at: Vector3, color: Color, size: float, flat: bool) -> MeshInstanc
 
 
 func add_source(at: Vector3, color: Color, scale_units: float) -> void:
-	add_glow(at, Color(color, 0.36), 34.0 * scale_units, false)
+	add_glow(at, Color(color, Balance.TILT_SOURCE_GLOW_ALPHA), 34.0 * scale_units, false)
 	var light: OmniLight3D = _omni(color, Balance.TILT_MODEL_GLOW_ENERGY, Balance.TILT_MODEL_GLOW_RANGE * scale_units)
 	light.position = at
 	_flickers.append({"light": light, "base": light.light_energy, "at": at, "phase": randf() * 100.0, "halo": null, "floor": null})

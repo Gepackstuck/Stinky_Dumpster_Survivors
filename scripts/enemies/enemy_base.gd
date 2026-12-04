@@ -173,6 +173,7 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 		variant_color = Balance.ENEMY_VARIANTS[0] if randf() < Balance.ENEMY_VARIANT_BASE_CHANCE else Balance.ENEMY_VARIANTS[randi_range(1, Balance.ENEMY_VARIANTS.size() - 1)]
 		variant_color.x += randf_range(-Balance.ENEMY_VARIANT_JITTER_HUE, Balance.ENEMY_VARIANT_JITTER_HUE)
 		variant_color.z *= 1.0 + randf_range(-Balance.ENEMY_VARIANT_JITTER_VAL, Balance.ENEMY_VARIANT_JITTER_VAL)
+		variant_color = Vector3(variant_color.x * Balance.ENEMY_MUTE_HUE, variant_color.y * Balance.ENEMY_MUTE_SAT, variant_color.z)
 	_sprite.set_instance_shader_parameter(&"hue_shift", variant_color.x)
 	_sprite.set_instance_shader_parameter(&"sat_mul", variant_color.y)
 	_sprite.set_instance_shader_parameter(&"val_mul", variant_color.z)
@@ -478,7 +479,7 @@ func _apply_size(radius: float, body_radius: float = -1.0, frame_w: float = 0.0)
 		hit_shape.shape = hit_shape.shape.duplicate()
 		_shapes_ready = true
 	var k: float = radius / BASE_RADIUS
-	_sep_radius = body_radius if body_radius > 0.0 else radius
+	_sep_radius = (body_radius if body_radius > 0.0 else radius) * Balance.SEPARATION_SPACING
 	(body.shape as CircleShape2D).radius = radius   # твёрдое тело маленькое (стены); друг от друга - мягкое расталкивание по _sep_radius
 	(hurt_shape.shape as RectangleShape2D).size = Vector2.ONE * maxf(14.0 * k, frame_w * 0.6)
 	(hit_shape.shape as RectangleShape2D).size = Vector2(12.0, 12.0) * k
@@ -534,7 +535,7 @@ func _on_hurt(damage: float) -> void:
 		damage = _brain.filter_damage(damage)
 		if damage <= 0.0:
 			return
-	_flash.flash(Color.WHITE)
+	_flash.burn_white()
 	play_hd(&"hurt")
 	_squash(Vector2(1.45, 0.7))   # сильнее сплющивает - видно, что попал
 	var crit: bool = GameState.is_crit_damage(damage)
@@ -720,7 +721,8 @@ func _on_died() -> void:
 		HitFx.burst(get_tree(), global_position, gore, 12, 125.0, 3.0, 0.45, false, true)
 		HitFx.burst(get_tree(), global_position, gore.lightened(0.3), 6, 90.0, 2.0, 0.45, false, true)
 		HitFx.burst(get_tree(), global_position, gore.darkened(0.35), 5, 70.0, 4.0, 0.7, true, true)   # ошмётки
-		HitFx.impact(get_tree(), global_position, Vector2.from_angle(randf() * TAU), true, gore.lightened(0.45), _last_impact)
+		HitFx.kill_star(get_tree(), global_position)
+		HitFx.burst(get_tree(), global_position, Balance.KILL_CHUNK_COLOR, Balance.KILL_CHUNKS, 150.0, 3.0, 0.4, false, true)
 		if Settings.impact >= 2:
 			HitFx.dust(get_tree(), global_position + Vector2(0.0, 5.0), 5, true)
 		if Balance.ENEMIES[enemy_id].has("anim_rows"):   # элита или босс

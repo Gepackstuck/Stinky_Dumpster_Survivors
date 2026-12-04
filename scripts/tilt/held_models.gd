@@ -59,7 +59,7 @@ func _place(prop: Node3D, held: HeldWeapon, foot: float, shown: bool) -> void:
 	if id in AURA:
 		grow = 1.0 + 0.4 * kick
 	elif id in MELEE:
-		offset += aim * Balance.HELD_MODEL_LUNGE * sin(kick * PI)
+		offset += aim * held.lunge()
 	else:
 		tip = -kick * kick * Balance.HELD_MODEL_KICK
 	var angle: float = deg_to_rad(Balance.TILT_PITCH_DEG)
