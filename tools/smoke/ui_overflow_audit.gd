@@ -256,8 +256,9 @@ func _run() -> void:
 		_check("итоги/" + String(killer), ds)
 	var rs: Node = level.get_node(^"RouletteScreen")
 	for m: StringName in Balance.WAVE_MODS:
-		rs.get("_title").text = "ВЫПАЛО: %s!" % Balance.WAVE_MOD_DATA[m]["title"]
-		rs.get("_sub").text = Balance.WAVE_MOD_DATA[m]["line"]
+		if rs.get("_demo") != null:
+			rs.get("_demo").queue_free()
+		rs.call("_reveal", m)
 		rs.get("_root").visible = true
 		await get_tree().process_frame
 		_check("рулетка/" + String(m), rs)

@@ -381,3 +381,38 @@ STATS_EMPTY,ЗА ЭТУ ВОЛНУ УРОНА НЕТ,NO DAMAGE THIS WAVE
 ДАРОМ,ДАРОМ,FREE
 НА ДНЕ КЛАД: УРОВЕНЬ И ГОВНО,НА ДНЕ КЛАД: УРОВЕНЬ И ГОВНО,JACKPOT: LEVEL UP AND LOOT
 ДЕДЛАЙН +%d%%,ДЕДЛАЙН +%d%%,DEADLINE +%d%%
+КАНАЛ %02d,КАНАЛ %02d,CHANNEL %02d
+ЩЁЛКАЕМ КАНАЛЫ...,ЩЁЛКАЕМ КАНАЛЫ...,FLIPPING CHANNELS...
+ПРОБЕЛ - ДАЛЬШЕ,ПРОБЕЛ - ДАЛЬШЕ,SPACE - NEXT
+ЧИСЛО ВРАГОВ,ЧИСЛО ВРАГОВ,ENEMY COUNT
+СКОРОСТЬ ВРАГОВ,СКОРОСТЬ ВРАГОВ,ENEMY SPEED
+ЗДОРОВЬЕ ВРАГОВ,ЗДОРОВЬЕ ВРАГОВ,ENEMY HP
+УРОН ВРАГОВ,УРОН ВРАГОВ,ENEMY DAMAGE
+РАЗМЕР ВРАГОВ,РАЗМЕР ВРАГОВ,ENEMY SIZE
+ТВОЯ СКОРОСТЬ,ТВОЯ СКОРОСТЬ,YOUR SPEED
+ТВОЙ УРОН,ТВОЙ УРОН,YOUR DAMAGE
+СКОРОСТЬ АТАКИ,СКОРОСТЬ АТАКИ,ATTACK SPEED
+ГОВНА С ВРАГОВ,ГОВНА С ВРАГОВ,LOOT FROM ENEMIES
+РАДИУС СБОРА,РАДИУС СБОРА,PICKUP RADIUS
+СКОРОСТЬ ИГРЫ,СКОРОСТЬ ИГРЫ,GAME SPEED
+КАПЛИ ОСТАВЛЯЮТ ЛУЖИ. УРОН %d,КАПЛИ ОСТАВЛЯЮТ ЛУЖИ. УРОН %d,DROPS LEAVE PUDDLES. DAMAGE %d
+МУСОРОВОЗ ПО ПОЛОСЕ. УРОН %d,МУСОРОВОЗ ПО ПОЛОСЕ. УРОН %d,GARBAGE TRUCK RUNS A LANE. DAMAGE %d
+"МОЛНИЯ ПО КРУГУ. УРОН %d, ВРАГАМ ВТРОЕ","МОЛНИЯ ПО КРУГУ. УРОН %d, ВРАГАМ ВТРОЕ","LIGHTNING IN A CIRCLE. DAMAGE %d, TRIPLE TO ENEMIES"
+ТАПКИ ИЗ-ЗА КРАЯ. УРОН %d,ТАПКИ ИЗ-ЗА КРАЯ. УРОН %d,SLIPPERS FROM THE EDGE. DAMAGE %d
+СТАЯ БОМБИТ ПОЛОСУ ЛУЖАМИ,СТАЯ БОМБИТ ПОЛОСУ ЛУЖАМИ,A FLOCK BOMBS A LANE WITH PUDDLES
+"ЯЩИКИ: ДАВЯТ НА %d, ВНУТРИ ГОВНО","ЯЩИКИ: ДАВЯТ НА %d, ВНУТРИ ГОВНО","CRATES: CRUSH FOR %d, LOOT INSIDE"
+ТАБУНЫ ТАРАКАНОВ ПО %d ШТУК,ТАБУНЫ ТАРАКАНОВ ПО %d ШТУК,ROACH HERDS OF %d
+ОБЛАКА ДЫМА ЗАКРЫВАЮТ ОБЗОР,ОБЛАКА ДЫМА ЗАКРЫВАЮТ ОБЗОР,SMOKE CLOUDS BLOCK THE VIEW
+ЛУЖА ПОСЛЕ СМЕРТИ: ШАНС %d%%,ЛУЖА ПОСЛЕ СМЕРТИ: ШАНС %d%%,PUDDLE ON DEATH: %d%% CHANCE
+ВЗРЫВ ПРИ СМЕРТИ. УРОН %d,ВЗРЫВ ПРИ СМЕРТИ. УРОН %d,EXPLODE ON DEATH. DAMAGE %d
+МЁРТВЫЕ ВСТАЮТ: ШАНС %d%%,МЁРТВЫЕ ВСТАЮТ: ШАНС %d%%,THE DEAD RISE: %d%% CHANCE
+ДЖЕКПОТ В КАРМАНЕ: ШАНС %d%%,ДЖЕКПОТ В КАРМАНЕ: ШАНС %d%%,JACKPOT IN A POCKET: %d%% CHANCE
+ВИДНО ТОЛЬКО ВОКРУГ ТЕБЯ,ВИДНО ТОЛЬКО ВОКРУГ ТЕБЯ,YOU ONLY SEE AROUND YOURSELF
+МИГАЕТ ВЕСЬ ЭКРАН,МИГАЕТ ВЕСЬ ЭКРАН,THE WHOLE SCREEN FLASHES
+ЖИЖА ЗАЛИВАЕТ ПОЛ,ЖИЖА ЗАЛИВАЕТ ПОЛ,SLUDGE FLOODS THE FLOOR
+ЭКРАН ДВОИТСЯ,ЭКРАН ДВОИТСЯ,THE SCREEN SEES DOUBLE
+СКОЛЬЗИШЬ: РАЗГОН И ТОРМОЖЕНИЕ ДОЛГИЕ,СКОЛЬЗИШЬ: РАЗГОН И ТОРМОЖЕНИЕ ДОЛГИЕ,YOU SLIDE: SLOW TO START AND STOP
+ВЕТЕР СНОСИТ ТЕБЯ В СТОРОНУ,ВЕТЕР СНОСИТ ТЕБЯ В СТОРОНУ,WIND PUSHES YOU ASIDE
+РАЗБРОС ВЫСТРЕЛОВ: %d ГРАДУСОВ,РАЗБРОС ВЫСТРЕЛОВ: %d ГРАДУСОВ,SHOT SPREAD: %d DEGREES
+ВРАГИ ВЫЛЕЗАЮТ ВДВОЕ БЛИЖЕ,ВРАГИ ВЫЛЕЗАЮТ ВДВОЕ БЛИЖЕ,ENEMIES CRAWL OUT TWICE AS CLOSE
+ВЫПАЛО: %s!,ВЫПАЛО: %s!,IT'S %s!

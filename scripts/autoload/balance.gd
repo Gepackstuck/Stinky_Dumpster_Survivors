@@ -244,8 +244,16 @@ const PILE_MIN_DIST: float = 140.0          # от героя: надо сход
 const PILE_RADIUS: float = 26.0            # встань в круг - куча начнёт заполняться
 const PILE_HOLD_SEC: float = 0.7           # сколько стоять в круге на куче
 const PILE_SOUND_DIST: float = 320.0        # дальше - не слышно мух
-const ROULETTE_SPIN_SEC: float = 3.6
-const ROULETTE_SEGMENTS: int = 8
+const ROULETTE_SPIN_SEC: float = 2.6
+const ROULETTE_FLIP_FIRST_SEC: float = 0.07
+const ROULETTE_FLIP_SLOWDOWN: float = 1.13
+const ROULETTE_LAND_SEC: float = 0.6
+const ROULETTE_SHOW_SEC: float = 4.0
+const ROULETTE_SKIP_AFTER_SEC: float = 1.0
+const TV_CHANNEL_BACK: Color = Color(0.06, 0.08, 0.2)
+const TV_STATIC_SEC: float = 0.05
+const TV_STATIC_SPECKS: int = 340
+const DEMO_FLOOR: Color = Color(0.13, 0.11, 0.17)
 # Модификаторы: title/line - объявление; fx - эффекты (множители к врагам/игроку, спавнеры, фильтры экрана, эффекты при смерти).
 # Ключи fx: enemy_speed, enemy_hp, enemy_damage, enemy_size, enemy_count, coin, player_speed, player_damage, attack_speed,
 #   pickup, time_scale, spawn_near (множитель мин. дистанции спавна), spread (разброс выстрелов, град),
