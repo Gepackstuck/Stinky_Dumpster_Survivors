@@ -5,8 +5,6 @@ signal stepped(by: int)
 signal accepted
 signal cancelled
 
-const SHADE: Color = Color(0.0, 0.01, 0.09, 0.28)
-
 var _channel: Label = null
 var _name: Label = null
 var _pips: Array[ColorRect] = []
@@ -24,13 +22,6 @@ func build(area: Rect2) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var inner: float = size.x - Balance.OSD_INSET * 2.0
 	var side: float = inner * Balance.OSD_SIDE
-	for at: float in [Balance.OSD_INSET, size.x - Balance.OSD_INSET - side]:
-		var shade: ColorRect = ColorRect.new()
-		shade.color = SHADE
-		shade.position = Vector2(at, 52.0)
-		shade.size = Vector2(side, size.y - 118.0)
-		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(shade)
 	var bars: Control = Control.new()
 	bars.position = Vector2(Balance.OSD_INSET, 5.0)
 	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
