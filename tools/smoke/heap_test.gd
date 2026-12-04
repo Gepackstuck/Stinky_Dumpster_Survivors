@@ -21,10 +21,10 @@ func _run() -> void:
 	get_tree().paused = false
 	await get_tree().create_timer(2.0).timeout
 	var player: Node2D = get_tree().get_first_node_in_group(&"player")
-	for k: int in 10:
-		EventBus.xp_drop_requested.emit(player.global_position + Vector2(-90.0, -30.0), 2)
-	for k: int in 14:
-		EventBus.xp_drop_requested.emit(player.global_position + Vector2(90.0, -30.0), 2)
+	for k: int in 5:
+		EventBus.xp_drop_requested.emit(player.global_position + Vector2(-130.0, -30.0) + Vector2(k * 8.0, 0.0), 2)
+	for k: int in 8:
+		EventBus.xp_drop_requested.emit(player.global_position + Vector2(100.0, -40.0) + Vector2.from_angle(k * 0.8) * 30.0, 2)
 	for k: int in 60:
 		EventBus.xp_drop_requested.emit(player.global_position + Vector2(60.0, 80.0) + Vector2.from_angle(k * 1.3) * (k % 9), 1)
 	await get_tree().create_timer(1.2).timeout

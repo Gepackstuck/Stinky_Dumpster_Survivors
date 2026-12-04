@@ -36,11 +36,7 @@ func _gather_heaps() -> void:
 	for seed: XpPickup in lying:
 		if taken.has(seed):
 			continue
-		var near: Array = lying.reduce(func(found: Array, other: XpPickup) -> Array:
-			if other != seed and not taken.has(other) and other.global_position.distance_to(seed.global_position) <= Balance.XP_HEAP_RADIUS:
-				found.append(other)
-			return found
-		, [])
+		var near: Array = _cluster(seed, lying, taken)
 		var total: int = near.reduce(func(sum: int, other: XpPickup) -> int: return sum + other.pieces(), seed.pieces())
 		if total <= Balance.XP_HEAP_OVER:
 			continue
@@ -49,6 +45,20 @@ func _gather_heaps() -> void:
 			taken[other] = true
 			seed.absorb(other)
 			PoolManager.release(other)
+
+
+func _cluster(seed: XpPickup, lying: Array, taken: Dictionary) -> Array:
+	var members: Array = [seed]
+	var index: int = 0
+	while index < members.size():
+		var from: XpPickup = members[index]
+		index += 1
+		members.append_array(lying.reduce(func(found: Array, other: XpPickup) -> Array:
+			if not taken.has(other) and not members.has(other) and other.global_position.distance_to(from.global_position) <= Balance.XP_HEAP_LINK and other.global_position.distance_to(seed.global_position) <= Balance.XP_HEAP_RADIUS:
+				found.append(other)
+			return found
+		, []))
+	return members.slice(1)
 
 
 func _on_enemy_died(enemy_id: StringName, death_position: Vector2) -> void:
