@@ -31,6 +31,7 @@ var _cassettes: Array[Control] = []
 var _cassette_pics: Array[TextureRect] = []
 var _danger: int = 0
 var _asking: bool = false
+var _confirmed: bool = false
 var _ask_ui: Control = null
 var _danger_view: DangerScreen = null
 var _time: float = 0.0
@@ -179,11 +180,11 @@ func _build_ask() -> void:
 
 func _drive_ask(delta: float) -> void:
 	_room.ask = move_toward(_room.ask, 1.0 if _asking else 0.0, delta / Balance.PICK_ASK_SEC)
-	var leaving: float = clampf(_starting / Balance.PICK_FADE_SEC, 0.0, 1.0)
+	var leaving: float = clampf((_starting - Balance.PICK_DIVE_AT) / Balance.PICK_FADE_SEC, 0.0, 1.0) if _confirmed else 0.0
 	_ask_ui.modulate.a = clampf(_room.ask * 3.0 - 2.0, 0.0, 1.0) * (1.0 - leaving)
 	_ask_ui.visible = _ask_ui.modulate.a > 0.0
 	if not _inserting and not _returning:
-		_ui.modulate.a = 1.0 - clampf(_room.ask * 3.0, 0.0, 1.0)
+		_ui.modulate.a = 1.0 - clampf(maxf(_room.ask * 3.0, _room.seated * 8.0), 0.0, 1.0)
 	_ui.visible = _ui.modulate.a > 0.01
 
 
@@ -191,9 +192,14 @@ func _ask(on: bool) -> void:
 	_asking = on
 	if on:
 		_danger_view.show_level(_danger, Profile.danger_unlocked)
-		AudioManager.play_sfx(&"tape_rattle", 0.0)
-	else:
-		_danger = mini(_danger, Profile.danger_unlocked)
+		AudioManager.play_sfx(&"tape_load", 0.0)
+
+
+func _back() -> void:
+	_returning = true
+	_ask(false)
+	_danger = mini(_danger, Profile.danger_unlocked)
+	await _eject()
 
 
 func _build_hint() -> void:
@@ -390,6 +396,13 @@ func _layout_card() -> void:
 		_status.position = Vector2(x, y)
 
 
+func _hurry() -> void:
+	if _confirmed:
+		_launch()
+	else:
+		_starting = maxf(_starting, Balance.PICK_SEAT_SEC)
+
+
 func _set_danger(by: int) -> void:
 	var next: int = clampi(_danger + by, 0, Balance.DANGER_LEVELS.size() - 1)
 	if next == _danger or _inserting:
@@ -408,7 +421,7 @@ func _update_hint() -> void:
 func _input(event: InputEvent) -> void:
 	if _inserting and not _launched and _starting >= Balance.LAUNCH_ARM_SEC and event.is_pressed() and not event.is_echo() and not event is InputEventJoypadMotion:
 		get_viewport().set_input_as_handled()
-		_launch()
+		_hurry()
 		return
 	if _inserting or _returning:
 		return
@@ -417,7 +430,7 @@ func _input(event: InputEvent) -> void:
 	if _asking:
 		if event.is_action_pressed(&"menu_back"):
 			get_viewport().set_input_as_handled()
-			_ask(false)
+			_back()
 		elif event.is_action_pressed(&"ui_accept"):
 			get_viewport().set_input_as_handled()
 			_choose()
@@ -535,22 +548,25 @@ func _choose() -> void:
 	if not Profile.is_unlocked(id):
 		_shake()
 		return
-	if Profile.danger_unlocked > 0 and not _asking:
-		_ask(true)
+	if _asking:
+		_confirm()
 		return
 	_insert(id)
 
 
 func _insert(id: StringName) -> void:
 	_inserting = true
+	_confirmed = Profile.danger_unlocked <= 0
 	AudioManager.play_sfx(&"tape_insert", 0.0)
 	Profile.selected = id
-	Profile.save()
 	GameState.character = id
-	GameState.danger = _danger
-	GameState.daily = false
-	Profile.last_danger = _danger
 	_starting = 0.0
+
+
+func _confirm() -> void:
+	_inserting = true
+	_confirmed = true
+	_starting = Balance.PICK_DIVE_AT
 
 
 func _drive_start(delta: float) -> void:
@@ -564,8 +580,14 @@ func _drive_start(delta: float) -> void:
 	_room.blinking = _starting >= shut
 	if before < shut and _starting >= shut:
 		AudioManager.play_sfx(&"console_grab", 0.0)
+	if not _confirmed:
+		if _starting >= Balance.PICK_SEAT_SEC:
+			_inserting = false
+			_starting = -1.0
+			_ask(true)
+		return
 	var dive: float = clampf((_starting - Balance.PICK_DIVE_AT) / Balance.PICK_DIVE_SEC, 0.0, 1.0)
-	if before < Balance.PICK_DIVE_AT and _starting >= Balance.PICK_DIVE_AT:
+	if before <= Balance.PICK_DIVE_AT and _starting > Balance.PICK_DIVE_AT:
 		AudioManager.play_sfx(&"tape_load", 0.0)
 	_room.push = dive
 	if dive >= 1.0:
@@ -574,6 +596,10 @@ func _drive_start(delta: float) -> void:
 
 func _launch() -> void:
 	_launched = true
+	GameState.danger = _danger
+	GameState.daily = false
+	Profile.last_danger = _danger
+	Profile.save()
 	SceneFlow.from_tape = true
 	SceneFlow.held = ResourceLoader.load_threaded_get(GAME_SCENE)
 	SceneFlow.go(GAME_SCENE, Vector2.ZERO)

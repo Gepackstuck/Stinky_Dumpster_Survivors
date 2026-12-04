@@ -60,7 +60,7 @@ func put_tape(index: int, offset: Vector2, texture: Texture2D, chosen: bool, sha
 		return
 	var spin: float = tape["spin"]
 	rest = Vector3(-Balance.PICK_LEAN_DEG * 0.4, sin(_time * Balance.PICK_SWING_SPEED) * Balance.PICK_SWING_DEG + 360.0 * smoothstep(0.0, 1.0, 1.0 - spin), 0.0)
-	_hang_tape(model, home, size, rest)
+	_fly_tape(model, home, size, rest)
 
 
 func screen_area() -> Rect2:
@@ -70,21 +70,15 @@ func screen_area() -> Rect2:
 	return Rect2(Balance.SAFE_BASE_SIZE * 0.5 + (screen.position - body * 0.5) * scale, screen.size * scale)
 
 
-func _hang_tape(model: TapeModel, home: Vector3, size: float, rest: Vector3) -> void:
-	var share: float = smoothstep(0.0, 1.0, ask)
-	var hover: Vector3 = TvSet.deck_at() + Balance.PICK_HOVER + Vector3(0.0, sin(_time * 2.4) * 0.08, 0.0)
-	var arc: Vector3 = Vector3(0.0, Balance.PICK_ARC, Balance.PICK_ARC) * sin(share * PI)
+func _fly_tape(model: TapeModel, home: Vector3, size: float, rest: Vector3) -> void:
 	var flight: float = smoothstep(0.0, 1.0, clampf(seated / Balance.PICK_FLIGHT_END, 0.0, 1.0))
 	var slide: float = smoothstep(0.0, 1.0, clampf((seated - Balance.PICK_FLIGHT_END) / (Balance.PICK_SLIDE_END - Balance.PICK_FLIGHT_END), 0.0, 1.0))
 	var mouth: Vector3 = TvSet.deck_at() + Vector3(0.0, 0.0, Balance.PICK_MOUTH)
 	var inside: Vector3 = TvSet.deck_at() + Vector3(0.0, 0.0, Balance.PICK_INSIDE)
-	var held: Vector3 = home.lerp(hover, share) + arc
-	var docked: float = Balance.PICK_DECK_WIDE / model.wide
-	var held_size: float = lerpf(size, docked * Balance.PICK_HOVER_SIZE, share)
-	var held_turn: Vector3 = rest.lerp(Vector3(0.0, 360.0 * roundf(rest.y / 360.0) + sin(_time * 1.6) * 18.0, 0.0), share)
-	model.position = held.lerp(mouth, flight).lerp(inside, slide) + arc * 0.0 + Vector3(0.0, 0.0, sin(flight * PI) * Balance.PICK_ARC * (1.0 - share))
-	model.scale = Vector3.ONE * lerpf(held_size, docked, flight)
-	model.rotation_degrees = held_turn.lerp(Vector3(-90.0, 360.0 * roundf(held_turn.y / 360.0), 0.0), flight)
+	var arc: Vector3 = Vector3(0.0, Balance.PICK_ARC, Balance.PICK_ARC) * sin(flight * PI)
+	model.position = home.lerp(mouth, flight).lerp(inside, slide) + arc
+	model.scale = Vector3.ONE * lerpf(size, Balance.PICK_DECK_WIDE / model.wide, flight)
+	model.rotation_degrees = rest.lerp(Vector3(-90.0, 360.0 * roundf(rest.y / 360.0), 0.0), flight)
 	model.visible = seated < Balance.PICK_SLIDE_END
 
 
@@ -139,7 +133,7 @@ func _process(delta: float) -> void:
 
 func _aim() -> void:
 	var away: float = smoothstep(0.0, 1.0, pan) * (1.0 - smoothstep(0.0, 1.0, ask)) * (1.0 - smoothstep(Balance.PICK_LEAVE.x, Balance.PICK_LEAVE.y, seated))
-	var peek: float = smoothstep(Balance.PICK_PEEK.x, Balance.PICK_PEEK.y, seated)
+	var peek: float = smoothstep(Balance.PICK_PEEK.x, Balance.PICK_PEEK.y, seated) * (1.0 - smoothstep(0.0, 1.0, ask))
 	var shelf: Vector3 = Vector3(Balance.SHELF_EYE.x, Balance.SHELF_EYE.y, Balance.SHELF_Z)
 	var look: Vector3 = Vector3.ZERO.lerp(shelf, away)
 	var place: Vector3 = Vector3(0.0, 0.0, view.fit).lerp(Balance.SHELF_EYE, away)

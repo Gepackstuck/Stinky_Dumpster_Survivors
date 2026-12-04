@@ -30,7 +30,7 @@ func build(area: Rect2) -> void:
 	_arrow("l", Vector2(22.0, size.y * 0.52), -1)
 	_arrow("r", Vector2(size.x - 52.0, size.y * 0.52), 1)
 	_insert = Button.new()
-	_insert.text = tr("CASSETTE_INSERT")
+	_insert.text = tr("ПУСК")
 	_insert.size = Vector2(96.0, 18.0)
 	_insert.position = Vector2((size.x - 96.0) * 0.5, size.y - 31.0)
 	_insert.pivot_offset = _insert.size * 0.5
@@ -53,7 +53,7 @@ func show_level(level: int, open: int) -> void:
 	else:
 		_text.text = data["text"]
 		_facts.text = "   ".join(_effects(data))
-	_keys.text = InputMode.hint(tr("A / D - МЕНЯТЬ     ПРОБЕЛ - ВСТАВИТЬ     ESC - ДРУГАЯ КАССЕТА"), tr("СТРЕЛКИ - МЕНЯТЬ     A - ВСТАВИТЬ     B - ДРУГАЯ КАССЕТА"))
+	_keys.text = InputMode.hint(tr("A / D - МЕНЯТЬ     ПРОБЕЛ - ПУСК     ESC - ДРУГАЯ КАССЕТА"), tr("СТРЕЛКИ - МЕНЯТЬ     A - ПУСК     B - ДРУГАЯ КАССЕТА"))
 
 
 func _effects(data: Dictionary) -> PackedStringArray:
