@@ -13,8 +13,9 @@ const BAR_W: float = 94.0
 const BAR_ROWS: Array[int] = [0, 1, 7, 8, 9]
 const ZOOM_ROW: int = 9
 const JELLY_ROW: int = 10
-const BACK_ROW: int = 11
-const ROW_STEP: float = 14.0
+const FPS_ROW: int = 11
+const BACK_ROW: int = 12
+const ROW_STEP: float = 13.0
 
 var _rows: Array[Button] = []
 var _bars: Dictionary = {}
@@ -90,6 +91,7 @@ func _refresh() -> void:
 	_bars[ZOOM_ROW].set_value(TiltZoomScreen.level(), TiltZoomScreen.steps())
 	_nums[ZOOM_ROW].text = "%.2f" % Settings.tilt_zoom
 	_rows[JELLY_ROW].text = "%s: %s" % [tr("SET_JELLY"), tr("SET_YES") if Settings.jelly else tr("SET_NO")]
+	_rows[FPS_ROW].text = "%s: %s" % [tr("SET_FPS_LIMIT"), str(Settings.fps_limit) if Settings.fps_limit > 0 else tr("SET_FPS_FREE")]
 	_rows[BACK_ROW].text = tr("SET_BACK")
 
 
@@ -124,6 +126,9 @@ func _change(row: int, dir: int) -> void:
 			Settings.impact = posmod(Settings.impact + (dir if dir != 0 else 1), 3)
 		JELLY_ROW:
 			Settings.jelly = not Settings.jelly
+		FPS_ROW:
+			var picked: int = Settings.FPS_LIMITS.find(Settings.fps_limit)
+			Settings.fps_limit = Settings.FPS_LIMITS[posmod(picked + (dir if dir != 0 else 1), Settings.FPS_LIMITS.size())]
 		ZOOM_ROW:
 			_open_zoom()
 			return

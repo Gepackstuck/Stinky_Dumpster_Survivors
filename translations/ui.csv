@@ -183,6 +183,8 @@ B - НАЗАД,B - НАЗАД,B - BACK
 КРОССЫ С РЫНКА,КРОССЫ С РЫНКА,BAZAAR KICKS
 САПОГИ КОТА,САПОГИ КОТА,CAT'S BOOTS
 SET_DMG_NUMBERS,ЦИФРЫ УРОНА,DAMAGE NUMBERS
+SET_FPS_LIMIT,ЛИМИТ КАДРОВ,FPS LIMIT
+SET_FPS_FREE,БЕЗ ЛИМИТА,UNLIMITED
 SET_CRITS,КРИТЫ,CRITS
 SET_ALL,ВСЕ,ALL
 "45% ПУСТО, 40% 5-15, 13% ПРЕДМЕТ, 2% ДЖЕКПОТ 100","45% ПУСТО, 40% 5-15, 13% ПРЕДМЕТ, 2% ДЖЕКПОТ 100","45% NOTHING, 40% 5-15, 13% ITEM, 2% JACKPOT 100"

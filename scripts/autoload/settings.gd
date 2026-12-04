@@ -21,6 +21,8 @@ var fx_quality: int = 2             # эффекты: 0 низкое, 1 сред
 var impact: int = 1                 # импакт боя: 0 выкл, 1 обычный, 2 максимум (частицы, стоп-кадры, пыль, хвосты)
 var jelly: bool = true
 var show_fps: bool = true        # счётчик FPS в углу экрана (F3 - вкл/выкл)
+var fps_limit: int = 90
+const FPS_LIMITS: Array[int] = [0, 90, 60]
 var art_style: String = "new"   # new - рабочая HD-рисовка; pixel - старая классика, заморожена и будет удалена
 const ART_STYLES: Array[String] = ["pixel", "new"]
 var tilt_view: bool = OS.get_environment("FLAT") == ""
@@ -39,6 +41,7 @@ func _ready() -> void:
 		victory_cutscene = bool(cfg.get_value("video", "victory_cutscene", victory_cutscene))
 		damage_numbers = int(cfg.get_value("video", "damage_numbers", damage_numbers))
 		show_fps = bool(cfg.get_value("video", "show_fps", show_fps))
+		fps_limit = int(cfg.get_value("video", "fps_limit", fps_limit))
 		jelly = bool(cfg.get_value("video", "jelly", jelly))
 		fx_quality = clampi(int(cfg.get_value("video", "fx_quality", fx_quality)), 0, 2)
 		impact = clampi(int(cfg.get_value("video", "impact", impact)), 0, 2)
@@ -49,6 +52,7 @@ func _ready() -> void:
 			art_style = "new"
 	TranslationServer.set_locale(language)
 	_apply_window()
+	_apply_fps_limit()
 	_tune_display()
 
 
@@ -61,6 +65,7 @@ func save() -> void:
 	cfg.set_value("video", "victory_cutscene", victory_cutscene)
 	cfg.set_value("video", "damage_numbers", damage_numbers)
 	cfg.set_value("video", "show_fps", show_fps)
+	cfg.set_value("video", "fps_limit", fps_limit)
 	cfg.set_value("video", "jelly", jelly)
 	cfg.set_value("video", "fx_quality", fx_quality)
 	cfg.set_value("video", "impact", impact)
@@ -70,6 +75,7 @@ func save() -> void:
 	TranslationServer.set_locale(language)
 	cfg.save(PATH)
 	_apply_window()
+	_apply_fps_limit()
 	changed.emit()
 
 
@@ -78,8 +84,18 @@ func change_zoom(direction: int) -> void:
 	save()
 
 
+func _apply_fps_limit() -> void:
+	if DisplayServer.get_name() == "headless" or _is_tool_run():
+		return
+	Engine.max_fps = fps_limit
+
+
+func _is_tool_run() -> bool:
+	return Array(OS.get_cmdline_args()).any(func(arg: String) -> bool: return arg.begins_with(TOOL_SCENES))
+
+
 func _tune_display() -> void:
-	if OS.get_name() != "macOS" or DisplayServer.get_name() == "headless" or Array(OS.get_cmdline_args()).any(func(arg: String) -> bool: return arg.begins_with(TOOL_SCENES)):
+	if OS.get_name() != "macOS" or DisplayServer.get_name() == "headless" or _is_tool_run():
 		return
 	var screen: int = DisplayServer.window_get_current_screen()
 	var wanted: bool = DisplayServer.screen_get_dpi(screen) >= RETINA_DPI
