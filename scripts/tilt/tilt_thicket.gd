@@ -35,6 +35,23 @@ func setup() -> void:
 	_build()
 
 
+func overgrow(path_x: float) -> void:
+	_spots.clear()
+	var arena: float = Balance.ARENA_SIZE
+	var far: float = Balance.TILT_OUTSKIRTS_DEPTH
+	var cell: float = Balance.EXIT_THICKET_CELL
+	var count: int = int((arena + far * 2.0) / cell)
+	var inside: Rect2 = Rect2(0.0, 0.0, arena, arena).grow(Balance.TILT_TORCH_DEPTH.x)
+	for row: int in count:
+		for column: int in count:
+			var at: Vector2 = Vector2(-far, -far) + Vector2(column + _rng.randf(), row + _rng.randf()) * cell
+			if inside.has_point(at) or (at.y > arena and absf(at.x - path_x) < Balance.EXIT_PATH_HALF):
+				continue
+			var tall: Vector2 = Balance.EXIT_TREE_NEAR if _distance(at) < Balance.TILT_THICKET_NEAR else Balance.EXIT_TREE_FAR
+			_add(at, _rng.randi() % CELLS, _rng.randf_range(tall.x, tall.y), _rng.randf_range(Balance.EXIT_TREE_SHINE.x, Balance.EXIT_TREE_SHINE.y))
+	_build()
+
+
 func _distance(at: Vector2) -> float:
 	var arena: float = Balance.ARENA_SIZE
 	return maxf(maxf(-at.x, at.x - arena), maxf(-at.y, at.y - arena))

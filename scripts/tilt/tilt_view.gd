@@ -22,6 +22,11 @@ var _mood: TiltMood
 var _moon: DirectionalLight3D
 var _motes: GPUParticles3D
 var _intro: TiltIntro = null
+var _exit: TiltExit = null
+var _thicket: TiltThicket = null
+var _beyond: Array[Node3D] = []
+var _peek: Vector2 = Vector2.ZERO
+var _peek_left: float = 0.0
 var _focus: Vector2 = Vector2.ZERO
 
 
@@ -76,6 +81,8 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	var thicket: TiltThicket = TiltThicket.new()
 	add_child(thicket)
 	thicket.setup()
+	_thicket = thicket
+	_beyond = [outskirts, dressing, arena]
 	TiltLights.target = null
 	var standins: TiltStandins = TiltStandins.new()
 	add_child(standins)
@@ -112,6 +119,29 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	_aim(0.0)
 
 
+func show_gate(at: Vector2, seconds: float) -> void:
+	var glow: TiltGate = TiltGate.new()
+	add_child(glow)
+	glow.setup(at)
+	_peek = at
+	_peek_left = seconds
+
+
+func peeking() -> bool:
+	return _peek_left > 0.0
+
+
+func leave(gate: Vector2) -> void:
+	if _exit != null or not _player is PlayerController:
+		return
+	_exit = TiltExit.new()
+	_exit.player = _player
+	_exit.gate = gate
+	_exit.thicket = _thicket
+	_exit.beyond = _beyond
+	add_child(_exit)
+
+
 func project(at: Vector2) -> Vector2:
 	var angle: float = deg_to_rad(Balance.TILT_PITCH_DEG)
 	var rise: Vector3 = Vector3(0.0, cos(angle), -sin(angle)) * Balance.TILT_AIR_FOOT * Balance.TILT_UNIT
@@ -134,7 +164,8 @@ func _process(delta: float) -> void:
 
 
 func _aim(delta: float) -> void:
-	var weight: float = 1.0 - exp(-Balance.CAMERA_SMOOTH_SPEED * delta)
+	_peek_left = maxf(_peek_left - delta, 0.0)
+	var weight: float = 1.0 - exp(-(Balance.GATE_PEEK_SPEED if _peek_left > 0.0 else Balance.CAMERA_SMOOTH_SPEED) * delta)
 	_focus = _focus.lerp(_focus_goal(), weight)
 	_mirror.focus = _focus
 	_lights.focus = _focus
@@ -153,6 +184,8 @@ func _aim(delta: float) -> void:
 	_environment.fog_depth_end = distance * Balance.TILT_FOG_END
 	if is_instance_valid(_intro) and TiltIntro.active == _intro:
 		_intro.pose(_camera, _environment, _focus)
+	if _exit != null:
+		_exit.pose(_camera, _environment)
 	var at: Vector3 = TiltSprite.ground_point(_player.global_position + _mirror.drift(_player))
 	_hero_light.position = at + Vector3(0.0, Balance.TILT_HERO_LIGHT_HEIGHT * Balance.TILT_UNIT, 0.0)
 	_flash.position = _hero_light.position
@@ -162,6 +195,8 @@ func _aim(delta: float) -> void:
 
 func _focus_goal() -> Vector2:
 	var margin: float = Balance.TILT_FOCUS_MARGIN
+	if _peek_left > 0.0:
+		return _peek.clamp(Vector2.ONE * margin, Vector2.ONE * (Balance.ARENA_SIZE - margin))
 	var ahead: Vector2 = _lens.position if _lens != null else Vector2.ZERO
 	return (_player.global_position + _mirror.drift(_player) + ahead).clamp(Vector2.ONE * margin, Vector2.ONE * (Balance.ARENA_SIZE - margin))
 

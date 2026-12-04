@@ -5,6 +5,11 @@ const GLASS: Shader = preload("res://assets/shaders/tv_glass_dark.gdshader")
 const LAMP_GLOW: String = "res://assets/hd/ui/room/lamp_glow.png"
 
 var screen_height: float = 0.0
+var tv: TvSet = null
+var console: RoomKit = null
+var window_at: Vector3 = Vector3.ZERO
+var window_size: Vector2 = Vector2.ZERO
+var _walls: RoomShell = null
 var _lamp: Node3D = null
 var _glow: Sprite3D = null
 var _midges: RoomKit = null
@@ -23,6 +28,7 @@ func build(fit_distance: float, view_height: float, with_tv: bool = true) -> voi
 		var kit: RoomKit = _kit()
 		if entry[0] == "console":
 			kit.console(&"idle", 0)
+			console = kit
 		else:
 			kit.call(StringName(entry[0]))
 		kit.position = entry[1]
@@ -55,6 +61,10 @@ func dim(amount: float) -> void:
 			material.set_shader_parameter(&"tone", kit.tone * shade)
 
 
+func watch(material: Material) -> void:
+	_walls.watch(material)
+
+
 func _kit() -> RoomKit:
 	var kit: RoomKit = RoomKit.new()
 	kit.tone = Balance.LAUNCH_PROP_TONE
@@ -73,6 +83,10 @@ func _shell(fit_distance: float, view_height: float) -> void:
 	shell.scale = Vector3.ONE * grow
 	shell.position = Vector3(0.0, 0.0, Balance.LAUNCH_WALL_Z + 260.0 * RoomKit.PX * grow)
 	add_child(shell)
+	_walls = shell
+	var pane: Vector2 = RoomShell.WINDOW_AT - RoomShell.SIZE * 0.5
+	window_at = shell.position + Vector3(pane.x, -pane.y, RoomShell.WINDOW_FRONT) * RoomKit.PX * grow
+	window_size = RoomShell.WINDOW_PANE * RoomKit.PX * grow
 	var beyond: RoomKit = _kit()
 	beyond.tone = Balance.LAUNCH_WALL_TONE
 	beyond.box(beyond, RoomShell.WALL, Vector3(0.0, 10.0, Balance.LAUNCH_WALL_Z - 1.0), Vector3(160.0, 70.0, 0.5), Vector3.ZERO, {}, 0)
@@ -113,6 +127,7 @@ func _stand() -> void:
 
 func _tv() -> void:
 	var set_view: TvSet = TvSet.new()
+	tv = set_view
 	var mask: Image = Image.load_from_file(ProjectSettings.globalize_path(TvSet.MASK)) if OS.has_feature("editor") else load(TvSet.MASK).get_image()
 	if mask.is_compressed():
 		mask.decompress()

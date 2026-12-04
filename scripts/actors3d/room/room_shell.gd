@@ -3,6 +3,9 @@ extends "res://scripts/actors3d/room/room_kit.gd"
 
 const SIZE: Vector2 = Vector2(3840.0, 1080.0)
 const FLOOR_AT: float = 750.0
+const WINDOW_AT: Vector2 = Vector2(430.0, 330.0)
+const WINDOW_PANE: Vector2 = Vector2(288.0, 356.0)
+const WINDOW_FRONT: float = -206.5
 const WALL: Color = Color(0.3, 0.4, 0.22)
 const WALL_STRIPE: Color = Color(0.24, 0.32, 0.18)
 const NIGHT: Color = Color(0.07, 0.1, 0.24)
@@ -11,7 +14,7 @@ const RUG: Color = Color(0.4, 0.12, 0.16)
 
 func build(grounded: bool = true) -> void:
 	_wall()
-	_window(430.0, 330.0)
+	_window(WINDOW_AT.x, WINDOW_AT.y)
 	_portrait(900.0, 400.0)
 	_portrait(2980.0, 300.0)
 	_shelf(3320.0, 380.0)
@@ -24,6 +27,16 @@ func build(grounded: bool = true) -> void:
 	_rug(1920.0, 930.0)
 	for heap: Vector2 in [Vector2(250.0, 900.0), Vector2(690.0, 830.0), Vector2(1180.0, 1010.0), Vector2(2750.0, 1000.0), Vector2(3150.0, 840.0), Vector2(3600.0, 930.0)]:
 		_heap(heap.x, heap.y)
+
+
+func watch(material: Material) -> void:
+	var quad: QuadMesh = QuadMesh.new()
+	quad.size = WINDOW_PANE * PX
+	quad.material = material
+	var pane: MeshInstance3D = MeshInstance3D.new()
+	pane.mesh = quad
+	pane.position = spot(WINDOW_AT.x - SIZE.x * 0.5, WINDOW_AT.y - SIZE.y * 0.5, WINDOW_FRONT)
+	add_child(pane)
 
 
 func place(px: float, py: float, wide: float, tall: float, color: Color, z: float, deep: float, turn: float = 0.0, outline: int = 2) -> MeshInstance3D:
@@ -64,7 +77,7 @@ func _floor() -> void:
 
 func _window(px: float, py: float) -> void:
 	place(px, py, 330.0, 400.0, WOOD_DARK, -236.0, 24.0)
-	place(px, py, 288.0, 356.0, NIGHT, -220.0, 6.0)
+	place(px, py, WINDOW_PANE.x, WINDOW_PANE.y, NIGHT, -220.0, 6.0)
 	for index: int in 70:
 		place(px + _rng.randf_range(-130.0, 130.0), py + _rng.randf_range(-165.0, 160.0), 3.0, _rng.randf_range(14.0, 34.0), CYAN.darkened(0.45), -214.0, 2.0, -16.0, 0)
 	lump(px + 74.0, py - 96.0, 66.0, 66.0, BONE, -212.0, 8.0)

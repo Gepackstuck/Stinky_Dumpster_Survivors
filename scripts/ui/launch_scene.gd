@@ -5,7 +5,6 @@ static var _shown: bool = false
 
 var _time: float = 0.0
 var _camera: Camera3D = null
-var _stage: SubViewport = null
 var _veil: ColorRect = null
 var _root: Control = null
 var _fit: float = 0.0
@@ -30,42 +29,13 @@ static func play(tree: SceneTree) -> void:
 func _ready() -> void:
 	layer = Balance.LAUNCH_LAYER
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var window: Vector2 = Vector2(get_window().size)
-	var aspect: float = maxf(window.aspect(), Balance.SAFE_BASE_SIZE.aspect())
-	var body: Vector2 = Balance.TV_BODY_SIZE * TvSet.PX
-	var view_height: float = maxf(body.y, body.x / aspect)
-	_fit = view_height * 0.5 / tan(deg_to_rad(Balance.LAUNCH_FOV) * 0.5)
-	_root = Control.new()
-	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_root)
-	var wide: int = roundi(minf(window.x, window.y * aspect) / Balance.LAUNCH_PIXEL)
-	_stage = SubViewport.new()
-	_stage.size = Vector2i(wide, roundi(wide / aspect))
-	_stage.own_world_3d = true
-	_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	_root.add_child(_stage)
-	var frame: TextureRect = TextureRect.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	frame.stretch_mode = TextureRect.STRETCH_SCALE
-	frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.texture = _stage.get_texture()
-	_root.add_child(frame)
-	var sky: Environment = Environment.new()
-	sky.background_mode = Environment.BG_COLOR
-	sky.background_color = Color.BLACK
-	var world: WorldEnvironment = WorldEnvironment.new()
-	world.environment = sky
-	_stage.add_child(world)
-	_room = RoomStage.new()
-	_stage.add_child(_room)
-	_room.build(_fit, view_height)
-	_camera = Camera3D.new()
-	_camera.fov = Balance.LAUNCH_FOV
-	_stage.add_child(_camera)
-	_camera.make_current()
+	var view: RoomView = RoomView.new()
+	view.build(Vector2(get_window().size))
+	add_child(view)
+	_root = view
+	_room = view.room
+	_camera = view.camera
+	_fit = view.fit
 	_veil = ColorRect.new()
 	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE

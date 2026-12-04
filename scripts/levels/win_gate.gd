@@ -28,6 +28,7 @@ func _ready() -> void:
 		add_child(leaf)
 		_leaves.append(leaf)
 	_hint = Label.new()
+	_hint.name = &"WinHint"
 	_hint.text = "ВЫХОД"
 	_hint.position = Vector2(-20.0, -44.0)
 	_hint.size = Vector2(40.0, 10.0)
@@ -38,6 +39,21 @@ func _ready() -> void:
 	_hint.add_theme_constant_override(&"shadow_offset_y", 1)
 	add_child(_hint)
 	_player = get_tree().get_first_node_in_group(&"player") as Node2D
+	_guide.call_deferred()
+
+
+func _guide() -> void:
+	var hud: Node = get_tree().current_scene.find_child("Hud", true, false)
+	if hud != null:
+		var pointer: GatePointer = GatePointer.new()
+		pointer.gate = self
+		hud.get_node(^"Root").add_child(pointer)
+	if TiltView.active == null or _player == null:
+		return
+	TiltView.active.show_gate(global_position, Balance.GATE_PEEK_SEC)
+	_player.set_physics_process(false)
+	await get_tree().create_timer(Balance.GATE_PEEK_SEC, false).timeout
+	_player.set_physics_process(true)
 
 
 func _process(delta: float) -> void:
@@ -51,6 +67,9 @@ func _process(delta: float) -> void:
 		leaf.scale.x = lerpf(1.0, 0.18, near)
 	if local.y > -14.0 and absf(local.x) < HALF_WIDTH:
 		_done = true
+		if Settings.victory_cutscene and TiltView.active != null:
+			TiltView.active.leave(global_position)
+			return
 		SceneFlow.from_arena = true
 		SceneFlow.return_kind = &"win"
 		SceneFlow.go(VICTORY if Settings.victory_cutscene else CASSETTES, Vector2.DOWN)
