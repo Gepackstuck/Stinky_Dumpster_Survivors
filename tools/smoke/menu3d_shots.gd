@@ -40,7 +40,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	var intro: BossIntro = BossIntro.new()
 	add_child(intro)
-	intro.show_boss(&"boss_rat_queen")
+	intro.show_bosses([&"boss_rat_queen"])
 	await get_tree().create_timer(1.0, true, false, true).timeout
 	await _shot("intro_early")
 	await get_tree().create_timer(1.8, true, false, true).timeout

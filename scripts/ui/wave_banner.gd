@@ -20,6 +20,7 @@ const BOSS_FACE_HEIGHT: float = 40.0
 
 var _preview: TextureRect = null
 var _boss_face: ActorPortrait = null
+var _arrived: Array[StringName] = []
 var _mini: Label = null
 var _mini_sub: Label = null
 
@@ -114,16 +115,33 @@ func _show_small(title: String, subtitle: String, color: Color) -> void:
 
 
 func _on_boss_spawned(boss_id: StringName) -> void:
+	_arrived.append(boss_id)
+	if _arrived.size() == 1:
+		_announce_bosses.call_deferred()
+
+
+func _announce_bosses() -> void:
+	var ids: Array[StringName] = _arrived.duplicate()
+	_arrived.clear()
+	var first: StringName = ids[0]
 	if _boss_face != null:
 		_boss_face.queue_free()
-	_boss_face = ActorPortrait.create(boss_id, BOSS_FACE_HEIGHT)
+	_boss_face = ActorPortrait.create(first, BOSS_FACE_HEIGHT)
 	_boss_face.visible = false
 	_boss_face.keep_alive = true
 	add_child(_boss_face)
 	var intro: BossIntro = BossIntro.new()
 	get_tree().root.add_child(intro)
-	intro.show_boss(boss_id)
-	_show(1, Balance.BOSS_NAMES.get(boss_id, "???"), FlavorText.boss_tagline(boss_id), Color(1, 0.0627451, 0.2, 1), _boss_face.crop())
+	_root.modulate.a = 0.0
+	_mini.modulate.a = 0.0
+	_mini_sub.modulate.a = 0.0
+	await intro.show_bosses(ids)
+	var title: String = Balance.BOSS_NAMES.get(first, "???")
+	var line: String = FlavorText.boss_tagline(first)
+	if ids.size() > 1:
+		title = "ДВА БОССА"
+		line = "%s + %s" % [tr(Balance.BOSS_NAMES.get(first, "???")), tr(Balance.BOSS_NAMES.get(ids[1], "???"))]
+	_show(1, title, line, Color(1, 0.0627451, 0.2, 1), _boss_face.crop())
 
 
 func _show(variant: int, title: String, subtitle: String, color: Color, preview: Texture2D = null) -> void:
