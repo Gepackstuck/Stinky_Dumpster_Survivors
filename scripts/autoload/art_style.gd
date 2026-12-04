@@ -689,12 +689,14 @@ func _drive_jelly(delta: float, scene: Node) -> void:
 
 
 func _process(delta: float) -> void:
-	_sync_wide()
+	var between: bool = get_tree().current_scene == null
+	if not between:
+		_sync_wide()
 	if _arriving:
 		_drive_arrival(delta)
 	if _dock_phase != DockPhase.IDLE and _scene_path() != _dock_scene:
 		_reset_dock()
-	if _grade_mat != null:
+	if _grade_mat != null and not between:
 		var target: float = 1.0
 		var scene: Node = get_tree().current_scene
 		if get_tree().paused == false and scene != null and scene.scene_file_path == ARENA_SCENE:
