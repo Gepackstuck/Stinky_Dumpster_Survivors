@@ -454,3 +454,14 @@ B - ANOTHER TAPE"
 A / D - МЕНЯТЬ     ПРОБЕЛ - ПУСК     ESC - ДРУГАЯ КАССЕТА,A / D - МЕНЯТЬ     ПРОБЕЛ - ПУСК     ESC - ДРУГАЯ КАССЕТА,A / D - CHANGE     SPACE - PLAY     ESC - ANOTHER TAPE
 СТРЕЛКИ - МЕНЯТЬ     A - ПУСК     B - ДРУГАЯ КАССЕТА,СТРЕЛКИ - МЕНЯТЬ     A - ПУСК     B - ДРУГАЯ КАССЕТА,ARROWS - CHANGE     A - PLAY     B - ANOTHER TAPE
 ПУСК,ПУСК,PLAY
+ОПАСНОСТЬ,ОПАСНОСТЬ,DANGER
+УГРОЗА,УГРОЗА,THREAT
+НЕТ СИГНАЛА,НЕТ СИГНАЛА,NO SIGNAL
+СНАЧАЛА ПОБЕДИ НА УРОВНЕ %d,СНАЧАЛА ПОБЕДИ НА УРОВНЕ %d,WIN ON LEVEL %d FIRST
+НАЗАД (ESC),НАЗАД (ESC),BACK (ESC)
+A / D - КАНАЛ     ПРОБЕЛ - ПУСК,A / D - КАНАЛ     ПРОБЕЛ - ПУСК,A / D - CHANNEL     SPACE - PLAY
+СТРЕЛКИ - КАНАЛ     A - ПУСК,СТРЕЛКИ - КАНАЛ     A - ПУСК,ARROWS - CHANNEL     A - PLAY
+ВРАГИ +%d%%,ВРАГИ +%d%%,ENEMIES +%d%%
+СКОРОСТЬ +%d%%,СКОРОСТЬ +%d%%,SPEED +%d%%
+ОБА БОССА,ОБА БОССА,BOTH BOSSES
+ЭЛИТА НА %d-Й,ЭЛИТА НА %d-Й,ELITE ON WAVE %d

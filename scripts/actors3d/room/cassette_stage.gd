@@ -4,10 +4,7 @@ extends Node
 const REPLAY: Shader = preload("res://assets/shaders/tv_replay.gdshader")
 
 var view: RoomView = null
-var danger: int = 0
-var unlocked: int = 0
 var ask: float = 0.0
-var blinking: bool = false
 var jammed: bool = false
 var pan: float = 0.0
 var seated: float = 0.0
@@ -15,9 +12,6 @@ var push: float = 0.0
 
 var _tapes: Array[Dictionary] = []
 var _spills: Array[Node3D] = []
-var _shown_level: int = -1
-var _zap: float = 0.0
-var _skulls: Dictionary = {}
 var _screen: ShaderMaterial = ShaderMaterial.new()
 var _time: float = 0.0
 
@@ -63,13 +57,6 @@ func put_tape(index: int, offset: Vector2, texture: Texture2D, chosen: bool, sha
 	_fly_tape(model, home, size, rest)
 
 
-func screen_area() -> Rect2:
-	var body: Vector2 = Balance.TV_BODY_SIZE
-	var scale: float = Balance.SAFE_BASE_SIZE.y / maxf(body.y, body.x / view.aspect)
-	var screen: Rect2 = Balance.TV_MAIN_RECT
-	return Rect2(Balance.SAFE_BASE_SIZE * 0.5 + (screen.position - body * 0.5) * scale, screen.size * scale)
-
-
 func _fly_tape(model: TapeModel, home: Vector3, size: float, rest: Vector3) -> void:
 	var flight: float = smoothstep(0.0, 1.0, clampf(seated / Balance.PICK_FLIGHT_END, 0.0, 1.0))
 	var slide: float = smoothstep(0.0, 1.0, clampf((seated - Balance.PICK_FLIGHT_END) / (Balance.PICK_SLIDE_END - Balance.PICK_FLIGHT_END), 0.0, 1.0))
@@ -80,25 +67,6 @@ func _fly_tape(model: TapeModel, home: Vector3, size: float, rest: Vector3) -> v
 	model.scale = Vector3.ONE * lerpf(size, Balance.PICK_DECK_WIDE / model.wide, flight)
 	model.rotation_degrees = rest.lerp(Vector3(-90.0, 360.0 * roundf(rest.y / 360.0), 0.0), flight)
 	model.visible = seated < Balance.PICK_SLIDE_END
-
-
-func _drive_skull(delta: float) -> void:
-	var want: bool = ask > Balance.SKULL_APPEARS and push < Balance.SKULL_GONE
-	var level: int = danger if want else -1
-	if level != _shown_level:
-		_shown_level = level
-		_zap = 1.0
-		if want and not _skulls.has(level):
-			var made: DangerSkull = DangerSkull.create(level, level > unlocked)
-			view.room.add_child(made)
-			_skulls[level] = made
-	_zap = maxf(_zap - delta / Balance.SKULL_ZAP_SEC, 0.0)
-	var middle: Vector2 = Balance.TV_MAIN_RECT.get_center()
-	for key: int in _skulls:
-		var skull: DangerSkull = _skulls[key]
-		skull.visible = key == _shown_level
-		skull.position = TvSet.at(middle.x, middle.y, 0.0) + Balance.SKULL_AT
-		skull.scale = Vector3(1.0 + _zap * 0.5, maxf(1.0 - _zap, 0.05), 1.0) * Balance.SKULL_SIZES[key]
 
 
 func _kit(at: Vector3) -> RoomKit:
@@ -113,7 +81,6 @@ func _process(delta: float) -> void:
 	_time += delta
 	for tape: Dictionary in _tapes:
 		tape["spin"] = maxf(float(tape["spin"]) - delta / Balance.PICK_SPIN_SEC, 0.0)
-	var fear: float = float(danger) / maxf(Balance.DANGER_LEVELS.size() - 1, 1.0) * smoothstep(0.0, 1.0, ask)
 	var tv: TvSet = view.room.tv
 	var open: float = smoothstep(Balance.PICK_DOOR.x, Balance.PICK_DOOR.y, seated) - smoothstep(Balance.PICK_DOOR.z, Balance.PICK_DOOR.w, seated)
 	tv.door(maxf(open, Balance.PICK_JAM_DOOR if jammed else 0.0))
@@ -121,13 +88,9 @@ func _process(delta: float) -> void:
 	tv.deck.position.x = tv.deck_home.x + (sin(_time * 53.0) * 0.07 if jammed else 0.0)
 	for index: int in _spills.size():
 		_spills[index].visible = jammed and index == int(_time * 9.0) % 2
-	_drive_skull(delta)
-	var blood: Vector3 = Vector3.ONE.lerp(Balance.PICK_FEAR_TONE, fear)
-	view.room.mood(blood * Balance.PICK_ROOM_LIGHT * lerpf(1.0, Balance.PICK_ASK_ROOM, ask))
-	tv.mood(blood)
-	_screen.set_shader_parameter(&"wash", blood)
+	view.room.mood(Vector3.ONE * Balance.PICK_ROOM_LIGHT)
 	_screen.set_shader_parameter(&"clock", _time)
-	_screen.set_shader_parameter(&"tear", clampf(lerpf(Balance.PICK_STATIC.x, Balance.PICK_STATIC.y, fear * 0.6) + _zap * 0.8 + push, 0.0, 1.0))
+	_screen.set_shader_parameter(&"tear", clampf(Balance.PICK_STATIC.x + push + smoothstep(0.0, 1.0, ask) * Balance.PICK_ASK_STATIC, 0.0, 1.0))
 	_aim()
 
 

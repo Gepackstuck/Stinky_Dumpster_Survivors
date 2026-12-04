@@ -7,7 +7,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().create_timer(50.0, true, false, true).timeout.connect(get_tree().quit)
 	Profile.sandbox = true
-	Profile.danger_unlocked = 5
+	Profile.danger_unlocked = 4
 	Profile.last_danger = 0
 	Settings.art_style = "new"
 	_run.call_deferred()
@@ -30,15 +30,15 @@ func _run() -> void:
 	_action(&"ui_accept")
 	await _wait(1.0)
 	await _shot("pick_going_in")
-	await _wait(2.2)
+	await _wait(3.2)
 	await _shot("pick_ask")
 	_action(&"menu_back")
 	await _wait(1.0)
 	await _shot("pick_back_out")
-	await _wait(1.6)
+	await _wait(3.0)
 	await _shot("pick_back_shelf")
 	_action(&"ui_accept")
-	await _wait(3.2)
+	await _wait(4.2)
 	for step: int in 5:
 		_action(&"move_right")
 		await _wait(1.1)

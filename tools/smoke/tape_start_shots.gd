@@ -25,7 +25,7 @@ func _run() -> void:
 		await _wait(2.0)
 		await _shot("%s_select" % hero)
 		_press(&"ui_accept")
-		await _wait(3.4)
+		await _wait(4.2)
 		_press(&"ui_accept")
 		while get_tree().current_scene == null or get_tree().current_scene.name != &"Main":
 			await get_tree().process_frame

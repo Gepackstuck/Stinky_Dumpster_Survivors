@@ -20,6 +20,10 @@ func _ready() -> void:
 ## Кладбище стоит ПОД ареной. direction: старый кадр уезжает в сторону, противоположную движению камеры:
 ## на арену (камера вверх) старый кадр уходит ВНИЗ (передать Vector2.UP), с арены на кладбище - вверх (Vector2.DOWN).
 ## Vector2.ZERO - просто затемнение.
+func busy() -> bool:
+	return _busy
+
+
 func go(path: String, direction: Vector2 = Vector2.DOWN) -> void:
 	if _busy:
 		return

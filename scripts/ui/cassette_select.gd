@@ -3,6 +3,7 @@ extends Control
 
 const TEX: GDScript = preload("res://scripts/systems/tex.gd")
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
+const DANGER_SCENE: String = "res://scenes/ui/danger_select.tscn"
 const GAME_SCENE: String = "res://scenes/levels/main.tscn"
 const SCREEN: Vector2 = Vector2(480.0, 270.0)
 const BOOK: GDScript = preload("res://scripts/ui/weapon_book.gd")
@@ -29,11 +30,8 @@ var _ids: Array[StringName] = []
 var _fresh: Array[StringName] = []
 var _cassettes: Array[Control] = []
 var _cassette_pics: Array[TextureRect] = []
-var _danger: int = 0
-var _asking: bool = false
 var _confirmed: bool = false
-var _ask_ui: Control = null
-var _danger_view: DangerScreen = null
+var _turning: float = 0.0
 var _time: float = 0.0
 var _inserting: bool = false
 var _shaking: bool = false
@@ -76,7 +74,6 @@ func _ready() -> void:
 	selected_index = maxi(_ids.find(Profile.selected), 0)
 	if not Profile.is_unlocked(_ids[selected_index]):
 		selected_index = 0
-	_danger = clampi(Profile.last_danger, 0, Profile.danger_unlocked)
 	_build_stage()
 	_build_header()
 	_build_grid()
@@ -85,8 +82,6 @@ func _ready() -> void:
 	_build_insert_button()
 	_build_top_buttons()
 	_build_marks()
-	_build_ask()
-	_room.unlocked = Profile.danger_unlocked
 	_refresh()
 	Profile.announce(_fresh)
 	var kind: StringName = SceneFlow.return_kind if SceneFlow.from_arena else &""
@@ -163,43 +158,6 @@ func _build_card() -> void:
 	_locked = _label("", Vector2(CARD_X + 11.0, 0.0), CARD_W - 22.0, RED)
 	_locked.add_theme_font_size_override(&"font_size", 16)
 	_status = _label("", Vector2(CARD_X + 11.0, 0.0), CARD_W - 22.0, WHITE)
-
-
-func _build_ask() -> void:
-	_ask_ui = Control.new()
-	_ask_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ask_ui.visible = false
-	_host.add_child(_ask_ui)
-	SafeFrame.attach(_ask_ui)
-	_danger_view = DangerScreen.new()
-	_ask_ui.add_child(_danger_view)
-	_danger_view.build(_room.screen_area())
-	_danger_view.stepped.connect(_set_danger)
-	_danger_view.accepted.connect(_choose)
-
-
-func _drive_ask(delta: float) -> void:
-	_room.ask = move_toward(_room.ask, 1.0 if _asking else 0.0, delta / Balance.PICK_ASK_SEC)
-	var leaving: float = clampf((_starting - Balance.PICK_DIVE_AT) / Balance.PICK_FADE_SEC, 0.0, 1.0) if _confirmed else 0.0
-	_ask_ui.modulate.a = clampf(_room.ask * 3.0 - 2.0, 0.0, 1.0) * (1.0 - leaving)
-	_ask_ui.visible = _ask_ui.modulate.a > 0.0
-	if not _inserting and not _returning:
-		_ui.modulate.a = 1.0 - clampf(maxf(_room.ask * 3.0, _room.seated * 8.0), 0.0, 1.0)
-	_ui.visible = _ui.modulate.a > 0.01
-
-
-func _ask(on: bool) -> void:
-	_asking = on
-	if on:
-		_danger_view.show_level(_danger, Profile.danger_unlocked)
-		AudioManager.play_sfx(&"tape_load", 0.0)
-
-
-func _back() -> void:
-	_returning = true
-	_ask(false)
-	_danger = mini(_danger, Profile.danger_unlocked)
-	await _eject()
 
 
 func _build_hint() -> void:
@@ -396,22 +354,6 @@ func _layout_card() -> void:
 		_status.position = Vector2(x, y)
 
 
-func _hurry() -> void:
-	if _confirmed:
-		_launch()
-	else:
-		_starting = maxf(_starting, Balance.PICK_SEAT_SEC)
-
-
-func _set_danger(by: int) -> void:
-	var next: int = clampi(_danger + by, 0, Balance.DANGER_LEVELS.size() - 1)
-	if next == _danger or _inserting:
-		return
-	_danger = next
-	AudioManager.play_sfx(&"tape_rattle", 0.0)
-	_danger_view.show_level(_danger, Profile.danger_unlocked)
-
-
 func _update_hint() -> void:
 	if _hint != null:
 		_hint.text = InputMode.hint(tr("CASSETTE_HINT_KB"), tr("CASSETTE_HINT_PAD"))
@@ -421,25 +363,14 @@ func _update_hint() -> void:
 func _input(event: InputEvent) -> void:
 	if _inserting and not _launched and _starting >= Balance.LAUNCH_ARM_SEC and event.is_pressed() and not event.is_echo() and not event is InputEventJoypadMotion:
 		get_viewport().set_input_as_handled()
-		_hurry()
+		if _confirmed:
+			_launch()
+		else:
+			_starting = maxf(_starting, Balance.PICK_SEAT_SEC)
 		return
 	if _inserting or _returning:
 		return
 	if _notes != null or _kennel != null or _shelf != null:
-		return
-	if _asking:
-		if event.is_action_pressed(&"menu_back"):
-			get_viewport().set_input_as_handled()
-			_back()
-		elif event.is_action_pressed(&"ui_accept"):
-			get_viewport().set_input_as_handled()
-			_choose()
-		elif event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left"):
-			get_viewport().set_input_as_handled()
-			_set_danger(-1)
-		elif event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right"):
-			get_viewport().set_input_as_handled()
-			_set_danger(1)
 		return
 	if event.is_action_pressed(&"menu_back"):
 		get_viewport().set_input_as_handled()
@@ -525,7 +456,7 @@ func _toggle_book() -> void:
 
 
 func _select(i: int) -> void:
-	if _returning or _inserting or _asking or i == selected_index:
+	if _returning or _inserting or i == selected_index:
 		return
 	selected_index = i
 	AudioManager.play_sfx(&"tape_rattle", 0.0)
@@ -540,16 +471,10 @@ func _on_cassette_clicked(i: int) -> void:
 func _choose() -> void:
 	if _inserting or _returning:
 		return
-	if _asking and _danger > Profile.danger_unlocked:
-		AudioManager.play_sfx(&"tape_stop", 0.0)
-		return
 	AudioManager.play_sfx(&"console_grab", 0.0)
 	var id: StringName = _ids[selected_index]
 	if not Profile.is_unlocked(id):
 		_shake()
-		return
-	if _asking:
-		_confirm()
 		return
 	_insert(id)
 
@@ -563,12 +488,6 @@ func _insert(id: StringName) -> void:
 	_starting = 0.0
 
 
-func _confirm() -> void:
-	_inserting = true
-	_confirmed = true
-	_starting = Balance.PICK_DIVE_AT
-
-
 func _drive_start(delta: float) -> void:
 	if _starting < 0.0 or _launched:
 		return
@@ -577,14 +496,15 @@ func _drive_start(delta: float) -> void:
 	var shut: float = Balance.PICK_SEAT_SEC * Balance.PICK_DOOR.w
 	_room.seated = clampf(_starting / Balance.PICK_SEAT_SEC, 0.0, 1.0)
 	_ui.modulate.a = minf(_ui.modulate.a, 1.0 - clampf(_starting / Balance.PICK_FADE_SEC, 0.0, 1.0))
-	_room.blinking = _starting >= shut
 	if before < shut and _starting >= shut:
 		AudioManager.play_sfx(&"console_grab", 0.0)
 	if not _confirmed:
 		if _starting >= Balance.PICK_SEAT_SEC:
-			_inserting = false
-			_starting = -1.0
-			_ask(true)
+			_turning = minf(_turning + delta / Balance.PICK_ASK_SEC, 1.0)
+			_room.ask = _turning
+			if _turning >= 1.0:
+				_launched = true
+				SceneFlow.go(DANGER_SCENE, Vector2.ZERO)
 		return
 	var dive: float = clampf((_starting - Balance.PICK_DIVE_AT) / Balance.PICK_DIVE_SEC, 0.0, 1.0)
 	if before <= Balance.PICK_DIVE_AT and _starting > Balance.PICK_DIVE_AT:
@@ -596,9 +516,8 @@ func _drive_start(delta: float) -> void:
 
 func _launch() -> void:
 	_launched = true
-	GameState.danger = _danger
+	GameState.danger = 0
 	GameState.daily = false
-	Profile.last_danger = _danger
 	Profile.save()
 	SceneFlow.from_tape = true
 	SceneFlow.held = ResourceLoader.load_threaded_get(GAME_SCENE)
@@ -650,6 +569,8 @@ func _start_return(kind: StringName) -> void:
 	match kind:
 		&"death":
 			_return_death()
+		&"back":
+			_return_back()
 		&"win":
 			_return_win()
 		_:
@@ -670,6 +591,18 @@ func _return_win() -> void:
 	AudioManager.play_sfx(&"tape_rewind", 0.0)
 	await get_tree().create_timer(Balance.CASSETTE_RETURN_WIN_SEC).timeout
 	AudioManager.play_sfx(&"tape_stop", 0.0)
+	await _eject()
+
+
+func _return_back() -> void:
+	_returning = true
+	_room.pan = 1.0
+	_room.seated = 1.0
+	_room.ask = 1.0
+	_ui.modulate.a = 0.0
+	var turn: Tween = create_tween()
+	turn.tween_property(_room, "ask", 0.0, Balance.PICK_ASK_SEC)
+	await turn.finished
 	await _eject()
 
 
@@ -694,6 +627,7 @@ func _eject() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_ui.visible = _ui.modulate.a > 0.01
 	if not _inserting and not _shaking and not _returning:
 		for i: int in _cassettes.size():
 			var base: Vector2 = _cell_pos(i)
@@ -701,10 +635,8 @@ func _process(delta: float) -> void:
 				base.y += sin(TAU * _time / Balance.CASSETTE_BOB_PERIOD) * Balance.CASSETTE_BOB_PX
 			_cassettes[i].position = base
 	_drive_start(delta)
-	_drive_ask(delta)
 	if _launched:
 		return
-	_room.danger = _danger
 	for i: int in _cassettes.size():
 		var root: Control = _cassettes[i]
 		var pic: TextureRect = _cassette_pics[i]

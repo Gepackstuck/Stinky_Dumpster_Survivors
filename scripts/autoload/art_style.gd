@@ -12,7 +12,7 @@ const HD_THEME: String = "res://assets/hd/ui/theme_hd.tres"
 const MANIFEST: String = "res://assets/hd/manifest.json"
 const ARENA_SCENE: String = "res://scenes/levels/main.tscn"
 const ROOM_SCENES: Array[String] = ["res://scenes/ui/cassette_select.tscn"]
-const TV_SCENES: Array[String] = [ARENA_SCENE, "res://scenes/ui/main_menu.tscn", "res://scenes/ui/cassette_select.tscn", "res://scenes/ui/victory.tscn"]
+const TV_SCENES: Array[String] = [ARENA_SCENE, "res://scenes/ui/main_menu.tscn", "res://scenes/ui/cassette_select.tscn", "res://scenes/ui/victory.tscn", "res://scenes/ui/danger_select.tscn"]
 
 var _manifest: Dictionary = {}
 var _jelly: Jelly = Jelly.new()
@@ -409,6 +409,19 @@ func _start_dock_zoom(to: Rect2, delay: float, power_on: bool) -> void:
 
 func _frame_goal() -> float:
 	return 0.0 if is_tv_scene() and not ROOM_SCENES.has(_scene_path()) else 1.0
+
+
+func dive_into_screen(sec: float) -> void:
+	if _grade_mat == null:
+		return
+	var tall: float = Balance.TV_MAIN_RECT.size.y * Balance.PICK_ZOOM_FILL
+	var close: Vector2 = Vector2(tall * Vector2(get_window().size).aspect(), tall)
+	var to: Rect2 = Rect2(Balance.TV_MAIN_RECT.get_center() - close * 0.5, close)
+	var from: Rect2 = _view_rect
+	var tw: Tween = create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_method(func(t: float) -> void: set_tv_view(Rect2(from.position.lerp(to.position, t), from.size.lerp(to.size, t))), 0.0, 1.0, sec).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	await tw.finished
 
 
 func arriving() -> bool:

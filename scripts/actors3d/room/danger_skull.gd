@@ -14,6 +14,7 @@ const EMBER: Color = Color(1.0, 0.62, 0.05)
 const BLOOD: Color = Color(1.0, 0.08, 0.05)
 
 var level: int = 0
+var centre: bool = true
 
 var _head: Node3D = null
 var _jaw: Node3D = null
@@ -207,7 +208,7 @@ func _process(delta: float) -> void:
 	_head.rotation_degrees = Vector3(sin(_time * 1.1) * 5.0, sin(_time * 0.8) * 14.0, sin(_time * 0.6) * (3.0 + fury * 5.0))
 	var snap: float = pow(maxf(sin(_time * (1.6 + fury * 5.0)), 0.0), 3.0)
 	_jaw.rotation_degrees.x = snap * (8.0 + fury * 24.0)
-	if level == 5:
+	if level == 5 and centre:
 		var lunge: float = pow(maxf(sin(_time * 1.35), 0.0), 8.0)
 		_head.position.z = lunge * Balance.SKULL_LUNGE
 	for chain: Dictionary in _chains:
