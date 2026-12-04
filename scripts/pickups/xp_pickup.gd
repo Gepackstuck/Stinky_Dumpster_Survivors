@@ -7,6 +7,8 @@ const TEX_PATH: String = "res://assets/sprites/xp_pixel.png"
 const PIXEL_FRAMES: int = 2
 
 var _value: int = 0
+var _pieces: Array[int] = []
+var _heap: Array[Sprite2D] = []
 var _target: Node2D = null
 var _speed: float = 0.0
 var _phase: float = 0.0
@@ -47,6 +49,8 @@ func setup(at: Vector2, value: int) -> void:
 	if _sprite.hframes > PIXEL_FRAMES:
 		_sprite.frame = randi() % _sprite.hframes
 	_value = value
+	_pieces = [value]
+	_show_heap()
 	_target = null
 	_speed = 0.0
 	_arc_left = 0.0
@@ -57,6 +61,20 @@ func setup(at: Vector2, value: int) -> void:
 
 func amount() -> int:
 	return _value
+
+
+func pieces() -> int:
+	return _pieces.size()
+
+
+func idle() -> bool:
+	return _target == null and not _delayed
+
+
+func absorb(other: XpPickup) -> void:
+	_pieces.append_array(other._pieces)
+	_value += other._value
+	_show_heap()
 
 
 func rush(target: Node2D) -> void:
@@ -112,5 +130,35 @@ func _physics_process(delta: float) -> void:
 func _collect() -> void:
 	_target = null
 	set_physics_process(false)
-	EventBus.xp_collected.emit(_value)
+	for piece: int in _pieces:
+		EventBus.xp_collected.emit(piece)
 	PoolManager.release(self)
+
+
+func _show_heap() -> void:
+	var heaped: bool = _pieces.size() > Balance.XP_HEAP_OVER
+	var grow: float = 1.0
+	if heaped:
+		grow = minf(Balance.XP_HEAP_SCALE + sqrt(float(_pieces.size() - Balance.XP_HEAP_OVER)) * Balance.XP_HEAP_SCALE_STEP, Balance.XP_HEAP_SCALE_MAX)
+		if _heap.is_empty():
+			_build_heap()
+	_sprite.scale = Vector2.ONE * _k * grow
+	for part: Sprite2D in _heap:
+		part.visible = heaped
+
+
+func _build_heap() -> void:
+	var cell: Vector2 = Vector2(float(_sprite.texture.get_width()) / _sprite.hframes, float(_sprite.texture.get_height()) / _sprite.vframes)
+	for spot: Vector3 in Balance.XP_HEAP_SPOTS:
+		var part: Sprite2D = Sprite2D.new()
+		part.texture = _sprite.texture
+		part.hframes = _sprite.hframes
+		part.vframes = _sprite.vframes
+		part.frame = randi() % _sprite.hframes
+		part.texture_filter = _sprite.texture_filter
+		part.material = _sprite.material
+		part.position = Vector2(spot.x, spot.y) * cell
+		part.scale = Vector2.ONE * spot.z
+		part.show_behind_parent = spot.y < 0.0
+		_sprite.add_child(part)
+		_heap.append(part)

@@ -28,6 +28,13 @@ const WAVE_END_FORCE_SEC: float = 3.0
 const WAVE_END_CHAIN_LINES: int = 24
 const XP_COLLECT_DISTANCE: float = 5.0
 const XP_PICKUP_SCALE: float = 0.65
+const XP_HEAP_OVER: int = 10
+const XP_HEAP_RADIUS: float = 30.0
+const XP_HEAP_CHECK_SEC: float = 0.3
+const XP_HEAP_SCALE: float = 1.75
+const XP_HEAP_SCALE_STEP: float = 0.15
+const XP_HEAP_SCALE_MAX: float = 3.0
+const XP_HEAP_SPOTS: Array[Vector3] = [Vector3(-0.42, 0.12, 0.8), Vector3(0.44, 0.15, 0.75), Vector3(-0.2, -0.24, 0.8), Vector3(0.24, -0.2, 0.7), Vector3(0.02, -0.42, 0.6)]
 const XP_DROP_SCATTER: float = 4.0           # разброс места падения XP
 const PERK_DOUBLE_SHOT_SPREAD_DEG: float = 10.0
 
