@@ -4,12 +4,13 @@ extends Control
 var room: RoomStage = null
 var camera: Camera3D = null
 var fit: float = 0.0
+var aspect: float = 1.0
 
 
 func build(window: Vector2) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var aspect: float = maxf(window.aspect(), Balance.SAFE_BASE_SIZE.aspect())
+	aspect = maxf(window.aspect(), Balance.SAFE_BASE_SIZE.aspect())
 	var body: Vector2 = Balance.TV_BODY_SIZE * TvSet.PX
 	var view_height: float = maxf(body.y, body.x / aspect)
 	fit = view_height * 0.5 / tan(deg_to_rad(Balance.LAUNCH_FOV) * 0.5)
@@ -38,5 +39,6 @@ func build(window: Vector2) -> void:
 	room.build(fit, view_height)
 	camera = Camera3D.new()
 	camera.fov = Balance.LAUNCH_FOV
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	stage.add_child(camera)
 	camera.make_current()

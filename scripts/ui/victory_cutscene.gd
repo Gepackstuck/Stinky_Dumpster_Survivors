@@ -10,9 +10,7 @@ var _view: RoomView = null
 var _screen: ShaderMaterial = ShaderMaterial.new()
 var _outside: ShaderMaterial = ShaderMaterial.new()
 var _frames: Array[Texture2D] = []
-var _consoles: Array[RoomKit] = []
-var _tape: RoomKit = null
-var _slot: Vector3 = Vector3.ZERO
+var _tape: TapeModel = null
 var _lines: Array[Label] = []
 var _osd: Label = null
 var _veil: ColorRect = null
@@ -31,7 +29,7 @@ func _ready() -> void:
 	layer.add_child(_view)
 	_build_screen()
 	_build_window()
-	_build_console()
+	_build_tape()
 	_build_words(layer)
 	_apply()
 
@@ -59,7 +57,7 @@ func _input(event: InputEvent) -> void:
 func _apply() -> void:
 	_aim()
 	_play_screen()
-	_play_console()
+	_play_tape()
 	_outside.set_shader_parameter(&"clock", _time)
 	_outside.set_shader_parameter(&"rise", smoothstep(0.0, 1.0, _share(Balance.ENDING_WINDOW_AT + 0.4, 1.6)))
 	var shut: float = 1.0 - smoothstep(0.0, 0.08, absf(_time - Balance.ENDING_GRIN_AT + 0.35))
@@ -69,7 +67,7 @@ func _apply() -> void:
 		var from: float = Balance.ENDING_LINES_AT[index]
 		var until: float = Balance.ENDING_LINES_AT[index + 1] if index + 1 < _lines.size() else Balance.ENDING_END_AT
 		_lines[index].modulate.a = _share(from, 0.4) * (1.0 - _share(until - 0.3, 0.3))
-	_osd.text = "" if _time < Balance.ENDING_REWIND_AT or _time >= Balance.ENDING_CHEW_AT else ("REW" if _time < Balance.ENDING_STOP_AT else "СТОП")
+	_osd.text = "" if _time < Balance.ENDING_REWIND_AT or _time >= Balance.ENDING_DECK_AT else ("REW" if _time < Balance.ENDING_STOP_AT else "СТОП")
 	_veil.visible = _time >= Balance.ENDING_CUT_AT
 
 
@@ -79,14 +77,14 @@ func _share(from: float, long: float) -> float:
 
 func _aim() -> void:
 	var room: RoomStage = _view.room
-	var console_at: Vector3 = room.console.position
+	var deck: Vector3 = TvSet.deck_at()
 	var keys: Array = Balance.ENDING_SHOTS.reduce(func(found: Array, shot: Array) -> Array:
 		var spot: Vector3 = shot[1]
 		found.append([shot[0], Vector3(spot.x, spot.y, spot.z * _view.fit), shot[2]])
 		return found
 	, [])
-	keys.append([Balance.ENDING_CHEW_AT, console_at + Balance.ENDING_CONSOLE_EYE, console_at + Balance.ENDING_CONSOLE_LOOK])
-	keys.append([Balance.ENDING_WINDOW_AT, console_at + Balance.ENDING_CONSOLE_EYE, console_at + Balance.ENDING_CONSOLE_LOOK])
+	keys.append([Balance.ENDING_DECK_AT, deck + Balance.ENDING_DECK_EYE, deck + Balance.ENDING_DECK_LOOK])
+	keys.append([Balance.ENDING_WINDOW_AT, deck + Balance.ENDING_DECK_EYE, deck + Balance.ENDING_DECK_LOOK])
 	keys.append([Balance.ENDING_WINDOW_AT + 1.3, room.window_at + Balance.ENDING_WINDOW_EYE, room.window_at])
 	keys.append([Balance.ENDING_CUT_AT, room.window_at + Balance.ENDING_WINDOW_CLOSE, room.window_at])
 	var next: int = 0
@@ -127,43 +125,27 @@ func _build_window() -> void:
 	_view.room.watch(_outside)
 
 
-func _build_console() -> void:
-	var home: RoomKit = _view.room.console
-	home.visible = false
-	for state: Array in [[&"idle", 0], [&"chew", 1], [&"chew", 2]]:
-		var kit: RoomKit = RoomKit.new()
-		kit.tone = Balance.LAUNCH_PROP_TONE
-		_view.room.add_child(kit)
-		kit.console(state[0], state[1])
-		kit.transform = home.transform
-		_consoles.append(kit)
-	_slot = home.transform * RoomKit.new().spot(Balance.ENDING_TAPE_FROM.x, Balance.ENDING_TAPE_FROM.y, Balance.ENDING_TAPE_FROM.z)
-	_tape = RoomKit.new()
+func _build_tape() -> void:
+	_tape = TapeModel.create(Vector2(Balance.PICK_DECK_WIDE, Balance.PICK_DECK_WIDE * 56.0 / 86.0))
 	_view.room.add_child(_tape)
-	_tape.slab(0.0, 0.0, 46.0, 9.0, RoomKit.DARK, 0.0, 30.0)
-	_tape.slab(0.0, -5.0, 30.0, 2.0, RoomKit.PAPER, 0.0, 18.0, 0.0, {}, 0)
-	_tape.slab(0.0, 0.0, 30.0, 5.0, RoomKit.PAPER, 15.5, 1.0, 0.0, {}, 0)
-	for side: float in [-7.0, 7.0]:
-		_tape.slab(side, -6.5, 5.0, 1.5, RoomKit.RED, 0.0, 5.0, 45.0, {}, 0)
+	_tape.paint(load("res://assets/hd/ui/cassettes/cassette_%s.png" % GameState.character), Color.WHITE)
 
 
-func _play_console() -> void:
-	var chewing: bool = _time >= Balance.ENDING_CHEW_AT and _time < Balance.ENDING_EJECT_AT
-	var shown: int = 1 + int(_time * 9.0) % 2 if chewing else 0
-	for index: int in _consoles.size():
-		_consoles[index].visible = index == shown
-	var flown: float = maxf(_time - Balance.ENDING_EJECT_AT, 0.0)
-	_tape.visible = _time >= Balance.ENDING_EJECT_AT
-	var grow: Vector3 = _view.room.console.scale
-	var at: Vector3 = _slot + Balance.ENDING_TAPE_PUSH * flown + Vector3(0.0, -Balance.ENDING_TAPE_FALL * flown * flown * 0.5, 0.0)
-	var down: bool = at.y < Balance.LAUNCH_FLOOR_Y + 0.4
-	if down:
-		var landed: float = (Balance.ENDING_TAPE_PUSH.y + sqrt(Balance.ENDING_TAPE_PUSH.y ** 2 + 2.0 * Balance.ENDING_TAPE_FALL * (_slot.y - Balance.LAUNCH_FLOOR_Y - 0.4))) / Balance.ENDING_TAPE_FALL
-		at = _slot + Balance.ENDING_TAPE_PUSH * landed
-		at.y = Balance.LAUNCH_FLOOR_Y + 0.4
-	_tape.position = at
-	_tape.scale = grow
-	_tape.rotation_degrees = Vector3(0.0, 35.0, 0.0) if down else Balance.ENDING_TAPE_SPIN * flown
+func _play_tape() -> void:
+	var out: bool = _time >= Balance.ENDING_EJECT_AT
+	_view.room.tv.deck.visible = not out
+	_view.room.tv.door(smoothstep(0.0, 1.0, _share(Balance.ENDING_EJECT_AT - 0.35, 0.3)))
+	_tape.visible = out
+	var inside: Vector3 = TvSet.deck_at() + Vector3(0.0, 0.0, Balance.PICK_INSIDE)
+	var from: Vector3 = TvSet.deck_at() + Vector3(0.0, 0.0, Balance.PICK_MOUTH)
+	var slide: float = _share(Balance.ENDING_EJECT_AT, Balance.ENDING_SLIDE_SEC)
+	var floor_y: float = Balance.LAUNCH_FLOOR_Y + 0.9
+	var landed: float = (Balance.ENDING_TAPE_PUSH.y + sqrt(Balance.ENDING_TAPE_PUSH.y ** 2 + 2.0 * Balance.ENDING_TAPE_FALL * (from.y - floor_y))) / Balance.ENDING_TAPE_FALL
+	var flown: float = clampf(_time - Balance.ENDING_EJECT_AT - Balance.ENDING_SLIDE_SEC, 0.0, landed)
+	var flying: Vector3 = from + Balance.ENDING_TAPE_PUSH * flown + Vector3(0.0, -Balance.ENDING_TAPE_FALL * flown * flown * 0.5, 0.0)
+	_tape.position = inside.lerp(from, slide) if slide < 1.0 else flying
+	var tumble: Vector3 = Vector3(-90.0, 0.0, 0.0) + Balance.ENDING_TAPE_SPIN * flown
+	_tape.rotation_degrees = Vector3(0.0, 25.0, 4.0) if flown >= landed else tumble
 
 
 func _build_words(layer: CanvasLayer) -> void:

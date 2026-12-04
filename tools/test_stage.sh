@@ -93,7 +93,7 @@ PYEOF
     check "меню ведёт на cassette_select" "$?"
     grep -q "cassette_select.tscn" scripts/autoload/art_style.gd
     check "cassette_select в TV_SCENES" "$?"
-    for c in CASSETTE_INSERT_SEC CASSETTE_GRID_COLS CASSETTE_SCALE CASSETTE_BOB_PX CASSETTE_BOB_PERIOD; do
+    for c in CASSETTE_GRID_COLS CASSETTE_SCALE CASSETTE_BOB_PX CASSETTE_BOB_PERIOD; do
       grep -q "$c" scripts/autoload/balance.gd
       check "Balance.$c" "$?"
     done
@@ -109,7 +109,7 @@ PYEOF
       ! grep -q "scenes/ui/graveyard.tscn" "$f"
       check "$f не ведёт на graveyard" "$?"
     done
-    for c in CASSETTE_RETURN_DEATH_SEC CASSETTE_RETURN_WIN_SEC CASSETTE_EJECT_SEC; do
+    for c in CASSETTE_RETURN_DEATH_SEC CASSETTE_RETURN_WIN_SEC PICK_EJECT_SEC; do
       grep -q "$c" scripts/autoload/balance.gd
       check "Balance.$c" "$?"
     done

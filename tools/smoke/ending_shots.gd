@@ -41,7 +41,7 @@ func _run() -> void:
 	while get_tree().current_scene == null or get_tree().current_scene.name != &"VictoryCutscene":
 		await get_tree().process_frame
 	clock = 0.0
-	for mark: float in [0.2, 2.0, 3.8, 5.6, 6.4, 7.2, 8.6, 10.3, 12.2]:
+	for mark: float in [2.0, 5.6, 6.7, 7.15, 7.5, 8.6, 12.2]:
 		await _wait(mark - clock)
 		clock = mark
 		await _shot("ending_%d" % int(mark * 10.0))

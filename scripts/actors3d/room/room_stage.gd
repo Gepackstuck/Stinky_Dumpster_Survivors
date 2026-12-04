@@ -6,7 +6,6 @@ const LAMP_GLOW: String = "res://assets/hd/ui/room/lamp_glow.png"
 
 var screen_height: float = 0.0
 var tv: TvSet = null
-var console: RoomKit = null
 var window_at: Vector3 = Vector3.ZERO
 var window_size: Vector2 = Vector2.ZERO
 var _walls: RoomShell = null
@@ -26,11 +25,7 @@ func build(fit_distance: float, view_height: float, with_tv: bool = true) -> voi
 		_tv()
 	for entry: Array in Balance.LAUNCH_PROPS:
 		var kit: RoomKit = _kit()
-		if entry[0] == "console":
-			kit.console(&"idle", 0)
-			console = kit
-		else:
-			kit.call(StringName(entry[0]))
+		kit.call(StringName(entry[0]))
 		kit.position = entry[1]
 		kit.scale = Vector3.ONE * float(entry[2])
 		kit.rotation_degrees.y = entry[3]
@@ -48,6 +43,13 @@ func _process(delta: float) -> void:
 	_glow.modulate.a = Balance.LAUNCH_GLOW * beat
 	var turn: float = _time * 1.7
 	_midges.position = Balance.LAUNCH_LAMP_AT + Vector3(cos(turn) * 2.0, -4.6 + sin(turn * 2.1) * 0.8, 0.8 + sin(turn) * 0.8)
+
+
+func mood(shade: Vector3) -> void:
+	for kit: RoomKit in _rooms:
+		for skin: MeshInstance3D in kit.skins:
+			var material: ShaderMaterial = skin.material_override
+			material.set_shader_parameter(&"tone", kit.tone * shade)
 
 
 func dim(amount: float) -> void:

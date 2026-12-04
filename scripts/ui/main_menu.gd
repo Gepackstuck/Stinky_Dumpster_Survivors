@@ -93,7 +93,7 @@ func _ready() -> void:
 		GameState.seed_word = ""
 		GameState.mode = &""
 		AudioManager.play_sfx(&"console_grab", 0.0)
-		SceneFlow.go(CASSETTE_SCENE, Vector2.DOWN))
+		SceneFlow.go(CASSETTE_SCENE, Vector2.ZERO))
 	_quit.pressed.connect(func() -> void: get_tree().quit())
 	UI_BUTTONS.add_focus_arrows(focus_order)
 	focus_order[0].grab_focus()
@@ -162,7 +162,7 @@ func _open_modes() -> void:
 		if mode == &"duel":   # Н31: общий сид на оба раунда
 			GameState.duel_scores = []
 			GameState.seed_word = SeedPanel.RANDOM_WORDS[randi() % SeedPanel.RANDOM_WORDS.size()] + str(randi() % 100)
-		SceneFlow.go(CASSETTE_SCENE, Vector2.DOWN))
+		SceneFlow.go(CASSETTE_SCENE, Vector2.ZERO))
 	add_child(_modes_panel)
 
 
@@ -186,7 +186,7 @@ func _open_seed() -> void:
 		GameState.daily = false
 		GameState.mode = &""
 		GameState.seed_word = word   # сид сработает в reset_run; героя и опасность выбираешь на кладбище
-		SceneFlow.go(CASSETTE_SCENE, Vector2.DOWN))
+		SceneFlow.go(CASSETTE_SCENE, Vector2.ZERO))
 	add_child(_seed_panel)
 
 

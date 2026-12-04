@@ -50,36 +50,6 @@ func spot(px: float, py: float, z: float) -> Vector3:
 	return Vector3(px, -py, z) * PX
 
 
-func console(state: StringName, step: int) -> void:
-	var chewing: bool = state == &"chew"
-	var bob: float = (2.0 if step % 2 == 0 else -1.0) if chewing else 0.0
-	slab(0.0, -30.0, 124.0, 60.0, WOOD, 0.0, 44.0)
-	for index: int in 5:
-		slab(-48.0 + index * 24.0, -30.0, 2.0, 56.0, WOOD_DARK, 23.0, 1.0, 0.0, {}, 0)
-	slab(0.0, -57.0, 126.0, 6.0, WOOD_DARK, 2.0, 46.0)
-	slab(-3.0, -90.0 + bob, 114.0, 58.0, SHELL, 2.0, 34.0, bob * 0.8)
-	slab(34.0, -90.0 + bob, 6.0, 58.0, METAL, 19.0, 2.0, 0.0, {}, 0)
-	rod(-44.0, -108.0 + bob, 6.5, 6.5, 4.0, DARK, 20.0, Vector3(90.0, 0.0, 0.0))
-	slab(-20.0, -109.0 + bob, 20.0, 9.0, YELLOW, 20.0, 1.0, 0.0, {}, 0)
-	slab(0.0, -109.0 + bob, 17.0, 9.0, CYAN, 20.0, 1.0, 0.0, {}, 0)
-	rod(46.0, -104.0 + bob, 7.0, 7.5, 7.0, RED, 21.0, Vector3(90.0, 0.0, 0.0))
-	for index: int in 4:
-		slab(-46.0 + index * 6.0, -69.0 + bob, 3.0, 8.0, DARK, 20.0, 1.0, 0.0, {}, 0)
-	var open: float = 15.0 if chewing else 11.0
-	slab(-6.0, -78.0 + bob, 60.0, open, DARK, 20.0, 2.0)
-	if state == &"loading":
-		slab(-6.0, -80.0, 56.0, 6.0, GREEN if step % 2 == 0 else GREEN.darkened(0.4), 21.5, 2.0, 0.0, {"glow": 0.9}, 0)
-	if chewing:
-		for index: int in 8:
-			var upper: bool = index % 2 == 0
-			rod(-31.0 + index * 7.4, -82.5 + bob if upper else -73.5 + bob, 0.2 if not upper else 3.0, 3.0 if not upper else 0.2, 6.5, BONE, 23.0, Vector3.ZERO, {}, 1)
-		var hang: float = 14.0 + step * 6.0
-		slab(-20.0 + step % 3 * 2.0, -72.0 + hang * 0.5, 4.0, hang, TAPE, 25.0, 1.0, 5.0 - step * 2.0, {}, 1)
-		slab(-17.0, -70.0 + hang, 7.0, 7.0, TAPE, 26.0, 1.0, 40.0, {}, 1)
-	for index: int in 3:
-		slab(58.0 + index * 3.0, -100.0 + index * 15.0, 2.0, 34.0, DARK, 6.0 - index * 5.0, 2.0, 22.0 - index * 24.0, {}, 0)
-
-
 func crate() -> void:
 	slab(0.0, -26.0, 90.0, 52.0, WOOD, 0.0, 46.0)
 	for index: int in 3:

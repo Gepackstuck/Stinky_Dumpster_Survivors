@@ -19,6 +19,9 @@ const HOLE_STEPS: int = 144
 const INK_WIDTH: float = 0.042
 
 var holes: Array[PackedVector2Array] = []
+var deck: Node3D = null
+var deck_home: Vector3 = Vector3.ZERO
+var flap: Node3D = null
 var _heavy: ShaderMaterial = null
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -52,6 +55,35 @@ func paint(color: Color, extra: Dictionary = {}, outline: int = 2) -> ShaderMate
 			_heavy.set_shader_parameter(&"width", INK_WIDTH)
 		material.next_pass = _heavy
 	return material
+
+
+static func deck_at() -> Vector3:
+	return at(1736.0, 616.0, 0.0)
+
+
+func chew(step: int) -> Node3D:
+	var spill: Node3D = joint(self, deck_at())
+	for index: int in 9:
+		var along: float = -1.2 + index * 0.3
+		var long: float = 0.5 + _rng.randf_range(0.0, 1.5) + (step % 2) * 0.2
+		box(spill, RoomKit.TAPE, Vector3(along, -0.2 - long * 0.5, 0.12 + index % 3 * 0.05), Vector3(0.09, long, 0.03), Vector3(0.0, 0.0, _rng.randf_range(-24.0, 24.0)), {}, 1)
+		box(spill, RoomKit.TAPE.darkened(0.2), Vector3(along + 0.1, -0.2 - long, 0.15), Vector3(0.32, 0.1, 0.03), Vector3(0.0, 0.0, _rng.randf_range(-70.0, 70.0)), {}, 1)
+	return spill
+
+
+func mood(shade: Vector3) -> void:
+	for skin: MeshInstance3D in skins:
+		var material: ShaderMaterial = skin.material_override
+		material.set_shader_parameter(&"tone", shade)
+
+
+func door(open: float) -> void:
+	flap.rotation_degrees.x = -open * Balance.TV_FLAP_DEG
+
+
+func _hang(part_mesh: MeshInstance3D, holder: Node3D) -> void:
+	part_mesh.reparent(holder, false)
+	part_mesh.position -= holder.position
 
 
 func glass(index: int, z: float, material: Material) -> void:
@@ -112,13 +144,17 @@ func _panel() -> void:
 	plate(Rect2(1810.0, 485.0, 66.0, 4.0), -0.085, 0.03, METAL.darkened(0.3), 0)
 	_label("ВОЛНА", 1736.0, 487.0, -0.07, CYAN_KEY, 27)
 	plate(Rect2(1580.0, 512.0, 312.0, 56.0), -0.12, 0.08, PLATE)
-	plate(Rect2(1580.0, 584.0, 312.0, 68.0), -0.1, 0.1, PLATE)
-	plate(Rect2(1600.0, 596.0, 272.0, 40.0), -0.07, 0.05, BEIGE)
+	plate(Rect2(1590.0, 588.0, 292.0, 60.0), -0.182, 0.004, Color.BLACK, 0)
+	flap = joint(self, at(1736.0, 584.0, -0.1))
+	deck_home = -flap.position
+	_hang(plate(Rect2(1580.0, 584.0, 312.0, 68.0), -0.1, 0.06, PLATE), flap)
+	deck = joint(flap, deck_home)
+	plate(Rect2(1600.0, 596.0, 272.0, 40.0), -0.07, 0.05, BEIGE).reparent(deck, false)
 	for hub: float in [1638.0, 1834.0]:
-		tube(self, PLATE, at(hub, 616.0, -0.05), 0.1, 0.1, 0.05, {}, Vector3(90.0, 0.0, 0.0))
-		tube(self, BEIGE, at(hub, 616.0, -0.02), 0.035, 0.035, 0.04, {}, Vector3(90.0, 0.0, 0.0), 0)
+		tube(deck, PLATE, at(hub, 616.0, -0.05), 0.1, 0.1, 0.05, {}, Vector3(90.0, 0.0, 0.0))
+		tube(deck, BEIGE, at(hub, 616.0, -0.02), 0.035, 0.035, 0.04, {}, Vector3(90.0, 0.0, 0.0), 0)
 	for index: int in 11:
-		plate(Rect2(1672.0 + index * 12.0, 614.0, 8.0, 4.0), -0.055, 0.03, PLATE, 0)
+		plate(Rect2(1672.0 + index * 12.0, 614.0, 8.0, 4.0), -0.055, 0.03, PLATE, 0).reparent(deck, false)
 	plate(Rect2(1580.0, 668.0, 312.0, 120.0), -0.12, 0.08, PLATE)
 	for index: int in 11:
 		plate(Rect2(1592.0, 678.0 + index * 9.5, 288.0, 4.5), -0.075, 0.06, PANEL.darkened(0.35), 0)

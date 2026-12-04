@@ -11,6 +11,7 @@ const HD_ROOT: String = "res://assets/hd/"
 const HD_THEME: String = "res://assets/hd/ui/theme_hd.tres"
 const MANIFEST: String = "res://assets/hd/manifest.json"
 const ARENA_SCENE: String = "res://scenes/levels/main.tscn"
+const ROOM_SCENES: Array[String] = ["res://scenes/ui/cassette_select.tscn"]
 const TV_SCENES: Array[String] = [ARENA_SCENE, "res://scenes/ui/main_menu.tscn", "res://scenes/ui/cassette_select.tscn", "res://scenes/ui/victory.tscn"]
 
 var _manifest: Dictionary = {}
@@ -625,7 +626,7 @@ func _process(delta: float) -> void:
 		var in_arena: bool = scene != null and scene.scene_file_path == ARENA_SCENE
 		_grade_mat.set_shader_parameter(&"mon_active", 1.0 if in_arena else 0.0)
 		_drive_jelly(delta, scene)
-		var frame_target: float = 0.0 if is_tv_scene() else 1.0
+		var frame_target: float = 0.0 if is_tv_scene() and not ROOM_SCENES.has(_scene_path()) else 1.0
 		_frame_flat = move_toward(_frame_flat, frame_target, delta / Balance.CRT_FLAT_SEC)
 		_grade_mat.set_shader_parameter(&"frame_flat", _frame_flat)
 	if _pending.is_empty():
