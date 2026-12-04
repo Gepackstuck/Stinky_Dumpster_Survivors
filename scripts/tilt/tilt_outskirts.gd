@@ -35,6 +35,8 @@ func setup(border: ArenaBorder, paced: bool = false) -> void:
 		_scatter(zones[side], border.side_theme(side))
 		if paced:
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 	_add_lamps(arena)
 
 

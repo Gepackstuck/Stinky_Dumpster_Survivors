@@ -21,11 +21,16 @@ const CARD_W: float = 198.0
 const CARD_H: float = 190.0
 const HERO_AT: Vector2 = Vector2(253.0, 204.0)
 const HERO_BOX: Vector2 = Vector2(42.0, 66.0)
-const KNOB_AT: Vector2 = Vector2(146.0, 225.0)
-const DANGER_X: float = 163.0
+const DANGER_X: float = 112.0
+const DANGER_STEP: float = 28.0
+const DANGER_BOARD: Rect2 = Rect2(97.0, 213.0, 172.0, 23.0)
+const ARROW_LEFT: Vector2 = Vector2(75.0, 214.0)
+const ARROW_RIGHT: Vector2 = Vector2(272.0, 214.0)
+const POINTER_AT: Vector2 = Vector2(318.0, 225.0)
+const POINTER: Texture2D = preload("res://assets/hd/ui/gate_arrow.png")
 const SKULL_Y: float = 224.0
 const SIGN: Rect2 = Rect2(172.0, 2.0, 150.0, 15.0)
-const DANGER_TAPE: Rect2 = Rect2(108.0, 236.0, 232.0, 12.0)
+const DANGER_TAPE: Rect2 = Rect2(80.0, 237.0, 206.0, 12.0)
 const HINT_TAPE: Rect2 = Rect2(3.0, 248.0, 372.0, 22.0)
 
 var selected_index: int = 0
@@ -63,6 +68,9 @@ var _status: Label
 var _portrait: ActorPortrait = null
 var _danger_nodes: Array[TextureRect] = []
 var _danger_label: Label
+var _danger_card: DangerCard = null
+var _pointer: Sprite2D = null
+var _insert_button: Button = null
 var _hint: Label
 var _hint2: Label
 
@@ -90,6 +98,7 @@ func _ready() -> void:
 	_build_insert_button()
 	_build_top_buttons()
 	_build_marks()
+	_build_ask()
 	_dress_stage()
 	_refresh()
 	_refresh_danger()
@@ -116,10 +125,13 @@ func _build_stage() -> void:
 func _dress_stage() -> void:
 	if _danger_nodes.is_empty():
 		return
-	_room.knob(KNOB_AT, 9.0)
+	var niches: Array[float] = []
+	for d: int in _danger_nodes.size():
+		niches.append(DANGER_X + d * DANGER_STEP)
+	_room.skull_board(DANGER_BOARD, niches)
 	for d: int in _danger_nodes.size():
 		var icon: TextureRect = _danger_nodes[d]
-		_room.skull(Vector2(DANGER_X + d * 26.0 + 10.0, SKULL_Y), 8.0, d > Profile.danger_unlocked)
+		_room.skull(Vector2(niches[d], SKULL_Y), 8.0, d > Profile.danger_unlocked)
 		icon.self_modulate = Color.TRANSPARENT
 
 
@@ -162,7 +174,7 @@ func _build_grid() -> void:
 		click.focus_mode = Control.FOCUS_NONE
 		click.size = _cell_size()
 		click.pressed.connect(_on_cassette_clicked.bind(i))
-		click.mouse_entered.connect(_select.bind(i))
+		click.mouse_entered.connect(_hover.bind(i))
 		root.add_child(click)
 
 
@@ -183,6 +195,8 @@ func _build_card() -> void:
 func _build_danger() -> void:
 	if Profile.danger_unlocked <= 0:
 		return
+	_arrow(ARROW_LEFT, "l", -1)
+	_arrow(ARROW_RIGHT, "r", 1)
 	_ui.add_child(ShelfStyle.panel(ShelfStyle.TAPE, DANGER_TAPE.position, DANGER_TAPE.size, Vector2(6.0, 4.0)))
 	_danger_label = _label("", DANGER_TAPE.position + Vector2(0.0, 2.0), DANGER_TAPE.size.x, ShelfStyle.INK, HORIZONTAL_ALIGNMENT_CENTER)
 	for d: int in Balance.DANGER_LEVELS.size():
@@ -190,10 +204,50 @@ func _build_danger() -> void:
 		icon.texture = TEX.load_tex("res://assets/ui/danger_%d.png" % d)
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.scale = Vector2.ONE * 1.25
-		icon.position = Vector2(DANGER_X + d * 26.0, SKULL_Y - 10.0)
+		icon.position = Vector2(DANGER_X + d * DANGER_STEP - 10.0, SKULL_Y - 10.0)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_ui.add_child(icon)
 		_danger_nodes.append(icon)
+
+
+func _arrow(at: Vector2, side: String, step: int) -> void:
+	var button: TextureButton = TextureButton.new()
+	button.texture_normal = load("res://assets/hd/ui/shelf/arrow_%s.png" % side)
+	button.texture_hover = load("res://assets/hd/ui/shelf/arrow_%s_lit.png" % side)
+	button.texture_pressed = button.texture_hover
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	button.position = at
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(func() -> void: _set_danger(_danger + step))
+	_ui.add_child(button)
+
+
+func _build_ask() -> void:
+	if _danger_nodes.is_empty():
+		return
+	_danger_card = DangerCard.new()
+	_ui.add_child(_danger_card)
+	_danger_card.build(Rect2(CARD_X, CARD_Y, CARD_W, CARD_H))
+	_danger_card.visible = false
+	_pointer = Sprite2D.new()
+	_pointer.texture = POINTER
+	_pointer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_pointer.flip_h = true
+	_pointer.visible = false
+	_ui.add_child(_pointer)
+
+
+func _drive_ask() -> void:
+	if _danger_card == null:
+		return
+	var asking: bool = _zone == 1 and not _inserting
+	var beat: float = absf(sin(_time * Balance.BOARD_BEAT))
+	_room.asking = asking
+	_pointer.visible = asking
+	_pointer.position = POINTER_AT + Vector2(beat * Balance.BOARD_SWING, 0.0)
+	_pointer.scale = Vector2.ONE * Balance.BOARD_POINTER * (1.0 + 0.1 * beat)
+	_insert_button.pivot_offset = _insert_button.size * 0.5
+	_insert_button.scale = Vector2.ONE * (1.0 + (Balance.BOARD_PULSE * beat if asking else 0.0))
 
 
 func _build_hint() -> void:
@@ -271,6 +325,7 @@ func _build_insert_button() -> void:
 	button.pressed.connect(_choose)
 	ShelfStyle.skin_button(button)
 	_ui.add_child(button)
+	_insert_button = button
 
 
 func _cell_pos(i: int) -> Vector2:
@@ -381,6 +436,8 @@ func _set_cassette_state(i: int) -> void:
 		pic.texture = _cassette_tex(id, "")
 	pic.z_index = 10 if i == selected_index else 0
 	pic.modulate = Color.WHITE if (i == selected_index or unlocked) else Color(0.7, 0.7, 0.75)
+	if _zone == 1 and i != selected_index:
+		pic.modulate = Balance.PICK_ASK_TAPE
 
 
 func _layout_card() -> void:
@@ -419,9 +476,16 @@ func _refresh_danger() -> void:
 		if not open:
 			_danger_nodes[d].modulate = Color(0.16, 0.16, 0.2)
 		_danger_nodes[d].position.y = SKULL_Y - 10.0
+	if _danger_card != null:
+		_danger_card.visible = _zone == 1
+		_danger_card.show_level(_danger)
+	if _portrait != null:
+		_portrait.visible = Profile.is_unlocked(_ids[selected_index])
+	for i: int in _cassette_pics.size():
+		_set_cassette_state(i)
 	var data: Dictionary = Balance.DANGER_LEVELS[_danger]
 	var text: String = tr("CASSETTE_DANGER_SHELF") % [_danger, data["name"]]
-	_danger_label.text = ("Q - " + text + " - E") if _zone == 1 else text
+	_danger_label.text = text
 	_danger_label.add_theme_color_override(&"font_color", RED if _zone == 1 else ShelfStyle.INK)
 
 
@@ -579,6 +643,11 @@ func _select(i: int) -> void:
 	_refresh_danger()
 
 
+func _hover(i: int) -> void:
+	if _zone != 1:
+		_select(i)
+
+
 func _on_cassette_clicked(i: int) -> void:
 	_select(i)
 	_choose()
@@ -734,6 +803,7 @@ func _process(delta: float) -> void:
 				base.y += sin(TAU * _time / Balance.CASSETTE_BOB_PERIOD) * Balance.CASSETTE_BOB_PX
 			_cassettes[i].position = base
 	_drive_start(delta)
+	_drive_ask()
 	if _launched:
 		return
 	_room.danger = _danger

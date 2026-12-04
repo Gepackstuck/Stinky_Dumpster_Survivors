@@ -28,7 +28,8 @@ func _run() -> void:
 	await _wait(0.8)
 	await _shot("pick_moved")
 	_action(&"ui_accept")
-	await _wait(0.3)
+	await _wait(0.8)
+	await _shot("pick_ask")
 	for step: int in 4:
 		_action(&"move_right")
 		await _wait(0.2)

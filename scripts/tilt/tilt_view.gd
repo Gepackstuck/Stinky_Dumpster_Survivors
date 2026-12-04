@@ -61,8 +61,8 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	var floor_view: TiltFloor = TiltFloor.new()
 	add_child(floor_view)
 	floor_view.setup(level, level.get_node(^"Ground"), border, graffiti)
-	if paced:
-		await get_tree().process_frame
+	if paced and not await _breathe():
+		return
 	_mood = TiltMood.new()
 	add_child(_mood)
 	_add_sky()
@@ -74,21 +74,23 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	var outskirts: TiltOutskirts = TiltOutskirts.new()
 	add_child(outskirts)
 	await outskirts.setup(border, paced)
+	if not is_inside_tree():
+		return
 	var arena: TiltArena = TiltArena.new()
 	add_child(arena)
 	arena.setup(props, border, player)
-	if paced:
-		await get_tree().process_frame
+	if paced and not await _breathe():
+		return
 	var dressing: TiltDressing = TiltDressing.new()
 	add_child(dressing)
 	dressing.setup(props, _lights)
-	if paced:
-		await get_tree().process_frame
+	if paced and not await _breathe():
+		return
 	var thicket: TiltThicket = TiltThicket.new()
 	add_child(thicket)
 	thicket.setup()
-	if paced:
-		await get_tree().process_frame
+	if paced and not await _breathe():
+		return
 	_thicket = thicket
 	_beyond = [outskirts, dressing, arena]
 	TiltLights.target = null
@@ -156,6 +158,11 @@ func leave(gate: Vector2) -> void:
 	_exit.thicket = _thicket
 	_exit.beyond = _beyond
 	add_child(_exit)
+
+
+func _breathe() -> bool:
+	await get_tree().process_frame
+	return is_inside_tree()
 
 
 func project(at: Vector2) -> Vector2:

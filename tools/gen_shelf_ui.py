@@ -72,3 +72,20 @@ card()
 plank("plank", WOOD, GRAIN, LIGHT)
 plank("plank_lit", GOLD, GOLD_GRAIN, GOLD_LIGHT)
 tape()
+
+
+def arrow(name, body, grain, light, flipped):
+    image, draw = rough(20, 20, body, 1)
+    draw.line([(3, 3), (16, 3)], fill=light)
+    draw.line([(4, 15), (11, 15)], fill=grain)
+    draw.polygon([(6, 4), (15, 10), (6, 16), (8, 10)], fill=PAPER, outline=INK)
+    draw.line([(7, 6), (12, 9)], fill=SHINE)
+    if flipped:
+        image = image.transpose(Image.FLIP_LEFT_RIGHT)
+    image.save(OUT % name)
+
+
+arrow("arrow_r", WOOD, GRAIN, LIGHT, False)
+arrow("arrow_l", WOOD, GRAIN, LIGHT, True)
+arrow("arrow_r_lit", GOLD, GOLD_GRAIN, GOLD_LIGHT, False)
+arrow("arrow_l_lit", GOLD, GOLD_GRAIN, GOLD_LIGHT, True)

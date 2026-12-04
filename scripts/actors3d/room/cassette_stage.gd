@@ -6,6 +6,7 @@ const REPLAY: Shader = preload("res://assets/shaders/tv_replay.gdshader")
 var view: RoomView = null
 var danger: int = 0
 var blinking: bool = false
+var asking: bool = false
 var jammed: bool = false
 var pan: float = 0.0
 var seated: float = 0.0
@@ -13,7 +14,7 @@ var push: float = 0.0
 
 var _tapes: Array[Dictionary] = []
 var _spills: Array[Node3D] = []
-var _knob: Node3D = null
+var _glow: Array[RoomKit] = []
 var _skulls: Array[Dictionary] = []
 var _screen: ShaderMaterial = ShaderMaterial.new()
 var _time: float = 0.0
@@ -68,16 +69,23 @@ func put_tape(index: int, offset: Vector2, texture: Texture2D, chosen: bool, sha
 	model.visible = seated < Balance.PICK_SLIDE_END
 
 
-func knob(at: Vector2, radius: float) -> void:
-	var size: float = radius * CassetteShelf.unit(Balance.SHELF_Z) / (10.0 * RoomKit.PX)
-	var base: RoomKit = _kit(CassetteShelf.spot(at, Balance.SHELF_Z))
-	base.scale = Vector3.ONE * size
-	base.rod(0.0, 0.0, 12.0, 12.0, 4.0, RoomKit.METAL.darkened(0.3), -2.0, Vector3(90.0, 0.0, 0.0))
-	var cap: RoomKit = _kit(CassetteShelf.spot(at, Balance.SHELF_Z))
-	cap.scale = Vector3.ONE * size
-	cap.rod(0.0, 0.0, 8.0, 9.0, 6.0, RoomKit.RED, 3.0, Vector3(90.0, 0.0, 0.0))
-	cap.slab(0.0, -5.0, 3.0, 9.0, RoomKit.BONE, 7.0, 2.0)
-	_knob = cap
+func skull_board(box: Rect2, niches: Array[float]) -> void:
+	var px: float = CassetteShelf.unit(Balance.SHELF_Z) / RoomKit.PX
+	var middle: Vector2 = box.get_center()
+	var back: RoomKit = _kit(CassetteShelf.spot(middle, Balance.SHELF_Z - Balance.BOARD_BACK))
+	var wide: float = box.size.x * px
+	var tall: float = box.size.y * px
+	back.slab(0.0, 0.0, wide, tall, RoomKit.WOOD, 0.0, 10.0)
+	for edge: float in [-0.5, 0.5]:
+		back.slab(0.0, edge * tall, wide + 4.0 * px, 2.5 * px, RoomKit.WOOD_DARK, 8.0, 6.0)
+		back.slab(edge * wide, 0.0, 2.5 * px, tall + 4.0 * px, RoomKit.WOOD_DARK, 8.0, 6.0)
+	for at: float in niches:
+		back.slab((at - middle.x) * px, 0.0, 23.0 * px, (box.size.y - 5.0) * px, RoomKit.DARK, 7.0, 3.0)
+	var frame: RoomKit = _kit(CassetteShelf.spot(middle, Balance.SHELF_Z - Balance.BOARD_BACK))
+	for edge: float in [-0.5, 0.5]:
+		frame.slab(0.0, edge * (tall + 5.0 * px), wide + 8.0 * px, 1.8 * px, RoomKit.YELLOW, 10.0, 4.0, 0.0, {"glow": 1.0}, 0)
+		frame.slab(edge * (wide + 6.0 * px), 0.0, 1.8 * px, tall + 7.0 * px, RoomKit.YELLOW, 10.0, 4.0, 0.0, {"glow": 1.0}, 0)
+	_glow.append(frame)
 
 
 func skull(at: Vector2, radius: float, locked: bool) -> void:
@@ -116,8 +124,8 @@ func _process(delta: float) -> void:
 	tv.deck.position.x = tv.deck_home.x + (sin(_time * 53.0) * 0.07 if jammed else 0.0)
 	for index: int in _spills.size():
 		_spills[index].visible = jammed and index == int(_time * 9.0) % 2
-	if _knob != null:
-		_knob.rotation.z = lerp_angle(_knob.rotation.z, deg_to_rad(lerpf(Balance.PICK_KNOB_SWEEP, -Balance.PICK_KNOB_SWEEP, fear)), 1.0 - exp(-delta * Balance.PICK_KNOB_SPEED))
+	for frame: RoomKit in _glow:
+		frame.visible = asking and int(_time * Balance.BOARD_BLINK) % 2 == 0
 	for index: int in _skulls.size():
 		var skull_look: Dictionary = _skulls[index]
 		var lit: bool = index <= danger and not (blinking and int(_time * 10.0 + index) % 2 == 0)
@@ -127,7 +135,7 @@ func _process(delta: float) -> void:
 			kit.visible = (state == 1) == lit
 			kit.scale = Vector3.ONE * float(skull_look["size"]) * (1.25 + 0.08 * sin(_time * 7.0) if index == danger else 1.0)
 	var blood: Vector3 = Vector3.ONE.lerp(Balance.PICK_FEAR_TONE, fear)
-	view.room.mood(blood * Balance.PICK_ROOM_LIGHT)
+	view.room.mood(blood * Balance.PICK_ROOM_LIGHT * (Balance.PICK_ASK_ROOM if asking else 1.0))
 	tv.mood(blood)
 	_screen.set_shader_parameter(&"wash", blood)
 	_screen.set_shader_parameter(&"clock", _time)

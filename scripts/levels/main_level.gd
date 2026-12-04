@@ -40,6 +40,8 @@ func _ready() -> void:
 			var tilt: TiltView = TiltView.new()
 			add_child(tilt)
 			await tilt.setup(self, _player, props, air, from_tape)
+			if not is_inside_tree():
+				return
 			add_child(TiltZoomKeys.new())
 	ArtStyle.prewarm_wave(1, _kinds_ahead(1))
 	EventBus.wave_started.connect(_prewarm_for_wave)

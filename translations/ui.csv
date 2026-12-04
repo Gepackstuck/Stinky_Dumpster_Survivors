@@ -422,3 +422,29 @@ STATS_EMPTY,ЗА ЭТУ ВОЛНУ УРОНА НЕТ,NO DAMAGE THIS WAVE
 А ЗА ОКНОМ КТО-ТО ЖДЁТ СЛЕДУЮЩУЮ КАССЕТУ.,А ЗА ОКНОМ КТО-ТО ЖДЁТ СЛЕДУЮЩУЮ КАССЕТУ.,SOMETHING OUTSIDE THE WINDOW IS WAITING FOR THE NEXT TAPE.
 СТОП,СТОП,STOP
 CASSETTE_DANGER_SHELF,ОПАСНОСТЬ %d: %s,DANGER %d: %s
+ТЕПЕРЬ ВЫБЕРИ ОПАСНОСТЬ,ТЕПЕРЬ ВЫБЕРИ ОПАСНОСТЬ,NOW PICK THE DANGER
+ХП И УРОН ВРАГОВ: +%d%%,ХП И УРОН ВРАГОВ: +%d%%,ENEMY HP AND DAMAGE: +%d%%
+СКОРОСТЬ ВРАГОВ: +%d%%,СКОРОСТЬ ВРАГОВ: +%d%%,ENEMY SPEED: +%d%%
+В ФИНАЛЕ ОБА БОССА,В ФИНАЛЕ ОБА БОССА,BOTH BOSSES IN THE FINALE
+ЭЛИТА УЖЕ НА ВОЛНЕ %d,ЭЛИТА УЖЕ НА ВОЛНЕ %d,ELITE ALREADY ON WAVE %d
+БЕЗ НАДБАВОК,БЕЗ НАДБАВОК,NO EXTRAS
+"A / D ИЛИ ЧЕРЕПА - МЕНЯТЬ
+ПРОБЕЛ - ВСТАВИТЬ КАССЕТУ
+ESC - ДРУГАЯ КАССЕТА","A / D ИЛИ ЧЕРЕПА - МЕНЯТЬ
+ПРОБЕЛ - ВСТАВИТЬ КАССЕТУ
+ESC - ДРУГАЯ КАССЕТА","A / D OR SKULLS - CHANGE
+SPACE - INSERT THE TAPE
+ESC - ANOTHER TAPE"
+"СТРЕЛКИ - МЕНЯТЬ
+A - ВСТАВИТЬ КАССЕТУ
+B - ДРУГАЯ КАССЕТА","СТРЕЛКИ - МЕНЯТЬ
+A - ВСТАВИТЬ КАССЕТУ
+B - ДРУГАЯ КАССЕТА","ARROWS - CHANGE
+A - INSERT THE TAPE
+B - ANOTHER TAPE"
+"ДЛЯ НОВИЧКОВ. И ДЛЯ ТЕХ, КТО ЛЮБИТ ПОНЮХАТЬ","ДЛЯ НОВИЧКОВ. И ДЛЯ ТЕХ, КТО ЛЮБИТ ПОНЮХАТЬ",FOR NEWCOMERS. AND FOR THOSE WHO LIKE A SNIFF
+ВРАГИ ЗЛЕЕ НА 12%. ПАХНЕТ ХУЖЕ,ВРАГИ ЗЛЕЕ НА 12%. ПАХНЕТ ХУЖЕ,ENEMIES 12% MEANER. SMELLS WORSE
+"+25% ВРАГАМ, МОДИФИКАТОРЫ ЧАЩЕ","+25% ВРАГАМ, МОДИФИКАТОРЫ ЧАЩЕ","+25% TO ENEMIES, MORE MODIFIERS"
++40% ВРАГАМ. В ФИНАЛЕ ОБА БОССА. ВСЕГДА,+40% ВРАГАМ. В ФИНАЛЕ ОБА БОССА. ВСЕГДА,+40% TO ENEMIES. BOTH BOSSES AT THE END. ALWAYS
+"+60% ВРАГАМ, ЭЛИТА УЖЕ НА 5-Й ВОЛНЕ","+60% ВРАГАМ, ЭЛИТА УЖЕ НА 5-Й ВОЛНЕ","+60% TO ENEMIES, ELITE ON WAVE 5"
+НИЖЕ ПАДАТЬ НЕКУДА. НО ТЫ ПОПРОБУЙ,НИЖЕ ПАДАТЬ НЕКУДА. НО ТЫ ПОПРОБУЙ,NOWHERE LOWER TO FALL. TRY ANYWAY
