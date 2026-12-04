@@ -235,13 +235,20 @@ func _physics_process(delta: float) -> void:
 	velocity += _knockback + _push
 	if velocity.x != 0.0:
 		_sprite.flip_h = velocity.x < 0.0
-	move_and_slide()
+	_advance(delta)
 	_keep_distance_from_target()
 	if WaveRules.mod_fx("bounce", false):   # дискотека: враги подпрыгивают в такт
 		_bounce_t += delta * 9.0
 		_sprite.position.y = -absf(sin(_bounce_t)) * 4.0
 	elif _sprite.position.y != 0.0:
 		_sprite.position.y = 0.0
+
+
+func _advance(delta: float) -> void:
+	if _open.has_point(global_position):
+		global_position += velocity * delta
+		return
+	move_and_slide()
 
 
 ## Мягкое расталкивание врагов между собой (как в Brotato): твёрдых столкновений нет - толпа не встаёт пробкой,
@@ -612,6 +619,7 @@ func _item_hit_effects() -> void:
 
 
 var _revived: bool = false
+var _open: Rect2 = Rect2(Vector2.ONE * Balance.ENEMY_OPEN_MARGIN, Vector2.ONE * (Balance.ARENA_SIZE - Balance.ENEMY_OPEN_MARGIN * 2.0))
 var _base_scale: Vector2 = Vector2.ONE
 
 

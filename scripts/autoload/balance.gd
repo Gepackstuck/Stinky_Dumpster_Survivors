@@ -554,6 +554,7 @@ const HITSTOP_GAP_SEC: float = 0.22          # стоп-кадры не чаще
 const HITSTOP_TIME_SCALE: float = 0.05
 const SHAKE_RECOIL_HEAVY: float = 1.1
 const SHAKE_MELEE_HIT: float = 1.2
+const ENEMY_OPEN_MARGIN: float = 70.0
 const ENEMY_KNOCKBACK_SPEED: float = 165.0   # импульс, который враг получает от попадания
 const KNOCKBACK_MASS_POWER: float = 0.68     # тяжёлый враг отлетает меньше: push / mass^это
 const KNOCKBACK_MASS_MIN: float = 0.18       # даже босса чуть-чуть, но сдвигает
