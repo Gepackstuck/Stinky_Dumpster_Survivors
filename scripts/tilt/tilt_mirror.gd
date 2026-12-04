@@ -164,6 +164,9 @@ func _add(item: CanvasItem) -> void:
 		text.render_priority = 20
 		text.outline_render_priority = 19
 		entry.copy = text
+		if item is DamageNumber:
+			entry.backing = _make_backing()
+			text.add_child(entry.backing)
 	else:
 		entry.sprite = item
 		entry.body = _make_quad()
@@ -172,6 +175,18 @@ func _add(item: CanvasItem) -> void:
 	if entry.copy.get_parent() == null:
 		add_child(entry.copy)
 	_entries[id] = entry
+
+
+func _make_backing() -> Sprite3D:
+	var made: Sprite3D = Sprite3D.new()
+	made.texture = DamageNumber.BURST
+	made.hframes = Balance.DMG_NUMBER_BURST_GRID.x
+	made.vframes = Balance.DMG_NUMBER_BURST_GRID.y
+	made.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	made.no_depth_test = true
+	made.render_priority = Balance.DMG_NUMBER_BURST_PRIORITY
+	made.visible = false
+	return made
 
 
 func _drop(id: int) -> void:
@@ -438,6 +453,14 @@ func _apply_look(entry: TiltEntry, look: Array) -> void:
 	entry.body.set_instance_shader_parameter(&"variant", look[2])
 
 
+func _sync_backing(entry: TiltEntry, pixel: float, alpha: float) -> void:
+	var number: DamageNumber = entry.node
+	entry.backing.visible = number.is_crit()
+	entry.backing.frame = number.backdrop
+	entry.backing.pixel_size = pixel * number.size.y * Balance.DMG_NUMBER_BURST_HEIGHT * Balance.DMG_NUMBER_BURST_GRID.y / DamageNumber.BURST.get_height()
+	entry.backing.modulate = Color(1.0, 1.0, 1.0, alpha * Balance.DMG_NUMBER_BURST_ALPHA)
+
+
 func _sync_label(entry: TiltEntry) -> void:
 	var label: Label = entry.node
 	var copy: Label3D = entry.copy
@@ -460,3 +483,5 @@ func _sync_label(entry: TiltEntry) -> void:
 	copy.pixel_size = Balance.TILT_UNIT * snappedf(absf(shape.get_scale().y), Balance.TILT_LABEL_SIZE_STEP)
 	var rise: Vector3 = _up * Balance.TILT_AIR_FOOT * Balance.TILT_UNIT
 	copy.position = TiltSprite.ground_point(middle + Vector2(0.0, Balance.TILT_AIR_FOOT)) + rise
+	if entry.backing != null:
+		_sync_backing(entry, copy.pixel_size, tint.a)

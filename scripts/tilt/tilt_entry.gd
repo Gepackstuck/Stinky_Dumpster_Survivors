@@ -6,6 +6,7 @@ var sprite: Sprite2D = null
 var copy: GeometryInstance3D
 var body: MeshInstance3D = null
 var shadow: MeshInstance3D = null
+var backing: Sprite3D = null
 var root: Node2D = null
 var shade: Sprite2D = null
 var flash_source: ShaderMaterial = null

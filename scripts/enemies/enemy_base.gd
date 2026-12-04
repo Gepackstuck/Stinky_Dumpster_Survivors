@@ -44,6 +44,7 @@ var _mass: float = 1.0               # вес: тяжёлый меньше от�
 var _last_impact: StringName = &"bullet"   # чем убили/ударили: пуля, дуга, огонь, молния...
 var _pending_frame: int = 0
 var _pending_push: Vector2 = Vector2.ZERO   # отброс добивающего удара: труп должен успеть его получить
+var _number: DamageNumber = null
 var _death_force: float = 1.0          # сила добивающего оружия (мосинка/взрыв ~1.8, швабра ~1.15)
 var _fire: Node2D = null             # огонь над горящим врагом
 static var _gore_colors: Dictionary = {}
@@ -167,6 +168,7 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 		ArtStyle.shadow(self, frame_w, float(hd.get("foot", 8.0)) * vis, float(hd.get("cx", 0.0)) * vis)
 	_apply_size(float(stats.get("radius", BASE_RADIUS)) * mod_size, maxf(float(stats.get("radius", BASE_RADIUS)) * mod_size, frame_w * Balance.ENEMY_BODY_FILL), frame_w)
 	_revived = false
+	_number = null
 	modulate = Color.WHITE
 	var variant_color: Vector3 = Vector3(0.0, 1.0, 1.0)
 	if ArtStyle.is_hd() and not stats.has("anim_rows") and not _neutral:
@@ -579,14 +581,19 @@ func _on_hurt(damage: float) -> void:
 			HitFx.crit_ring(get_tree(), global_position, gore.lightened(0.5))
 		if crit or force >= Balance.HITSTOP_HEAVY_FORCE:   # стоп-кадр только на крит и тяжёлое оружие: на каждое попадание игра заикалась
 			HitFx.hitstop(get_tree(), stop)
-	# цифры урона: по настройке (0 - нет, 1 - только криты, 2 - все); криты обычного размера - иначе врагов не видно
-	if Settings.damage_numbers >= 1 and GameState.is_crit_damage(damage):
-		HitFx.popup(get_tree(), global_position + Vector2(0.0, -14.0), str(int(damage)) + "!", Color(1.0, 0.85, 0.0), 14.0, 0.5)
-	elif Settings.damage_numbers >= 2:
-		HitFx.popup(get_tree(), global_position + Vector2(0.0, -10.0), str(int(damage)), Color.WHITE)
+	_show_damage(damage, crit)
 	if not _neutral:
 		GameState.record_damage(minf(damage, _health.current_health))
 	_health.take_damage(damage)
+
+
+func _show_damage(damage: float, crit: bool) -> void:
+	if Settings.damage_numbers < (1 if crit else 2):
+		return
+	var at: Vector2 = global_position + Vector2(0.0, -Balance.DMG_NUMBER_LIFT)
+	if is_instance_valid(_number) and _number.merge(at, damage, crit):
+		return
+	_number = DamageNumber.spawn(get_tree(), at, damage, crit)
 
 
 ## Эффекты предметов на попадание: поджог (зажигалка) и сильный отброс (лом).
