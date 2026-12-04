@@ -22,9 +22,6 @@ func _memorial() -> void:
 	for index: int in Balance.GRAVE_CANDLES.size():
 		var name: String = "candle_cluster_%d" % index
 		TiltSolid.prop(self, name, at + Balance.GRAVE_CANDLES[index], TiltSolid.model_width(name) * Balance.GRAVE_CANDLE_SCALE, false, Color(Balance.TILT_SOLID_TINT, 1.0))
-	var epitaph: TiltEpitaph = TiltEpitaph.new()
-	add_child(epitaph)
-	epitaph.setup(at + Balance.EPITAPH_AT, Graffiti.words(), Graffiti.ink())
 
 
 func _scatter_new(props: ArenaProps) -> void:

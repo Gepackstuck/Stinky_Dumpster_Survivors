@@ -40,7 +40,7 @@ func _ready() -> void:
 	var color: Color = ink()
 	modulate.a = Balance.GRAFFITI_ALPHA
 	EventBus.wave_started.connect(func(w: int) -> void:   # память о прошлой смерти - только на 1-й волне, потом не мешает бою
-		if w > 1 and is_inside_tree():
+		if w > 1 and is_inside_tree() and not (Settings.tilt_view and ArtStyle.is_hd()):
 			create_tween().tween_property(self, "modulate:a", 0.0, 1.0))
 	var splat: Sprite2D = Sprite2D.new()
 	splat.texture = SPLAT
@@ -52,9 +52,14 @@ func _ready() -> void:
 	splat.modulate = color.darkened(0.45)
 	add_child(splat)
 	if Settings.tilt_view and ArtStyle.is_hd():
-		splat.centered = true
-		splat.position = (at + Balance.EPITAPH_AT).round()
-		splat.scale = Balance.EPITAPH_SPLAT
+		splat.visible = false
+		modulate.a = 1.0
+		var scratched: ScratchedWords = ScratchedWords.new()
+		scratched.position = (at + Balance.SCRATCH_AT).round()
+		scratched.scale = Vector2(Balance.SCRATCH_SIZE, Balance.SCRATCH_SIZE * Balance.SCRATCH_STRETCH) / Balance.SCRATCH_GROW
+		scratched.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		add_child(scratched)
+		scratched.carve(words(), color)
 		return
 	var label: Label = Label.new()
 	label.text = words()

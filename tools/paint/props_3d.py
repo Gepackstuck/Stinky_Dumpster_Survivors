@@ -627,7 +627,50 @@ def fence(rng, v):
     return m
 
 
-BUILDERS = {f.__name__: f for f in [car_wreck, container, crate, fridge, tv_wreck, dumpster, barrel_fire, drum_stack, bucket, tires, traffic_cone,
+def gravestone(rng, v):
+    stone = [(112, 112, 122, 255), (96, 102, 100, 255), (124, 116, 108, 255)][v]
+    soil = (66, 46, 34, 255)
+    m = Model(30.0)
+    mound = plain(m, 26, 16, soil, rng, rust=0.1, grime=0.9)
+    m.box((0, 0, 6), (24, 3.5, 15), mound, mound, mound, taper=(0.62, 0.7))
+    plinth = plain(m, 30, 5, shade(stone, 0.8), rng, grime=0.7)
+    m.box((0, 0, -5), (30, 4.5, 12), plinth, plinth, plain(m, 30, 12, stone, rng, grime=0.8))
+    front = Face(21, 25, stone, rng, rust=0.1, grime=0.6)
+    front.line([(0.16, 0.08), (0.84, 0.08)], shade(stone, 0.55), 2)
+    front.eyes(0.2, 0.17, 0.34)
+    for row, wide in ((0.6, 0.62), (0.72, 0.44), (0.83, 0.52)):
+        x = 0.5 - wide / 2
+        while x < 0.5 + wide / 2:
+            step = rng.uniform(0.05, 0.11)
+            front.line([(x, row + rng.uniform(-0.02, 0.02)), (x + step * 0.7, row + rng.uniform(-0.03, 0.03))], INK, 2)
+            front.line([(x, row + 0.035), (x + step * 0.7, row + 0.035)], shade(stone, 1.3), 1)
+            x += step
+    front.line([(0.74, 0.0), (0.62, 0.2), (0.7, 0.34), (0.58, 0.52)], INK, 1)
+    for _ in range(5):
+        x, y = rng.uniform(0.0, 0.8), rng.uniform(0.82, 0.96)
+        front.oval(x, y, x + 0.2, y + 0.09, rng.choice(SLIME), None)
+    side = plain(m, 6, 25, shade(stone, 0.72), rng, grime=0.7)
+    face = m.face(front.done())
+    lid = plain(m, 21, 6, shade(stone, 1.1), rng, grime=0.5)
+    if v == 1:
+        post = plain(m, 8, 30, stone, rng, grime=0.7)
+        m.box((0, 4, -5), (7.5, 31, 6), post, side, lid)
+        arm = plain(m, 22, 8, stone, rng, grime=0.7)
+        m.box((0, 21, -5), (22, 7.5, 5.5), arm, side, lid)
+        m.box((0, 4.5, -3), (12, 11, 6), face, side, lid)
+    elif v == 2:
+        m.box((0, 4, -5), (21, 21, 6.5), face, side, lid, taper=(0.92, 1.0), tilt=0.0)
+        m.box((-5, 25, -5), (11, 8, 6.5), side, side, lid, taper=(0.45, 1.0))
+        m.box((9, 3, 2), (9, 5, 6), side, side, lid, yaw=24.0)
+    else:
+        cap = Face(21, 21, stone, rng, rust=0.1, grime=0.6, border=False)
+        cap.oval(0.0, 0.0, 1.0, 1.0, stone)
+        m.box((0, 4, -5), (21, 21, 6.5), face, side, lid)
+        m.cyl((0, 25, -5), 10.5, 6.5, side, m.face(cap.done()), axis="z")
+    return m
+
+
+BUILDERS = {f.__name__: f for f in [gravestone, car_wreck, container, crate, fridge, tv_wreck, dumpster, barrel_fire, drum_stack, bucket, tires, traffic_cone,
                                     sofa, mattress, bench, pallet_stack, bathtub, toilet, shopping_cart, wheelbarrow, stroller, fence]}
 
 

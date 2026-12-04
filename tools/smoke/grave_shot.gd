@@ -19,9 +19,12 @@ func _run() -> void:
 	get_tree().current_scene = level
 	await get_tree().create_timer(3.2).timeout
 	level.get_node(^"WaveManager").process_mode = Node.PROCESS_MODE_DISABLED
+	level.get_node(^"Spawner").call(&"clear_all")
+	var hurtbox: HurtboxComponent = level.get_node(^"Player/Hurtbox")
+	hurtbox.grant_invulnerability(60.0)
 	var player: Node2D = level.get_node(^"Player")
 	for index: int in 2:
-		player.global_position = Vector2(710.0, 690.0) if index == 0 else Vector2(640.0, 680.0)
+		player.global_position = Vector2(760.0, 720.0) if index == 0 else Vector2(670.0, 700.0)
 		await get_tree().create_timer(1.5).timeout
 		await RenderingServer.frame_post_draw
 		var image: Image = get_viewport().get_texture().get_image()
