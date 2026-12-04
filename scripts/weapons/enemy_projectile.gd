@@ -12,10 +12,16 @@ var _life_left: float = 0.0
 var _spin: float = 0.0
 var _landing_hazard: PackedScene = null
 var _active: bool = false
+var _ricochet: bool = false
+var _bounces_left: int = 0
 var source_id: StringName = &""
 
 
+const GROUP: StringName = &"enemy_shots"
+
+
 func _ready() -> void:
+	add_to_group(GROUP)
 	area_entered.connect(_on_area_entered)
 
 
@@ -29,10 +35,13 @@ func launch(from: Vector2, direction: Vector2, damage: float, speed: float, life
 	_life_left = lifetime_sec
 	_spin = spin_rad
 	_landing_hazard = landing_hazard
+	_ricochet = landing_hazard == null
+	_bounces_left = Balance.ENEMY_SHOT_BOUNCES
 	_sprite.texture = texture
 	rotation = 0.0
 	_active = true
 	set_physics_process(true)
+	_drop_oldest()
 
 
 func _physics_process(delta: float) -> void:
@@ -40,9 +49,42 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position += _direction * _speed * delta
 	rotation += _spin * delta
+	if _ricochet:
+		_bounce_off_walls()
+		return
 	_life_left -= delta
 	if _life_left <= 0.0:
 		_finish(true)
+
+
+func _bounce_off_walls() -> void:
+	var edge: float = Balance.ARENA_SIZE
+	var hit_x: bool = (global_position.x < 0.0 and _direction.x < 0.0) or (global_position.x > edge and _direction.x > 0.0)
+	var hit_y: bool = (global_position.y < 0.0 and _direction.y < 0.0) or (global_position.y > edge and _direction.y > 0.0)
+	if not hit_x and not hit_y:
+		return
+	if _bounces_left <= 0:
+		_finish(false)
+		return
+	_bounces_left -= 1
+	if hit_x:
+		_direction.x = -_direction.x
+	if hit_y:
+		_direction.y = -_direction.y
+	global_position = global_position.clamp(Vector2.ZERO, Vector2(edge, edge))
+	HitFx.burst(get_tree(), global_position, Balance.ENEMY_SHOT_BOUNCE_COLOR, Balance.ENEMY_SHOT_BOUNCE_SPARKS, 50.0, 2.0, 0.25, true)
+
+
+func _drop_oldest() -> void:
+	var flying: Array = get_tree().get_nodes_in_group(GROUP).reduce(func(found: Array, node: Node) -> Array:
+		var shot: EnemyProjectile = node as EnemyProjectile
+		if shot != self and shot._active:
+			found.append(shot)
+		return found
+	, [])
+	for i: int in flying.size() + 1 - Balance.ENEMY_SHOT_MAX:
+		var oldest: EnemyProjectile = flying[i]
+		oldest._finish(false)
 
 
 func _on_area_entered(area: Area2D) -> void:
