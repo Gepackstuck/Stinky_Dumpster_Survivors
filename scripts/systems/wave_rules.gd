@@ -45,13 +45,15 @@ static func early_count(wave: int) -> float:
 
 
 static func early_damage(wave: int) -> float:
-	var index: int = maxi(wave, 1) - 1
-	return Balance.WAVE_EARLY_DAMAGE[index] if index < Balance.WAVE_EARLY_DAMAGE.size() else 1.0
+	return Balance.WAVE_EARLY_DAMAGE[clampi(wave - 1, 0, Balance.WAVE_EARLY_DAMAGE.size() - 1)]
 
 
 static func early_hp(wave: int) -> float:
-	var index: int = maxi(wave, 1) - 1
-	return Balance.WAVE_EARLY_HP[index] if index < Balance.WAVE_EARLY_HP.size() else 1.0
+	return Balance.WAVE_EARLY_HP[clampi(wave - 1, 0, Balance.WAVE_EARLY_HP.size() - 1)]
+
+
+static func elite_hp(wave: int) -> float:
+	return boss_hp_mult(wave) * Balance.ELITE_HP_MULT * Balance.ELITE_HP_BY_WAVE[clampi(wave - 1, 0, Balance.ELITE_HP_BY_WAVE.size() - 1)]
 
 
 static func boss_hp_mult(wave: int) -> float:
