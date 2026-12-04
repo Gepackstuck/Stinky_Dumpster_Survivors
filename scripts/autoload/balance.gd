@@ -341,6 +341,9 @@ const ADVISOR_HOARD_COINS: int = 150
 
 # --- Фишки героев (fx в CHARACTERS): параметры
 const HERO_RUSH_SEC: float = 5.0        # курьер: ускорение в начале волны
+const RUSH_CELLS: int = 10
+const RUSH_COLOR: Color = Color(1.0, 0.86, 0.1)
+const RUSH_DUST_SEC: float = 0.12
 const HERO_POST_SEC: float = 1.0        # саныч: стоять столько, чтобы включился «пост»
 const HERO_TRICK_SEC: float = 2.0       # скейтер: бонус урона после рывка
 const HERO_HYPE_MAX: float = 30.0       # блогер: потолок хайпа, %

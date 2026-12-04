@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/ui/pile_pointer.gd" id="15_pile"]
 [ext_resource type="Script" path="res://scripts/ui/ult_meter.gd" id="16_ult"]
 [ext_resource type="Script" path="res://scripts/ui/commentator.gd" id="17_com"]
+[ext_resource type="PackedScene" path="res://scenes/ui/rush_meter.tscn" id="13_rush"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 5
@@ -144,6 +145,12 @@ offset_left = 154.0
 offset_top = 4.0
 offset_right = 184.0
 offset_bottom = 16.0
+
+[node name="RushMeter" parent="Root" instance=ExtResource("13_rush")]
+offset_left = 202.0
+offset_top = 54.0
+offset_right = 278.0
+offset_bottom = 69.0
 
 [node name="StreakMeter" type="Label" parent="Root"]
 layout_mode = 0

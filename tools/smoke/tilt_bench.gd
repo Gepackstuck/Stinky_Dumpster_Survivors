@@ -1,6 +1,7 @@
 extends Node
 
 const MAIN: PackedScene = preload("res://scenes/levels/main.tscn")
+const PICKUP: PackedScene = preload("res://scenes/pickups/xp_pickup.tscn")
 const ENEMIES: Array[StringName] = [&"squid_gopnik", &"chaser", &"microbe", &"cockroach", &"spitter", &"charger", &"bruiser", &"looter", &"healer", &"blinker", &"shield_bearer", &"mamka", &"glutton"]
 const COUNT: int = 130
 const SETTLE_SEC: float = 1.0
@@ -27,6 +28,9 @@ func _process(delta: float) -> void:
 		if is_instance_valid(enemy):
 			actor.position = TiltSprite.ground_point(enemy.global_position)
 			actor.pose("walk", fmod(_clock + entry["shift"], 0.8), 0.8)
+	if _level != null and OS.has_environment("MOD"):
+		GameState.wave_mod = StringName(OS.get_environment("MOD"))
+		GameState.wave_time_left = 30.0
 	if _hurt != null:
 		_hurt.grant_invulnerability(1.0)
 		GameState.xp = 0
@@ -51,6 +55,10 @@ func _run() -> void:
 	var count: int = int(OS.get_environment("COUNT")) if OS.has_environment("COUNT") else COUNT
 	for k: int in count:
 		EnemyBase.spawn_enemy(_level.get_node(^"Enemies"), player, ENEMIES[k % ENEMIES.size()], player.global_position + Vector2.from_angle(k * 0.47) * randf_range(60.0, 320.0), 400.0)
+	for k: int in int(OS.get_environment("PICKUPS")):
+		var pickup: XpPickup = PoolManager.acquire(PICKUP) as XpPickup
+		_level.add_child(pickup)
+		pickup.setup(player.global_position + Vector2.from_angle(k * 2.4) * randf_range(60.0, 300.0), 1)
 	var root: Viewport = get_viewport()
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	print("SIZE window=%s screen=%s scale=%.2f" % [get_tree().root.size, DisplayServer.screen_get_size(), DisplayServer.screen_get_scale()])

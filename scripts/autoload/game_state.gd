@@ -131,6 +131,12 @@ var resume_wave: int = 0               # волна, после которой �
 var shop_offers: Array[Dictionary] = []  # витрина Ларька (замороженные переходят на след. волну)
 
 
+func rush_left() -> float:
+	if rush <= 0.0 or wave <= 0 or not run_active or wave_time_left <= 0.0:
+		return 0.0
+	return maxf(Balance.HERO_RUSH_SEC - (WaveRules.duration_sec(wave) - wave_time_left), 0.0)
+
+
 func _ready() -> void:
 	EventBus.run_won.connect(clear_saved_run)
 	EventBus.enemy_died.connect(_on_enemy_died)

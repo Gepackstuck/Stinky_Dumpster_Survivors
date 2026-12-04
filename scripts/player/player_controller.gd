@@ -19,6 +19,7 @@ signal cued(cue_name: String)
 var _facing: Vector2 = Vector2.RIGHT
 var _drain_timer: float = 0.0
 var _slime_tick: float = 0.0
+var _rush_dust_left: float = 0.0
 var _hp_sample: float = 0.0
 var _pickups_for_heal: int = 0
 
@@ -160,6 +161,7 @@ func _physics_process(delta: float) -> void:
 		_idle.tick(delta, direction != Vector2.ZERO, _view)
 	move_and_slide()
 	global_position = global_position.clamp(Vector2.ZERO, _arena_max)
+	_kick_rush_dust(delta, direction != Vector2.ZERO)
 	_update_lookahead(delta)
 	_update_shake(delta)
 	if GameState.run_active and GameState.wave_time_left > 0.0:
@@ -489,10 +491,15 @@ func _explode(at: Vector2) -> void:
 
 ## Курьер: в первые секунды волны бегает быстрее.
 func _rush_mult() -> float:
-	if GameState.rush <= 0.0 or GameState.wave <= 0:
-		return 1.0
-	var elapsed: float = WaveRules.duration_sec(GameState.wave) - GameState.wave_time_left
-	return 1.0 + GameState.rush / 100.0 if elapsed < Balance.HERO_RUSH_SEC else 1.0
+	return 1.0 + GameState.rush / 100.0 if GameState.rush_left() > 0.0 else 1.0
+
+
+func _kick_rush_dust(delta: float, moving: bool) -> void:
+	_rush_dust_left -= delta
+	if not moving or _rush_dust_left > 0.0 or GameState.rush_left() <= 0.0:
+		return
+	_rush_dust_left = Balance.RUSH_DUST_SEC
+	HitFx.dust(get_tree(), global_position + Vector2(0.0, 6.0), 2)
 
 
 ## Палыч: каждые N подобранных говнин +1 ХП.
