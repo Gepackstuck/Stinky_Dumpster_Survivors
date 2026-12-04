@@ -485,7 +485,7 @@ func _sync_label(entry: TiltEntry) -> void:
 	tint.a = snappedf(tint.a, Balance.TILT_LABEL_ALPHA_STEP)
 	copy.modulate = entry.look[0] * tint
 	var edge: Color = entry.look[1]
-	copy.outline_modulate = Color(edge, tint.a)
+	copy.outline_modulate = Color(edge, tint.a * (Balance.DMG_NUMBER_EDGE_FADE if label is DamageNumber else 1.0))
 	copy.pixel_size = Balance.TILT_UNIT * snappedf(absf(shape.get_scale().y), Balance.TILT_LABEL_SIZE_STEP)
 	var rise: Vector3 = _up * Balance.TILT_AIR_FOOT * Balance.TILT_UNIT
 	copy.position = TiltSprite.ground_point(middle + Vector2(0.0, Balance.TILT_AIR_FOOT)) + rise

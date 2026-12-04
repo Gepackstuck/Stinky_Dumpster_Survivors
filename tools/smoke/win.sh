@@ -20,4 +20,4 @@ if pgrep -x steam_osx >/dev/null && ! pgrep -f 'MacOS/Godot -p' >/dev/null && ! 
 		perl -e 'select(undef, undef, undef, 1)'
 	done
 fi
-"$GODOT" --screen 1 --audio-driver Dummy --quit-after "${FRAMES:-40000}" "$@"
+"$GODOT" --screen "${SCREEN:-0}" --audio-driver Dummy --quit-after "${FRAMES:-40000}" "$@"

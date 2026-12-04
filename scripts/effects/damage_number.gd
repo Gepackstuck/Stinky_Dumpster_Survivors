@@ -16,10 +16,14 @@ var _tween: Tween = null
 
 
 static func spawn(tree: SceneTree, at: Vector2, damage: float, crit: bool) -> DamageNumber:
+	var reach: float = Balance.DMG_NUMBER_CRIT_CLUSTER if crit else Balance.DMG_NUMBER_CLUSTER
 	for other: DamageNumber in _live:
-		if (other.is_crit() or not crit) and other._anchor.distance_to(at) < Balance.DMG_NUMBER_CLUSTER and other.merge(other._anchor, damage, crit):
+		if (other.is_crit() or not crit) and other._anchor.distance_to(at) < reach and other.merge(other._anchor, damage, crit):
 			return other
-	if _live.size() >= (Balance.DMG_NUMBER_MAX_CRIT if crit else Balance.DMG_NUMBER_MAX):
+	var same: int = _live.reduce(func(total: int, other: DamageNumber) -> int:
+		return total + (1 if other.is_crit() == crit else 0)
+	, 0)
+	if same >= (Balance.DMG_NUMBER_MAX_CRIT if crit else Balance.DMG_NUMBER_MAX):
 		return null
 	var made: DamageNumber = DamageNumber.new()
 	made.theme = FONT_THEME

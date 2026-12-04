@@ -30,4 +30,14 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/dmg_%d.png" % [OS.get_environment("OUT"), round_index])
 		await get_tree().create_timer(1.0).timeout
+	for k: int in 18:
+		EnemyBase.spawn_enemy(level.get_node(^"Enemies"), player, [&"squid_gopnik", &"chaser", &"spitter", &"bruiser"][k % 4], player.global_position + Vector2.from_angle(k * 0.35) * randf_range(55.0, 90.0), 40.0)
+	var hurtbox: HurtboxComponent = player.get_node(^"Hurtbox")
+	hurtbox.grant_invulnerability(30.0)
+	await get_tree().create_timer(1.2).timeout
+	for k: int in 30:
+		DamageNumber.spawn(get_tree(), player.global_position + Vector2(randf_range(20.0, 100.0), randf_range(-60.0, 10.0)), randf_range(200.0, 3500.0), true)
+	await get_tree().create_timer(0.2).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/dmg_pile.png" % OS.get_environment("OUT"))
 	get_tree().quit()
