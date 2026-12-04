@@ -24,6 +24,7 @@ SET_FULLSCREEN,ПОЛНЫЙ ЭКРАН,FULLSCREEN
 SET_SHAKE,ТРЯСКА ЭКРАНА,SCREEN SHAKE
 SET_LANGUAGE,ЯЗЫК,LANGUAGE
 SET_BACK,НАЗАД,BACK
+SET_JELLY,ЖЕЛЕ,JELLY
 SET_YES,ДА,YEP
 SET_NO,НЕТ,NOPE
 SET_HINT,W/S - СТРОКА   A/D - МЕНЯТЬ   ESC - НАЗАД,W/S - ROW   A/D - CHANGE   ESC - BACK

@@ -1642,3 +1642,11 @@ const INTRO_EYE_GAP: float = 6.0
 const INTRO_EYE_FLEE: float = 170.0
 const INTRO_BLINK_SPEED: float = 2.6
 const INTRO_BLINK_AT: float = 0.92
+
+const JELLY_STIFFNESS: float = 120.0
+const JELLY_DAMPING: float = 9.0
+const JELLY_SLICE: float = 0.008
+const JELLY_MAX_DELTA: float = 0.05
+const JELLY_LIMIT: float = 1.5
+const JELLY_HUD: float = 2.6
+const JELLY_LAYERS: Array[NodePath] = [^"Hud", ^"WaveBanner"]

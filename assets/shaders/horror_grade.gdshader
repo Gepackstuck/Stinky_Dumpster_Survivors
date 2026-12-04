@@ -46,6 +46,17 @@ uniform sampler2D frozen_ui_tex : filter_linear;
 uniform bool use_frozen_ui = false;
 uniform vec4 frozen_ui_view = vec4(0.0, 0.0, 2036.0, 928.0);
 uniform float monitor_fade = 1.0; // 1 - на неживых мониторах анимированный снег
+uniform vec2 jelly = vec2(0.0);
+uniform float jelly_tv = 0.006;
+uniform float jelly_room = 0.002;
+uniform float jelly_main = 0.012;
+uniform float jelly_monitor = 0.04;
+
+vec2 jellied(vec2 lp, float amount) {
+	vec2 q = (lp - 0.5) * 2.0;
+	vec2 hold = max(vec2(1.0) - q * q * q * q, vec2(0.0));
+	return lp - jelly * amount * hold.x * hold.y;
+}
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
@@ -179,11 +190,11 @@ void fragment() {
 		float view_aspect = view_rect.z / view_rect.w;
 		float vs = (win_aspect > view_aspect) ? (H / view_rect.w) : (W / view_rect.z);
 		vec2 view_px = vec2(view_rect.z * vs, view_rect.w * vs);
-		vec2 view_off = vec2((W - view_px.x) * 0.5, (H - view_px.y) * 0.5);
+		vec2 view_off = vec2((W - view_px.x) * 0.5, (H - view_px.y) * 0.5) + jelly * jelly_tv * H;
 		vec2 bp = view_rect.xy + (fp - view_off) / vs;
 
 		if (bp.x < 0.0 || bp.x > body_size.x || bp.y < 0.0 || bp.y > body_size.y) {
-			col = room_color(SCREEN_UV, aspect);
+			col = room_color(SCREEN_UV - jelly * jelly_room, aspect);
 		} else {
 			vec4 body = texture(body_tex, bp / body_size);
 			if (body.a >= 0.5) {
@@ -193,7 +204,8 @@ void fragment() {
 				}
 			} else if (bp.x >= rect_main.x && bp.x <= rect_main.x + rect_main.z && bp.y >= rect_main.y && bp.y <= rect_main.y + rect_main.w) {
 				vec2 lp = vec2((bp.x - rect_main.x) / rect_main.z, (bp.y - rect_main.y) / rect_main.w);
-				vec2 pos = vec2((lp.x - 0.5) * 2.0, (lp.y - 0.5) * 2.0);
+				vec2 soft = jellied(lp, jelly_main);
+				vec2 pos = vec2((soft.x - 0.5) * 2.0, (soft.y - 0.5) * 2.0);
 				pos.x /= wide;
 				if (live_target == 0) {
 					vec2 q = vec2((lp.x - 0.5) * 2.0, (lp.y - 0.5) * 2.0);
@@ -212,12 +224,12 @@ void fragment() {
 				}
 			} else if (bp.x >= rect_top.x && bp.x <= rect_top.x + rect_top.z && bp.y >= rect_top.y && bp.y <= rect_top.y + rect_top.w) {
 				vec2 lp = vec2((bp.x - rect_top.x) / rect_top.z, (bp.y - rect_top.y) / rect_top.w);
-				col = monitor_bulged(lp, bp, live_target == 1, W, H, wide, SCREEN_UV, 1);
+				col = monitor_bulged(jellied(lp, jelly_monitor), bp, live_target == 1, W, H, wide, SCREEN_UV, 1);
 			} else if (bp.x >= rect_bottom.x && bp.x <= rect_bottom.x + rect_bottom.z && bp.y >= rect_bottom.y && bp.y <= rect_bottom.y + rect_bottom.w) {
 				vec2 lp = vec2((bp.x - rect_bottom.x) / rect_bottom.z, (bp.y - rect_bottom.y) / rect_bottom.w);
-				col = monitor_bulged(lp, bp, live_target == 2, W, H, wide, SCREEN_UV, 2);
+				col = monitor_bulged(jellied(lp, jelly_monitor), bp, live_target == 2, W, H, wide, SCREEN_UV, 2);
 			} else {
-				col = room_color(SCREEN_UV, aspect);
+				col = room_color(SCREEN_UV - jelly * jelly_room, aspect);
 			}
 		}
 	}

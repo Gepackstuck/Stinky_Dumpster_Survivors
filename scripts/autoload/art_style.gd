@@ -14,6 +14,7 @@ const ARENA_SCENE: String = "res://scenes/levels/main.tscn"
 const TV_SCENES: Array[String] = [ARENA_SCENE, "res://scenes/ui/main_menu.tscn", "res://scenes/ui/cassette_select.tscn", "res://scenes/ui/victory.tscn"]
 
 var _manifest: Dictionary = {}
+var _jelly: Jelly = Jelly.new()
 var _grade_mat: ShaderMaterial = null
 var _pending: Array[WeakRef] = []
 var _grade: CanvasLayer = null
@@ -591,6 +592,23 @@ func _on_node_added(n: Node) -> void:
 		_pending.append(weakref(n))
 
 
+func _drive_jelly(delta: float, scene: Node) -> void:
+	var goal: Vector2 = Vector2.ZERO
+	var in_arena: bool = scene != null and scene.scene_file_path == ARENA_SCENE
+	if Settings.jelly and in_arena and not get_tree().paused:
+		var player: PlayerController = get_tree().get_first_node_in_group(&"player")
+		if player != null:
+			goal = -(player.velocity / Balance.PLAYER_MOVE_SPEED).limit_length(Balance.JELLY_LIMIT)
+	var offset: Vector2 = _jelly.step(delta, goal)
+	_grade_mat.set_shader_parameter(&"jelly", offset)
+	if not in_arena:
+		return
+	for path: NodePath in Balance.JELLY_LAYERS:
+		var layer: CanvasLayer = scene.get_node_or_null(path)
+		if layer != null:
+			layer.offset = offset * Balance.JELLY_HUD
+
+
 func _process(delta: float) -> void:
 	_sync_wide()
 	if _dock_phase != DockPhase.IDLE and _scene_path() != _dock_scene:
@@ -604,6 +622,7 @@ func _process(delta: float) -> void:
 		_grade_mat.set_shader_parameter(&"crt_flat", _crt_flat)
 		var in_arena: bool = scene != null and scene.scene_file_path == ARENA_SCENE
 		_grade_mat.set_shader_parameter(&"mon_active", 1.0 if in_arena else 0.0)
+		_drive_jelly(delta, scene)
 		var frame_target: float = 0.0 if is_tv_scene() else 1.0
 		_frame_flat = move_toward(_frame_flat, frame_target, delta / Balance.CRT_FLAT_SEC)
 		_grade_mat.set_shader_parameter(&"frame_flat", _frame_flat)

@@ -19,6 +19,7 @@ var victory_cutscene: bool = true
 var damage_numbers: int = 2         # цифры урона: 0 - нет, 1 - только криты, 2 - все   # ролик победы за воротами (можно выключить)
 var fx_quality: int = 2             # эффекты: 0 низкое, 1 среднее, 2 высокое (постобработка, bloom, размытие, лучи)
 var impact: int = 1                 # импакт боя: 0 выкл, 1 обычный, 2 максимум (частицы, стоп-кадры, пыль, хвосты)
+var jelly: bool = true
 var show_fps: bool = true        # счётчик FPS в углу экрана (F3 - вкл/выкл)
 var art_style: String = "new"   # new - рабочая HD-рисовка; pixel - старая классика, заморожена и будет удалена
 const ART_STYLES: Array[String] = ["pixel", "new"]
@@ -38,6 +39,7 @@ func _ready() -> void:
 		victory_cutscene = bool(cfg.get_value("video", "victory_cutscene", victory_cutscene))
 		damage_numbers = int(cfg.get_value("video", "damage_numbers", damage_numbers))
 		show_fps = bool(cfg.get_value("video", "show_fps", show_fps))
+		jelly = bool(cfg.get_value("video", "jelly", jelly))
 		fx_quality = clampi(int(cfg.get_value("video", "fx_quality", fx_quality)), 0, 2)
 		impact = clampi(int(cfg.get_value("video", "impact", impact)), 0, 2)
 		language = str(cfg.get_value("general", "language", language))
@@ -59,6 +61,7 @@ func save() -> void:
 	cfg.set_value("video", "victory_cutscene", victory_cutscene)
 	cfg.set_value("video", "damage_numbers", damage_numbers)
 	cfg.set_value("video", "show_fps", show_fps)
+	cfg.set_value("video", "jelly", jelly)
 	cfg.set_value("video", "fx_quality", fx_quality)
 	cfg.set_value("video", "impact", impact)
 	cfg.set_value("video", ZOOM_KEY, tilt_zoom)

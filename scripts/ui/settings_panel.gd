@@ -12,7 +12,9 @@ const BAR_X: float = 78.0
 const BAR_W: float = 94.0
 const BAR_ROWS: Array[int] = [0, 1, 7, 8, 9]
 const ZOOM_ROW: int = 9
-const BACK_ROW: int = 10
+const JELLY_ROW: int = 10
+const BACK_ROW: int = 11
+const ROW_STEP: float = 14.0
 
 var _rows: Array[Button] = []
 var _bars: Dictionary = {}
@@ -32,8 +34,8 @@ func _ready() -> void:
 	OsdStyle.header(back, tr("SET_TITLE"), "CH 02", 2.0, back.size.x)
 	for i: int in BACK_ROW + 1:
 		var b: Button = Button.new()
-		b.position = Vector2(140.0, 44.0 + i * 15.0)
-		b.size = Vector2(200.0, 15.0)
+		b.position = Vector2(140.0, 43.0 + i * ROW_STEP)
+		b.size = Vector2(200.0, ROW_STEP)
 		UI_BUTTONS.skin(b, i)
 		b.pressed.connect(_on_press.bind(i))
 		add_child(b)
@@ -87,6 +89,7 @@ func _refresh() -> void:
 	_rows[ZOOM_ROW].text = tr("SET_ZOOM")
 	_bars[ZOOM_ROW].set_value(TiltZoomScreen.level(), TiltZoomScreen.steps())
 	_nums[ZOOM_ROW].text = "%.2f" % Settings.tilt_zoom
+	_rows[JELLY_ROW].text = "%s: %s" % [tr("SET_JELLY"), tr("SET_YES") if Settings.jelly else tr("SET_NO")]
 	_rows[BACK_ROW].text = tr("SET_BACK")
 
 
@@ -119,6 +122,8 @@ func _change(row: int, dir: int) -> void:
 			Settings.fx_quality = posmod(Settings.fx_quality + (dir if dir != 0 else 1), 3)
 		8:
 			Settings.impact = posmod(Settings.impact + (dir if dir != 0 else 1), 3)
+		JELLY_ROW:
+			Settings.jelly = not Settings.jelly
 		ZOOM_ROW:
 			_open_zoom()
 			return
