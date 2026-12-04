@@ -3,7 +3,13 @@ extends Area2D
 ## Снаряд врага/босса: бьёт игрока (HurtboxComponent) или, если задан landing_hazard,
 ## долетает до точки и оставляет там зону урона. Берётся из PoolManager.
 
+const ORB: Texture2D = preload("res://assets/hd/sprites/shot_orb.png")
+
 @onready var _sprite: Sprite2D = $Sprite2D
+
+var _letter: Sprite2D = Sprite2D.new()
+var _size: float = 1.0
+var _pulse: float = 0.0
 
 var _direction: Vector2 = Vector2.ZERO
 var _speed: float = 0.0
@@ -24,6 +30,12 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	if ArtStyle.is_hd():
 		ArtStyle.add_halo(_sprite, Balance.ENEMY_SHOT_HALO, Balance.ENEMY_SHOT_HALO_SIZE)
+	_letter.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_letter.z_index = 1
+	_sprite.add_child(_letter)
+	for part: Sprite2D in [_sprite, _letter]:
+		part.set_meta(TiltMirror.TOP, true)
+		part.set_meta(TiltMirror.BRIGHT, true)
 	area_entered.connect(_on_area_entered)
 
 
@@ -39,7 +51,7 @@ func launch(from: Vector2, direction: Vector2, damage: float, speed: float, life
 	_landing_hazard = landing_hazard
 	_ricochet = landing_hazard == null
 	_bounces_left = Balance.ENEMY_SHOT_BOUNCES
-	_sprite.texture = texture
+	_wear(texture)
 	rotation = 0.0
 	_active = true
 	set_physics_process(true)
@@ -51,12 +63,25 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position += _direction * _speed * delta
 	rotation += _spin * delta
+	_pulse += delta
+	_sprite.scale = Vector2.ONE * _size * (1.0 + Balance.ENEMY_SHOT_PULSE * sin(_pulse * TAU * Balance.ENEMY_SHOT_PULSE_HZ))
 	if _ricochet:
 		_bounce_off_walls()
 		return
 	_life_left -= delta
 	if _life_left <= 0.0:
 		_finish(true)
+
+
+func _wear(texture: Texture2D) -> void:
+	var lettered: bool = texture.resource_path.get_file().begins_with(Balance.ENEMY_SHOT_LETTER_PREFIX)
+	_size = Balance.ENEMY_SHOT_LETTER_ORB if lettered else 1.0
+	_pulse = 0.0
+	_sprite.texture = ORB
+	_sprite.scale = Vector2.ONE * _size
+	_letter.visible = lettered
+	_letter.texture = texture if lettered else null
+	_letter.scale = Vector2.ONE / _size
 
 
 func _bounce_off_walls() -> void:
