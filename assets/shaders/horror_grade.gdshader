@@ -25,6 +25,8 @@ uniform float glare = 0.0;
 uniform float barrel_gain_flat = 1.0;
 uniform sampler2D room_tex;
 uniform bool use_room = false;
+uniform float room_margin = 1.2;
+uniform float room_aspect = 3.5556;
 uniform float power = 1.0;
 uniform float power_noise = 0.0;
 uniform vec2 body_size = vec2(2036.0, 928.0);
@@ -113,8 +115,8 @@ vec3 grade_frozen(vec2 uv, vec2 pos, vec2 sc) {
 }
 
 vec3 room_color(vec2 sc, float aspect) {
-	float room_scale = (32.0 / 9.0) / aspect;
-	vec2 room_uv = vec2(0.5 + (sc.x - 0.5) / room_scale, sc.y);
+	float fit = max(1.0, (body_size.x / body_size.y) / aspect);
+	vec2 room_uv = vec2(0.5 + (sc.x - 0.5) * aspect * fit / (room_margin * room_aspect), 0.5 + (sc.y - 0.5) * fit / room_margin);
 	return use_room ? texture(room_tex, room_uv).rgb : mix(vec3(0.10, 0.095, 0.085), vec3(0.04, 0.04, 0.035), sc.y);
 }
 

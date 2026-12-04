@@ -9,6 +9,7 @@ var _stage: SubViewport = null
 var _veil: ColorRect = null
 var _root: Control = null
 var _fit: float = 0.0
+var _room: RoomStage = null
 var _next_step: float = 0.0
 var _sat: bool = false
 var _clicked: bool = false
@@ -58,9 +59,9 @@ func _ready() -> void:
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.environment = sky
 	_stage.add_child(world)
-	var room: RoomStage = RoomStage.new()
-	_stage.add_child(room)
-	room.build(_fit, view_height)
+	_room = RoomStage.new()
+	_stage.add_child(_room)
+	_room.build(_fit, view_height)
 	_camera = Camera3D.new()
 	_camera.fov = Balance.LAUNCH_FOV
 	_stage.add_child(_camera)
@@ -112,6 +113,7 @@ func _aim() -> void:
 	var drop: float = ease(sit, 0.45)
 	var dip: float = -sin(sit * PI) * Balance.LAUNCH_DIP
 	var place: Vector3 = stood.lerp(seat, drop) + Vector3(0.0, bob + dip, 0.0)
+	_room.dim(smoothstep(0.0, 1.0, clampf((_time - Balance.LAUNCH_WALK_SEC) / (Balance.LAUNCH_SIT_SEC + Balance.LAUNCH_LEAN_SEC), 0.0, 1.0)))
 	_camera.position = place.lerp(Vector3(0.0, 0.0, _fit), lean)
 	var look: Vector3 = Balance.LAUNCH_LOOK.lerp(Vector3(0.0, 0.0, 0.0), maxf(smoothstep(0.0, 1.0, sit), lean))
 	var sway: float = sin(_time / Balance.LAUNCH_STEP_SEC * PI * 0.5) * Balance.LAUNCH_ROLL * (1.0 - smoothstep(0.7, 1.0, walk))

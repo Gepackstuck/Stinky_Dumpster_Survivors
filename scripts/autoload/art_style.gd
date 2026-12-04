@@ -279,6 +279,8 @@ func _apply_crt_params() -> void:
 		_room_tex = TEX.load_tex("res://assets/hd/ui/room.png")
 	_grade_mat.set_shader_parameter(&"room_tex", _room_tex)
 	_grade_mat.set_shader_parameter(&"use_room", _room_tex != null)
+	_grade_mat.set_shader_parameter(&"room_margin", Balance.ROOM_IMAGE_MARGIN)
+	_grade_mat.set_shader_parameter(&"room_aspect", Balance.ROOM_IMAGE_SIZE.aspect())
 	match Settings.fx_quality:
 		0:
 			_grade_mat.set_shader_parameter(&"barrel", 0.0)

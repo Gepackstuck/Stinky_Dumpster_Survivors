@@ -9,13 +9,16 @@ var _lamp: Node3D = null
 var _glow: Sprite3D = null
 var _midges: RoomKit = null
 var _time: float = 0.0
+var _rooms: Array[RoomKit] = []
+var _dimmed: float = 0.0
 
 
-func build(fit_distance: float, view_height: float) -> void:
+func build(fit_distance: float, view_height: float, with_tv: bool = true) -> void:
 	_shell(fit_distance, view_height)
 	_floor()
 	_stand()
-	_tv()
+	if with_tv:
+		_tv()
 	for entry: Array in Balance.LAUNCH_PROPS:
 		var kit: RoomKit = _kit()
 		if entry[0] == "console":
@@ -41,9 +44,21 @@ func _process(delta: float) -> void:
 	_midges.position = Balance.LAUNCH_LAMP_AT + Vector3(cos(turn) * 2.0, -4.6 + sin(turn * 2.1) * 0.8, 0.8 + sin(turn) * 0.8)
 
 
+func dim(amount: float) -> void:
+	if is_equal_approx(amount, _dimmed):
+		return
+	_dimmed = amount
+	var shade: float = lerpf(1.0, Balance.LAUNCH_ROOM_DIM, amount)
+	for kit: RoomKit in _rooms:
+		for skin: MeshInstance3D in kit.skins:
+			var material: ShaderMaterial = skin.material_override
+			material.set_shader_parameter(&"tone", kit.tone * shade)
+
+
 func _kit() -> RoomKit:
 	var kit: RoomKit = RoomKit.new()
 	kit.tone = Balance.LAUNCH_PROP_TONE
+	_rooms.append(kit)
 	add_child(kit)
 	return kit
 
@@ -52,6 +67,7 @@ func _shell(fit_distance: float, view_height: float) -> void:
 	var shell: RoomShell = RoomShell.new()
 	shell.tone = Balance.LAUNCH_WALL_TONE
 	shell.build(false)
+	_rooms.append(shell)
 	var wall: float = view_height * (fit_distance - Balance.LAUNCH_WALL_Z) / fit_distance
 	var grow: float = wall / (RoomShell.SIZE.y * RoomKit.PX)
 	shell.scale = Vector3.ONE * grow
@@ -118,6 +134,8 @@ func _hang_lamp() -> void:
 	_lamp.position = Balance.LAUNCH_LAMP_AT
 	add_child(_lamp)
 	var kit: RoomKit = RoomKit.new()
+	kit.tone = Balance.LAUNCH_PROP_TONE
+	_rooms.append(kit)
 	kit.lamp()
 	kit.scale = Vector3.ONE * Balance.LAUNCH_LAMP_SCALE
 	_lamp.add_child(kit)
