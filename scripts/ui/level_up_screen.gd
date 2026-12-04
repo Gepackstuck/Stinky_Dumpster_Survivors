@@ -390,6 +390,8 @@ func _on_wave_ended(_wave: int) -> void:
 func _show_start_choice() -> void:
 	if not GameState.weapons.is_empty():
 		return  # у персонажа оружие уже выдано
+	if ArtStyle.arriving():
+		await ArtStyle.arrived
 	_start_mode = true
 	_show_choices()
 

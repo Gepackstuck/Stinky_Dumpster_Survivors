@@ -35,46 +35,20 @@ func build(host: CanvasLayer) -> void:
 		_spills.append(view.room.tv.chew(step))
 
 
-func cabinet(box: Rect2, shelves: Array[float]) -> void:
-	var unit: float = _unit(Balance.PICK_DEPTH)
-	var px: float = unit / RoomKit.PX
-	var back: RoomKit = _kit(world(box.get_center(), Balance.PICK_DEPTH - Balance.PICK_BACK))
-	var wide: float = box.size.x * px
-	var tall: float = box.size.y * px
-	back.slab(0.0, 0.0, wide, tall, RoomKit.WOOD_DARK.darkened(0.3), 0.0, 8.0)
-	for side: float in [-0.5, 0.5]:
-		back.slab(side * wide, 0.0, 9.0 * px, tall + 9.0 * px, RoomKit.WOOD, 14.0, 34.0)
-	back.slab(0.0, -tall * 0.5, wide + 20.0 * px, 8.0 * px, RoomKit.WOOD, 16.0, 40.0)
-	for line: float in shelves:
-		var board: RoomKit = _kit(world(Vector2(box.get_center().x, line), Balance.PICK_DEPTH - Balance.PICK_BOARD))
-		board.slab(0.0, 0.0, wide - 4.0 * px, 3.5 * px, RoomKit.WOOD, 0.0, 26.0)
-	var low: RoomKit = _kit(world(Vector2(box.get_center().x, box.end.y + Balance.PICK_DRAWER * 0.5), Balance.PICK_DEPTH - Balance.PICK_BACK))
-	low.slab(0.0, 0.0, wide + 14.0 * px, Balance.PICK_DRAWER * px, RoomKit.WOOD.darkened(0.2), 8.0, 36.0)
-	var foot: Vector3 = world(Vector2(box.get_center().x, box.end.y + Balance.PICK_DRAWER), Balance.PICK_DEPTH - Balance.PICK_BACK)
-	var drop: float = (foot.y - Balance.LAUNCH_FLOOR_Y) / RoomKit.PX
-	for side: float in [-0.46, 0.46]:
-		low.slab(side * wide, Balance.PICK_DRAWER * 0.5 * px + drop * 0.5, 12.0 * px, drop, RoomKit.WOOD_DARK, 8.0, 30.0)
-
-
-func add_tape(size: Vector2) -> void:
-	var model: TapeModel = TapeModel.create(size * _unit(Balance.PICK_DEPTH))
-	view.room.add_child(model)
-	var turn: float = sin(_tapes.size() * 7.31) * Balance.PICK_TURN_DEG
-	_tapes.append({"node": model, "turn": turn, "spin": 0.0, "chosen": false})
-
-
-func put_tape(index: int, at: Vector2, texture: Texture2D, chosen: bool, shade: Color) -> void:
+func put_tape(index: int, offset: Vector2, texture: Texture2D, chosen: bool, shade: Color) -> void:
+	while _tapes.size() <= index:
+		_tapes.append({"spin": 0.0, "chosen": false})
 	var tape: Dictionary = _tapes[index]
-	var model: TapeModel = tape["node"]
+	var model: TapeModel = view.room.shelf.tapes[index]
 	model.paint(texture, shade)
 	if chosen and not tape["chosen"]:
 		tape["spin"] = 1.0
 	tape["chosen"] = chosen
-	var depth: float = Balance.PICK_DEPTH + (Balance.PICK_LIFT if chosen else 0.0)
-	var near: float = (view.fit - depth) / (view.fit - Balance.PICK_DEPTH)
-	var home: Vector3 = world(at, depth)
+	var depth: float = Balance.SHELF_Z + (Balance.PICK_LIFT if chosen else 0.0)
+	var near: float = (Balance.SHELF_EYE.z - depth) / (Balance.SHELF_EYE.z - Balance.SHELF_Z)
+	var home: Vector3 = CassetteShelf.spot(CassetteShelf.cell(index) + CassetteShelf.cell_size() * 0.5 + offset, depth)
 	var size: float = near * (Balance.PICK_GROW if chosen else 1.0)
-	var rest: Vector3 = Vector3(-Balance.PICK_LEAN_DEG, float(tape["turn"]), 0.0)
+	var rest: Vector3 = CassetteShelf.rest(index)
 	if not chosen:
 		model.position = home
 		model.scale = Vector3.ONE * size
@@ -95,11 +69,11 @@ func put_tape(index: int, at: Vector2, texture: Texture2D, chosen: bool, shade: 
 
 
 func knob(at: Vector2, radius: float) -> void:
-	var size: float = radius * _unit(Balance.PICK_DEPTH) / (10.0 * RoomKit.PX)
-	var base: RoomKit = _kit(world(at, Balance.PICK_DEPTH))
+	var size: float = radius * CassetteShelf.unit(Balance.SHELF_Z) / (10.0 * RoomKit.PX)
+	var base: RoomKit = _kit(CassetteShelf.spot(at, Balance.SHELF_Z))
 	base.scale = Vector3.ONE * size
 	base.rod(0.0, 0.0, 12.0, 12.0, 4.0, RoomKit.METAL.darkened(0.3), -2.0, Vector3(90.0, 0.0, 0.0))
-	var cap: RoomKit = _kit(world(at, Balance.PICK_DEPTH))
+	var cap: RoomKit = _kit(CassetteShelf.spot(at, Balance.SHELF_Z))
 	cap.scale = Vector3.ONE * size
 	cap.rod(0.0, 0.0, 8.0, 9.0, 6.0, RoomKit.RED, 3.0, Vector3(90.0, 0.0, 0.0))
 	cap.slab(0.0, -5.0, 3.0, 9.0, RoomKit.BONE, 7.0, 2.0)
@@ -107,10 +81,10 @@ func knob(at: Vector2, radius: float) -> void:
 
 
 func skull(at: Vector2, radius: float, locked: bool) -> void:
-	var size: float = radius * _unit(Balance.PICK_DEPTH) / (10.0 * RoomKit.PX)
+	var size: float = radius * CassetteShelf.unit(Balance.SHELF_Z) / (10.0 * RoomKit.PX)
 	var looks: Array[RoomKit] = []
 	for lit: bool in [false, true]:
-		var kit: RoomKit = _kit(world(at, Balance.PICK_DEPTH))
+		var kit: RoomKit = _kit(CassetteShelf.spot(at, Balance.SHELF_Z))
 		var bone: Color = RoomKit.BONE if lit else (RoomKit.DARK.lightened(0.06) if locked else RoomKit.BONE.darkened(0.55))
 		kit.blob(0.0, -2.0, 18.0, 16.0, bone, 0.0, 12.0)
 		kit.slab(0.0, 7.0, 10.0, 7.0, bone, 0.0, 8.0)
@@ -120,20 +94,6 @@ func skull(at: Vector2, radius: float, locked: bool) -> void:
 			kit.slab(tooth, 8.0, 1.2, 5.0, RoomKit.DARK, 4.5, 1.0, 0.0, {}, 0)
 		looks.append(kit)
 	_skulls.append({"looks": looks, "size": size})
-
-
-func world(at: Vector2, depth: float) -> Vector3:
-	var base: Vector2 = Balance.SAFE_BASE_SIZE
-	var span: float = _span(depth)
-	return Vector3(Balance.PICK_CAMERA_X + (at.x - base.x * 0.5) / base.y * span, (0.5 - at.y / base.y) * span, depth)
-
-
-func _span(depth: float) -> float:
-	return 2.0 * (view.fit - depth) * tan(deg_to_rad(Balance.LAUNCH_FOV) * 0.5)
-
-
-func _unit(depth: float) -> float:
-	return _span(depth) / Balance.SAFE_BASE_SIZE.y
 
 
 func _kit(at: Vector3) -> RoomKit:
@@ -178,9 +138,9 @@ func _process(delta: float) -> void:
 func _aim() -> void:
 	var away: float = smoothstep(0.0, 1.0, pan) * (1.0 - smoothstep(Balance.PICK_LEAVE.x, Balance.PICK_LEAVE.y, seated))
 	var peek: float = smoothstep(Balance.PICK_PEEK.x, Balance.PICK_PEEK.y, seated)
-	var shelf: Vector3 = Vector3(Balance.PICK_CAMERA_X, 0.0, 0.0)
+	var shelf: Vector3 = Vector3(Balance.SHELF_EYE.x, Balance.SHELF_EYE.y, Balance.SHELF_Z)
 	var look: Vector3 = Vector3.ZERO.lerp(shelf, away)
-	var place: Vector3 = Vector3(0.0, 0.0, view.fit).lerp(shelf + Vector3(0.0, 0.0, view.fit), away)
+	var place: Vector3 = Vector3(0.0, 0.0, view.fit).lerp(Balance.SHELF_EYE, away)
 	var deck: Vector3 = TvSet.deck_at()
 	look = look.lerp(deck, peek)
 	place = place.lerp(deck + Balance.PICK_DECK_EYE, peek)

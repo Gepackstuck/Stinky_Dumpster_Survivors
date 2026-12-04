@@ -12,7 +12,12 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	size = Vector2(Balance.ARENA_SIZE, Balance.ARENA_SIZE)
-	_start_run()
+	var from_tape: bool = SceneFlow.from_tape
+	SceneFlow.from_tape = false
+	if from_tape:
+		ArtStyle.arrive_from_screen()
+		ArtStyle.landing.connect(_on_landing, CONNECT_ONE_SHOT)
+	_start_run(from_tape)
 	add_child(CompanionManager.new())
 	add_child(BottleGrenades.new())   # Н7: бутылки-гранаты
 	add_child(Graffiti.new())         # Н30: граффити о прошлых смертях
@@ -38,6 +43,8 @@ func _ready() -> void:
 	if not GameState.weapons.is_empty():
 		# у персонажа своё стартовое оружие: выдаём его и запускаем 1-ю волну без выбора
 		EventBus.weapons_changed.emit()
+		if ArtStyle.arriving():
+			await ArtStyle.arrived
 		EventBus.perk_chosen.emit(StringName("w_" + String(GameState.weapons[0]["id"])))
 
 
@@ -54,7 +61,13 @@ func _prewarm_for_wave(wave: int) -> void:
 	ArtStyle.prewarm_wave(wave, _kinds_ahead(wave))
 
 
-func _start_run() -> void:
+func _on_landing() -> void:
+	if TiltView.active != null:
+		TiltView.active.drop_hero()
+	_spawn_flash()
+
+
+func _start_run(from_tape: bool) -> void:
 	var center: Vector2 = size / 2.0
 	_player.position = center
 	_player.set_physics_process(false)
@@ -67,7 +80,8 @@ func _start_run() -> void:
 		props.set_console_state(&"loading")
 	ArtStyle.play_power_on()
 	await get_tree().create_timer(Balance.TV_POWER_FLASH_AT).timeout
-	_spawn_flash()
+	if not from_tape:
+		_spawn_flash()
 	await get_tree().create_timer(Balance.TV_POWER_ON_SEC - Balance.TV_POWER_FLASH_AT).timeout
 	if props != null:
 		props.set_console_state(&"idle")

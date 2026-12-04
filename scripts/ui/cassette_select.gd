@@ -1,37 +1,32 @@
 class_name CassetteSelect
 extends Control
 
-const UI_BUTTONS: GDScript = preload("res://scripts/ui/ui_buttons.gd")
 const TEX: GDScript = preload("res://scripts/systems/tex.gd")
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 const GAME_SCENE: String = "res://scenes/levels/main.tscn"
 const SCREEN: Vector2 = Vector2(480.0, 270.0)
 const BOOK: GDScript = preload("res://scripts/ui/weapon_book.gd")
 
-const YELLOW: Color = OsdStyle.HILITE
-const PINK: Color = OsdStyle.LINE
-const GREEN: Color = Color(0.2235, 1.0, 0.0784)
-const RED: Color = Color(1.0, 0.1, 0.2)
-const WHITE: Color = OsdStyle.TEXT
-const GREY: Color = OsdStyle.LINE
-const CYAN: Color = OsdStyle.LINE
+const YELLOW: Color = Color(0.45, 0.04, 0.08)
+const PINK: Color = Color(0.42, 0.03, 0.36)
+const GREEN: Color = Color(0.04, 0.32, 0.06)
+const RED: Color = Color(0.68, 0.05, 0.04)
+const WHITE: Color = ShelfStyle.INK
+const GREY: Color = ShelfStyle.INK
+const CYAN: Color = Color(0.04, 0.16, 0.46)
 
-const BOX_X: float = 4.0
-const BOX_Y: float = 22.0
-const BOX_W: float = 232.0
-const BOX_H: float = 186.0
-const GRID_X: float = 6.0
-const GRID_Y: float = 38.0
-const GRID_COL_STEP: float = 45.0
-const GRID_ROW_STEP: float = 44.0
 const CARD_X: float = 278.0
-const CARD_Y: float = 22.0
+const CARD_Y: float = 20.0
 const CARD_W: float = 198.0
-const CARD_H: float = 186.0
+const CARD_H: float = 190.0
 const HERO_AT: Vector2 = Vector2(253.0, 204.0)
 const HERO_BOX: Vector2 = Vector2(42.0, 66.0)
-const KNOB_AT: Vector2 = Vector2(146.0, 228.0)
+const KNOB_AT: Vector2 = Vector2(146.0, 225.0)
 const DANGER_X: float = 163.0
+const SKULL_Y: float = 224.0
+const SIGN: Rect2 = Rect2(172.0, 2.0, 150.0, 15.0)
+const DANGER_TAPE: Rect2 = Rect2(108.0, 236.0, 232.0, 12.0)
+const HINT_TAPE: Rect2 = Rect2(3.0, 248.0, 372.0, 22.0)
 
 var selected_index: int = 0
 var _ids: Array[StringName] = []
@@ -118,29 +113,22 @@ func _build_stage() -> void:
 
 
 func _dress_stage() -> void:
-	var shelves: Array[float] = []
-	for row: int in ceili(float(_ids.size()) / Balance.CASSETTE_GRID_COLS):
-		shelves.append(GRID_Y + row * GRID_ROW_STEP + _cell_size().y + 3.0)
-	_room.cabinet(Rect2(BOX_X, BOX_Y, BOX_W, BOX_H), shelves)
-	for i: int in _ids.size():
-		_room.add_tape(_cell_size())
 	if _danger_nodes.is_empty():
 		return
 	_room.knob(KNOB_AT, 9.0)
 	for d: int in _danger_nodes.size():
 		var icon: TextureRect = _danger_nodes[d]
-		_room.skull(Vector2(DANGER_X + d * 26.0 + 10.0, 228.0), 8.0, d > Profile.danger_unlocked)
+		_room.skull(Vector2(DANGER_X + d * 26.0 + 10.0, SKULL_Y), 8.0, d > Profile.danger_unlocked)
 		icon.self_modulate = Color.TRANSPARENT
 
 
 func _cell_size() -> Vector2:
-	return Vector2(86.0, 56.0) * Balance.CASSETTE_SCALE
+	return CassetteShelf.cell_size()
 
 
 func _build_header() -> void:
-	OsdStyle.header(_ui, "", "", 0.0, SCREEN.x)
-	var title: Label = _label(tr("CASSETTE_TITLE"), Vector2(0.0, 6.0), SCREEN.x, OsdStyle.HILITE, HORIZONTAL_ALIGNMENT_CENTER)
-	title.add_theme_color_override(&"font_shadow_color", Color.BLACK)
+	_ui.add_child(ShelfStyle.panel(ShelfStyle.PLANK, SIGN.position, SIGN.size, Vector2(8.0, 4.0)))
+	_label(tr("CASSETTE_TITLE"), SIGN.position + Vector2(0.0, 3.0), SIGN.size.x, ShelfStyle.CHALK, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _build_grid() -> void:
@@ -148,7 +136,7 @@ func _build_grid() -> void:
 		var id: StringName = _ids[i]
 		var root: Control = Control.new()
 		root.position = _cell_pos(i)
-		root.size = Vector2(86.0, 56.0) * Balance.CASSETTE_SCALE
+		root.size = _cell_size()
 		root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_ui.add_child(root)
 		_cassettes.append(root)
@@ -171,53 +159,46 @@ func _build_grid() -> void:
 		var click: Button = Button.new()
 		click.flat = true
 		click.focus_mode = Control.FOCUS_NONE
-		click.size = Vector2(86.0, 56.0) * Balance.CASSETTE_SCALE
+		click.size = _cell_size()
 		click.pressed.connect(_on_cassette_clicked.bind(i))
 		click.mouse_entered.connect(_select.bind(i))
 		root.add_child(click)
 
 
 func _build_card() -> void:
-	var panel: Panel = Panel.new()
-	panel.position = Vector2(CARD_X, CARD_Y)
-	panel.size = Vector2(CARD_W, CARD_H)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style: StyleBoxFlat = OsdStyle.panel()
-	style.border_color = GREEN
-	panel.add_theme_stylebox_override(&"panel", style)
-	_ui.add_child(panel)
-	_title = _label("", Vector2(CARD_X + 8.0, CARD_Y + 8.0), CARD_W - 16.0, YELLOW)
-	_title.add_theme_color_override(&"font_shadow_color", Color.BLACK)
-	_tagline = _label("", Vector2(CARD_X + 8.0, 0.0), CARD_W - 16.0, WHITE)
-	_plus = _label("", Vector2(CARD_X + 8.0, 0.0), CARD_W - 16.0, GREEN)
-	_minus = _label("", Vector2(CARD_X + 8.0, 0.0), CARD_W - 16.0, RED)
-	_weapon = _label("", Vector2(CARD_X + 8.0, 0.0), CARD_W - 16.0, YELLOW)
-	_dash = _label("", Vector2(CARD_X + 8.0, 0.0), CARD_W - 16.0, CYAN)
-	_trait = _label("", Vector2(CARD_X + 8.0, 0.0), CARD_W - 16.0, PINK)
-	_locked = _label("", Vector2(CARD_X + 8.0, 0.0), CARD_W - 16.0, RED)
+	_ui.add_child(ShelfStyle.panel(ShelfStyle.CARD, Vector2(CARD_X, CARD_Y), Vector2(CARD_W, CARD_H), Vector2(12.0, 12.0)))
+	_title = _label("", Vector2(CARD_X + 11.0, CARD_Y + 11.0), CARD_W - 22.0, YELLOW)
+	_tagline = _label("", Vector2(CARD_X + 11.0, 0.0), CARD_W - 22.0, WHITE)
+	_plus = _label("", Vector2(CARD_X + 11.0, 0.0), CARD_W - 22.0, GREEN)
+	_minus = _label("", Vector2(CARD_X + 11.0, 0.0), CARD_W - 22.0, RED)
+	_weapon = _label("", Vector2(CARD_X + 11.0, 0.0), CARD_W - 22.0, YELLOW)
+	_dash = _label("", Vector2(CARD_X + 11.0, 0.0), CARD_W - 22.0, CYAN)
+	_trait = _label("", Vector2(CARD_X + 11.0, 0.0), CARD_W - 22.0, PINK)
+	_locked = _label("", Vector2(CARD_X + 11.0, 0.0), CARD_W - 22.0, RED)
 	_locked.add_theme_font_size_override(&"font_size", 16)
-	_status = _label("", Vector2(CARD_X + 8.0, 0.0), CARD_W - 16.0, WHITE)
+	_status = _label("", Vector2(CARD_X + 11.0, 0.0), CARD_W - 22.0, WHITE)
 
 
 func _build_danger() -> void:
 	if Profile.danger_unlocked <= 0:
 		return
-	_danger_label = _label("", Vector2(0.0, 208.0), SCREEN.x, YELLOW)
-	_danger_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ui.add_child(ShelfStyle.panel(ShelfStyle.TAPE, DANGER_TAPE.position, DANGER_TAPE.size, Vector2(6.0, 4.0)))
+	_danger_label = _label("", DANGER_TAPE.position + Vector2(0.0, 2.0), DANGER_TAPE.size.x, ShelfStyle.INK, HORIZONTAL_ALIGNMENT_CENTER)
 	for d: int in Balance.DANGER_LEVELS.size():
 		var icon: TextureRect = TextureRect.new()
 		icon.texture = TEX.load_tex("res://assets/ui/danger_%d.png" % d)
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.scale = Vector2.ONE * 1.25
-		icon.position = Vector2(DANGER_X + d * 26.0, 218.0)
+		icon.position = Vector2(DANGER_X + d * 26.0, SKULL_Y - 10.0)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_ui.add_child(icon)
 		_danger_nodes.append(icon)
 
 
 func _build_hint() -> void:
-	_hint2 = _label("", Vector2(8.0, 246.0), 370.0, GREY)
-	_hint = _label("", Vector2(8.0, 258.0), 370.0, GREY)
+	_ui.add_child(ShelfStyle.panel(ShelfStyle.TAPE, HINT_TAPE.position, HINT_TAPE.size, Vector2(6.0, 4.0)))
+	_hint2 = _label("", HINT_TAPE.position + Vector2(8.0, 2.0), HINT_TAPE.size.x - 12.0, ShelfStyle.INK)
+	_hint = _label("", HINT_TAPE.position + Vector2(8.0, 11.0), HINT_TAPE.size.x - 12.0, ShelfStyle.INK)
 	_update_hint()
 	InputMode.changed.connect(func(_pad: bool) -> void: _update_hint())
 
@@ -225,31 +206,31 @@ func _build_hint() -> void:
 func _build_shelf_button() -> void:
 	var button: Button = Button.new()
 	button.text = tr("CASSETTE_SHELF")
-	button.position = Vector2(8.0, 226.0)
+	button.position = Vector2(16.0, 219.0)
 	button.size = Vector2(56.0, 14.0)
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(_toggle_shelf)
-	UI_BUTTONS.skin(button, 3)
+	ShelfStyle.skin_button(button)
 	_ui.add_child(button)
 
 
-func _top_button(text: String, pos: Vector2, width: float, variant: int, action: Callable) -> void:
+func _top_button(text: String, pos: Vector2, width: float, action: Callable) -> void:
 	var button: Button = Button.new()
 	button.text = text
 	button.position = pos
 	button.size = Vector2(width, 16.0)
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(action)
-	UI_BUTTONS.skin(button, variant)
+	ShelfStyle.skin_button(button)
 	_ui.add_child(button)
 
 
 func _build_top_buttons() -> void:
-	_top_button(tr("МЕНЮ (ESC)"), Vector2(6.0, 4.0), 80.0, 3, _to_menu)
-	_top_button(tr("ЗАПИСКИ (N)"), Vector2(90.0, 4.0), 72.0, 3, _toggle_notes)
-	_top_button(tr("ОРУЖИЕ (TAB)"), Vector2(SCREEN.x - 86.0, 4.0), 80.0, 5, _toggle_book)
+	_top_button(tr("МЕНЮ (ESC)"), Vector2(4.0, 1.0), 80.0, _to_menu)
+	_top_button(tr("ЗАПИСКИ (N)"), Vector2(88.0, 1.0), 72.0, _toggle_notes)
+	_top_button(tr("ОРУЖИЕ (TAB)"), Vector2(SCREEN.x - 84.0, 1.0), 80.0, _toggle_book)
 	if Profile.dog_owned:
-		_top_button(tr("ПЁС (P)"), Vector2(SCREEN.x - 152.0, 4.0), 62.0, 2, _toggle_kennel)
+		_top_button(tr("ПЁС (P)"), Vector2(SCREEN.x - 150.0, 1.0), 62.0, _toggle_kennel)
 		if Profile.dog_pending_name:
 			_toggle_kennel.call_deferred()
 	if Profile.last_quest_note != "":
@@ -268,7 +249,7 @@ func _build_marks() -> void:
 		mark.texture = TEX.load_tex("res://assets/ui/mark_empty.png")
 		mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mark.position = Vector2(CARD_X + 8.0 + d * 8.0, CARD_Y + CARD_H - 9.0)
+		mark.position = Vector2(CARD_X + 11.0 + d * 8.0, CARD_Y + CARD_H - 13.0)
 		_ui.add_child(mark)
 		_marks.append(mark)
 
@@ -287,14 +268,12 @@ func _build_insert_button() -> void:
 	button.size = Vector2(90.0, 18.0)
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(_choose)
-	UI_BUTTONS.skin(button, 4)
+	ShelfStyle.skin_button(button)
 	_ui.add_child(button)
 
 
 func _cell_pos(i: int) -> Vector2:
-	var row: int = i / Balance.CASSETTE_GRID_COLS
-	var col: int = i % Balance.CASSETTE_GRID_COLS
-	return Vector2(GRID_X + col * GRID_COL_STEP, GRID_Y + row * GRID_ROW_STEP)
+	return CassetteShelf.cell(i)
 
 
 func _cassette_tex(id: StringName, suffix: String) -> Texture2D:
@@ -320,7 +299,7 @@ func _label(text: String, pos: Vector2, width: float, color: Color, align: Horiz
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_color_override(&"font_color", color)
-	label.add_theme_color_override(&"font_shadow_color", Color(0.0, 0.0, 0.0))
+	label.add_theme_color_override(&"font_shadow_color", Color.BLACK if color == ShelfStyle.CHALK else Color.TRANSPARENT)
 	label.add_theme_constant_override(&"shadow_offset_x", 1)
 	label.add_theme_constant_override(&"shadow_offset_y", 1)
 	_ui.add_child(label)
@@ -406,8 +385,8 @@ func _set_cassette_state(i: int) -> void:
 func _layout_card() -> void:
 	var unlocked: bool = Profile.is_unlocked(_ids[selected_index])
 	_refresh_marks(_ids[selected_index], unlocked)
-	var x: float = CARD_X + 8.0
-	var y: float = CARD_Y + 8.0
+	var x: float = CARD_X + 11.0
+	var y: float = CARD_Y + 11.0
 	_title.position = Vector2(x, y)
 	y += _label_h(_title)
 	if unlocked:
@@ -438,11 +417,11 @@ func _refresh_danger() -> void:
 		_danger_nodes[d].modulate = Color.WHITE if chosen else Color(0.65, 0.65, 0.68)
 		if not open:
 			_danger_nodes[d].modulate = Color(0.16, 0.16, 0.2)
-		_danger_nodes[d].position.y = 218.0
+		_danger_nodes[d].position.y = SKULL_Y - 10.0
 	var data: Dictionary = Balance.DANGER_LEVELS[_danger]
-	var text: String = tr("CASSETTE_DANGER") % [_danger, data["name"]]
-	_danger_label.text = ("- " + text + " -") if _zone == 1 else text
-	_danger_label.modulate = Color.WHITE if _zone == 1 else Color(1.0, 1.0, 1.0, 0.8)
+	var text: String = tr("CASSETTE_DANGER_SHELF") % [_danger, data["name"]]
+	_danger_label.text = ("Q - " + text + " - E") if _zone == 1 else text
+	_danger_label.add_theme_color_override(&"font_color", RED if _zone == 1 else ShelfStyle.INK)
 
 
 func _update_hint() -> void:
@@ -653,6 +632,7 @@ func _drive_start(delta: float) -> void:
 
 func _launch() -> void:
 	_launched = true
+	SceneFlow.from_tape = true
 	SceneFlow.go(GAME_SCENE, Vector2.ZERO)
 
 
@@ -759,4 +739,4 @@ func _process(delta: float) -> void:
 		var root: Control = _cassettes[i]
 		var pic: TextureRect = _cassette_pics[i]
 		var chosen: bool = i == selected_index
-		_room.put_tape(i, root.position + _cell_size() * 0.5, pic.texture, chosen, root.modulate * pic.modulate)
+		_room.put_tape(i, root.position - _cell_pos(i), pic.texture, chosen, root.modulate * pic.modulate)

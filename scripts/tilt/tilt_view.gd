@@ -25,6 +25,7 @@ var _intro: TiltIntro = null
 var _exit: TiltExit = null
 var _thicket: TiltThicket = null
 var _beyond: Array[Node3D] = []
+var _actors: TiltActors = null
 var _peek: Vector2 = Vector2.ZERO
 var _peek_left: float = 0.0
 var _focus: Vector2 = Vector2.ZERO
@@ -109,6 +110,7 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	var actors: TiltActors = TiltActors.new()
 	add_child(actors)
 	actors.setup(player)
+	_actors = actors
 	_add_lights()
 	EventBus.weapon_fired.connect(_on_weapon_fired)
 	if TiltIntro.wanted():
@@ -117,6 +119,10 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 		add_child(_intro)
 	_focus = _focus_goal()
 	_aim(0.0)
+
+
+func drop_hero() -> void:
+	_actors.drop_hero()
 
 
 func show_gate(at: Vector2, seconds: float) -> void:

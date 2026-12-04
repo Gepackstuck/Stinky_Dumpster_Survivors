@@ -22,6 +22,22 @@ func setup(player: Node2D) -> void:
 		EventBus.run_started.connect(_hero.dress_items)
 
 
+func drop_hero() -> void:
+	if _hero == null:
+		return
+	var hero: ActorBody = _hero
+	hero.lift = Balance.ARRIVE_DROP
+	var fall: Tween = create_tween()
+	fall.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	AudioManager.play_sfx(&"tape_load", 0.0)
+	fall.tween_property(hero, "lift", 0.0, Balance.ARRIVE_DROP_SEC).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.tween_callback(func() -> void:
+		if not is_instance_valid(_player):
+			return
+		HitFx.dust(get_tree(), _player.global_position, 14, true)
+		EventBus.shake_requested.emit(Balance.SHAKE_BOSS_SLAM))
+
+
 func _process(delta: float) -> void:
 	if _hero != null and is_instance_valid(_player):
 		_hero.step(delta, _player)

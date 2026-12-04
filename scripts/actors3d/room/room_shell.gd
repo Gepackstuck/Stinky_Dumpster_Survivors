@@ -18,7 +18,6 @@ func build(grounded: bool = true) -> void:
 	_portrait(900.0, 400.0)
 	_portrait(2980.0, 300.0)
 	_shelf(3320.0, 380.0)
-	_radiator(430.0, 650.0)
 	_cobweb(30.0, 30.0, 1.0)
 	_cobweb(3810.0, 30.0, -1.0)
 	if not grounded:
@@ -118,13 +117,6 @@ func _shelf(px: float, py: float) -> void:
 		lump(at, py - 44.0, 56.0, 66.0, GLASS, -196.0, 52.0)
 		lump(at, py - 40.0, 26.0, 26.0, FLESH if index == 0 else BONE, -168.0, 18.0, 1)
 		place(at, py - 82.0, 40.0, 14.0, METAL.darkened(0.2), -196.0, 38.0)
-
-
-func _radiator(px: float, py: float) -> void:
-	for index: int in 9:
-		place(px - 128.0 + index * 32.0, py, 24.0, 136.0, METAL.darkened(0.35), -214.0, 34.0)
-	place(px, py - 54.0, 300.0, 12.0, METAL.darkened(0.45), -196.0, 10.0)
-	place(px, py + 54.0, 300.0, 12.0, METAL.darkened(0.45), -196.0, 10.0)
 
 
 func _rug(px: float, py: float) -> void:

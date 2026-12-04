@@ -421,3 +421,4 @@ STATS_EMPTY,ЗА ЭТУ ВОЛНУ УРОНА НЕТ,NO DAMAGE THIS WAVE
 ДВА БОССА,ДВА БОССА,TWO BOSSES
 А ЗА ОКНОМ КТО-ТО ЖДЁТ СЛЕДУЮЩУЮ КАССЕТУ.,А ЗА ОКНОМ КТО-ТО ЖДЁТ СЛЕДУЮЩУЮ КАССЕТУ.,SOMETHING OUTSIDE THE WINDOW IS WAITING FOR THE NEXT TAPE.
 СТОП,СТОП,STOP
+CASSETTE_DANGER_SHELF,ОПАСНОСТЬ %d: %s,DANGER %d: %s

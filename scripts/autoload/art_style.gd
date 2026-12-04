@@ -22,6 +22,11 @@ var _grade: CanvasLayer = null
 var _crt_flat: float = 1.0
 var _barrel: float = 0.0
 var _frame_flat: float = 1.0
+var _frame_scene: String = ""
+var _arriving: bool = false
+var _arrive_time: float = 0.0
+var _arrive_from: Rect2 = Rect2()
+var _landed: bool = false
 var _pixel_theme: Theme = null   # копия пиксельной темы, чтобы вернуть её при переключении
 var _cache: Dictionary[String, Texture2D] = {}
 var sheet_suffix: String = "d64"
@@ -42,6 +47,8 @@ var _dock: StringName = &""
 var dock_in_sandbox: bool = false
 var _dock_closing: bool = false
 signal dock_released
+signal arrived
+signal landing
 enum DockPhase { IDLE, OPENING, DOCKED, CLOSING }
 var _dock_phase: int = DockPhase.IDLE
 var _dock_gen: int = 0
@@ -359,7 +366,7 @@ func tv_zoom(target: StringName, sec: float = -1.0) -> Tween:
 
 
 func _dock_enabled() -> bool:
-	return _grade_mat != null and _frame_flat < 0.5 and not (Profile.sandbox and not dock_in_sandbox)
+	return _grade_mat != null and _frame_goal() < 0.5 and not (Profile.sandbox and not dock_in_sandbox)
 
 
 func _set_monitor_fade(value: float) -> void:
@@ -397,6 +404,41 @@ func _start_dock_zoom(to: Rect2, delay: float, power_on: bool) -> void:
 		if gen == _dock_gen and _dock_phase == DockPhase.OPENING:
 			_dock_phase = DockPhase.DOCKED)
 	_dock_tween = tw
+
+
+func _frame_goal() -> float:
+	return 0.0 if is_tv_scene() and not ROOM_SCENES.has(_scene_path()) else 1.0
+
+
+func arriving() -> bool:
+	return _arriving
+
+
+func arrive_from_screen() -> void:
+	if _grade_mat == null:
+		return
+	_arriving = true
+	_frame_flat = 0.0
+	_frame_scene = _scene_path()
+	_grade_mat.set_shader_parameter(&"frame_flat", 0.0)
+	var tall: float = Balance.TV_MAIN_RECT.size.y * Balance.PICK_ZOOM_FILL
+	var close: Vector2 = Vector2(tall * Vector2(get_window().size).aspect(), tall)
+	_arrive_from = Rect2(Balance.TV_MAIN_RECT.get_center() - close * 0.5, close)
+	_arrive_time = 0.0
+	_landed = false
+	set_tv_view(_arrive_from)
+
+
+func _drive_arrival(delta: float) -> void:
+	_arrive_time += minf(delta, Balance.LAUNCH_MAX_DELTA)
+	var share: float = smoothstep(0.0, 1.0, clampf((_arrive_time - Balance.ARRIVE_HOLD_SEC) / Balance.ARRIVE_SEC, 0.0, 1.0))
+	set_tv_view(Rect2(_arrive_from.position.lerp(Vector2.ZERO, share), _arrive_from.size.lerp(Balance.TV_BODY_SIZE, share)))
+	if share >= 1.0 and not _landed:
+		_landed = true
+		landing.emit()
+	if _arrive_time >= Balance.ARRIVE_HOLD_SEC + Balance.ARRIVE_SEC + Balance.ARRIVE_LAND_SEC:
+		_arriving = false
+		arrived.emit()
 
 
 func dock_open(target: StringName) -> void:
@@ -614,6 +656,8 @@ func _drive_jelly(delta: float, scene: Node) -> void:
 
 func _process(delta: float) -> void:
 	_sync_wide()
+	if _arriving:
+		_drive_arrival(delta)
 	if _dock_phase != DockPhase.IDLE and _scene_path() != _dock_scene:
 		_reset_dock()
 	if _grade_mat != null:
@@ -626,8 +670,10 @@ func _process(delta: float) -> void:
 		var in_arena: bool = scene != null and scene.scene_file_path == ARENA_SCENE
 		_grade_mat.set_shader_parameter(&"mon_active", 1.0 if in_arena else 0.0)
 		_drive_jelly(delta, scene)
-		var frame_target: float = 0.0 if is_tv_scene() and not ROOM_SCENES.has(_scene_path()) else 1.0
-		_frame_flat = move_toward(_frame_flat, frame_target, delta / Balance.CRT_FLAT_SEC)
+		var path: String = _scene_path()
+		var cut: bool = path != _frame_scene and (ROOM_SCENES.has(path) or ROOM_SCENES.has(_frame_scene))
+		_frame_scene = path
+		_frame_flat = _frame_goal() if cut else move_toward(_frame_flat, _frame_goal(), delta / Balance.CRT_FLAT_SEC)
 		_grade_mat.set_shader_parameter(&"frame_flat", _frame_flat)
 	if _pending.is_empty():
 		return

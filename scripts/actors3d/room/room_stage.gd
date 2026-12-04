@@ -6,6 +6,7 @@ const LAMP_GLOW: String = "res://assets/hd/ui/room/lamp_glow.png"
 
 var screen_height: float = 0.0
 var tv: TvSet = null
+var shelf: CassetteShelf = null
 var window_at: Vector3 = Vector3.ZERO
 var window_size: Vector2 = Vector2.ZERO
 var _walls: RoomShell = null
@@ -21,6 +22,10 @@ func build(fit_distance: float, view_height: float, with_tv: bool = true) -> voi
 	_shell(fit_distance, view_height)
 	_floor()
 	_stand()
+	shelf = CassetteShelf.new()
+	add_child(shelf)
+	shelf.build()
+	_rooms.append_array(shelf.kits)
 	if with_tv:
 		_tv()
 	for entry: Array in Balance.LAUNCH_PROPS:
@@ -57,6 +62,7 @@ func dim(amount: float) -> void:
 		return
 	_dimmed = amount
 	var shade: float = lerpf(1.0, Balance.LAUNCH_ROOM_DIM, amount)
+	shelf.shade(Color(shade, shade, shade))
 	for kit: RoomKit in _rooms:
 		for skin: MeshInstance3D in kit.skins:
 			var material: ShaderMaterial = skin.material_override

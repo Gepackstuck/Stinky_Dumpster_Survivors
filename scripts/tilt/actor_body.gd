@@ -22,6 +22,7 @@ var _cue: String = ""
 var _cue_time: float = 0.0
 var _cue_span: float = 1.0
 var _row: int = -1
+var lift: float = 0.0
 var _rest: float = 0.0
 var _gesture_in: float = 0.0
 var _was: Vector2 = Vector2.ZERO
@@ -105,7 +106,7 @@ func _dress(wanted: StringName) -> void:
 func _follow() -> void:
 	var ratio: Vector2 = _source.scale.abs() / float(view.page["nominal"])
 	var size: Vector2 = ratio * float(view.page["world"])
-	var place: Vector2 = Vector2(0.0, float(view.page["foot"]) * ratio.y) + _source.position
+	var place: Vector2 = Vector2(0.0, float(view.page["foot"]) * ratio.y) + _source.position - Vector2(0.0, lift)
 	if not node is EnemyBase and not node is PlayerController:
 		proxy.set_meta(FOOT, float(view.page["foot"]) * ratio.y)
 		proxy.modulate = _source.modulate
