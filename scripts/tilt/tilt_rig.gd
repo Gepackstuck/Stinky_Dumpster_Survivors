@@ -76,7 +76,8 @@ func _spots(count: int, margin: float, clear: float) -> Array[Vector2]:
 		var at: Vector2 = Vector2.ONE * margin + (Vector2(index % columns, index / columns) + Vector2(_rng.randf_range(0.25, 0.75), _rng.randf_range(0.25, 0.75))) * cell
 		if at.distance_to(Vector2.ONE * arena * 0.5) < clear:
 			at += Vector2(clear, clear * 0.5)
-		found.append(at)
+		if not Graffiti.keeps(at):
+			found.append(at)
 	return found
 
 

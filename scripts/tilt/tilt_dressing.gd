@@ -7,10 +7,24 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func setup(props: ArenaProps, lights: TiltLights) -> void:
 	_rng.seed = hash(GameState.seed_word) if GameState.seed_word != "" else randi()
+	_memorial()
 	_scatter_new(props)
 	_scatter_debris()
 	_ring_torches()
 	_ring_accents(lights)
+
+
+func _memorial() -> void:
+	var at: Vector2 = Graffiti.spot()
+	if at == Vector2.INF:
+		return
+	TiltSolid.prop(self, Balance.GRAVE_MODEL, at + Balance.GRAVE_AT, Balance.GRAVE_WIDTH, false, Color(Balance.TILT_SOLID_TINT, 1.0))
+	for index: int in Balance.GRAVE_CANDLES.size():
+		var name: String = "candle_cluster_%d" % index
+		TiltSolid.prop(self, name, at + Balance.GRAVE_CANDLES[index], TiltSolid.model_width(name) * Balance.GRAVE_CANDLE_SCALE, false, Color(Balance.TILT_SOLID_TINT, 1.0))
+	var epitaph: TiltEpitaph = TiltEpitaph.new()
+	add_child(epitaph)
+	epitaph.setup(at + Balance.EPITAPH_AT, Graffiti.words(), Graffiti.ink())
 
 
 func _scatter_new(props: ArenaProps) -> void:
@@ -29,7 +43,7 @@ func _scatter_new(props: ArenaProps) -> void:
 		var edge: bool = minf(minf(at.x, arena - at.x), minf(at.y, arena - at.y)) < Balance.TILT_NEW_EDGE_BAND
 		if not edge and (_rng.randf() < 0.5 or at.distance_to(center) < Balance.HD_PROPS_CLEAR_RADIUS):
 			continue
-		if taken.any(func(other: Vector2) -> bool: return other.distance_to(at) < Balance.TILT_NEW_GAP):
+		if Graffiti.keeps(at) or taken.any(func(other: Vector2) -> bool: return other.distance_to(at) < Balance.TILT_NEW_GAP):
 			continue
 		taken.append(at)
 		placed += 1
@@ -48,6 +62,8 @@ func _scatter_debris() -> void:
 			if _rng.randf() > Balance.TILT_DEBRIS_FILL:
 				continue
 			var at: Vector2 = Vector2(column + _rng.randf(), row + _rng.randf()) * cell
+			if Graffiti.keeps(at):
+				continue
 			var name: String = "%s_%d" % [kinds[_rng.randi() % kinds.size()], _rng.randi() % 3]
 			TiltSolid.prop(self, name, at, TiltSolid.model_width(name) * _rng.randf_range(Balance.TILT_DEBRIS_SCALE.x, Balance.TILT_DEBRIS_SCALE.y), _rng.randf() < 0.5, Color(Balance.TILT_DEBRIS_TINT, 1.0), false)
 

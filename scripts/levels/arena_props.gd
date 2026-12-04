@@ -74,6 +74,8 @@ func _grid_points(rng: RandomNumberGenerator, arena: float, cells: int, margin: 
 
 
 func _place_flat(meta: Dictionary, name: String, at: Vector2, rng: RandomNumberGenerator, zone: bool = false) -> void:
+	if not zone and Graffiti.keeps(at):
+		return
 	var info: Dictionary = meta[name]
 	var sp: Sprite2D = Sprite2D.new()
 	sp.texture = load(DIR + name + ".png") as Texture2D
@@ -105,6 +107,8 @@ static func _base(name: String) -> String:
 
 
 func _place(meta: Dictionary, name: String, at: Vector2, placed: Array[Vector3], rng: RandomNumberGenerator, solid: bool) -> void:
+	if Graffiti.keeps(at):
+		return
 	var info: Dictionary = meta[name]
 	var size_mult: float = rng.randf_range(Balance.HD_PROPS_SIZE_MIN, Balance.HD_PROPS_SIZE_MAX)
 	var world_w: float = float(info["world_w"]) * size_mult
