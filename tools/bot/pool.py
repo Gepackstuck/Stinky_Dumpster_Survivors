@@ -20,6 +20,7 @@ def min_idle():
 
 
 MIN_IDLE = DAY_IDLE   # для статуса (обновляется в цикле)
+JOB_LIMIT_SEC = float(os.environ.get("BOT_JOB_LIMIT", "1800"))
 START_IDLE = MIN_IDLE + 8
 
 
@@ -69,12 +70,15 @@ class Pool:
     def run(self, jobs):
         queue = list(jobs)
         total = len(queue)
-        running = []   # [proc, label, paused]
+        running = []   # [proc, label, paused, started]
         done = 0
         last_print = 0
         idle = cpu_idle()
         while queue or running:
             for item in running[:]:
+                if item[0].poll() is None and time.time() - item[3] > JOB_LIMIT_SEC:
+                    print(f"зависла пачка {item[1]}, снимаю", flush=True)
+                    item[0].kill(); item[0].wait()
                 if item[0].poll() is not None:
                     running.remove(item); done += 1
             idle = cpu_idle()
@@ -88,7 +92,7 @@ class Pool:
                 paused[0][2] = False; os.kill(paused[0][0].pid, signal.SIGCONT)
             elif idle > START_IDLE and queue and len(active) < self.max_jobs and not paused:
                 cmd, log, label = queue.pop(0)
-                running.append([subprocess.Popen(cmd, stdout=open(log, "w"), stderr=subprocess.STDOUT), label, False])
+                running.append([subprocess.Popen(cmd, stdout=open(log, "w"), stderr=subprocess.STDOUT), label, False, time.time()])
             n_paused = sum(1 for r in running if r[2])
             self._write_status(done, total, len(running) - n_paused, n_paused, idle)
             if time.time() - last_print > 20:

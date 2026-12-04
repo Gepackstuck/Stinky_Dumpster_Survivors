@@ -38,6 +38,11 @@ static func hp_mult(wave: int) -> float:
 	return _hp_curve(wave, Balance.ENEMY_HP_MULT, Balance.WAVE_HP_GROWTH, Balance.WAVE_HP_QUAD) * early_hp(wave)
 
 
+static func early_damage(wave: int) -> float:
+	var index: int = maxi(wave, 1) - 1
+	return Balance.WAVE_EARLY_DAMAGE[index] if index < Balance.WAVE_EARLY_DAMAGE.size() else 1.0
+
+
 static func early_hp(wave: int) -> float:
 	var index: int = maxi(wave, 1) - 1
 	return Balance.WAVE_EARLY_HP[index] if index < Balance.WAVE_EARLY_HP.size() else 1.0
@@ -54,7 +59,7 @@ static func _hp_curve(wave: int, base: float, growth: float, quad: float) -> flo
 
 static func damage_mult(wave: int) -> float:
 	var n: float = float(maxi(wave, 1) - 1)
-	return (1.0 + n * Balance.WAVE_DAMAGE_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_DAMAGE_QUAD) * (1.0 + GameState.chain_value(3) * 0.5) * Balance.ENEMY_DAMAGE_MULT * mod_f("enemy_damage", 1.0) * danger_f("dmg") * season_f("enemy_damage")
+	return early_damage(wave) * (1.0 + n * Balance.WAVE_DAMAGE_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_DAMAGE_QUAD) * (1.0 + GameState.chain_value(3) * 0.5) * Balance.ENEMY_DAMAGE_MULT * mod_f("enemy_damage", 1.0) * danger_f("dmg") * season_f("enemy_damage")
 
 
 ## Множитель погоды забега (Balance.SEASONS); нет ключа - 1.0.

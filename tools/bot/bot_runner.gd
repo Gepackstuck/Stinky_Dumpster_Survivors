@@ -701,6 +701,10 @@ func _want_range() -> float:
 func _process(_delta: float) -> void:
 	if not _running or _ui == null or not is_instance_valid(_ui):
 		return
+	var prize: PrizePick = get_tree().get_first_node_in_group(&"prize_pick") as PrizePick
+	if prize != null and not prize.is_queued_for_deletion():
+		_take_prize(prize)
+		return
 	var ev: Node = get_tree().get_first_node_in_group(&"wave_event")
 	if ev != null and is_instance_valid(ev) and not ev.is_queued_for_deletion():
 		ev.call(&"choose", 0 if randf() < 0.5 else 1)   # события: пока наугад
@@ -722,6 +726,15 @@ func _process(_delta: float) -> void:
 		_shop()
 	else:
 		_level_up()
+
+
+func _take_prize(prize: PrizePick) -> void:
+	var items: Array[StringName] = prize.get("_items")
+	var best: int = 0
+	for i: int in items.size():
+		if _item_score(items[i], 3) + BUILDS.item_bonus(_build, items[i]) > _item_score(items[best], 3) + BUILDS.item_bonus(_build, items[best]):
+			best = i
+	prize.choose(best)
 
 
 func _start_pick() -> int:

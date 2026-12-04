@@ -19,5 +19,6 @@
  "melee_bold": 0.502,
  "dash_surround": 0.59,
  "dash_proj_dist": 60,
- "dash_melee_dist": 24.187
+ "dash_melee_dist": 24.187,
+ "strafe_w": 8
 }
