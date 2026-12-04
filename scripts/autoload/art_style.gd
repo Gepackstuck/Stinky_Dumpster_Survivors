@@ -27,6 +27,7 @@ var _arriving: bool = false
 var _arrive_time: float = 0.0
 var _arrive_from: Rect2 = Rect2()
 var _landed: bool = false
+var _arrive_held: bool = false
 var _pixel_theme: Theme = null   # копия пиксельной темы, чтобы вернуть её при переключении
 var _cache: Dictionary[String, Texture2D] = {}
 var sheet_suffix: String = "d64"
@@ -418,6 +419,7 @@ func arrive_from_screen() -> void:
 	if _grade_mat == null:
 		return
 	_arriving = true
+	_arrive_held = true
 	_frame_flat = 0.0
 	_frame_scene = _scene_path()
 	_grade_mat.set_shader_parameter(&"frame_flat", 0.0)
@@ -429,7 +431,13 @@ func arrive_from_screen() -> void:
 	set_tv_view(_arrive_from)
 
 
+func release_arrival() -> void:
+	_arrive_held = false
+
+
 func _drive_arrival(delta: float) -> void:
+	if _arrive_held:
+		return
 	_arrive_time += minf(delta, Balance.LAUNCH_MAX_DELTA)
 	var share: float = smoothstep(0.0, 1.0, clampf((_arrive_time - Balance.ARRIVE_HOLD_SEC) / Balance.ARRIVE_SEC, 0.0, 1.0))
 	set_tv_view(Rect2(_arrive_from.position.lerp(Vector2.ZERO, share), _arrive_from.size.lerp(Balance.TV_BODY_SIZE, share)))

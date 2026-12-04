@@ -43,16 +43,15 @@ static func screen_zoom(viewport: Viewport, at: Vector2) -> float:
 	return active.project(at + Vector2(100.0, 0.0)).distance_to(active.project(at)) / 100.0
 
 
-func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphere = null) -> void:
+func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphere = null, paced: bool = false) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process(false)
 	process_priority = 90
 	_player = player
 	_lens = player.get_node_or_null(^"Camera2D")
 	level.get_viewport().canvas_cull_mask &= ~TiltFloor.ALL_BITS
 	if air != null:
 		air.drop_flat_ambient()
-	if level.get_viewport() == get_tree().root:
-		active = self
 	var border: ArenaBorder = level.get_node(^"ArenaBorder")
 	var graffiti: Array[CanvasItem] = []
 	for child: Node in level.get_children():
@@ -62,6 +61,8 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	var floor_view: TiltFloor = TiltFloor.new()
 	add_child(floor_view)
 	floor_view.setup(level, level.get_node(^"Ground"), border, graffiti)
+	if paced:
+		await get_tree().process_frame
 	_mood = TiltMood.new()
 	add_child(_mood)
 	_add_sky()
@@ -72,16 +73,22 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	TiltLights.target = _lights
 	var outskirts: TiltOutskirts = TiltOutskirts.new()
 	add_child(outskirts)
-	outskirts.setup(border)
+	await outskirts.setup(border, paced)
 	var arena: TiltArena = TiltArena.new()
 	add_child(arena)
 	arena.setup(props, border, player)
+	if paced:
+		await get_tree().process_frame
 	var dressing: TiltDressing = TiltDressing.new()
 	add_child(dressing)
 	dressing.setup(props, _lights)
+	if paced:
+		await get_tree().process_frame
 	var thicket: TiltThicket = TiltThicket.new()
 	add_child(thicket)
 	thicket.setup()
+	if paced:
+		await get_tree().process_frame
 	_thicket = thicket
 	_beyond = [outskirts, dressing, arena]
 	TiltLights.target = null
@@ -119,6 +126,9 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 		add_child(_intro)
 	_focus = _focus_goal()
 	_aim(0.0)
+	if level.get_viewport() == get_tree().root:
+		active = self
+	set_process(true)
 
 
 func drop_hero() -> void:

@@ -15,7 +15,7 @@ var _next: int = 0
 var _owed: float = 0.0
 
 
-func setup(border: ArenaBorder) -> void:
+func setup(border: ArenaBorder, paced: bool = false) -> void:
 	_border = border
 	_rng.seed = hash(GameState.seed_word) if GameState.seed_word != "" else randi()
 	if FileAccess.file_exists(ArenaProps.META):
@@ -33,6 +33,8 @@ func setup(border: ArenaBorder) -> void:
 	for side: int in zones.size():
 		_add_ground(zones[side], border.side_theme(side))
 		_scatter(zones[side], border.side_theme(side))
+		if paced:
+			await get_tree().process_frame
 	_add_lamps(arena)
 
 

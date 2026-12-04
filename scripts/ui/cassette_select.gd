@@ -71,6 +71,7 @@ func _ready() -> void:
 	SafeFrame.attach(self)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	AudioManager.play_music(&"menu")
+	ResourceLoader.load_threaded_request(GAME_SCENE)
 	if Balance.CHARACTER_ORDER.all(func(h: StringName) -> bool: return Profile.is_unlocked(h)):
 		Achievements.unlock(&"heroes_all")
 	_ids = CharacterLibrary.ids().duplicate()
@@ -633,6 +634,7 @@ func _drive_start(delta: float) -> void:
 func _launch() -> void:
 	_launched = true
 	SceneFlow.from_tape = true
+	SceneFlow.held = ResourceLoader.load_threaded_get(GAME_SCENE)
 	SceneFlow.go(GAME_SCENE, Vector2.ZERO)
 
 
