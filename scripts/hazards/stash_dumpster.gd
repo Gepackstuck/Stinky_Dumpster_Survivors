@@ -55,7 +55,9 @@ func _open() -> void:
 	_bar.hide()
 	_sprite.frame = 1
 	queue_redraw()
-	if not PrizePick.present(get_tree(), "ЗАНАЧКА: ВЫБЕРИ ОДНО"):
+	if PrizePick.queue("ЗАНАЧКА: ВЫБЕРИ ОДНО"):
+		HitFx.popup(get_tree(), global_position + Vector2(0.0, -24.0), "ЗАНАЧКА ТВОЯ: ВЫБОР ПОСЛЕ ВОЛНЫ", Color(0.97, 1.0, 0.0), 16.0, 1.6, true)
+	else:
 		var coins: int = Balance.STASH_COINS + GameState.wave * Balance.STASH_COINS / 3
 		GameState.coins += coins
 		GameState.run_coins_earned += coins

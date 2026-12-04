@@ -26,6 +26,7 @@ var _settings_button: Button = null
 var _quick: Label = null
 var _pause_icon: Control = null
 var _pause_timer: Label = null
+var _focus_lost: bool = false
 var _settings: SettingsPanel = null   # активные наборы оружия (классы) справа от оружия
 
 
@@ -44,6 +45,18 @@ func _ready() -> void:
 	OsdStyle.header(_panel, "", "", 2.0, _panel.size.x)
 	_build_pause_header()
 	_build_quick_pause()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_focus_lost = not Profile.sandbox
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_focus_lost = false
+
+
+func _process(_delta: float) -> void:
+	if _focus_lost and not get_tree().paused and GameState.wave > 0 and GameState.run_active:
+		_open()
 
 
 func _build_quick_pause() -> void:

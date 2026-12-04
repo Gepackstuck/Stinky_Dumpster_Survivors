@@ -73,7 +73,7 @@ func _step() -> void:
 	_done = true
 	GameState.roulette_pending = true
 	EventBus.pile_stepped.emit()
-	PrizePick.present(get_tree(), "КУЧА: ВЫБЕРИ ОДНО")
+	PrizePick.queue("КУЧА: ВЫБЕРИ ОДНО")
 	AudioManager.play_sfx(&"splat_pile", 0.0)
 	AudioManager.play_sfx(&"fart", 0.1)
 	HitFx.burst(get_tree(), global_position, Color(0.42, 0.24, 0.12), 26, 110.0, 4.0, 0.7, true)

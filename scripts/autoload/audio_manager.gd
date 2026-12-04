@@ -118,6 +118,13 @@ func _ready() -> void:
 	get_viewport().gui_focus_changed.connect(func(_c: Control) -> void: play_sfx(&"ui_move"))
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		AudioServer.set_bus_mute(0, true)
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		AudioServer.set_bus_mute(0, false)
+
+
 ## Трек волны: элита и боссы - свой, остальные боевые по кругу (каждая волна - следующий).
 func battle_track() -> StringName:
 	if GameState.wave_kind in [&"boss", &"elite"] or GameState.wave == Balance.WAVE_COUNT:

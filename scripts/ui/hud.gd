@@ -30,6 +30,9 @@ var _last_wave: int = -1
 var _boss_bars: Array = []   # [{root, fill, label}]
 var _boss_scan: float = 0.0
 var _beat_clock: float = 0.0
+var _prize_badge: Node2D = null
+var _prize_count: Label = null
+var _last_prizes: int = 0
 
 
 ## Новый стиль: полоски, сердце и значок уровня в высоком разрешении (x4 от игровых единиц), сжимаются под экран.
@@ -68,6 +71,8 @@ func _hires_rect(rect: TextureRect, name: String) -> void:
 
 func _process(delta: float) -> void:
 	_beat(delta)
+	if GameState.pending_prizes.size() != _last_prizes:
+		_show_prizes(GameState.pending_prizes.size())
 	if GameState.hp != _last_hp or GameState.max_hp != _last_max_hp:
 		_last_hp = GameState.hp
 		_last_max_hp = GameState.max_hp
@@ -92,6 +97,34 @@ func _process(delta: float) -> void:
 	if GameState.wave != _last_wave:
 		_last_wave = GameState.wave
 		_wave_label.text = "ВОЛНА %d: БЕСКОНЕЧНО" % GameState.wave if GameState.endless else ""
+
+
+func _build_prize_badge() -> void:
+	_prize_badge = Node2D.new()
+	_prize_badge.position = Balance.HUD_PRIZE_AT
+	_prize_badge.hide()
+	var icon: Sprite2D = Sprite2D.new()
+	icon.texture = IconBook.still(Balance.HUD_PRIZE_ICON)
+	icon.scale = Vector2.ONE * Balance.HUD_PRIZE_ICON_SIZE / IconBook.CELL
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_prize_badge.add_child(icon)
+	_prize_count = Label.new()
+	_prize_count.theme = preload("res://assets/ui/theme.tres")
+	_prize_count.position = Balance.HUD_PRIZE_COUNT_AT
+	_prize_count.add_theme_color_override(&"font_color", OsdStyle.HILITE)
+	_prize_count.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_prize_count.add_theme_constant_override(&"outline_size", 3)
+	_prize_badge.add_child(_prize_count)
+	$Root.add_child(_prize_badge)
+
+
+func _show_prizes(count: int) -> void:
+	_prize_badge.visible = count > 0
+	_prize_count.text = "x%d" % count
+	if count > _last_prizes:
+		_prize_badge.scale = Vector2.ONE * Balance.HUD_PRIZE_POP
+		_prize_badge.create_tween().tween_property(_prize_badge, "scale", Vector2.ONE, Balance.HUD_PRIZE_POP_SEC).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_last_prizes = count
 
 
 ## Серия убийств: одна надпись в HUD, а не пачка всплывашек над каждым трупом.
@@ -130,6 +163,7 @@ static func _thump(t: float, at: float) -> float:
 
 func _ready() -> void:
 	SafeFrame.attach($Root)
+	_build_prize_badge()
 	add_child(HitVignette.new())
 	EventBus.kill_chain.connect(_on_kill_chain)
 	EventBus.kill_chain_broken.connect(_on_kill_chain_broken)

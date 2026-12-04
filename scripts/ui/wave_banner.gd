@@ -75,10 +75,8 @@ func _on_wave_started(wave: int) -> void:
 	match GameState.wave_kind:
 		&"elite":
 			_show_small("ВОЛНА %d: ЭЛИТА!" % wave, FlavorText.random_elite(), Color(1, 0.0627451, 0.2, 1))
-			_pause_for_preview(Balance.PREVIEW_PAUSE_SEC)
 		&"horde":
 			_show_small("ВОЛНА %d: ОРДА!" % wave, FlavorText.random_horde(), Color(1, 0.0627451, 0.2, 1))
-			_pause_for_preview(Balance.PREVIEW_PAUSE_SEC)
 		&"boss":
 			_show_small("ВОЛНА %d: БОССЫ!" % wave, "", Color(1, 0.0627451, 0.2, 1))
 		_ when GameState.wave_mod == &"" and GameState.season != &"":
@@ -91,14 +89,6 @@ func _on_wave_started(wave: int) -> void:
 				_show(0, "ВОЛНА 1", FlavorText.random_intro(), Color(0.968627, 1, 0, 1))
 			else:
 				_show_small("ВОЛНА %d" % wave, "", Color(0.968627, 1, 0, 1))
-
-
-func _pause_for_preview(sec: float) -> void:
-	if ArtStyle.dock_busy():
-		await ArtStyle.dock_released
-	get_tree().paused = true
-	await get_tree().create_timer(sec, true, false, true).timeout
-	get_tree().paused = false
 
 
 ## Маленькое объявление без рамки: заголовок и (необязательно) строчка под ним.

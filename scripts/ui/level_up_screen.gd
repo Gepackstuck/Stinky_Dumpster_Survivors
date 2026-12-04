@@ -346,6 +346,10 @@ func _on_leveled_up(new_level: int) -> void:
 
 
 func _on_wave_ended(_wave: int) -> void:
+	var prize: PrizePick = PrizePick.open_next(get_tree())
+	while prize != null:
+		await prize.done
+		prize = PrizePick.open_next(get_tree())
 	GameState.reroll_count = 0
 	GameState.shop_offers = ShopLibrary.fill_offers(GameState.shop_offers, GameState.wave + 1)
 	var kind: StringName = WaveEvent.roll()

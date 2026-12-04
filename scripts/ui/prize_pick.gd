@@ -13,15 +13,25 @@ var _armed_at: float = 0.0
 var _selected: int = 0
 
 
-static func present(tree: SceneTree, heading: String) -> bool:
-	var items: Array[StringName] = roll_choices(GameState.wave)
-	if items.is_empty():
+static func queue(heading: String) -> bool:
+	if roll_choices(GameState.wave).is_empty():
 		return false
-	var made: PrizePick = PrizePick.new()
-	made._items = items
-	made._heading = heading
-	tree.current_scene.add_child.call_deferred(made)
+	GameState.pending_prizes.append(heading)
 	return true
+
+
+static func open_next(tree: SceneTree) -> PrizePick:
+	while not GameState.pending_prizes.is_empty():
+		var heading: String = GameState.pending_prizes.pop_front()
+		var items: Array[StringName] = roll_choices(GameState.wave)
+		if items.is_empty():
+			continue
+		var made: PrizePick = PrizePick.new()
+		made._items = items
+		made._heading = heading
+		tree.current_scene.add_child(made)
+		return made
+	return null
 
 
 static func roll_choices(wave: int) -> Array[StringName]:

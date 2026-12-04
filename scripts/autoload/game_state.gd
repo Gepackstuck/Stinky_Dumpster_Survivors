@@ -126,6 +126,7 @@ var streak_tier: int = 0
 var best_streak_sec: float = 0.0
 var kill_chain: int = 0              # убийства подряд за KILL_CHAIN_WINDOW (надписи на экране)
 var kill_chain_left: float = 0.0
+var pending_prizes: Array[String] = []
 var resume_data: Dictionary = {}       # снимок забега из user://run_save.json, применится в reset_run
 var resume_wave: int = 0               # волна, после которой снят снимок (WaveManager начнёт со следующей)
 var shop_offers: Array[Dictionary] = []  # витрина Ларька (замороженные переходят на след. волну)
@@ -166,6 +167,7 @@ func _ready() -> void:
 
 ## Сбросить состояние перед новым забегом.
 func reset_run() -> void:
+	pending_prizes.clear()
 	max_hp = Balance.PLAYER_MAX_HP
 	hp = max_hp
 	xp = 0
