@@ -91,9 +91,7 @@ func _ready() -> void:
 		if weight >= 2.0:   # тяжёлая цель: низкий слой под ударом
 			play_sfx(&"wet_hit", 0.0, 0.72))
 	EventBus.player_leveled_up.connect(func(_l: int) -> void: play_sfx(&"level_up"))
-	EventBus.wave_started.connect(func(_w: int) -> void:
-		play_sfx(&"wave_horn")
-		play_music(battle_track()))
+	EventBus.wave_started.connect(_on_wave_started)
 	EventBus.wave_ended.connect(func(_w: int) -> void: play_music(_shop_track()))
 	EventBus.boss_spawned.connect(func(id: StringName) -> void:
 		_end_silence()
@@ -294,6 +292,14 @@ func _end_silence() -> void:
 	_silence_token += 1
 	if _music.playing:
 		_music.volume_db = _music_db()
+
+
+func _on_wave_started(wave: int) -> void:
+	if wave == 1 and TiltIntro.active != null:
+		play_music(&"menu")
+		await TiltIntro.active.finished
+	play_sfx(&"wave_horn")
+	play_music(battle_track())
 
 
 ## Запустить музыкальный луп по имени (тот же - не перезапускает).
