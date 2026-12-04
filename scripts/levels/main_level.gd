@@ -17,7 +17,6 @@ func _ready() -> void:
 	if from_tape:
 		ArtStyle.arrive_from_screen()
 		ArtStyle.landing.connect(_on_landing, CONNECT_ONE_SHOT)
-	var veil: CanvasLayer = _hang_static() if from_tape else null
 	if from_tape:
 		_park_player()
 	else:
@@ -49,7 +48,6 @@ func _ready() -> void:
 	if from_tape:
 		_start_run(true)
 		ArtStyle.release_arrival()
-		_drop_static(veil)
 	if not GameState.weapons.is_empty():
 		# у персонажа своё стартовое оружие: выдаём его и запускаем 1-ю волну без выбора
 		EventBus.weapons_changed.emit()
@@ -71,35 +69,14 @@ func _prewarm_for_wave(wave: int) -> void:
 	ArtStyle.prewarm_wave(wave, _kinds_ahead(wave))
 
 
-func _hang_static() -> CanvasLayer:
-	var veil: CanvasLayer = CanvasLayer.new()
-	veil.layer = Balance.TUNE_LAYER
-	var noise: ColorRect = ColorRect.new()
-	noise.set_anchors_preset(Control.PRESET_FULL_RECT)
-	noise.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = preload("res://assets/shaders/tune_static.gdshader")
-	noise.material = material
-	veil.add_child(noise)
-	get_tree().root.add_child.call_deferred(veil)
-	tree_exiting.connect(veil.queue_free)
-	return veil
-
-
-func _drop_static(veil: CanvasLayer) -> void:
-	var noise: ColorRect = veil.get_child(0)
-	var fade: Tween = veil.create_tween()
-	fade.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	fade.tween_property(noise, "modulate:a", 0.0, Balance.TUNE_FADE_SEC)
-	fade.tween_callback(veil.queue_free)
-
-
 func _park_player() -> void:
 	_player.position = size / 2.0
 	_player.set_physics_process(false)
 
 
 func _on_landing() -> void:
+	if TiltIntro.active != null:
+		return
 	if TiltView.active != null:
 		TiltView.active.drop_hero()
 	_spawn_flash()
@@ -116,7 +93,8 @@ func _start_run(from_tape: bool) -> void:
 	var props: RoomProps = ArtStyle.room_props()
 	if props != null:
 		props.set_console_state(&"loading")
-	ArtStyle.play_power_on()
+	if not from_tape:
+		ArtStyle.play_power_on()
 	await get_tree().create_timer(Balance.TV_POWER_FLASH_AT).timeout
 	if not from_tape:
 		_spawn_flash()

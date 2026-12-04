@@ -29,6 +29,7 @@ uniform float room_margin = 1.2;
 uniform float room_aspect = 3.5556;
 uniform float power = 1.0;
 uniform float power_noise = 0.0;
+uniform float tune = 0.0;
 uniform vec2 body_size = vec2(2036.0, 928.0);
 uniform vec4 rect_main = vec4(48.0, 48.0, 1360.0, 764.0);
 uniform vec4 rect_top = vec4(1464.0, 56.0, 360.0, 204.0);
@@ -133,6 +134,13 @@ vec2 frozen_uv(vec4 view, vec2 bpv, float W, float H) {
 	return (voff + (bpv - view.xy) * vs) / vec2(W, H);
 }
 
+vec3 tune_color(vec2 lp) {
+	vec2 cell = floor(lp * vec2(373.0, 210.0));
+	float noise = fract(sin(dot(cell + fract(TIME * 7.3), vec2(12.9898, 78.233))) * 43758.5453);
+	float band = smoothstep(0.09, 0.0, abs(fract(lp.y * 1.4 + TIME * 1.9) - 0.5));
+	return vec3(0.025 + noise * 0.15 + band * noise * 0.34);
+}
+
 vec3 monitor_color(vec2 lp, vec2 bp, bool live, float W, float H, float wide, vec2 sc, int which) {
 	if (!live) {
 		if (mon_active > 0.5) {
@@ -210,7 +218,7 @@ void fragment() {
 					pos *= f;
 					vec2 bq = abs(q * f);
 					float inside_edge = 1.0 - smoothstep(0.985, 1.0, max(bq.x, bq.y));
-					col = grade_screen(pos * 0.5 + 0.5, pos, SCREEN_UV) * inside_edge;
+					col = mix(grade_screen(pos * 0.5 + 0.5, pos, SCREEN_UV), tune_color(pos * 0.5 + 0.5), tune) * inside_edge;
 				} else if (use_frozen) {
 					col = texture(frozen_tex, frozen_uv(vec4(0.0, 0.0, body_size), bp, W, H)).rgb * 0.5;
 					float pb = step(abs(lp.y - 0.5), 0.09) * (step(abs(lp.x - 0.47), 0.012) + step(abs(lp.x - 0.53), 0.012));

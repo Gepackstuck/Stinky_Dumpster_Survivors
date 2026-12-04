@@ -108,8 +108,6 @@ func _play() -> void:
 	Profile.last_danger = _danger
 	Profile.save()
 	AudioManager.play_sfx(&"tape_load", 0.0)
-	var fade: Tween = create_tween()
-	fade.tween_property(_noise, "modulate:a", 1.0, Balance.PICK_DIVE_SEC * 0.5)
 	await ArtStyle.dive_into_screen(Balance.PICK_DIVE_SEC)
 	SceneFlow.from_tape = true
 	SceneFlow.held = ResourceLoader.load_threaded_get(GAME_SCENE)

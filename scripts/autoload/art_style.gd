@@ -411,6 +411,11 @@ func _frame_goal() -> float:
 	return 0.0 if is_tv_scene() and not ROOM_SCENES.has(_scene_path()) else 1.0
 
 
+func set_tune(value: float) -> void:
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"tune", value)
+
+
 func dive_into_screen(sec: float) -> void:
 	if _grade_mat == null:
 		return
@@ -420,7 +425,9 @@ func dive_into_screen(sec: float) -> void:
 	var from: Rect2 = _view_rect
 	var tw: Tween = create_tween()
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tw.tween_method(func(t: float) -> void: set_tv_view(Rect2(from.position.lerp(to.position, t), from.size.lerp(to.size, t))), 0.0, 1.0, sec).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.set_parallel(true)
+	tw.tween_method(func(t: float) -> void: set_tv_view(Rect2(from.position.lerp(to.position, t), from.size.lerp(to.size, t))), 0.0, 1.0, sec).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_method(set_tune, 0.0, 1.0, sec * Balance.TUNE_RISE_SHARE)
 	await tw.finished
 
 
@@ -442,6 +449,11 @@ func arrive_from_screen() -> void:
 	_arrive_time = 0.0
 	_landed = false
 	set_tv_view(_arrive_from)
+	if _power_tween != null and _power_tween.is_valid():
+		_power_tween.kill()
+	_apply_power(1.0)
+	_apply_power_noise(0.0)
+	set_tune(1.0)
 
 
 func release_arrival() -> void:
@@ -454,10 +466,11 @@ func _drive_arrival(delta: float) -> void:
 	_arrive_time += minf(delta, Balance.LAUNCH_MAX_DELTA)
 	var share: float = smoothstep(0.0, 1.0, clampf((_arrive_time - Balance.ARRIVE_HOLD_SEC) / Balance.ARRIVE_SEC, 0.0, 1.0))
 	set_tv_view(Rect2(_arrive_from.position.lerp(Vector2.ZERO, share), _arrive_from.size.lerp(Balance.TV_BODY_SIZE, share)))
+	set_tune(1.0 - smoothstep(0.0, Balance.ARRIVE_CLEAR_SEC, _arrive_time))
 	if share >= 1.0 and not _landed:
 		_landed = true
 		landing.emit()
-	if _arrive_time >= Balance.ARRIVE_HOLD_SEC + Balance.ARRIVE_SEC + Balance.ARRIVE_LAND_SEC:
+	if _arrive_time >= Balance.ARRIVE_HOLD_SEC + Balance.ARRIVE_SEC + (0.0 if TiltIntro.active != null else Balance.ARRIVE_LAND_SEC):
 		_arriving = false
 		arrived.emit()
 
