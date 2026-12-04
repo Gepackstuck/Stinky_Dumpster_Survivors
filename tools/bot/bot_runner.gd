@@ -27,9 +27,20 @@ const BRAIN_DEFAULT: Dictionary = {
 	"danger_w": 90.0, "danger_pad": 32.0, "proj_w": 10.0, "hazard_w": 30.0, "edge_w": 60.0, "wall_w": 200.0, "space_w": 0.12,
 	"pickup_w": 0.25, "range_w": 0.08, "inertia_w": 4.0, "goal_w": 9.0, "orbit_w": 6.0, "orbit_flip_sec": 2.5,
 	"gap_w": 40.0, "surround_at": 0.45, "surround_r": 90.0, "hp_caution": 1.0, "melee_bold": 0.3,
-	"dash_surround": 0.6, "dash_proj_dist": 28.0, "dash_melee_dist": 16.0,
+	"dash_surround": 0.6, "dash_proj_dist": 28.0, "dash_melee_dist": 16.0, "strafe_w": 8.0,
 }
 const BRAIN_PATH: String = "res://tools/bot/brain.json"
+const BUILDS: GDScript = preload("res://tools/bot/bot_builds.gd")
+const KEEN: Array[StringName] = [&"spitter", &"charger", &"boss_zakhar", &"boss_minion", &"boss_mega_hamster", &"boss_rat_queen", &"boss_blue_whale", &"boss_roach_king", &"boss_mother_in_law", &"boss_uk", &"boss_trash_golem", &"boss_pigeon_papa"]
+const KEEN_SIGHT: float = 220.0
+const SHOT_REACH: float = 22.0
+const SHOT_HORIZON: float = 0.8
+const SHOT_RISK: float = 2.5
+const REROLL_BELOW: float = 9.0
+const REROLL_RESERVE: int = 18
+const REROLL_RESERVE_PER_WAVE: int = 3
+const REROLL_CAP: int = 12
+const REROLL_CAP_PLAIN: int = 4
 const SECTORS: int = 24   # круг вокруг героя для поиска дыр в окружении
 const STAT_WEIGHT: Dictionary = {&"damage": 4.2, &"attack_speed": 3.6, &"max_hp": 3.4, &"armor": 3.0, &"crit": 1.6,
 		&"speed": 2.0, &"dodge": 2.2, &"regen": 2.2, &"pickup": 0.8}
@@ -59,6 +70,10 @@ var _waves: Array[Dictionary] = []
 var _wave: Dictionary = {}
 var _last_hp: float = 0.0
 var _rerolls: int = 0
+var _builds: Array[StringName] = []
+var _build: StringName = &"free"
+var _rolled: int = 0
+var _bought: Array[String] = []
 var _real_start: int = 0
 # управление
 var _projectiles: Array[Node] = []
@@ -108,6 +123,12 @@ func _parse_args() -> void:
 	if args.has("impact"):
 		Settings.impact = int(args["impact"])
 	_seed = int(args.get("seed", "1"))
+	var builds: String = args.get("builds", "all")
+	if builds == "all":
+		_builds.assign(BUILDS.ORDER)
+	else:
+		for b: String in builds.split(","):
+			_builds.append(StringName(b))
 	_out_dir = args.get("out", ProjectSettings.globalize_path("res://tools/_bot_runs/manual"))
 	_brain = BRAIN_DEFAULT.duplicate()
 	var brain_path: String = args.get("brain", ProjectSettings.globalize_path(BRAIN_PATH))
@@ -139,6 +160,9 @@ func _next_run() -> void:
 	get_tree().paused = false
 	_hero = _heroes[randi() % _heroes.size()]
 	GameState.character = _hero
+	_build = _builds[(_seed * 3 + _run_index) % _builds.size()] if _skill["shop"] == &"sets" or _skill["shop"] == &"greedy" else &"free"
+	_rolled = 0
+	_bought = []
 	_level = MAIN.instantiate()
 	get_tree().root.add_child(_level)
 	_running = true
@@ -213,7 +237,7 @@ func _end_run(result: String) -> void:
 	for id: StringName in GameState.items:
 		items[String(id)] = GameState.items[id]
 	var record: Dictionary = {
-		"hero": String(_hero), "skill": String(_skill_id), "danger": GameState.danger, "seed": _seed, "run": _run_index, "result": result,
+		"hero": String(_hero), "build": String(_build), "rerolls": _rolled, "bought": _bought, "skill": String(_skill_id), "danger": GameState.danger, "seed": _seed, "run": _run_index, "result": result,
 		"wave": GameState.wave, "waves_total": Balance.WAVE_COUNT, "game_sec": snappedf(_game_time, 0.1),
 		"piles": GameState.piles_this_run, "ults": _ults, "shop_visits": _shop_visits, "dashes": _dashes, "clean_waves": GameState.clean_waves, "best_streak": snappedf(GameState.best_streak_sec, 0.1), "killer": String(GameState.last_damage_source) if result == "death" else "",
 		"surrounded_at_end": snappedf(_last_coverage, 0.01), "hp_end_ratio": snappedf(GameState.hp / maxf(GameState.max_hp, 1.0), 0.01), "level": GameState.level,
@@ -225,7 +249,7 @@ func _end_run(result: String) -> void:
 	if file != null:
 		file.store_string(JSON.stringify(record))
 		file.close()
-	print("RUN %s %s %s wave %d game %.0fs real %.0fs" % [_skill_id, _hero, result, GameState.wave, _game_time, record["real_sec"]])
+	print("RUN %s %s %s %s wave %d game %.0fs real %.0fs" % [_skill_id, _hero, _build, result, GameState.wave, _game_time, record["real_sec"]])
 	await get_tree().create_timer(0.5).timeout
 	_next_run()
 
@@ -354,6 +378,8 @@ func _steer(delta: float) -> void:
 		if ahead.x < 50.0 or ahead.y < 50.0 or ahead.x > arena - 50.0 or ahead.y > arena - 50.0:
 			_orbit_sign = -_orbit_sign
 			tangent = -tangent
+	var shots: Array = _shot_paths(pos)
+	var keen: Vector2 = _keen_enemy(pos)
 	var best_dir: Vector2 = Vector2.ZERO
 	var best_score: float = -INF
 	for i: int in dirs + 1:
@@ -366,15 +392,6 @@ func _steer(delta: float) -> void:
 				var d: float = me.distance_to((e[0] as Vector2) + (e[1] as Vector2) * t)
 				if d < danger_r:
 					score -= w * float(e[2]) * pow((danger_r - d) / danger_r, 2.0) * float(b["danger_w"]) * bold * caution
-			for node: Node in _projectiles:
-				if not is_instance_valid(node):
-					continue
-				var proj: Node2D = node as Node2D
-				var heading: Vector2 = proj.get("_direction")
-				var pp: Vector2 = proj.global_position + heading * float(proj.get("_speed")) * t
-				var dd: float = me.distance_to(pp)
-				if dd < 22.0:
-					score -= w * (22.0 - dd) * float(b["proj_w"])
 			for node: Node in _telegraphs:
 				if is_instance_valid(node) and (node as Telegraph).contains(me):
 					score -= w * float(b["hazard_w"]) * 1.5
@@ -391,6 +408,9 @@ func _steer(delta: float) -> void:
 				score -= w * pow((70.0 - edge) / 70.0, 2.0) * float(b["edge_w"])
 			if edge < 44.0:
 				score -= w * float(b["wall_w"])
+		score -= _shot_risk(shots, dir * speed) * float(b["proj_w"])
+		if keen != Vector2.ZERO and dir != Vector2.ZERO:
+			score += absf(dir.cross((keen - pos).normalized())) * float(b["strafe_w"])
 		if not near.is_empty():
 			score += (pos + dir * speed * 0.8).distance_to(centroid) * float(b["space_w"])
 		if calm and not pickups.is_empty():
@@ -417,6 +437,59 @@ func _steer(delta: float) -> void:
 	_maybe_ult(near, hp_ratio)
 	_last_dir = best_dir
 	_drive(best_dir)
+
+
+func _shot_paths(pos: Vector2) -> Array:
+	return _projectiles.reduce(func(found: Array, node: Node) -> Array:
+		if not is_instance_valid(node):
+			return found
+		var shot: EnemyProjectile = node
+		var velocity: Vector2 = (shot.get("_direction") as Vector2) * float(shot.get("_speed"))
+		var at: Vector2 = shot.global_position - pos
+		var until: float = SHOT_HORIZON
+		if shot.get("_ricochet") and int(shot.get("_bounces_left")) > 0:
+			for axis: int in 2:
+				if velocity[axis] == 0.0:
+					continue
+				var wall: float = Balance.ARENA_SIZE if velocity[axis] > 0.0 else 0.0
+				var hit: float = (wall - shot.global_position[axis]) / velocity[axis]
+				if hit < SHOT_HORIZON:
+					var image: Vector2 = at
+					var turned: Vector2 = velocity
+					image[axis] = 2.0 * wall - shot.global_position[axis] - pos[axis]
+					turned[axis] = -velocity[axis]
+					found.append([image, turned, hit, SHOT_HORIZON])
+					until = minf(until, hit)
+		if at.length() < velocity.length() * SHOT_HORIZON + 150.0:
+			found.append([at, velocity, 0.0, until])
+		return found
+	, [])
+
+
+func _shot_risk(shots: Array, mine: Vector2) -> float:
+	return shots.reduce(func(risk: float, path: Array) -> float:
+		var at: Vector2 = path[0]
+		var relative: Vector2 = (path[1] as Vector2) - mine
+		var when: float = clampf(-at.dot(relative) / maxf(relative.length_squared(), 0.001), float(path[2]), float(path[3]))
+		var gap: float = (at + relative * when).length()
+		if gap >= SHOT_REACH:
+			return risk
+		return risk + (SHOT_REACH - gap) * (1.2 - when) * SHOT_RISK
+	, 0.0)
+
+
+func _keen_enemy(pos: Vector2) -> Vector2:
+	var closest: Vector2 = Vector2.ZERO
+	var reach: float = KEEN_SIGHT * KEEN_SIGHT
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy: EnemyBase = node as EnemyBase
+		if enemy == null or not KEEN.has(enemy.enemy_id):
+			continue
+		var d: float = enemy.global_position.distance_squared_to(pos)
+		if d < reach:
+			reach = d
+			closest = enemy.global_position
+	return closest
 
 
 ## Вражеские снаряды и лужи/облака: игра кладёт их в корень текущей сцены (у бота это сам бот), не в уровень.
@@ -637,7 +710,7 @@ func _process(_delta: float) -> void:
 		_shop_actions = 0
 		return
 	if _ui.get("_start_mode"):
-		_ui.call("_on_card_pressed", randi() % 4)
+		_ui.call("_on_card_pressed", _start_pick())
 	elif _ui.get("_shop_mode"):
 		if _shop_actions == 0:
 			_shop_visits += 1
@@ -649,6 +722,15 @@ func _process(_delta: float) -> void:
 		_shop()
 	else:
 		_level_up()
+
+
+func _start_pick() -> int:
+	var fitting: Array = range(PerkLibrary.START_WEAPONS.size()).reduce(func(found: Array, i: int) -> Array:
+		if BUILDS.fits(_build, StringName(String(PerkLibrary.START_WEAPONS[i]).trim_prefix("w_"))):
+			found.append(i)
+		return found
+	, [])
+	return randi() % PerkLibrary.START_WEAPONS.size() if fitting.is_empty() else fitting.pick_random()
 
 
 func _level_up() -> void:
@@ -693,7 +775,7 @@ func _card_score(id: StringName, tier: int) -> float:
 			base = 2.0 + 0.6 * float(p["melee"])
 		&"pickup":
 			base = 0.8 + 0.6 * (1.0 - safety)
-	return base * (0.6 + 0.4 * float(tier))
+	return base * (0.6 + 0.4 * float(tier)) * BUILDS.stat_mult(_build, id)
 
 
 ## Насколько боту нужна живучесть: 0 - всё в урон, 1 - спасать шкуру.
@@ -782,7 +864,7 @@ func _worst_weapon() -> int:
 	var worst: int = -1
 	var worst_power: float = INF
 	for i: int in GameState.weapons.size():
-		var pw: float = _weapon_power(GameState.weapons[i]["id"], GameState.weapons[i]["tier"])
+		var pw: float = _weapon_power(GameState.weapons[i]["id"], GameState.weapons[i]["tier"]) * BUILDS.keep_value(_build, GameState.weapons[i]["id"])
 		if pw < worst_power:
 			worst_power = pw
 			worst = i
@@ -805,7 +887,7 @@ func _offer_score(offer: Dictionary) -> float:
 	if offer["kind"] == &"weapon":
 		var merge: float = 10.0 if GameState.find_weapon(offer["id"], tier) >= 0 else 0.0
 		var power: float = _weapon_power(offer["id"], tier)
-		var synergy: float = _set_bonus_score(offer["id"])
+		var synergy: float = _set_bonus_score(offer["id"]) + BUILDS.weapon_bonus(_build, offer["id"])
 		if GameState.weapons.size() < Balance.WEAPON_SLOTS:
 			if merge == 0.0 and GameState.weapons.size() >= 3 and power < _avg_power() * 0.9 and synergy < 6.0:
 				return -50.0
@@ -814,11 +896,12 @@ func _offer_score(offer: Dictionary) -> float:
 			return 8.0 + merge + synergy
 		var worst: int = _worst_weapon()
 		var worst_power: float = _weapon_power(GameState.weapons[worst]["id"], GameState.weapons[worst]["tier"])
-		if power > worst_power * 1.4 and GameState.weapons.size() > 1:
+		var upgrade: bool = BUILDS.fits(_build, offer["id"]) and not BUILDS.fits(_build, GameState.weapons[worst]["id"]) and power >= worst_power * 0.9
+		if (upgrade or power > worst_power * 1.4) and GameState.weapons.size() > 1:
 			return 6.0 + (power - worst_power) * 0.4 + synergy
 		return -50.0
 	if offer["kind"] == &"item":
-		return _item_score(offer["id"], tier)
+		return _item_score(offer["id"], tier) + BUILDS.item_bonus(_build, offer["id"])
 	return 4.0 + STAT_WEIGHT.get(offer["id"], 1.0) * 0.5
 
 
@@ -901,6 +984,7 @@ func _shop() -> void:
 		var offer: Dictionary = offers[best]
 		if offer["kind"] == &"weapon" and GameState.weapons.size() >= Balance.WEAPON_SLOTS and GameState.find_weapon(offer["id"], offer["tier"]) < 0:
 			GameState.recycle_weapon(_worst_weapon())
+		_bought.append(String(offer["id"]))
 		_ui.call("_on_card_pressed", best)
 		return
 	var locked_any: bool = false   # заморозить дорогое, но нужное
@@ -911,17 +995,15 @@ func _shop() -> void:
 	if locked_any:
 		_ui.call("_show_choices")
 		return
-	# Реролл - только когда на витрине нет ничего стоящего и денег явно с запасом:
-	# иначе бот «прокручивает» Ларёк и остаётся без слияния в тир.
 	var cost: int = _ui.call("_reroll_cost")
-	var reroll_cap: int = 60 if _skill["shop"] == &"sets" else 8
-	var best_left: float = -1.0
-	for offer: Dictionary in offers:
-		if not offer["sold"]:
-			best_left = maxf(best_left, _offer_score(offer))
-	var want_reroll: bool = best_left < 9.0 and GameState.wave >= 2
-	if want_reroll and _rerolls < reroll_cap and GameState.coins >= cost * 4 + 10:
+	var best_left: float = offers.reduce(func(top: float, offer: Dictionary) -> float:
+		return top if offer["sold"] else maxf(top, _offer_score(offer))
+	, -1.0)
+	var cap: int = REROLL_CAP if _skill["shop"] == &"sets" else REROLL_CAP_PLAIN
+	var reserve: int = REROLL_RESERVE + REROLL_RESERVE_PER_WAVE * GameState.wave
+	if best_left < REROLL_BELOW and GameState.wave >= 2 and _rerolls < cap and GameState.coins >= cost + reserve:
 		_rerolls += 1
+		_rolled += 1
 		_ui.call("_on_reroll_pressed")
 		return
 	_ui.call("_on_next_pressed")

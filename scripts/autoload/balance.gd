@@ -34,10 +34,10 @@ const PERK_DOUBLE_SHOT_SPREAD_DEG: float = 10.0
 # --- Волны (как в Brotato, см. docs/BROTATO_REFERENCE.md) ---
 const WAVE_COUNT: int = 15
 const WAVE_DURATION_FIRST_SEC: float = 20.0
-const WAVE_DURATION_STEP_SEC: float = 4.0
-const WAVE_DURATION_MAX_SEC: float = 70.0
-const WAVE_DURATION_FINAL_SEC: float = 120.0      # последняя волна (боссы)
-const WAVE_ENEMIES_BASE: int = 30   # врагов за 1-ю волну (баланс по Brotato: старт спокойный)
+const WAVE_DURATION_STEP_SEC: float = 5.0
+const WAVE_DURATION_MAX_SEC: float = 60.0
+const WAVE_DURATION_FINAL_SEC: float = 90.0       # последняя волна (боссы)
+const WAVE_ENEMIES_BASE: int = 36   # врагов за 1-ю волну (баланс по Brotato: старт спокойный)
 const WAVE_ENEMIES_PER_WAVE: int = 19   # + столько за каждую следующую (толпа плотнее в 1.4 раза)
 const SPAWN_PER_FRAME: int = 3                          # сколько врагов за кадр выходит из-под красных крестов (пачка в 25 штук тормозила кадр)
 const SPAWN_POOL_WARM: int = 80                          # врагов создаётся заранее по одному за кадр в начале забега
@@ -71,14 +71,14 @@ const ENEMY_HP_MULT: float = 0.32                 # общий множител�
 # Поздние волны растут быстрее (как в Brotato: к 10-й волне экран уже забит, к 15-й это настоящая орда).
 const WAVE_LATE_START: int = 7
 const WAVE_ENEMIES_LATE: float = 3.0        # + это * (волна - LATE_START)^2 врагов за волну
-const WAVE_HP_QUAD: float = 0.35           # + это * (волна-1)^2 к множителю HP
-const WAVE_DAMAGE_QUAD: float = 0.08       # + это * (волна-1)^2 к множителю урона
+const WAVE_HP_QUAD: float = 0.12           # + это * (волна-1)^2 к множителю HP
+const WAVE_DAMAGE_QUAD: float = 0.05       # + это * (волна-1)^2 к множителю урона
 const BOSS_CURVE_BASE: float = 0.45
 const BOSS_CURVE_GROWTH: float = 0.85
-const BOSS_CURVE_QUAD: float = 0.8
-const BOSS_HP_MULT: float = 1.3                   # боссы последней волны крепче обычного роста
-const ELITE_HP_MULT: float = 3.5
-const ENEMY_SPEED_GLOBAL: float = 1.2             # игра быстрее целиком: герой +25%, враги +20% (уворот, манёвр)
+const BOSS_CURVE_QUAD: float = 0.65
+const BOSS_HP_MULT: float = 1.0                   # боссы последней волны крепче обычного роста
+const ELITE_HP_MULT: float = 1.65
+const ENEMY_SPEED_GLOBAL: float = 1.38
 const REGEN_OFFER_SKIP: float = 0.6               # шанс выкинуть «заживление» из предложений (раньше падало слишком часто)
 const WAVE_HP_GROWTH: float = 0.5  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
 const PLAYER_MAX_HIT_FRACTION: float = 0.22   # один удар не снимает больше этой доли максимума HP (нет быстрых убийств тремя ударами)
@@ -103,7 +103,7 @@ const PROP_BODY_LAYER: int = 128                       # слой 8: твёрд�
 const GROUND_BODY_MASK: int = 160   # только стена: друг друга враги мягко расталкивают (жёсткие тела вставали пробкой)
 const FLYER_BODY_LAYER: int = 64                 # летающие: свой слой, сталкиваются только со стеной (бит 6)
 const FLYER_BODY_MASK: int = 32
-const ENEMY_DAMAGE_MULT: float = 1.15   # общий множитель урона врагов по игроку
+const ENEMY_DAMAGE_MULT: float = 1.25   # общий множитель урона врагов по игроку
 const WAVE_ENEMY_UNLOCK: Dictionary = {     # с какой волны тип может выпасть (15 волн)
 	&"squid_gopnik": 1, &"chaser": 3, &"microbe": 3, &"charger": 4, &"npc_bot": 3, &"spitter": 3,
 	&"looter": 4, &"cockroach": 5, &"bruiser": 5, &"wifi_ghost": 6,
@@ -111,13 +111,14 @@ const WAVE_ENEMY_UNLOCK: Dictionary = {     # с какой волны тип м
 	&"blinker": 7, &"shield_bearer": 8, &"mirror": 10,
 }
 const WAVE_ENEMY_WEIGHTS: Dictionary = {    # вес в взвешенном рандоме
-	&"squid_gopnik": 14, &"chaser": 10, &"microbe": 7, &"charger": 10, &"npc_bot": 6, &"spitter": 12,   # ближников больше (плейтест)
+	&"squid_gopnik": 14, &"chaser": 10, &"microbe": 7, &"charger": 10, &"npc_bot": 6, &"spitter": 7,   # ближников больше (плейтест)
 	&"looter": 1, &"cockroach": 4, &"bruiser": 4, &"wifi_ghost": 3,
 	&"healer": 3, &"glutton": 3, &"egg": 2, &"mamka": 2,
 	&"blinker": 3, &"shield_bearer": 3, &"mirror": 2,
 }
 const ENEMY_ALIVE_CAPS: Dictionary = {
 	&"charger": {"from_wave": 4, "from": 3, "to_wave": 11, "to": 6},
+	&"spitter": {"from_wave": 3, "from": 3, "to_wave": 13, "to": 8},
 	&"healer": {"from_wave": 1, "from": 4, "to_wave": 1, "to": 4},
 }
 const ENEMY_PICK_ATTEMPTS: int = 6
@@ -485,8 +486,8 @@ const ENEMY_SHOT_BOUNCES: int = 3
 const ENEMY_SHOT_MAX: int = 140
 const ENEMY_SHOT_BOUNCE_SPARKS: int = 4
 const ENEMY_SHOT_BOUNCE_COLOR: Color = Color(0.2235, 1.0, 0.0784)
-const SPITTER_DAMAGE: float = 1.2           # плевок больнее касания: от него можно увернуться (скилл решает)
-const SPITTER_LATE_WEIGHT_PER_WAVE: float = 0.1   # с 6-й волны плевунов всё больше: +10% веса за волну
+const SPITTER_DAMAGE: float = 0.9           # плевок больнее касания: от него можно увернуться (скилл решает)
+const SPITTER_LATE_WEIGHT_PER_WAVE: float = 0.05  # с 6-й волны плевунов всё больше: +10% веса за волну
 const HAMSTER_SLAM_TELE_RADIUS: float = 60.0
 const MINION_WHIRL_TELE_RADIUS: float = 60.0
 const TELEGRAPH_PATH_EDGE: Color = Color(1.0, 0.86, 0.2)
@@ -627,48 +628,48 @@ const ITEMS: Dictionary = {
 	&"dash_shoes": {"tier": 1, "price": 16, "limit": 1, "fx": {&"dash": 1.0}},
 	# Н12: лотерейный билет - не в рюкзак, стирается в начале следующего Ларька (GameState.scratch_tickets).
 	&"lottery_ticket": {"tier": 1, "price": 5, "limit": 0, "fx": {&"lottery": 1.0}},
-	&"cigarette": {"tier": 1, "price": 14, "limit": 0, "mods": {&"speed": 6.0, &"max_hp": -3.0}},
-	&"sandwich": {"tier": 1, "price": 15, "limit": 0, "mods": {&"max_hp": 8.0, &"dodge": -3.0}},
-	&"holey_sock": {"tier": 1, "price": 13, "limit": 0, "mods": {&"dodge": 6.0, &"armor": -1.0}},
+	&"cigarette": {"tier": 1, "price": 13, "limit": 0, "mods": {&"speed": 8.0, &"max_hp": -2.0}},
+	&"sandwich": {"tier": 1, "price": 18, "limit": 0, "mods": {&"max_hp": 8.0, &"dodge": -3.0}},
+	&"holey_sock": {"tier": 1, "price": 13, "limit": 0, "mods": {&"dodge": 8.0, &"armor": -1.0}},
 	&"pot": {"tier": 1, "price": 16, "limit": 0, "mods": {&"armor": 2.0, &"speed": -3.0}},
 	&"energy_can": {"tier": 1, "price": 16, "limit": 0, "mods": {&"attack_speed": 10.0, &"max_hp": -4.0}},
 	&"poop_wallet": {"tier": 1, "price": 18, "limit": 0, "fx": {&"coin_bonus": 10.0}},
-	&"old_milk": {"tier": 2, "price": 26, "limit": 0, "mods": {&"regen": 3.0, &"damage": -4.0}},
+	&"old_milk": {"tier": 2, "price": 24, "limit": 0, "mods": {&"regen": 4.0, &"damage": -3.0}},
 	&"nail_knuckles": {"tier": 2, "price": 28, "limit": 0, "mods": {&"damage": 10.0, &"dodge": -4.0}},
-	&"dirty_glasses": {"tier": 2, "price": 26, "limit": 0, "mods": {&"crit": 6.0, &"armor": -1.0}},
-	&"junk_magnet": {"tier": 2, "price": 24, "limit": 0, "mods": {&"pickup": 40.0, &"damage": -3.0}},
+	&"dirty_glasses": {"tier": 2, "price": 24, "limit": 0, "mods": {&"crit": 9.0, &"armor": -1.0}},
+	&"junk_magnet": {"tier": 2, "price": 18, "limit": 0, "mods": {&"pickup": 60.0, &"damage": -1.0}},
 	&"stinky_pants": {"tier": 2, "price": 30, "limit": 4, "fx": {&"repel": ITEM_STINKY_PANTS_REPEL_CHANCE}},
-	&"foil_hat": {"tier": 3, "price": 40, "limit": 0, "mods": {&"dodge": 10.0, &"attack_speed": -5.0}},
+	&"foil_hat": {"tier": 3, "price": 32, "limit": 0, "mods": {&"dodge": 14.0, &"attack_speed": -4.0}},
 	&"shawarma": {"tier": 3, "price": 42, "limit": 0, "mods": {&"max_hp": 14.0, &"regen": 2.0, &"speed": -6.0}},
-	&"coupon": {"tier": 3, "price": 38, "limit": 5, "fx": {&"discount": 8.0}},
-	&"barbed_wire": {"tier": 3, "price": 40, "limit": 0, "fx": {&"thorns": 6.0}, "mods": {&"armor": 1.0}},
-	&"diarrhea": {"tier": 4, "price": 70, "limit": 3, "fx": {&"explode": 20.0}},
-	&"bloody_rag": {"tier": 4, "price": 68, "limit": 4, "fx": {&"lifesteal": 8.0}},
-	&"dead_rat": {"tier": 1, "price": 24, "limit": 3, "fx": {&"pets": 1.0}},
+	&"coupon": {"tier": 3, "price": 28, "limit": 5, "fx": {&"discount": 8.0}},
+	&"barbed_wire": {"tier": 3, "price": 30, "limit": 0, "fx": {&"thorns": 10.0}, "mods": {&"armor": 1.0}},
+	&"diarrhea": {"tier": 4, "price": 50, "limit": 3, "fx": {&"explode": 24.0}},
+	&"bloody_rag": {"tier": 4, "price": 52, "limit": 4, "fx": {&"lifesteal": 9.0}},
+	&"dead_rat": {"tier": 1, "price": 28, "limit": 3, "fx": {&"pets": 1.0}},
 	&"bucket_turret": {"tier": 2, "price": 36, "limit": 3, "fx": {&"turrets": 1.0}},
 	&"ghost_drunk": {"tier": 2, "price": 34, "limit": 2, "fx": {&"ghost_drunk": 1.0}},
 	&"ghost_granny": {"tier": 2, "price": 36, "limit": 2, "fx": {&"ghost_granny": 1.0}},
-	&"golden_toilet": {"tier": 4, "price": 90, "limit": 1, "mods": {&"damage": 14.0, &"crit": 8.0, &"armor": 2.0, &"speed": -8.0}},
-	&"bottle_cap": {"tier": 1, "price": 12, "limit": 0, "mods": {&"armor": 1.0, &"dodge": -2.0}},
-	&"gum": {"tier": 1, "price": 13, "limit": 0, "mods": {&"pickup": 25.0, &"speed": -2.0}},
+	&"golden_toilet": {"tier": 4, "price": 80, "limit": 1, "mods": {&"damage": 14.0, &"crit": 8.0, &"armor": 2.0, &"speed": -8.0}},
+	&"bottle_cap": {"tier": 1, "price": 10, "limit": 0, "mods": {&"armor": 1.0, &"dodge": -1.0}},
+	&"gum": {"tier": 1, "price": 11, "limit": 0, "mods": {&"pickup": 35.0, &"speed": -1.0}},
 	&"ushanka": {"tier": 1, "price": 15, "limit": 0, "mods": {&"max_hp": 6.0, &"speed": -3.0}},
-	&"lighter": {"tier": 1, "price": 14, "limit": 0, "mods": {&"damage": 6.0, &"max_hp": -3.0}, "fx": {&"burn": 15.0}},
-	&"plastic_bag": {"tier": 1, "price": 14, "limit": 0, "mods": {&"pickup": 30.0, &"armor": -1.0}},
-	&"rubber_boot": {"tier": 1, "price": 15, "limit": 0, "mods": {&"speed": 5.0, &"dodge": -3.0}},
+	&"lighter": {"tier": 1, "price": 20, "limit": 0, "mods": {&"damage": 6.0, &"max_hp": -3.0}, "fx": {&"burn": 15.0}},
+	&"plastic_bag": {"tier": 1, "price": 12, "limit": 0, "mods": {&"pickup": 30.0, &"speed": 3.0, &"armor": -1.0}},
+	&"rubber_boot": {"tier": 1, "price": 13, "limit": 0, "mods": {&"speed": 8.0, &"dodge": -2.0}},
 	&"vodka": {"tier": 2, "price": 26, "limit": 0, "mods": {&"damage": 9.0, &"dodge": -5.0}, "fx": {&"drunk": 6.0}},
 	&"hot_dog": {"tier": 2, "price": 25, "limit": 0, "mods": {&"max_hp": 10.0, &"attack_speed": -4.0}},
-	&"binoculars": {"tier": 2, "price": 27, "limit": 0, "mods": {&"crit": 7.0, &"speed": -3.0}},
-	&"scarf": {"tier": 2, "price": 26, "limit": 0, "mods": {&"armor": 2.0, &"attack_speed": -4.0}},
+	&"binoculars": {"tier": 2, "price": 24, "limit": 0, "mods": {&"crit": 9.0, &"speed": -3.0}},
+	&"scarf": {"tier": 2, "price": 26, "limit": 0, "mods": {&"armor": 3.0, &"attack_speed": -4.0}},
 	&"skateboard": {"tier": 2, "price": 28, "limit": 4, "mods": {&"speed": 10.0, &"armor": -1.0}, "fx": {&"slow_field": 1.0}},
-	&"dried_fish": {"tier": 2, "price": 24, "limit": 0, "mods": {&"attack_speed": 8.0, &"dodge": -3.0}},
+	&"dried_fish": {"tier": 2, "price": 22, "limit": 0, "mods": {&"attack_speed": 10.0, &"dodge": -2.0}},
 	&"helmet": {"tier": 3, "price": 40, "limit": 3, "mods": {&"armor": 3.0, &"speed": -5.0}, "fx": {&"block": 1.0}},
-	&"bandage": {"tier": 3, "price": 38, "limit": 0, "mods": {&"regen": 4.0, &"damage": -5.0}, "fx": {&"still_regen": 1.0}},
+	&"bandage": {"tier": 3, "price": 32, "limit": 0, "mods": {&"regen": 4.0, &"damage": -5.0}, "fx": {&"still_regen": 1.0}},
 	&"crowbar": {"tier": 3, "price": 42, "limit": 0, "mods": {&"damage": 14.0, &"speed": -6.0}, "fx": {&"bash": 12.0}},
 	&"gold_tooth": {"tier": 3, "price": 40, "limit": 0, "mods": {&"crit": 10.0, &"max_hp": -5.0}, "fx": {&"crit_coin": 30.0}},
 	&"battery": {"tier": 3, "price": 40, "limit": 0, "mods": {&"attack_speed": 15.0, &"armor": -2.0}, "fx": {&"combo": 4.0}},
 	&"crown": {"tier": 4, "price": 75, "limit": 1, "mods": {&"max_hp": 12.0, &"damage": 8.0, &"armor": 1.0, &"dodge": -5.0}, "fx": {&"crown": 15.0}},
 	&"junk_backpack": {"tier": 4, "price": 72, "limit": 0, "mods": {&"pickup": 60.0, &"max_hp": 10.0, &"speed": -6.0}, "fx": {&"stash": 30.0}},
-	&"bone_club": {"tier": 4, "price": 80, "limit": 0, "mods": {&"damage": 20.0, &"attack_speed": 8.0, &"speed": -10.0}},
+	&"bone_club": {"tier": 4, "price": 70, "limit": 0, "mods": {&"damage": 20.0, &"attack_speed": 8.0, &"speed": -10.0}},
 	&"stray_dog": {"tier": 2, "price": 34, "limit": 3, "fx": {&"dogs": 1.0}},
 	&"bomber_pigeon": {"tier": 2, "price": 36, "limit": 3, "fx": {&"pigeons": 1.0}},
 	&"bottle_mine": {"tier": 1, "price": 20, "limit": 4, "fx": {&"mines": 2.0}},
@@ -678,17 +679,17 @@ const ITEMS: Dictionary = {
 	&"chef_apron": {"tier": 2, "price": 28, "limit": 2, "mods": {&"max_hp": 3.0}, "fx": {&"set_kitchen": 1.0}},
 	&"work_gloves": {"tier": 2, "price": 28, "limit": 2, "mods": {&"armor": 1.0}, "fx": {&"set_household": 1.0}},
 	&"bottle_silencer": {"tier": 2, "price": 28, "limit": 2, "mods": {&"crit": 3.0}, "fx": {&"set_guns": 1.0}},
-	&"gas_can": {"tier": 2, "price": 28, "limit": 2, "fx": {&"set_fire": 1.0, &"burn": 5.0}},
-	&"week_socks": {"tier": 2, "price": 28, "limit": 2, "fx": {&"set_stinky": 1.0, &"repel": 3.0}},
+	&"gas_can": {"tier": 2, "price": 26, "limit": 2, "fx": {&"set_fire": 1.0, &"burn": 8.0}},
+	&"week_socks": {"tier": 2, "price": 26, "limit": 2, "fx": {&"set_stinky": 1.0, &"repel": 6.0}},
 	&"prison_tattoo": {"tier": 2, "price": 28, "limit": 2, "fx": {&"set_prison": 1.0, &"lifesteal": 2.0}},
-	&"pigeon_loft": {"tier": 3, "price": 48, "limit": 1, "fx": {&"pigeons": 2.0}},
-	&"dog_house": {"tier": 3, "price": 48, "limit": 1, "fx": {&"dogs": 2.0}},
+	&"pigeon_loft": {"tier": 3, "price": 60, "limit": 1, "fx": {&"pigeons": 2.0}},
+	&"dog_house": {"tier": 3, "price": 60, "limit": 1, "fx": {&"dogs": 2.0}},
 	# --- Проклятые: огромный плюс и мерзкий минус. В Ларьке отдельным шансом с CURSED_FROM_WAVE.
-	&"cursed_cigcase": {"tier": 3, "price": 40, "limit": 1, "cursed": true, "mods": {&"damage": 40.0}, "fx": {&"hp_drain": 1.0}},
+	&"cursed_cigcase": {"tier": 3, "price": 44, "limit": 1, "cursed": true, "mods": {&"damage": 30.0}, "fx": {&"hp_drain": 1.0}},
 	&"cursed_teeth": {"tier": 3, "price": 40, "limit": 1, "cursed": true, "mods": {&"attack_speed": 35.0}, "fx": {&"enemy_haste": 15.0}},
 	&"cursed_chain": {"tier": 2, "price": 30, "limit": 1, "cursed": true, "mods": {&"armor": 8.0, &"speed": -25.0}},
-	&"cursed_wallet": {"tier": 2, "price": 26, "limit": 1, "cursed": true, "mods": {&"max_hp": -8.0}, "fx": {&"coin_bonus": 60.0}},
-	&"cursed_voodoo": {"tier": 3, "price": 38, "limit": 1, "cursed": true, "fx": {&"thorns": 15.0, &"dash_cost": 1.0}},
+	&"cursed_wallet": {"tier": 2, "price": 30, "limit": 1, "cursed": true, "mods": {&"max_hp": -8.0}, "fx": {&"coin_bonus": 45.0}},
+	&"cursed_voodoo": {"tier": 3, "price": 28, "limit": 1, "cursed": true, "fx": {&"thorns": 22.0, &"dash_cost": 1.0}},
 	&"cursed_shawarma": {"tier": 2, "price": 30, "limit": 1, "cursed": true, "mods": {&"max_hp": 20.0}, "fx": {&"no_regen": 1.0}},
 	&"cursed_mirror": {"tier": 3, "price": 36, "limit": 1, "cursed": true, "mods": {&"crit": 25.0, &"dodge": -15.0}},
 	&"cursed_rat_crown": {"tier": 3, "price": 42, "limit": 1, "cursed": true, "mods": {&"damage": -15.0, &"max_hp": -5.0}, "fx": {&"pets": 3.0}},
@@ -804,7 +805,7 @@ const WEAPON_TIER_PROPS: Dictionary = {
 	&"extension_cord": {"chain_jumps": [0, 1, 2, 3]},
 }
 const WEAPON_PRICE: Dictionary = {&"lighter": 22, &"sock": 24, &"slingshot": 22, &"mop": 26, &"laser_pointer": 24, &"slipper": 30, &"condensed_milk": 22,
-		&"pipe_gun": 26, &"crossbow": 30, &"frying_pan": 24, &"rolling_pin": 20, &"rotten_cheese": 26, &"spray_can": 24, &"bottle": 22, &"mosin": 34,
+		&"pipe_gun": 26, &"crossbow": 30, &"frying_pan": 24, &"rolling_pin": 20, &"rotten_cheese": 26, &"spray_can": 24, &"bottle": 22, &"mosin": 31,
 		&"plunger": 22, &"shiv": 18, &"shovel": 30, &"blowtorch": 28, &"syringe": 24, &"tin_bomb": 30, &"extension_cord": 28}
 const PERK_PRICE: Dictionary = {&"speed": 14, &"regen": 16, &"double_shot": 30, &"loot_goblin": 12}
 const SHOP_MAX_SAME: int = 2
@@ -904,7 +905,7 @@ const ENEMIES: Dictionary = {
 	&"cockroach": {"hp": 9.0, "damage": 1.2, "speed": 100.0, "xp": 1, "coins": 2},
 	&"wifi_ghost": {"hp": 50.0, "damage": 2.4, "speed": 70.0, "xp": 4, "coins": 2, "flying": true},
 	# Враги Шага 4 (поведение как в Brotato): group_mult — множитель размера группы.
-	&"chaser": {"hp": 10.0, "damage": 0.8, "speed": 78.0, "xp": 1, "coins": 1, "radius": 5.0, "group_mult": 1.4, "flying": true},
+	&"chaser": {"hp": 10.0, "damage": 0.8, "speed": 92.0, "speed_growth_max": 1.18, "xp": 1, "coins": 1, "radius": 5.0, "group_mult": 1.4, "flying": true},
 	&"charger": {"hp": 50.0, "damage": 2.0, "speed": 70.0, "xp": 3, "coins": 1, "radius": 15.0, "group_mult": 0.7,
 			"brain": "res://scripts/enemies/brains/charger_brain.gd"},
 	&"spitter": {"hp": 34.0, "damage": 2.0, "speed": 60.0, "xp": 3, "coins": 1, "radius": 7.0, "group_mult": 1.0,
@@ -1098,37 +1099,37 @@ const BOSS_BLUE_WHALE_TEARS_COUNT: int = 5  # веер снарядов
 
 # --- Оружие: damage, cooldown (GDD) ---
 const WEAPONS: Dictionary = {
-	&"lighter": {"projectile": "res://assets/sprites/proj_spark.png", "damage": 9.0, "cooldown": 0.35, "burn_dps": 2.0, "burn_duration": 3.0, "tag": "ПОДЖИГАЕТ"},
-	&"sock": {"damage": 15.0, "cooldown": 1.0, "radius": 66.0, "tag": "ВОНЬ ВОКРУГ"},
-	&"slingshot": {"damage": 9.5, "cooldown": 0.6, "ricochets": 2, "ricochet_range": 110.0, "tag": "ОТСКОКИ"},
+	&"lighter": {"projectile": "res://assets/sprites/proj_spark.png", "damage": 12.0, "cooldown": 0.35, "burn_dps": 2.0, "burn_duration": 3.0, "pierce": 1, "tag": "ПОДЖИГАЕТ"},
+	&"sock": {"damage": 9.0, "cooldown": 1.0, "radius": 66.0, "tag": "ВОНЬ ВОКРУГ"},
+	&"slingshot": {"damage": 14.0, "cooldown": 0.55, "ricochets": 2, "ricochet_range": 110.0, "tag": "ОТСКОКИ"},
 	&"laser_pointer": {"damage": 3.0, "cooldown": 0.2, "beam_half_width": 5.0, "tag": "ПРОБИВАЕТ"},
-	&"mop": {"damage": 17.0, "cooldown": 0.8, "knockback": 240.0, "reach": 56.0, "arc_deg": 140.0, "tag": "ОТБРОС"},
-	&"slipper": {"damage": 30.0, "cooldown": 2.5, "aoe_radius": 40.0, "flight_sec": 0.5, "tag": "ВЗРЫВ"},
-	&"condensed_milk": {"damage": 6.0, "cooldown": 0.5, "slow_factor": 0.5, "slow_duration": 2.0,
-			"projectile": "res://assets/sprites/proj_milk.png", "tag": "ЗАМЕДЛЯЕТ"},
+	&"mop": {"damage": 15.0, "cooldown": 0.8, "knockback": 240.0, "reach": 56.0, "arc_deg": 140.0, "tag": "ОТБРОС"},
+	&"slipper": {"damage": 27.0, "cooldown": 2.5, "aoe_radius": 40.0, "flight_sec": 0.5, "tag": "ВЗРЫВ"},
+	&"condensed_milk": {"damage": 14.0, "cooldown": 0.45, "slow_factor": 0.5, "slow_duration": 2.0,
+			"projectile": "res://assets/sprites/proj_milk.png", "pierce": 2, "tag": "ЗАМЕДЛЯЕТ"},
 	&"turret": {"damage": 7.0, "cooldown": 0.9, "tag": "ТУРЕЛЬ", "structure": true},
 	&"stink_lamp": {"damage": 4.0, "cooldown": 0.5, "radius": 70.0, "tag": "ЛАМПА", "structure": true},
 	&"cart_mortar": {"damage": 24.0, "cooldown": 2.4, "aoe_radius": 42.0, "flight_sec": 0.6, "range": 230.0,
 			"projectile": "res://assets/sprites/proj_tin_bomb.png", "tag": "МИНОМЁТ", "structure": true},   # структура: стоит на месте, стреляет сама
 	# --- Пачка 2: pellets/spread_deg/jitter_deg/proj_speed/proj_life/pierce - у стрелков; reach/arc_deg/knockback - у ближних; radius - у аур
-	&"pipe_gun": {"projectile": "res://assets/sprites/proj_pellet.png", "damage": 6.0, "cooldown": 1.0, "pellets": 5, "spread_deg": 9.0, "proj_life": 0.45, "tag": "ДРОБЬ"},
-	&"crossbow": {"projectile": "res://assets/sprites/proj_bolt.png", "damage": 17.0, "cooldown": 1.2, "pierce": 3, "proj_speed": 300.0, "tag": "ПРОБИВАЕТ"},
-	&"frying_pan": {"damage": 29.0, "cooldown": 0.95, "knockback": 420.0, "reach": 38.0, "arc_deg": 100.0, "tag": "ОТБРОС"},
-	&"rolling_pin": {"damage": 9.0, "cooldown": 0.3, "knockback": 90.0, "reach": 40.0, "arc_deg": 90.0, "tag": "БЫСТРАЯ"},
-	&"rotten_cheese": {"damage": 5.0, "cooldown": 0.5, "radius": 85.0, "tag": "ВОНЬ ВОКРУГ"},
-	&"spray_can": {"projectile": "res://assets/sprites/proj_paint.png", "damage": 2.0, "cooldown": 0.1, "jitter_deg": 12.0, "proj_life": 0.32, "burn_dps": 1.5, "burn_duration": 2.0, "tag": "ПОДЖИГАЕТ"},
-	&"bottle": {"damage": 10.0, "cooldown": 1.0, "ricochets": 4, "ricochet_range": 140.0, "projectile": "res://assets/sprites/proj_bottle.png", "tag": "ОТСКОКИ"},
-	&"mosin": {"projectile": "res://assets/sprites/proj_slug.png", "damage": 48.0, "cooldown": 2.1, "pierce": 2, "proj_speed": 520.0, "proj_life": 1.2, "tag": "СНАЙПЕР"},
+	&"pipe_gun": {"projectile": "res://assets/sprites/proj_pellet.png", "damage": 8.0, "cooldown": 1.0, "pellets": 5, "spread_deg": 9.0, "proj_life": 0.45, "pierce": 1, "tag": "ДРОБЬ"},
+	&"crossbow": {"projectile": "res://assets/sprites/proj_bolt.png", "damage": 26.0, "cooldown": 1.0, "pierce": 4, "proj_speed": 300.0, "tag": "ПРОБИВАЕТ"},
+	&"frying_pan": {"damage": 32.0, "cooldown": 0.95, "knockback": 420.0, "reach": 38.0, "arc_deg": 100.0, "tag": "ОТБРОС"},
+	&"rolling_pin": {"damage": 7.2, "cooldown": 0.3, "knockback": 90.0, "reach": 40.0, "arc_deg": 90.0, "tag": "БЫСТРАЯ"},
+	&"rotten_cheese": {"damage": 3.8, "cooldown": 0.5, "radius": 85.0, "tag": "ВОНЬ ВОКРУГ"},
+	&"spray_can": {"projectile": "res://assets/sprites/proj_paint.png", "damage": 3.5, "cooldown": 0.1, "jitter_deg": 12.0, "proj_life": 0.32, "burn_dps": 3.0, "burn_duration": 2.0, "pierce": 1, "tag": "ПОДЖИГАЕТ"},
+	&"bottle": {"damage": 18.0, "cooldown": 0.8, "ricochets": 4, "ricochet_range": 140.0, "projectile": "res://assets/sprites/proj_bottle.png", "tag": "ОТСКОКИ"},
+	&"mosin": {"projectile": "res://assets/sprites/proj_slug.png", "damage": 62.0, "cooldown": 1.9, "pierce": 2, "proj_speed": 520.0, "proj_life": 1.2, "tag": "СНАЙПЕР"},
 	# --- Пачка 3: range - дальность прицела (меньше общей), chain_* - цепная молния
-	&"plunger": {"damage": 22.0, "cooldown": 0.8, "knockback": 340.0, "reach": 44.0, "arc_deg": 90.0, "tag": "ОТБРОС"},
-	&"shiv": {"damage": 6.0, "cooldown": 0.2, "knockback": 40.0, "reach": 30.0, "arc_deg": 70.0, "tag": "ОЧЕНЬ БЫСТРАЯ"},
-	&"shovel": {"damage": 36.0, "cooldown": 1.35, "knockback": 220.0, "reach": 48.0, "arc_deg": 120.0, "tag": "ТЯЖЁЛАЯ"},
+	&"plunger": {"damage": 23.0, "cooldown": 0.8, "knockback": 340.0, "reach": 44.0, "arc_deg": 90.0, "tag": "ОТБРОС"},
+	&"shiv": {"damage": 6.3, "cooldown": 0.2, "knockback": 40.0, "reach": 30.0, "arc_deg": 70.0, "tag": "ОЧЕНЬ БЫСТРАЯ"},
+	&"shovel": {"damage": 30.0, "cooldown": 1.35, "knockback": 220.0, "reach": 48.0, "arc_deg": 120.0, "tag": "ТЯЖЁЛАЯ"},
 	&"blowtorch": {"damage": 3.0, "cooldown": 0.11, "jitter_deg": 9.0, "proj_speed": 300.0, "proj_life": 0.3, "pierce": 2, "range": 95.0,
 			"burn_dps": 3.0, "burn_duration": 2.5, "projectile": "res://assets/sprites/proj_flame.png", "tag": "ПОДЖИГАЕТ"},
-	&"syringe": {"damage": 6.0, "cooldown": 0.5, "proj_speed": 380.0, "pierce": 1, "burn_dps": 3.5, "burn_duration": 4.0,
+	&"syringe": {"damage": 11.0, "cooldown": 0.5, "proj_speed": 380.0, "pierce": 2, "burn_dps": 6.0, "burn_duration": 4.0,
 			"projectile": "res://assets/sprites/proj_poison.png", "tag": "ЯД"},
-	&"tin_bomb": {"damage": 30.0, "cooldown": 2.3, "aoe_radius": 46.0, "flight_sec": 0.55, "projectile": "res://assets/sprites/proj_tin_bomb.png", "tag": "ВЗРЫВ"},
-	&"extension_cord": {"damage": 9.0, "cooldown": 0.8, "chain_jumps": 3, "chain_range": 80.0, "chain_falloff": 0.85, "tag": "ЦЕПНАЯ МОЛНИЯ"},
+	&"tin_bomb": {"damage": 26.0, "cooldown": 2.3, "aoe_radius": 46.0, "flight_sec": 0.55, "projectile": "res://assets/sprites/proj_tin_bomb.png", "tag": "ВЗРЫВ"},
+	&"extension_cord": {"damage": 18.0, "cooldown": 0.8, "chain_jumps": 4, "chain_range": 80.0, "chain_falloff": 0.85, "tag": "ЦЕПНАЯ МОЛНИЯ"},
 }
 
 # --- Структуры и питомцы (появляются в начале волны, пропадают в конце) ---

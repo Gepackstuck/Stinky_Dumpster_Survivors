@@ -17,12 +17,12 @@ RANGES = {
     "space_w": (0.0, 0.5), "pickup_w": (0.0, 0.8), "range_w": (0.0, 0.4), "inertia_w": (0, 15), "goal_w": (0, 25),
     "orbit_w": (0, 25), "orbit_flip_sec": (0.8, 6.0), "gap_w": (0, 120), "surround_at": (0.25, 0.8),
     "surround_r": (50, 140), "hp_caution": (0, 3), "melee_bold": (0.1, 1.0),
-    "dash_surround": (0.3, 0.9), "dash_proj_dist": (10, 60), "dash_melee_dist": (8, 40),
+    "dash_surround": (0.3, 0.9), "dash_proj_dist": (10, 60), "dash_melee_dist": (8, 40), "strafe_w": (0, 40),
 }
 DEFAULT = {"danger_w": 90, "danger_pad": 32, "proj_w": 10, "hazard_w": 30, "edge_w": 60, "wall_w": 200, "space_w": 0.12, "pickup_w": 0.25,
            "range_w": 0.08, "inertia_w": 4, "goal_w": 9, "orbit_w": 6, "orbit_flip_sec": 2.5, "gap_w": 40,
            "surround_at": 0.45, "surround_r": 90, "hp_caution": 1.0, "melee_bold": 0.3,
-           "dash_surround": 0.6, "dash_proj_dist": 28, "dash_melee_dist": 16}
+           "dash_surround": 0.6, "dash_proj_dist": 28, "dash_melee_dist": 16, "strafe_w": 8}
 
 
 def mutate(b, rate, rng):
@@ -54,7 +54,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gens", type=int, default=8); ap.add_argument("--pop", type=int, default=8)
     ap.add_argument("--runs", type=int, default=18); ap.add_argument("--jobs", type=int, default=6)
-    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--seed", type=int, default=7); ap.add_argument("--danger", type=int, default=3)
     a = ap.parse_args()
     rng = random.Random(a.seed)
     base = DEFAULT
@@ -77,7 +77,7 @@ def main():
             dirs.append(d)
             for k in range(0, a.runs, per_proc):   # одинаковые сиды у всех кандидатов поколения: честное сравнение
                 seed = 1000 * g + k + 1
-                jobs.append((godot_cmd("pro", seed, min(per_proc, a.runs - k), d, "all", bp), os.path.join(d, f"log_{seed}.txt"), f"c{i}"))
+                jobs.append((godot_cmd("pro", seed, min(per_proc, a.runs - k), d, "all", bp, a.danger), os.path.join(d, f"log_{seed}.txt"), f"c{i}"))
         status = lambda: "Обучение мозга (оценка = средняя волна + бонусы, по всем переигровкам):\n" + "\n".join("- " + h for h in history[-8:])
         Pool(f"Обучение: поколение {g + 1}/{a.gens}", a.jobs, status).run(jobs)
         for i, d in enumerate(dirs):

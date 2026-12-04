@@ -67,6 +67,28 @@ def main(d):
             hero[r["hero"]][0] += r["result"] == "win"
     for h, (w, n) in sorted(hero.items(), key=lambda x: -pct(*x[1])):
         L.append(f"- {h}: {w}/{n} ({pct(w, n):.0f}%)")
+    deep = [r for r in runs if r["skill"] in ("pro", "mid")]
+    if deep:
+        base = statistics.mean(r["wave"] for r in deep)
+
+        def table(title, groups, least):
+            L.append(f"\n## {title} (средняя волна {base:.1f}; от {least} забегов)\n")
+            L.append("| Что | Забегов | Средняя волна | Разница | Побед |")
+            L.append("|---|---|---|---|---|")
+            for k, rs in sorted(groups.items(), key=lambda kv: -statistics.mean(r["wave"] for r in kv[1])):
+                if len(rs) >= least:
+                    avg = statistics.mean(r["wave"] for r in rs)
+                    L.append(f"| {k} | {len(rs)} | {avg:.1f} | {avg - base:+.1f} | {sum(r['result'] == 'win' for r in rs)} |")
+
+        builds, bought, first = defaultdict(list), defaultdict(list), defaultdict(list)
+        for r in deep:
+            builds[r.get("build", "free")].append(r)
+            early = r.get("bought", [])[:6]
+            for k in set(early):
+                bought[k].append(r)
+        table("Сборки", builds, 1)
+        table("Что куплено среди первых шести покупок", bought, 8)
+        L.append(f"\nРероллов на забег: {statistics.mean(r.get('rerolls', 0) for r in deep):.1f}")
     L.append("\n## Наборы оружия у победителей (класс с 3+ оружиями)\n")
     sets = Counter()
     wins_all = [r for r in runs if r["result"] == "win"]

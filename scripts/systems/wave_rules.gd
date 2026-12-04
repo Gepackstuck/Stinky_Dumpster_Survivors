@@ -67,8 +67,8 @@ static func roll_season(wave: int, kind: StringName) -> StringName:
 	return GameState.last_season
 
 
-static func speed_mult(wave: int) -> float:
-	var mult: float = minf(1.0 + (maxi(wave, 1) - 1) * Balance.WAVE_SPEED_GROWTH, Balance.WAVE_SPEED_MAX_MULT)
+static func speed_mult(wave: int, growth_max: float = Balance.WAVE_SPEED_MAX_MULT) -> float:
+	var mult: float = minf(1.0 + (maxi(wave, 1) - 1) * Balance.WAVE_SPEED_GROWTH, growth_max)
 	return mult * (1.0 + Balance.WAVE_INTRA_SPEED * GameState.wave_progress) * (1.0 + GameState.chain_value(3) * 0.5) * season_f("enemy_speed") * mod_f("enemy_speed", 1.0) * (1.0 + GameState.enemy_haste / 100.0) * danger_f("speed")
 
 
