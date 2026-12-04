@@ -658,6 +658,7 @@ func _leave_splat() -> void:
 	var hd_decals: Dictionary = ArtStyle.info(HD_DECALS)
 	var target_scale: Vector2 = Vector2.ONE
 	splat.add_to_group(&"splats")
+	splat.modulate.a = Balance.SPLAT_ALPHA
 	ground.add_child(splat)
 	if hd_decals.is_empty():
 		splat.texture = SPLAT
@@ -732,18 +733,12 @@ func _on_died() -> void:
 		return
 	_dead = true
 	_stop_fire()
-	var gore: Color = _gore_color()
 	if _neutral:
 		_bin_hit_fx(true)
 	else:
-		HitFx.burst(get_tree(), global_position, gore, 12, 125.0, 3.0, 0.45, false, true)
-		HitFx.burst(get_tree(), global_position, gore.lightened(0.3), 6, 90.0, 2.0, 0.45, false, true)
-		HitFx.burst(get_tree(), global_position, gore.darkened(0.35), 5, 70.0, 4.0, 0.7, true, true)   # ошмётки
-		HitFx.kill_star(get_tree(), global_position)
-		HitFx.burst(get_tree(), global_position, Balance.KILL_CHUNK_COLOR, Balance.KILL_CHUNKS, 150.0, 3.0, 0.4, false, true)
-		if Settings.impact >= 2:
-			HitFx.dust(get_tree(), global_position + Vector2(0.0, 5.0), 5, true)
-		if Balance.ENEMIES[enemy_id].has("anim_rows"):   # элита или босс
+		var big: bool = Balance.ENEMIES[enemy_id].has("anim_rows")
+		DeathBurst.spawn(get_tree(), global_position, big)
+		if big:
 			HitFx.hitstop(get_tree(), Balance.HITSTOP_BIG_KILL_SEC)
 			HitFx.fireworks(get_tree(), global_position)
 	if _revived:   # ачивка «ЗОМБИ-ОХОТНИК»

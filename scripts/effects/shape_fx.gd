@@ -19,15 +19,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var k: float = clampf(_t / life, 0.0, 1.0)
-	if mode == &"kill":
-		var burst_k: float = 1.0 - k * k
-		var points: PackedVector2Array = PackedVector2Array()
-		for i: int in 16:
-			var reach: float = radius_max * (0.7 + 0.5 * k) * (1.0 if i % 2 == 0 else 0.34) * (1.0 if i % 4 == 0 else 0.75)
-			points.append(Vector2.from_angle(TAU * i / 16.0) * reach)
-		draw_colored_polygon(points, Color(1.0, 1.0, 1.0, burst_k))
-		draw_circle(Vector2.ZERO, radius_max * 0.38 * burst_k + 0.5, Color(1.0, 1.0, 1.0, burst_k))
-	elif mode == &"impact":   # звезда удара: длинные лучи вдоль удара, короткие поперёк, белое ядро
+	if mode == &"impact":   # звезда удара: длинные лучи вдоль удара, короткие поперёк, белое ядро
 		var r: float = radius_max * (0.7 + 0.5 * k)
 		var a: float = 1.0 - k
 		for i: int in 4:

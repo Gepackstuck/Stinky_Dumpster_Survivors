@@ -195,19 +195,6 @@ static func impact(tree: SceneTree, at: Vector2, direction: Vector2, big: bool =
 			burst(tree, at, color, 4, 60.0, 2.0, 0.22, true, true)
 
 
-static func kill_star(tree: SceneTree, at: Vector2) -> void:
-	if Settings.impact <= 0:
-		return
-	var star: Node2D = SHAPE.new()
-	star.set(&"mode", &"kill")
-	star.set(&"radius_max", Balance.KILL_STAR_RADIUS)
-	star.set(&"life", Balance.KILL_STAR_SEC)
-	star.rotation = randf() * TAU
-	star.z_index = 22
-	tree.current_scene.add_child(star)
-	star.global_position = at
-
-
 static var _stop_until_ms: int = 0
 
 
