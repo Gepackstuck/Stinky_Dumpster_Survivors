@@ -119,6 +119,7 @@ func is_alive() -> bool:
 func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gopnik", hp_mult: float = 1.0) -> void:
 	enemy_id = id
 	var stats: Dictionary = Balance.ENEMIES[enemy_id]
+	_flash.white_gap_sec = Balance.HIT_WHITE_GAP_BIG_SEC if stats.has("anim_rows") else Balance.HIT_WHITE_GAP_SEC
 	_mass = float(stats.get("mass", _compute_mass(stats)))
 	_neutral = stats.get("neutral", false)
 	if _neutral:
