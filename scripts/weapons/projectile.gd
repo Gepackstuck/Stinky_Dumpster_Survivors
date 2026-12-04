@@ -3,6 +3,9 @@ extends Area2D
 ## Снаряд игрока. Летит по прямой, бьёт первого врага и возвращается в пул.
 ## Создаётся через PoolManager; после add_child() нужно вызвать launch().
 
+const CAPSULE: Texture2D = preload("res://assets/hd/sprites/shot_capsule.png")
+
+var _bullet: bool = false
 var _direction: Vector2 = Vector2.ZERO
 var _speed: float = 0.0
 var _damage: float = 0.0
@@ -24,12 +27,22 @@ var _age: float = 0.0
 
 func _ready() -> void:
 	area_entered.connect(_on_area_entered)
+	$Sprite2D.set_meta(TiltMirror.BRIGHT, true)
 
 
 func set_texture(texture: Texture2D) -> void:
-	$Sprite2D.texture = texture
+	var file: String = texture.resource_path.get_file()
+	_bullet = Balance.SHOT_BULLET_SCALE.has(file)
+	_wear(CAPSULE if _bullet else texture, Balance.SHOT_BULLET_SCALE.get(file, Balance.SHOT_OWN_SCALE))
+
+
+func _wear(texture: Texture2D, size: float) -> void:
+	var sprite: Sprite2D = $Sprite2D
+	sprite.texture = texture
+	sprite.scale = Vector2.ONE * size
+	sprite.rotation = _direction.angle() if _bullet else 0.0
 	if ArtStyle.is_hd():
-		ArtStyle.add_halo($Sprite2D, Color(1.0, 0.85, 0.3), 1.5)
+		ArtStyle.add_halo(sprite, Balance.SHOT_OWN_HALO, Balance.SHOT_OWN_HALO_SIZE)
 
 
 func launch(from: Vector2, direction: Vector2, damage: float, speed: float, lifetime_sec: float) -> void:
@@ -44,6 +57,8 @@ func launch(from: Vector2, direction: Vector2, damage: float, speed: float, life
 	_age = 0.0
 	trail_kind = &"tracer"
 	trail_color = Color(1.0, 0.92, 0.25)
+	_bullet = true
+	_wear(CAPSULE, 1.0)
 	queue_redraw()
 
 
@@ -97,6 +112,8 @@ func _try_ricochet(hit: Node) -> bool:
 	ricochets -= 1
 	_ignore = hit
 	_direction = global_position.direction_to(best.global_position)
+	if _bullet:
+		$Sprite2D.rotation = _direction.angle()
 	_life_left = maxf(_life_left, 0.5)
 	return true
 
@@ -126,7 +143,7 @@ func _draw() -> void:
 			col.a = 1.0 - t2 * 0.45
 			draw_circle(pos2, 1.3 + t2 * 1.2, col)
 		draw_circle(Vector2.ZERO, 1.6, Color(1.0, 1.0, 0.85, 1.0))
-	else:
+	elif not _bullet:
 		# маленький росчерк, как в Brotato (было 12-28 px толщиной 6 - «жёлтые брёвна» закрывали врагов)
 		var length: float = clampf(_speed * 0.03, 4.0, 9.0)
 		var tail: Vector2 = back * length

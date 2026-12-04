@@ -47,6 +47,17 @@ func _run() -> void:
 	_player = get_tree().get_first_node_in_group(&"player")
 	_hurt = _player.get_node(^"Hurtbox")
 	await get_tree().create_timer(1.0).timeout
+	var targets: Array[EnemyBase] = []
+	for k: int in 8:
+		var target: EnemyBase = EnemyBase.spawn_enemy(_level.get_node(^"Enemies"), _player, CROWD[k], _player.global_position + Vector2.from_angle(k * TAU / 8.0 + 0.2) * 150.0, 400.0)
+		target.set_physics_process(false)
+		targets.append(target)
+	_volley()
+	for moment: int in 5:
+		await get_tree().create_timer(0.23).timeout
+		await _shot("range_%d" % moment)
+	for target: EnemyBase in targets:
+		target.queue_free()
 	_crowd(80, 55.0, 230.0, 6.0)
 	for moment: int in MOMENTS:
 		_volley()

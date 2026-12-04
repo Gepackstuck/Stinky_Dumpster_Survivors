@@ -25,7 +25,11 @@ func _ready() -> void:
 	_sprite.texture = texture if texture != null else TEXTURE
 	_sprite.hframes = 2
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite.scale = Vector2.ONE * Balance.SHOT_OWN_SCALE
+	_sprite.set_meta(TiltMirror.BRIGHT, true)
 	add_child(_sprite)
+	if ArtStyle.is_hd():
+		ArtStyle.add_halo(_sprite, Balance.SHOT_OWN_HALO, Balance.SHOT_OWN_HALO_SIZE)
 	z_index = 5
 
 

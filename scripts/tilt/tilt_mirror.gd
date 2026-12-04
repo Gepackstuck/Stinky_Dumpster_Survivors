@@ -7,6 +7,8 @@ const SHADER_ADD: Shader = preload("res://assets/shaders/tilt_sprite_add.gdshade
 const SHADER_SOFT: Shader = preload("res://assets/shaders/tilt_sprite_soft.gdshader")
 const GROUND_SCRIPTS: Array[String] = ["telegraph.gd", "shape_fx.gd", "aura_weapon.gd", "stash_dumpster.gd", "mod_pile.gd"]
 const PICKUP_OUTLINE: Vector4 = Vector4(1.0, 0.84, 0.22, 0.95)
+const BRIGHT: StringName = &"tilt_bright"
+const TOP: StringName = &"tilt_top"
 const SKIPPED_NAMES: Array[StringName] = [&"HdShadow", &"HeroAura"]
 const CONTAINER_NAMES: Array[StringName] = [&"Enemies", &"Pickups", &"Ground"]
 
@@ -299,7 +301,7 @@ func _sync_sprite(entry: TiltEntry) -> void:
 		if entry.hero and not entry.flat:
 			entry.order = _order_of(sprite, entry.root) * Balance.TILT_PART_DEPTH
 	var tint: Color = _tint_of(sprite)
-	if not entry.hero and not entry.added:
+	if not entry.hero and not entry.added and not entry.bright:
 		tint *= Balance.TILT_ENTITY_TINT
 	var shape: Transform2D = sprite.global_transform
 	if entry.shrink != 1.0:
@@ -333,10 +335,12 @@ func _sync_sprite(entry: TiltEntry) -> void:
 	var push: Vector3 = TiltSprite.ground_point(slide)
 	var copy: MeshInstance3D = entry.body
 	if changed:
-		var on_top: bool = entry.hero and not _behind
+		var on_top: bool = (entry.hero or entry.top) and not _behind
 		var shader: Shader = SHADER_TOP if on_top else (SHADER_ADD if entry.added else SHADER_CUT)
 		_fill(copy, sprite, entry, shader, tint)
 		var sorting: float = (Balance.TILT_RING_SORTING if entry.flat else order * Balance.TILT_SORT_STEP) if on_top else 0.0
+		if entry.top:
+			sorting += Balance.TILT_TOP_SORTING
 		if copy.sorting_offset != sorting:
 			copy.sorting_offset = sorting
 	_place(copy, shape, sprite, entry.cell, anchor, Vector3.RIGHT, up, normal * (lift + order) * Balance.TILT_UNIT + push)
@@ -362,6 +366,8 @@ func _settle(entry: TiltEntry) -> void:
 	entry.flat = _lies_flat(sprite, entry.root)
 	entry.hero = entry.root == _player and (not entry.flat or sprite.name == &"HeroRing")
 	entry.added = sprite.material is CanvasItemMaterial and sprite.material.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD
+	entry.bright = sprite.has_meta(BRIGHT)
+	entry.top = sprite.has_meta(TOP)
 	entry.shrink = 1.0
 	if entry.added and not entry.hero and sprite.texture != null:
 		var reach: float = float(sprite.texture.get_width()) * absf(sprite.global_scale.x)
