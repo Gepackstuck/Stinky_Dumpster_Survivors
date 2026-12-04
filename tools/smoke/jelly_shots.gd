@@ -13,6 +13,11 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	if OS.get_environment("SIZE") != "":
+		var parts: PackedStringArray = OS.get_environment("SIZE").split("x")
+		await get_tree().create_timer(0.5).timeout
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_size(Vector2i(int(parts[0]), int(parts[1])))
 	var level: Node = MAIN.instantiate()
 	get_tree().root.add_child(level)
 	get_tree().current_scene = level
