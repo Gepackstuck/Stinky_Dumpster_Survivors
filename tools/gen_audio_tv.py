@@ -12,7 +12,7 @@ rng = np.random.default_rng(2007)
 NAMES = [
     "tv_on", "tv_off", "tv_hit", "tv_hit_2", "tv_hit_3", "tv_hum",
     "tape_insert", "tape_load", "tape_chew", "tape_eject", "tape_rewind", "tape_stop",
-    "tape_rattle", "tape_rattle_2", "tape_rattle_3", "console_grab",
+    "tape_rattle", "tape_rattle_2", "tape_rattle_3", "console_grab", "room_step", "room_sit",
 ]
 
 
@@ -332,6 +332,22 @@ def console_grab():
     save("console_grab", out, 0.8)
 
 
+def room_step():
+    d = 0.3
+    heel = thump(0.14, 110, 48, 0.035)
+    grit = filt(noise(0.16), lo=300, hi=2600) * expenv(n_of(0.16), 0.03, 0.004)
+    board = glide(0.18, 210, 150) * expenv(n_of(0.18), 0.05, 0.02)
+    save("room_step", stack([(0.0, heel), (0.015, grit * 0.35), (0.06, board * 0.18)], d), 0.7)
+
+
+def room_sit():
+    d = 0.8
+    drop = thump(0.3, 90, 32, 0.09)
+    cloth = filt(noise(0.35), lo=200, hi=1500) * expenv(n_of(0.35), 0.09, 0.02)
+    spring = glide(0.5, 520, 300) * (0.6 + 0.4 * np.sin(2 * np.pi * 23 * tt(n_of(0.5)))) * expenv(n_of(0.5), 0.16, 0.01)
+    save("room_sit", stack([(0.0, drop), (0.02, cloth * 0.4), (0.1, spring * 0.16)], d), 0.75)
+
+
 def build():
     tv_on()
     tv_off()
@@ -347,6 +363,8 @@ def build():
     for k in range(3):
         tape_rattle(k)
     console_grab()
+    room_step()
+    room_sit()
 
 
 if __name__ == "__main__":

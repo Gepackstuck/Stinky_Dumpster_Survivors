@@ -54,6 +54,23 @@ func paint(color: Color, extra: Dictionary = {}, outline: int = 2) -> ShaderMate
 	return material
 
 
+func glass(index: int, z: float, material: Material) -> void:
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hole: PackedVector2Array = holes[index]
+	var middle: Vector2 = Vector2.ZERO
+	for point: Vector2 in hole:
+		middle += point / hole.size()
+	for step: int in hole.size():
+		for point: Vector2 in [middle, hole[step], hole[(step + 1) % hole.size()]]:
+			tool.set_uv((point - middle) / Balance.TV_BODY_SIZE.y)
+			tool.add_vertex(at(point.x, point.y, z))
+	var made: MeshInstance3D = MeshInstance3D.new()
+	made.mesh = tool.commit()
+	made.material_override = material
+	add_child(made)
+
+
 func plate(rect: Rect2, z: float, depth: float, color: Color, outline: int = 2) -> MeshInstance3D:
 	var middle: Vector2 = rect.get_center()
 	return box(self, color, at(middle.x, middle.y, z - depth * 0.5), Vector3(rect.size.x * PX, rect.size.y * PX, depth), Vector3.ZERO, {}, outline)

@@ -12,6 +12,7 @@ uniform float glow = 0.0;
 uniform float worn = 0.0;
 uniform float vivid = 0.0;
 uniform float rim_scale = 1.0;
+uniform vec3 tone = vec3(1.0);
 
 varying vec3 local;
 varying vec3 facing;
@@ -105,5 +106,5 @@ void fragment() {
 	float rim = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	shaded += vec3(0.55, 0.2, 0.9) * smoothstep(0.72, 0.9, rim) * step(facing.x, 0.2) * 0.3 * (1.0 - 0.55 * decay) * rim_scale;
 	vec3 lamp = vec3(1.0, 0.86, 0.16) * (lit < 0.1 ? 0.85 : 1.35);
-	ALBEDO = mix(mix(mix(shaded, base * 1.3, glow), lamp, vivid * worn * 0.85), vec3(1.0), flash);
+	ALBEDO = mix(mix(mix(shaded, base * 1.3, glow), lamp, vivid * worn * 0.85), vec3(1.0), flash) * tone;
 }

@@ -20,12 +20,18 @@ const STRIPE: Color = Color(0.32, 0.34, 0.5)
 const BAG: Color = Color(0.13, 0.15, 0.14)
 const PAPER: Color = Color(0.75, 0.7, 0.55)
 
+var tone: Vector3 = Vector3.ONE
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _init() -> void:
 	prepare()
 	_rng.seed = 11
+
+
+func paint(color: Color, extra: Dictionary = {}, outline: int = 2) -> ShaderMaterial:
+	var own: Dictionary = extra.merged({"rim_scale": 0.0})
+	return super(color, own if tone == Vector3.ONE else own.merged({"tone": tone}), outline)
 
 
 func slab(px: float, py: float, wide: float, tall: float, color: Color, z: float = 0.0, deep: float = 18.0, turn: float = 0.0, extra: Dictionary = {}, outline: int = 2) -> MeshInstance3D:

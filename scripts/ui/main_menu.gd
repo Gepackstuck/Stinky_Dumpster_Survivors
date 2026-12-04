@@ -32,6 +32,8 @@ var _hint: Label = null
 
 func _ready() -> void:
 	SafeFrame.attach(self)
+	if LaunchScene.wanted():
+		LaunchScene.play(get_tree())
 	AudioManager.play_music(&"menu")
 	var back: ColorRect = ColorRect.new()
 	back.color = Color(0.05, 0.07, 0.05)
