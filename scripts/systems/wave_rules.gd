@@ -16,6 +16,7 @@ static func duration_sec(wave: int) -> float:
 static func group_count(wave: int, kind: StringName) -> int:
 	var late: float = float(maxi(wave - Balance.WAVE_LATE_START, 0))
 	var total: int = Balance.WAVE_ENEMIES_BASE + Balance.WAVE_ENEMIES_PER_WAVE * (maxi(wave, 1) - 1) + roundi(Balance.WAVE_ENEMIES_LATE * late * late)
+	total = roundi(total * early_count(wave))
 	var avg_size: float = float(Balance.WAVE_GROUP_SIZE_BASE + floori(float(wave - 1) / float(Balance.WAVE_GROUP_SIZE_WAVES_PER_STEP)) + 1)
 	var count: int = maxi(roundi(float(total) / avg_size), Balance.WAVE_MIN_GROUPS)
 	count = maxi(count, ceili(duration_sec(wave) / Balance.WAVE_MAX_GAP_SEC))  # поле не должно пустеть надолго
@@ -36,6 +37,11 @@ static func _late(wave: int) -> float:
 
 static func hp_mult(wave: int) -> float:
 	return _hp_curve(wave, Balance.ENEMY_HP_MULT, Balance.WAVE_HP_GROWTH, Balance.WAVE_HP_QUAD) * early_hp(wave)
+
+
+static func early_count(wave: int) -> float:
+	var index: int = maxi(wave, 1) - 1
+	return Balance.WAVE_EARLY_COUNT[index] if index < Balance.WAVE_EARLY_COUNT.size() else 1.0
 
 
 static func early_damage(wave: int) -> float:
