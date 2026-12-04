@@ -36,6 +36,7 @@ signal telegraph_shown                     # враг/модификатор п�
 # --- Враги ---
 @warning_ignore("unused_signal")
 signal enemy_died(enemy_id: StringName, position: Vector2)
+signal bare_kill
 
 ## Враг получил урон (звук попадания; crit - крит).
 @warning_ignore("unused_signal")

@@ -25,26 +25,27 @@ func _process(_delta: float) -> void:
 			var enemy: EnemyBase = PoolManager.acquire(ENEMY_SCENE) as EnemyBase
 			enemies_root.add_child(enemy)
 			enemy.setup(player, entry["at"], entry["id"], entry["hp"])
+			enemy.bare = entry["bare"]
 	elif _warm_left > 0:
 		PoolManager.stock(ENEMY_SCENE)
 		_warm_left -= 1
 
 
 ## Группа из count врагов одного типа в случайной точке арены.
-func spawn_group(enemy_id: StringName, count: int, hp_mult: float) -> void:
-	var room: int = Balance.MAX_ALIVE_ENEMIES - get_tree().get_nodes_in_group(&"enemies").size() - _markers.size() - _queue.size()
+func spawn_group(enemy_id: StringName, count: int, hp_mult: float, bare: bool = false) -> void:
+	var room: int = Balance.MAX_ALIVE_ENEMIES - pressure()
 	count = mini(count, room)
 	if count <= 0:
 		return
 	var center: Vector2 = _random_arena_point()
 	for i: int in count:
 		var offset: Vector2 = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * Balance.SPAWN_GROUP_SPREAD
-		_add_marker((center + offset).clamp(Vector2.ZERO, _arena_max), enemy_id, hp_mult)
+		_add_marker((center + offset).clamp(Vector2.ZERO, _arena_max), enemy_id, hp_mult, bare)
 
 
 ## Облава: группа появляется вокруг игрока, а не в случайной точке арены.
 func spawn_group_near(enemy_id: StringName, count: int, hp_mult: float, around: Vector2) -> void:
-	var room: int = Balance.MAX_ALIVE_ENEMIES - get_tree().get_nodes_in_group(&"enemies").size() - _markers.size() - _queue.size()
+	var room: int = Balance.MAX_ALIVE_ENEMIES - pressure()
 	count = mini(count, room)
 	if count <= 0:
 		return
@@ -52,6 +53,10 @@ func spawn_group_near(enemy_id: StringName, count: int, hp_mult: float, around: 
 	for i: int in count:
 		var offset: Vector2 = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * Balance.SPAWN_GROUP_SPREAD
 		_add_marker((center + offset).clamp(Vector2.ZERO, _arena_max), enemy_id, hp_mult)
+
+
+func pressure() -> int:
+	return get_tree().get_nodes_in_group(&"enemies").size() + _markers.size() + _queue.size()
 
 
 func count_of(enemy_id: StringName) -> int:
@@ -88,8 +93,9 @@ func clear_all() -> void:
 			bin.vanish()
 
 
-func _add_marker(at: Vector2, enemy_id: StringName, hp_mult: float) -> void:
+func _add_marker(at: Vector2, enemy_id: StringName, hp_mult: float, bare: bool = false) -> void:
 	var marker: SpawnMarker = SpawnMarker.new()
+	marker.bare = bare
 	marker.enemy_id = enemy_id
 	marker.hp_mult = hp_mult
 	marker.position = at
@@ -100,7 +106,7 @@ func _add_marker(at: Vector2, enemy_id: StringName, hp_mult: float) -> void:
 
 func _on_marker_expired(marker: SpawnMarker) -> void:
 	_markers.erase(marker)
-	_queue.append({"at": marker.position, "id": marker.enemy_id, "hp": marker.hp_mult})
+	_queue.append({"at": marker.position, "id": marker.enemy_id, "hp": marker.hp_mult, "bare": marker.bare})
 
 
 func _random_arena_point() -> Vector2:

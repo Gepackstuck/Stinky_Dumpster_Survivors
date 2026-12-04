@@ -51,6 +51,7 @@ static var _gore_colors: Dictionary = {}
 
 # Управление движением для «мозгов» боссов.
 var speed_mult: float = 1.0
+var bare: bool = false
 var extra_velocity: Vector2 = Vector2.ZERO
 var forced_velocity: Vector2 = Vector2.ZERO
 var forced_sec: float = 0.0
@@ -168,6 +169,7 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 		ArtStyle.shadow(self, frame_w, float(hd.get("foot", 8.0)) * vis, float(hd.get("cx", 0.0)) * vis)
 	_apply_size(float(stats.get("radius", BASE_RADIUS)) * mod_size, maxf(float(stats.get("radius", BASE_RADIUS)) * mod_size, frame_w * Balance.ENEMY_BODY_FILL), frame_w)
 	_revived = false
+	bare = false
 	_number = null
 	modulate = Color.WHITE
 	var variant_color: Vector3 = Vector3(0.0, 1.0, 1.0)
@@ -753,6 +755,8 @@ func _on_died() -> void:
 		fell.emit(corpse_push)
 	elif _hd_rows.has("death"):   # детальный стиль: тело доигрывает смерть и тает
 		HdCorpse.spawn(get_parent(), _sprite, global_position, int(_hd_rows["death"][0]), int(_hd_rows["death"][1]), _anim.fps, corpse_push)
+	if bare:
+		EventBus.bare_kill.emit()
 	EventBus.enemy_died.emit(enemy_id, global_position)
 	if _brain != null:
 		_brain.on_death()

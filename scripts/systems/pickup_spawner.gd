@@ -8,10 +8,12 @@ const XP_PICKUP_SCENE: PackedScene = preload("res://scenes/pickups/xp_pickup.tsc
 
 var _drop_remainder: float = 0.0
 var _heap_left: float = 0.0
+var _skip_drop: bool = false
 
 
 func _ready() -> void:
 	EventBus.enemy_died.connect(_on_enemy_died)
+	EventBus.bare_kill.connect(func() -> void: _skip_drop = true)
 	EventBus.xp_drop_requested.connect(func(at: Vector2, value: int) -> void: _spawn_xp.call_deferred(at, value))
 
 
@@ -62,6 +64,9 @@ func _cluster(seed: XpPickup, lying: Array, taken: Dictionary) -> Array:
 
 
 func _on_enemy_died(enemy_id: StringName, death_position: Vector2) -> void:
+	if _skip_drop:
+		_skip_drop = false
+		return
 	var stats: Dictionary = Balance.ENEMIES[enemy_id]
 	var share: float = Balance.KILL_DROP_BY_WAVE[clampi(GameState.wave - 1, 0, Balance.KILL_DROP_BY_WAVE.size() - 1)]
 	_drop_remainder += float(stats["xp"]) * share

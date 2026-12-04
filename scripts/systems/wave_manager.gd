@@ -69,6 +69,7 @@ func _process(delta: float) -> void:
 	GameState.wave_progress = clampf(_wave_elapsed / maxf(WaveRules.duration_sec(GameState.wave), 1.0), 0.0, 1.0)
 	_chain_heat(delta)
 	_spawn_due_groups()
+	_fill_empty_field()
 	if _thief_at >= 0.0 and _wave_elapsed >= _thief_at:
 		_thief_at = -1.0
 		spawner.spawn_single(&"thief", WaveRules.hp_mult(GameState.wave))
@@ -153,6 +154,16 @@ func _spawn_due_groups() -> void:
 		_spawn_times.remove_at(0)
 		var enemy_id: StringName = _pick_limited(wave)
 		spawner.spawn_group(enemy_id, _limited_size(enemy_id, wave, 1), WaveRules.hp_mult(wave))
+
+
+func _fill_empty_field() -> void:
+	if _boss_cleanup or _wave_elapsed < Balance.WAVE_FIELD_FILL_FROM_SEC or GameState.wave_time_left < Balance.WAVE_SPAWN_END_SEC:
+		return
+	if spawner.pressure() >= Balance.WAVE_FIELD_MIN:
+		return
+	var wave: int = GameState.wave
+	var enemy_id: StringName = _pick_limited(wave)
+	spawner.spawn_group(enemy_id, _limited_size(enemy_id, wave, Balance.WAVE_FIELD_MIN), WaveRules.hp_mult(wave), true)
 
 
 ## Выбор типа врага с потолком живых (Balance.ENEMY_ALIVE_CAPS).

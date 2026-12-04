@@ -9,6 +9,7 @@ const BLINK_SEC: float = 0.12
 
 var enemy_id: StringName = &""
 var hp_mult: float = 1.0
+var bare: bool = false
 var _time_left: float = Balance.SPAWN_MARKER_SEC
 var _blink_left: float = BLINK_SEC
 

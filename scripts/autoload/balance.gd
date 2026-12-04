@@ -56,7 +56,9 @@ const WAVE_GROUP_SIZE_BASE: int = 3               # размер группы = 
 const WAVE_GROUP_SIZE_WAVES_PER_STEP: int = 3
 const WAVE_MAX_GAP_SEC: float = 4.0               # максимум секунд между группами врагов (минимум групп = длительность / это)
 const WAVE_FIRST_GROUP_SEC: float = 0.5
-const WAVE_SPAWN_END_FRACTION: float = 0.8       # последняя группа не позже 85% времени волны
+const WAVE_SPAWN_END_SEC: float = 2.5
+const WAVE_FIELD_MIN: int = 5
+const WAVE_FIELD_FILL_FROM_SEC: float = 2.0
 const CAMP_WAIT_SEC: float = 2.5                  # стоишь дольше — начинается облава
 const CAMP_RAID_PERIOD_SEC: float = 1.4          # как часто облава подкидывает группу рядом с тобой
 const CAMP_RAID_DISTANCE: float = 95.0

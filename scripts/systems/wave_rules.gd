@@ -124,7 +124,7 @@ static func hazard_mult(wave: int) -> float:
 ## Времена появления групп (сек от начала волны), отсортированы.
 static func spawn_times(wave: int, kind: StringName) -> Array[float]:
 	var count: int = group_count(wave, kind)
-	var last: float = duration_sec(wave) * Balance.WAVE_SPAWN_END_FRACTION
+	var last: float = duration_sec(wave) - Balance.WAVE_SPAWN_END_SEC
 	var times: Array[float] = [Balance.WAVE_FIRST_GROUP_SEC]
 	# равномерно по окну волны (с разбросом внутри своей доли), а не чистый рандом — иначе бывают дыры
 	var step: float = (last - Balance.WAVE_FIRST_GROUP_SEC) / float(maxi(count - 1, 1))
