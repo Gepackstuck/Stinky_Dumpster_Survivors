@@ -10,6 +10,7 @@ const PICKUP_OUTLINE: Vector4 = Vector4(1.0, 0.84, 0.22, 0.95)
 const SKIPPED_NAMES: Array[StringName] = [&"HdShadow", &"HeroAura"]
 const CONTAINER_NAMES: Array[StringName] = [&"Enemies", &"Pickups", &"Ground"]
 
+var _behind: bool = false
 var _level: CanvasItem
 var _player: Node2D
 var _ground: Node
@@ -39,6 +40,10 @@ func setup(level: CanvasItem, player: Node2D) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _behind != (TiltIntro.active != null):
+		_behind = not _behind
+		for entry: TiltEntry in _entries.values():
+			entry.fresh = true
 	var view: Rect2 = Rect2(focus + Vector2(0.0, Balance.TILT_FX_SHIFT) - Balance.TILT_FX_SPAN * 0.5, Balance.TILT_FX_SPAN)
 	_slides.clear()
 	for id: int in _entries.keys():
@@ -328,9 +333,10 @@ func _sync_sprite(entry: TiltEntry) -> void:
 	var push: Vector3 = TiltSprite.ground_point(slide)
 	var copy: MeshInstance3D = entry.body
 	if changed:
-		var shader: Shader = SHADER_TOP if entry.hero else (SHADER_ADD if entry.added else SHADER_CUT)
+		var on_top: bool = entry.hero and not _behind
+		var shader: Shader = SHADER_TOP if on_top else (SHADER_ADD if entry.added else SHADER_CUT)
 		_fill(copy, sprite, entry, shader, tint)
-		var sorting: float = (Balance.TILT_RING_SORTING if entry.flat else order * Balance.TILT_SORT_STEP) if entry.hero else 0.0
+		var sorting: float = (Balance.TILT_RING_SORTING if entry.flat else order * Balance.TILT_SORT_STEP) if on_top else 0.0
 		if copy.sorting_offset != sorting:
 			copy.sorting_offset = sorting
 	_place(copy, shape, sprite, entry.cell, anchor, Vector3.RIGHT, up, normal * (lift + order) * Balance.TILT_UNIT + push)

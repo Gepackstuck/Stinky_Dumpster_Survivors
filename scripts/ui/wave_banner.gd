@@ -72,6 +72,8 @@ func _ready_extra() -> void:
 
 
 func _on_wave_started(wave: int) -> void:
+	if wave == 1 and TiltIntro.active != null:
+		await TiltIntro.active.finished
 	match GameState.wave_kind:
 		&"elite":
 			_show_small("ВОЛНА %d: ЭЛИТА!" % wave, FlavorText.random_elite(), Color(1, 0.0627451, 0.2, 1))

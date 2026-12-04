@@ -21,6 +21,7 @@ var _lights: TiltLights
 var _mood: TiltMood
 var _moon: DirectionalLight3D
 var _motes: GPUParticles3D
+var _intro: TiltIntro = null
 var _focus: Vector2 = Vector2.ZERO
 
 
@@ -103,6 +104,10 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	actors.setup(player)
 	_add_lights()
 	EventBus.weapon_fired.connect(_on_weapon_fired)
+	if TiltIntro.wanted():
+		_intro = TiltIntro.new()
+		_intro.thicket = thicket.material
+		add_child(_intro)
 	_focus = _focus_goal()
 	_aim(0.0)
 
@@ -146,6 +151,8 @@ func _aim(delta: float) -> void:
 		_camera.v_offset = -_lens.offset.y * Balance.TILT_UNIT
 	_environment.fog_depth_begin = distance * Balance.TILT_FOG_BEGIN
 	_environment.fog_depth_end = distance * Balance.TILT_FOG_END
+	if is_instance_valid(_intro) and TiltIntro.active == _intro:
+		_intro.pose(_camera, _environment, _focus)
 	var at: Vector3 = TiltSprite.ground_point(_player.global_position + _mirror.drift(_player))
 	_hero_light.position = at + Vector3(0.0, Balance.TILT_HERO_LIGHT_HEIGHT * Balance.TILT_UNIT, 0.0)
 	_flash.position = _hero_light.position

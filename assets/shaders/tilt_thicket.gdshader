@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled;
 
 uniform sampler2D sheet : filter_nearest;
 uniform float cells = 12.0;
+uniform float clear_near = 0.0;
 uniform vec3 body : source_color = vec3(0.05, 0.02, 0.09);
 uniform vec3 rim : source_color = vec3(0.42, 0.2, 0.7);
 uniform vec3 eyes : source_color = vec3(1.0, 0.9, 0.2);
@@ -17,7 +18,8 @@ void vertex() {
 
 void fragment() {
 	vec4 mask = texture(sheet, vec2((data.r * 255.0 + UV.x) / cells, UV.y));
-	if (mask.a < 0.5) {
+	float weave = fract(dot(floor(FRAGCOORD.xy / 2.0), vec2(0.5, 0.25)));
+	if (mask.a < 0.5 || length(VERTEX) < clear_near * (0.65 + 0.7 * weave)) {
 		discard;
 	}
 	float edge = mask.r;
