@@ -31,7 +31,7 @@ func _ready() -> void:
 	for i: int in needles:
 		_needles.append(Vector3(TAU * (i + randf_range(-0.35, 0.35)) / needles, randf_range(0.65, 1.15), randf_range(0.8, 1.3) * grow))
 	for i: int in Balance.DEATH_BURST_CHUNKS * more:
-		_chunks.append(Vector4(randf() * TAU, randf_range(0.25, 1.0), randf_range(1.8, 3.6) * grow, randf() * TAU))
+		_chunks.append(Vector4(randf() * TAU, randf_range(0.25, 1.0), randf_range(2.4, 4.4) * grow, randf() * TAU))
 
 
 func _exit_tree() -> void:
@@ -58,10 +58,10 @@ func _draw() -> void:
 	for needle: Vector3 in _needles:
 		var way: Vector2 = Vector2.from_angle(needle.x)
 		var reach: float = _radius * needle.y
-		var tip: Vector2 = way * reach * (0.45 + 0.75 * out)
-		var tail: Vector2 = way * reach * (0.1 + 0.95 * out)
+		var tip: Vector2 = way * reach * (0.55 + 0.9 * out)
+		var tail: Vector2 = way * reach * (0.05 + 0.8 * out * out)
 		var middle: Vector2 = tail.lerp(tip, 0.4)
-		var side: Vector2 = way.orthogonal() * needle.z * (1.0 - share) * 1.5
+		var side: Vector2 = way.orthogonal() * needle.z * (1.0 - share) * 2.2
 		if tip.distance_squared_to(tail) < 1.0 or side.length_squared() < 0.01:
 			continue
 		draw_colored_polygon(PackedVector2Array([tail, middle + side, tip, middle - side]), Color(1.0, 1.0, 1.0, fade))

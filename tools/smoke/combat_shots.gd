@@ -69,6 +69,21 @@ func _run() -> void:
 	for step: int in 4:
 		await get_tree().create_timer([0.03, 0.07, 0.12, 0.4][step]).timeout
 		await _shot("death_%d" % step)
+	_player.get_tree().call_group(&"enemies", &"queue_free")
+	await get_tree().create_timer(0.8).timeout
+	var ring: Array[EnemyBase] = []
+	for k: int in 7:
+		var enemy: EnemyBase = EnemyBase.spawn_enemy(_level.get_node(^"Enemies"), _player, CROWD[k], _player.global_position + Vector2.from_angle(k * TAU / 7.0) * 75.0, 400.0)
+		enemy.set_physics_process(false)
+		ring.append(enemy)
+	await get_tree().create_timer(0.8).timeout
+	await _shot("ring_alive")
+	for enemy: EnemyBase in ring:
+		enemy.hit_by_weapon(100000.0)
+	for step: int in 3:
+		await get_tree().create_timer(0.07).timeout
+		await _shot("ring_%d" % step)
+	await get_tree().create_timer(1.0).timeout
 	var boss: EnemyBase = EnemyBase.spawn_enemy(_level.get_node(^"Enemies"), _player, Balance.ELITE_POOL[0], _player.global_position + Vector2(110.0, -30.0), 1.0)
 	await get_tree().create_timer(1.0).timeout
 	boss.hit_by_weapon(5.0)

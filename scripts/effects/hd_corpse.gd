@@ -18,10 +18,11 @@ static func spawn(parent: Node, from: Sprite2D, at: Vector2, row: int, count: in
 	c.scale = from.scale
 	c.flip_h = from.flip_h
 	c.z_index = -1   # под живыми
+	c.self_modulate = Balance.CORPSE_TINT
 	c.set_meta(&"tilt_stand", true)
 	c._first = row * from.hframes
 	c._count = count
-	c._fps = fps
+	c._fps = fps * Balance.HD_CORPSE_PLAY_SPEED
 	c._slide = slide
 	c.frame = c._first
 	parent.add_child(c)
