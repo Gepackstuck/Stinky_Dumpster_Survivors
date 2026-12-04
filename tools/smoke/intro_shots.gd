@@ -10,6 +10,9 @@ func _ready() -> void:
 	Profile.sandbox = true
 	Settings.art_style = "new"
 	OS.set_environment("INTRO", "1")
+	if OS.get_environment("SEED") != "":
+		seed(int(OS.get_environment("SEED")))
+		GameState.seed_word = OS.get_environment("SEED")
 	_run.call_deferred()
 
 

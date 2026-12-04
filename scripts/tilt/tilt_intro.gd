@@ -8,6 +8,8 @@ static var active: TiltIntro = null
 var thicket: ShaderMaterial = null
 
 var _time: float = 0.0
+var _frames: int = 0
+var _hidden: Array[GeometryInstance3D] = []
 var _playing: bool = false
 var _skipped: bool = false
 var _sounds_played: int = 0
@@ -33,6 +35,9 @@ func _exit_tree() -> void:
 
 
 func pose(camera: Camera3D, environment: Environment, focus: Vector2) -> void:
+	_frames += 1
+	if _frames == Balance.INTRO_CLEAR_AFTER_FRAMES:
+		_clear_path(focus)
 	var total: float = Balance.INTRO_CREEP_SEC + Balance.INTRO_RISE_SEC
 	var creep: float = clampf(_time / Balance.INTRO_CREEP_SEC, 0.0, 1.0)
 	var rise: float = smoothstep(0.0, 1.0, clampf((_time - Balance.INTRO_CREEP_SEC) / Balance.INTRO_RISE_SEC, 0.0, 1.0))
@@ -93,12 +98,34 @@ func _finish() -> void:
 		return
 	active = null
 	thicket.set_shader_parameter(&"clear_near", 0.0)
+	for mesh: GeometryInstance3D in _hidden:
+		if is_instance_valid(mesh):
+			mesh.visible = true
+	_hidden.clear()
 	if _playing:
 		_playing = false
 		_show_hud(true)
 		get_tree().paused = false
 	finished.emit()
 	queue_free()
+
+
+func _clear_path(focus: Vector2) -> void:
+	var from: Vector3 = _point(focus, Balance.INTRO_FROM)
+	var edge: Vector3 = _point(focus, Balance.INTRO_EDGE)
+	var middle: float = TiltSprite.ground_point(focus).x
+	var margin: float = Balance.INTRO_PATH_MARGIN * Balance.TILT_UNIT
+	var left: float = minf(from.x, minf(edge.x, middle)) - margin
+	var right: float = maxf(from.x, maxf(edge.x, middle)) + margin
+	var path: AABB = AABB(Vector3(left, 0.0, edge.z - margin), Vector3(right - left, from.y + margin, from.z - edge.z + margin * 2.0))
+	for node: Node in get_parent().find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node
+		if not mesh.is_visible_in_tree() or is_ancestor_of(mesh):
+			continue
+		var bounds: AABB = mesh.global_transform * mesh.get_aabb()
+		if bounds.end.y > Balance.INTRO_TALL * Balance.TILT_UNIT and bounds.size.x < Balance.INTRO_WIDE * Balance.TILT_UNIT and bounds.intersects(path):
+			mesh.visible = false
+			_hidden.append(mesh)
 
 
 func _show_hud(on: bool) -> void:

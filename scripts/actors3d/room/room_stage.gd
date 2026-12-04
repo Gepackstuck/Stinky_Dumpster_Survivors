@@ -51,7 +51,7 @@ func _kit() -> RoomKit:
 func _shell(fit_distance: float, view_height: float) -> void:
 	var shell: RoomShell = RoomShell.new()
 	shell.tone = Balance.LAUNCH_WALL_TONE
-	shell.build()
+	shell.build(false)
 	var wall: float = view_height * (fit_distance - Balance.LAUNCH_WALL_Z) / fit_distance
 	var grow: float = wall / (RoomShell.SIZE.y * RoomKit.PX)
 	shell.scale = Vector3.ONE * grow

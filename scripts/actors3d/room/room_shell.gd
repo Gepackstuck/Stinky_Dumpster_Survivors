@@ -9,19 +9,21 @@ const NIGHT: Color = Color(0.07, 0.1, 0.24)
 const RUG: Color = Color(0.4, 0.12, 0.16)
 
 
-func build() -> void:
+func build(grounded: bool = true) -> void:
 	_wall()
-	_floor()
 	_window(430.0, 330.0)
 	_portrait(900.0, 400.0)
 	_portrait(2980.0, 300.0)
 	_shelf(3320.0, 380.0)
 	_radiator(430.0, 650.0)
+	_cobweb(30.0, 30.0, 1.0)
+	_cobweb(3810.0, 30.0, -1.0)
+	if not grounded:
+		return
+	_floor()
 	_rug(1920.0, 930.0)
 	for heap: Vector2 in [Vector2(250.0, 900.0), Vector2(690.0, 830.0), Vector2(1180.0, 1010.0), Vector2(2750.0, 1000.0), Vector2(3150.0, 840.0), Vector2(3600.0, 930.0)]:
 		_heap(heap.x, heap.y)
-	_cobweb(30.0, 30.0, 1.0)
-	_cobweb(3810.0, 30.0, -1.0)
 
 
 func place(px: float, py: float, wide: float, tall: float, color: Color, z: float, deep: float, turn: float = 0.0, outline: int = 2) -> MeshInstance3D:
