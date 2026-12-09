@@ -34,9 +34,9 @@ def cpu_idle():
         return 50.0
 
 
-def godot_cmd(skill, seed, runs, out, heroes="all", brain=None, danger=0, policy=None, explore=0.0, balance=None):
+def godot_cmd(skill, seed, runs, out, heroes="all", brain=None, danger="0,1,2,3,4,5", policy=None, explore=0.0, balance=None, extra=()):
     cmd = ["nice", "-n", "15", GODOT, "--headless", "--fixed-fps", "60", "--path", ROOT, "res://tools/bot/bot_runner.tscn", "--",
-           f"--skill={skill}", f"--seed={seed}", f"--runs={runs}", f"--heroes={heroes}", f"--out={out}", f"--danger={danger}"]
+           f"--skill={skill}", f"--seed={seed}", f"--runs={runs}", f"--heroes={heroes}", f"--out={out}", f"--dangers={danger}"]
     if brain:
         cmd.append(f"--brain={brain}")
     if policy:
@@ -45,6 +45,7 @@ def godot_cmd(skill, seed, runs, out, heroes="all", brain=None, danger=0, policy
         cmd.append(f"--explore={explore}")
     if balance:
         cmd.append(f"--balance={balance}")
+    cmd.extend(extra)
     if os.environ.get("BOT_ART"):
         cmd.append("--art=" + os.environ["BOT_ART"])
     return cmd

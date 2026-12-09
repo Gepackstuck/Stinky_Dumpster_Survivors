@@ -54,7 +54,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gens", type=int, default=8); ap.add_argument("--pop", type=int, default=8)
     ap.add_argument("--runs", type=int, default=18); ap.add_argument("--jobs", type=int, default=6)
-    ap.add_argument("--seed", type=int, default=7); ap.add_argument("--danger", type=int, default=3)
+    ap.add_argument("--seed", type=int, default=7); ap.add_argument("--dangers", default="0,1,2,3,4,5")
     a = ap.parse_args()
     rng = random.Random(a.seed)
     base = DEFAULT
@@ -77,7 +77,7 @@ def main():
             dirs.append(d)
             for k in range(0, a.runs, per_proc):   # одинаковые сиды у всех кандидатов поколения: честное сравнение
                 seed = 1000 * g + k + 1
-                jobs.append((godot_cmd("pro", seed, min(per_proc, a.runs - k), d, "all", bp, a.danger), os.path.join(d, f"log_{seed}.txt"), f"c{i}"))
+                jobs.append((godot_cmd("pro", seed, min(per_proc, a.runs - k), d, "all", bp, a.dangers), os.path.join(d, f"log_{seed}.txt"), f"c{i}"))
         status = lambda: "Обучение мозга (оценка = средняя волна + бонусы, по всем переигровкам):\n" + "\n".join("- " + h for h in history[-8:])
         Pool(f"Обучение: поколение {g + 1}/{a.gens}", a.jobs, status).run(jobs)
         for i, d in enumerate(dirs):

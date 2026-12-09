@@ -10,7 +10,7 @@ SHOP_SEC = 25  # сколько живой игрок в среднем сиди
 
 def load(d):
     out = []
-    for p in glob.glob(os.path.join(d, "*.json")):
+    for p in glob.glob(os.path.join(d, "**", "*_s*_r*.json"), recursive=True):
         try:
             out.append(json.load(open(p)))
         except Exception:
@@ -20,6 +20,79 @@ def load(d):
 
 def pct(a, b):
     return 100.0 * a / b if b else 0.0
+
+
+def danger_section(runs):
+    L = ["\n## Разрез по danger\n", "| Danger | Забегов | Побед | Медиана волны смерти | Главные убийцы |", "|---|---|---|---|---|"]
+    ds = sorted({r.get("danger", 0) for r in runs})
+    for dg in ds:
+        sub = [r for r in runs if r.get("danger", 0) == dg]
+        deaths = [r for r in sub if r["result"] == "death"]
+        med = statistics.median(r["wave"] for r in deaths) if deaths else "-"
+        top = ", ".join(f"{k or '?'} {v}" for k, v in Counter(r["killer"] for r in deaths).most_common(3))
+        L.append(f"| {dg} | {len(sub)} | {pct(sum(r['result'] == 'win' for r in sub), len(sub)):.0f}% | {med} | {top} |")
+    L.append("\nКривая min_hp (средний минимум ХП в волне):\n")
+    L.append("| Волна | " + " | ".join(f"d{dg}" for dg in ds) + " |")
+    L.append("|---|" + "---|" * len(ds))
+    for w in range(1, 16):
+        cells = []
+        for dg in ds:
+            v = [x["min_hp_ratio"] for r in runs if r.get("danger", 0) == dg for x in r["waves"] if x["w"] == w]
+            cells.append(f"{statistics.mean(v):.2f}" if v else "-")
+        L.append(f"| {w} | " + " | ".join(cells) + " |")
+    return L
+
+
+def human_section(runs):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "human_wins.json")
+    if not os.path.exists(path):
+        return []
+    hw = json.load(open(path))
+    wins = [r for r in runs if r["result"] == "win"]
+    L = [f"\n## Бот против моих побед (справочник: побед пользователя {len(hw)}, бот-побед {len(wins)}; выводов по героям делать нельзя)\n",
+         "| Волна | Уровень бот | Уровень я | ХП мин бот | ХП мин я | DPS я |", "|---|---|---|---|---|---|"]
+    for w in range(1, 16):
+        bl = [x["level"] for r in wins for x in r["waves"] if x["w"] == w]
+        bh = [x["min_hp_ratio"] for r in wins for x in r["waves"] if x["w"] == w]
+        hl = [x["level"] for h in hw for x in h["waves"] if x["wave"] == w and x.get("level")]
+        hh = [x["hp_min"] / x["max_hp"] for h in hw for x in h["waves"] if x["wave"] == w and x.get("hp_min") is not None and x.get("max_hp")]
+        hd = [x["dps"] for h in hw for x in h["waves"] if x["wave"] == w]
+        f = lambda v, n=1: f"{statistics.mean(v):.{n}f}" if v else "-"
+        L.append(f"| {w} | {f(bl)} | {f(hl)} | {f(bh, 2)} | {f(hh, 2)} | {f(hd, 0)} |")
+    return L
+
+
+def qa_section(runs, d):
+    L = ["\n## QA: ошибки, зависания, аномалии\n"]
+    patterns = ("SCRIPT ERROR", "Parse Error", "ERROR:")
+    counts = Counter()
+    for p in glob.glob(os.path.join(d, "**", "*.log"), recursive=True) + glob.glob(os.path.join(d, "**", "log*.txt"), recursive=True):
+        for line in open(p, errors="ignore"):
+            if "still in use at exit" in line or "ObjectDB" in line:
+                continue
+            for pat in patterns:
+                if pat in line:
+                    counts[line.strip()[:110]] += 1
+                    break
+    L.append(f"Строк с ошибками движка/скриптов: {sum(counts.values())}")
+    for k, v in counts.most_common(8):
+        L.append(f"- {v}x {k}")
+    timeouts = [r for r in runs if r["result"] == "timeout"]
+    L.append(f"\nТаймаутов (зависание): {len(timeouts)}")
+    slow = [(x.get("real_sec", 0) / max(x["sec"], 1.0), r["hero"], x["w"]) for r in runs for x in r["waves"] if x.get("sec")]
+    if slow:
+        slow.sort(reverse=True)
+        L.append(f"Самая медленная волна (реальных секунд на игровую): {slow[0][0]:.2f} ({slow[0][1]}, волна {slow[0][2]}); FPS в headless-ферме не меряется, это замена")
+    odd = []
+    for r in runs:
+        for x in r["waves"]:
+            if x.get("coins", 0) < 0 or x.get("sec", 0) > 300:
+                odd.append(f"{r['hero']} d{r.get('danger', 0)} волна {x['w']}: монеты {x.get('coins')}, {x.get('sec')} с")
+        if r["game_sec"] > 3000:
+            odd.append(f"{r['hero']}: забег {r['game_sec']} с")
+    L.append(f"Аномалий (отрицательные монеты, волна дольше 300 с, забег дольше 3000 с): {len(odd)}")
+    L.extend("- " + o for o in odd[:8])
+    return L
 
 
 def main(d):
@@ -103,9 +176,9 @@ def main(d):
     L.append("\n## Оружие в финальных билдах (все забеги)\n")
     wc = Counter(w["id"] for r in runs for w in r.get("weapons", []))
     L.append(", ".join(f"{k} {v}" for k, v in wc.most_common()))
-    timeouts = sum(1 for r in runs if r["result"] == "timeout")
-    if timeouts:
-        L.append(f"\n**Таймаутов: {timeouts}** (бот завис - смотреть логи)")
+    L.extend(danger_section(runs))
+    L.extend(human_section(runs))
+    L.extend(qa_section(runs, d))
     text = "\n".join(L)
     open(os.path.join(d, "REPORT.md"), "w").write(text + "\n")
     print(text)

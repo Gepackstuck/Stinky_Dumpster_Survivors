@@ -12,7 +12,10 @@ ap.add_argument("--jobs", type=int, default=6)
 ap.add_argument("--chunk", type=int, default=5)
 ap.add_argument("--heroes", default="all")
 ap.add_argument("--tag", default="")
-ap.add_argument("--danger", type=int, default=0)
+ap.add_argument("--dangers", default="0,1,2,3,4,5")
+ap.add_argument("--balance", default=None)
+ap.add_argument("--brain", default=None)
+ap.add_argument("--policy", default=None)
 ap.add_argument("--per_hero", action="store_true", help="план - на КАЖДОГО героя отдельно (ровно поровну)")
 a = ap.parse_args()
 out = os.path.join(ROOT, "tools", "_bot_runs", time.strftime("%Y%m%d_%H%M%S") + (("_" + a.tag) if a.tag else ""))
@@ -27,7 +30,7 @@ for part in a.plan.split(","):
         n = total
         while n > 0:
             k = min(n, a.chunk)
-            jobs.append((godot_cmd(skill, seed, k, out, hs, None, a.danger), os.path.join(out, "logs", f"{skill}_{seed}.log"), f"{skill}:{hs}"))
+            jobs.append((godot_cmd(skill, seed, k, out, hs, a.brain, a.dangers, a.policy, 0.0, a.balance), os.path.join(out, "logs", f"{skill}_{seed}.log"), f"{skill}:{hs}"))
             seed += 1; n -= k
 import random
 random.Random(1).shuffle(jobs)   # вперемешку: промежуточный статус сразу по всем героям и скиллам

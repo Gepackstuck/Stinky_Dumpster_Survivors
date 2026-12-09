@@ -64,6 +64,14 @@ func _jitter(kind: String, id: StringName) -> float:
 	return float(_noise[key])
 
 
+func noise_report() -> Dictionary:
+	var out: Dictionary = {"items": {}, "weapons": {}}
+	for key: String in _noise:
+		var group: String = "items" if key.begins_with("i") else "weapons"
+		out[group][key.substr(1)] = snappedf(float(_noise[key]), 0.001)
+	return out
+
+
 func item_bias(id: StringName) -> float:
 	return float(items.get(String(id), 0.0)) + _jitter("i", id)
 

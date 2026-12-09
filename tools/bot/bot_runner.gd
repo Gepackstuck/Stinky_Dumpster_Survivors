@@ -46,6 +46,11 @@ var _skill_id: StringName = &"mid"
 var _skill: Dictionary = {}
 var _brain: Dictionary = {}
 var _pol: RefCounted = POLICY.new()
+var _dangers: Array[int] = [0]
+var _ab: String = ""
+var _ab_arm: String = ""
+var _policy_tag: String = ""
+var _balance_tag: String = ""
 var _orbit_sign: float = 1.0
 var _orbit_left: float = 0.0
 var _surround_max: float = 0.0   # макс. окружённость за волну (0..1), для отчёта
@@ -113,7 +118,10 @@ func _parse_args() -> void:
 	_skill_id = StringName(args.get("skill", "mid"))
 	_skill = SKILLS.get(_skill_id, SKILLS[&"mid"])
 	_runs_total = int(args.get("runs", "1"))
-	GameState.danger = int(args.get("danger", "0"))
+	_dangers.clear()
+	for d: String in String(args.get("dangers", args.get("danger", "0"))).split(","):
+		_dangers.append(int(d))
+	_ab = String(args.get("ab", ""))
 	if args.has("art"):   # рисовка на время прогона (в настройки не пишется): у новой другие размеры тел
 		Settings.art_style = String(args["art"])
 		ArtStyle.apply_ui()
@@ -139,7 +147,10 @@ func _parse_args() -> void:
 		var overrides: Variant = JSON.parse_string(FileAccess.get_file_as_string(String(args["balance"])))
 		if overrides is Dictionary:
 			Balance.apply_overrides(overrides)
-	_pol.load_file(String(args.get("policy", ProjectSettings.globalize_path(POLICY_PATH))))
+			_balance_tag = FileAccess.get_file_as_string(String(args["balance"])).md5_text().substr(0, 10)
+	var policy_path: String = String(args.get("policy", ProjectSettings.globalize_path(POLICY_PATH)))
+	_pol.load_file(policy_path)
+	_policy_tag = (FileAccess.get_file_as_string(policy_path) + FileAccess.get_file_as_string(brain_path)).md5_text().substr(0, 10)
 	_pol.explore = float(args.get("explore", "0"))
 	var heroes: String = args.get("heroes", "all")
 	if heroes == "all":
@@ -150,6 +161,8 @@ func _parse_args() -> void:
 
 
 func _pick_build() -> StringName:
+	if _ab != "":
+		return &"free"
 	var total: float = _builds.reduce(func(sum: float, b: StringName) -> float: return sum + _pol.build_weight(b), 0.0)
 	if total <= 0.0:
 		return _builds[(_seed * 3 + _run_index) % _builds.size()]
@@ -173,7 +186,11 @@ func _next_run() -> void:
 		get_tree().quit()
 		return
 	get_tree().paused = false
-	_pol.start_run(_seed * 7919 + _run_index)
+	var stream: int = floori(_run_index / 2.0) if _ab != "" else _run_index
+	_ab_arm = "" if _ab == "" else ("with" if _run_index % 2 == 0 else "without")
+	seed(_seed * 1000 + stream)
+	GameState.danger = _dangers[(_seed + stream) % _dangers.size()]
+	_pol.start_run(_seed * 7919 + stream)
 	_hero = _heroes[_pol.rand_index(_heroes.size())]
 	GameState.character = _hero
 	_build = _pick_build() if _skill["shop"] == &"sets" or _skill["shop"] == &"greedy" else &"free"
@@ -196,6 +213,12 @@ func _next_run() -> void:
 	_ui = found[0] if not found.is_empty() else null
 	_player = get_tree().get_first_node_in_group(&"player") as Node2D
 	_last_hp = GameState.hp
+	if _ab_arm == "with":
+		var parts: PackedStringArray = _ab.split(":")
+		if parts[0] == "weapon":
+			GameState.add_weapon(StringName(parts[1]), 1)
+		else:
+			GameState.add_item(StringName(parts[1]))
 
 
 func _on_hit(damage: float) -> void:
@@ -208,7 +231,7 @@ func _on_hit(damage: float) -> void:
 
 func _on_wave_started(wave: int) -> void:
 	_wave = {"w": wave, "kind": String(GameState.wave_kind), "min_hp": GameState.hp, "max_hp": GameState.max_hp,
-			"dmg": 0.0, "kills0": GameState.kills, "coins0": GameState.coins, "src": {}, "t0": _game_time, "left": 0, "alive_max": 0}
+			"dmg": 0.0, "kills0": GameState.kills, "coins0": GameState.coins, "src": {}, "t0": _game_time, "real0": Time.get_ticks_msec(), "left": 0, "alive_max": 0}
 	_rerolls = 0
 	_surround_max = 0.0
 
@@ -220,6 +243,8 @@ func _close_wave() -> void:
 	_wave.erase("kills0")
 	_wave["sec"] = snappedf(_game_time - float(_wave["t0"]), 0.1)
 	_wave.erase("t0")
+	_wave["real_sec"] = snappedf((Time.get_ticks_msec() - int(_wave["real0"])) / 1000.0, 0.1)
+	_wave.erase("real0")
 	_wave["min_hp_ratio"] = snappedf(float(_wave["min_hp"]) / maxf(float(_wave["max_hp"]), 1.0), 0.01)
 	_wave["surround_max"] = snappedf(_surround_max, 0.01)
 	_wave["coins"] = GameState.coins
@@ -259,6 +284,7 @@ func _end_run(result: String) -> void:
 		"surrounded_at_end": snappedf(_last_coverage, 0.01), "hp_end_ratio": snappedf(GameState.hp / maxf(GameState.max_hp, 1.0), 0.01), "level": GameState.level,
 		"kills": GameState.kills, "weapons": weapons, "sets": sets, "items": items, "waves": _waves.duplicate(true),
 		"real_sec": snappedf((Time.get_ticks_msec() - _real_start) / 1000.0, 0.1),
+		"explore": _pol.explore, "policy_tag": _policy_tag, "balance_tag": _balance_tag, "ab": _ab, "ab_arm": _ab_arm, "noise": _pol.noise_report(),
 	}
 	var path: String = _out_dir.path_join("%s_s%d_r%d.json" % [_skill_id, _seed, _run_index])
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)

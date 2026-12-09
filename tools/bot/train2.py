@@ -2,11 +2,13 @@
 """ОБУЧЕНИЕ БОТА v2: эволюция всего - манёвров (brain.json) и закупки/карточек/оружия/рерроллов (policy.json) -
 плюс обучение «цены» каждого предмета и оружия (policy.json: items, weapons) по исходам забегов.
   python3 tools/bot/train2.py --gens 12 --pop 10 --runs 12 --jobs 8 --tag a
-Фитнес забега: победа, пройденные волны, доля ХП (насколько неубиваем), скорость убоя босса. Все кандидаты поколения играют одинаковых героев/сиды."""
-import argparse, json, os, random, sys, time, glob, statistics, math, copy
+Фитнес забега: победа, пройденные волны, доля ХП (насколько неубиваем), скорость убоя босса; нормируется внутри каждого danger.
+Все кандидаты поколения играют одинаковых героев/сиды/danger."""
+import argparse, json, os, random, sys, time, statistics, copy
 sys.path.insert(0, os.path.dirname(__file__))
 from pool import Pool, godot_cmd, ROOT
 from train import RANGES as BRAIN_RANGES, DEFAULT as BRAIN_DEFAULT
+from botlib import load_runs, normalize, mean_by_danger
 
 BRAIN = os.path.join(ROOT, "tools", "bot", "brain.json")
 POLICY = os.path.join(ROOT, "tools", "bot", "policy.json")
@@ -48,37 +50,37 @@ def cross(a, b, rng):
             "items": a["items"], "weapons": a["weapons"]}
 
 
-def run_fitness(r):
-    ws = [w for w in r["waves"] if w["w"] >= 3]
-    hp = statistics.mean(w["min_hp_ratio"] for w in ws) if ws else 0.0
-    win = r["result"] == "win"
-    last = r["waves"][-1] if r["waves"] else {"sec": 0}
-    progress = 1.0 if win else min(1.0, last.get("sec", 0) / 90.0)
-    boss_speed = max(0.0, 1.0 - last.get("sec", 90) / 90.0) if win else 0.0
-    return 6.0 * win + (r["wave"] - 1) + progress + 4.0 * hp + 2.0 * boss_speed + 0.5 * r.get("hp_end_ratio", 0)
-
-
-def load_runs(d):
-    return [json.load(open(p)) for p in glob.glob(os.path.join(d, "*_s*_r*.json"))]
-
-
-def update_values(history_runs, genome, lr, min_n=6, shrink=8.0):
-    """Цена предмета/оружия: насколько забеги с ним лучше забегов без него (со сдвигом к нулю при малой выборке)."""
-    if len(history_runs) < 40:
+def update_values(runs, genome, lr, explore, min_n=10, shrink=10.0):
+    """Цена предмета/оружия по рандомизированному шуму цен (оценка наклона, как в эволюционных стратегиях): шум назначается
+    случайно, поэтому нет ошибки выжившего («кто дольше живёт, тот больше купил»). Поправка на героя и число визитов в Ларёк."""
+    if len(runs) < 40 or explore <= 0:
         return
-    mean_f = statistics.mean(r["fit"] for r in history_runs)
-    for kind, key in (("items", "items"), ("weapons", "weapons")):
-        with_f = {}
-        for r in history_runs:
-            ids = set(r[key].keys()) if kind == "items" else {w["id"] for w in r["weapons"]}
-            for i in ids:
-                with_f.setdefault(i, []).append(r["fit"])
-        for i, fs in with_f.items():
-            if len(fs) < min_n:
+    hero_mean = {}
+    for r in runs:
+        hero_mean.setdefault(r["hero"], []).append(r["fz"])
+    hero_mean = {h: statistics.mean(v) for h, v in hero_mean.items()}
+    visits = [r.get("shop_visits", 0) for r in runs]
+    vm = statistics.mean(visits)
+    res_all = [r["fz"] - hero_mean[r["hero"]] for r in runs]
+    var_v = statistics.pvariance(visits) or 1.0
+    slope_v = sum((v - vm) * (x - statistics.mean(res_all)) for v, x in zip(visits, res_all)) / len(runs) / var_v
+    for kind in ("items", "weapons"):
+        samples = {}
+        for r, x, v in zip(runs, res_all, visits):
+            for ident, nz in r.get("noise", {}).get(kind, {}).items():
+                samples.setdefault(ident, []).append((nz, x - slope_v * (v - vm)))
+        for ident, pts in samples.items():
+            n = len(pts)
+            if n < min_n:
                 continue
-            effect = (statistics.mean(fs) - mean_f) * len(fs) / (len(fs) + shrink)
-            cur = genome[kind].get(i, 0.0)
-            genome[kind][i] = max(-25.0, min(25.0, cur * 0.85 + lr * effect))
+            mn = statistics.mean(p[0] for p in pts)
+            mr = statistics.mean(p[1] for p in pts)
+            var_n = sum((p[0] - mn) ** 2 for p in pts) / n or 1.0
+            slope = sum((p[0] - mn) * (p[1] - mr) for p in pts) / n / var_n
+            effect = slope * explore
+            step = lr * explore * max(-1.0, min(1.0, effect / 0.15)) * n / (n + shrink)
+            cur = genome[kind].get(ident, 0.0)
+            genome[kind][ident] = max(-25.0, min(25.0, cur * 0.92 + step))
 
 
 def write_genome(g, brain_path, policy_path):
@@ -91,7 +93,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gens", type=int, default=12); ap.add_argument("--pop", type=int, default=10)
     ap.add_argument("--runs", type=int, default=12); ap.add_argument("--jobs", type=int, default=8)
-    ap.add_argument("--seed", type=int, default=11); ap.add_argument("--danger", type=int, default=1)
+    ap.add_argument("--seed", type=int, default=11); ap.add_argument("--dangers", default="0,1,2,3,4,5")
     ap.add_argument("--explore", type=float, default=4.0); ap.add_argument("--lr", type=float, default=0.6)
     ap.add_argument("--tag", default=""); ap.add_argument("--balance", default=None)
     ap.add_argument("--resume", action="store_true"); ap.add_argument("--skill", default="pro")
@@ -118,29 +120,30 @@ def main():
             dirs.append(d)
             for k in range(0, a.runs, per_proc):
                 seed = 1000 * gen + k + 1
-                jobs.append((godot_cmd(a.skill, seed, min(per_proc, a.runs - k), d, "all", os.path.join(d, "brain.json"), a.danger,
+                jobs.append((godot_cmd(a.skill, seed, min(per_proc, a.runs - k), d, "all", os.path.join(d, "brain.json"), a.dangers,
                                        os.path.join(d, "policy.json"), a.explore, a.balance), os.path.join(d, f"log_{seed}.log"), f"c{i}"))
         status = lambda: "Обучение v2:\n" + "\n".join("- " + h for h in history[-10:])
         Pool(f"Обучение v2: поколение {gen + 1}/{a.gens}", a.jobs, status).run(jobs)
-        for i, d in enumerate(dirs):
-            rs = load_runs(d)
-            for r in rs:
-                r["fit"] = run_fitness(r)
-            fit = statistics.mean(r["fit"] for r in rs) if rs else -1.0
+        per_cand = [load_runs(d) for d in dirs]
+        normalize([r for rs in per_cand for r in rs])
+        gen_wins = 0
+        gen_total = 0
+        for i, rs in enumerate(per_cand):
+            fit = mean_by_danger(rs) if rs else -9.0
             wins = sum(r["result"] == "win" for r in rs)
             e = evals.setdefault(key(pop[i]), {"g": pop[i], "fits": [], "wins": 0, "n": 0})
             e["fits"].append(fit); e["wins"] += wins; e["n"] += len(rs)
+            gen_wins += wins
+            gen_total += len(rs)
             pool_runs += rs
         ranked = sorted((evals[key(g)] for g in pop), key=lambda e: -statistics.mean(e["fits"]))
         top = ranked[0]
-        allr = [r for r in pool_runs if r["skill"] == a.skill]
-        line = (f"поколение {gen + 1}: лидер {statistics.mean(top['fits']):.2f} (побед {top['wins']}/{top['n']}), медиана "
-                f"{statistics.median(statistics.mean(e['fits']) for e in ranked):.2f}, побед всего за поколение "
-                f"{sum(e['wins'] for e in ranked) if False else sum(1 for r in pool_runs[-a.pop * a.runs:] if r['result'] == 'win')}/{a.pop * a.runs}")
+        line = (f"поколение {gen + 1}: лидер {statistics.mean(top['fits']):+.2f}z (побед {top['wins']}/{top['n']}), медиана "
+                f"{statistics.median(statistics.mean(e['fits']) for e in ranked):+.2f}z, побед за поколение {gen_wins}/{gen_total}")
         print(line, flush=True); history.append(line)
         champ = max((e for e in evals.values() if len(e["fits"]) >= 2), key=lambda e: statistics.mean(e["fits"]), default=top)
         best = champ["g"]
-        update_values(pool_runs, best, a.lr)
+        update_values(pool_runs[-4 * a.pop * a.runs:], best, a.lr, a.explore)
         write_genome(best, BRAIN, POLICY)
         elite = [e["g"] for e in ranked[: max(2, a.pop // 4)]]
         for g in elite:
