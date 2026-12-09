@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""ПОТОЛОК БОТА: не упирается ли винрейт в тупость бота, а не в сложность игры. По забегам обучения (в поколении все кандидаты играют одни и те же
+условия: герой, сид, danger):
+- оракул: доля условий, где выиграл ХОТЯ БЫ ОДИН кандидат (если оракул сильно выше среднего - бот вариативен и недоигрывает);
+- лучшая тройка кандидатов поколения;
+- тренд: растёт ли винрейт популяции от поколения к поколению (пока растёт, бот ещё учится и ему нельзя доверять баланс).
+  python3 tools/bot/ceiling.py [папка_train2_...]    -> печать; функция converged() нужна balance_loop.py"""
+import glob, json, os, re, statistics, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from pool import ROOT
+
+
+def gens(run_dir):
+    out = {}
+    for d in sorted(glob.glob(os.path.join(run_dir, "g*_c*"))):
+        g = int(os.path.basename(d).split("_")[0][1:])
+        cand = os.path.basename(d).split("_")[1]
+        rs = []
+        for p in glob.glob(os.path.join(d, "*_s*_r*.json")):
+            try:
+                rs.append(json.load(open(p)))
+            except Exception:
+                pass
+        out.setdefault(g, {})[cand] = rs
+    return out
+
+
+def report(run_dir):
+    G = gens(run_dir)
+    lines, pop_rates = [], []
+    for g in sorted(G):
+        cands = G[g]
+        full = [c for c, rs in cands.items() if rs]
+        if len(full) < 2:
+            continue
+        cond = {}
+        for c, rs in cands.items():
+            for r in rs:
+                cond.setdefault((r["seed"], r["run"]), {})[c] = r["result"] == "win"
+        complete = {k: v for k, v in cond.items() if len(v) >= len(full) - 1}
+        if not complete:
+            continue
+        mean = statistics.mean(statistics.mean(v.values()) for v in complete.values())
+        oracle = statistics.mean(1.0 if any(v.values()) else 0.0 for v in complete.values())
+        per = sorted((statistics.mean(1.0 if cond[k].get(c) else 0.0 for k in complete if c in cond[k]) for c in full), reverse=True)
+        top3 = statistics.mean(per[:3])
+        pop_rates.append(mean)
+        lines.append(f"поколение {g + 1}: средняя доля побед {mean * 100:.0f}%, лучшая тройка {top3 * 100:.0f}%, оракул (хоть один выиграл) {oracle * 100:.0f}%, условий {len(complete)}")
+    return lines, pop_rates
+
+
+def converged(run_dir, min_gens=6, window=3, eps=0.03):
+    """Обучение сошлось: достаточно поколений и средний винрейт популяции за последние window поколений вырос меньше eps."""
+    _, rates = report(run_dir)
+    if len(rates) < min_gens:
+        return False, f"поколений {len(rates)} из {min_gens}"
+    recent = statistics.mean(rates[-window:])
+    before = statistics.mean(rates[-2 * window:-window]) if len(rates) >= 2 * window else statistics.mean(rates[:window])
+    return recent - before < eps, f"рост винрейта за {window} поколения: {(recent - before) * 100:+.1f} п.п. (порог {eps * 100:.0f})"
+
+
+def latest_run_dir():
+    ds = [d for d in glob.glob(os.path.join(ROOT, "tools", "_bot_runs", "train2_2*")) if os.path.isdir(d)]
+    return max(ds, key=os.path.getmtime) if ds else None
+
+
+if __name__ == "__main__":
+    d = sys.argv[1] if len(sys.argv) > 1 else latest_run_dir()
+    lines, _ = report(d)
+    print("\n".join(lines))
+    print(converged(d))

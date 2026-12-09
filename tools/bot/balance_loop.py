@@ -7,6 +7,7 @@
 import argparse, glob, json, os, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
 from botlib import load_runs, wilson, TARGET_WIN
+import ceiling
 from pool import ROOT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,7 +44,14 @@ def main():
     ap.add_argument("--cycles", type=int, default=3); ap.add_argument("--per_hero", type=int, default=6)
     ap.add_argument("--jobs", type=int, default=8); ap.add_argument("--dangers", default="0,1,2,3,4,5")
     ap.add_argument("--max_step", type=float, default=1.0); ap.add_argument("--tag", default="loop")
+    ap.add_argument("--force", action="store_true", help="не проверять, что обучение бота сошлось")
     a = ap.parse_args()
+    run_dir = ceiling.latest_run_dir()
+    if run_dir:
+        ok, why = ceiling.converged(run_dir)
+        print(f"обучение бота ({os.path.basename(run_dir)}): {'сошлось' if ok else 'ЕЩЁ УЧИТСЯ'}; {why}")
+        if not ok and not a.force:
+            sys.exit("отказ: бот ещё учится, правки баланса по нему были бы правками под тупость бота (--force, чтобы всё равно запустить)")
     os.makedirs(VERS, exist_ok=True)
     existing = sorted(glob.glob(os.path.join(VERS, "balance_override_*.json")))
     version = int(existing[-1][-8:-5]) if existing else 0
