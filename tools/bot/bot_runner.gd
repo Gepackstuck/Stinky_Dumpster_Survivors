@@ -31,24 +31,21 @@ const BRAIN_DEFAULT: Dictionary = {
 }
 const BRAIN_PATH: String = "res://tools/bot/brain.json"
 const BUILDS: GDScript = preload("res://tools/bot/bot_builds.gd")
+const POLICY: GDScript = preload("res://tools/bot/bot_policy.gd")
+const POLICY_PATH: String = "res://tools/bot/policy.json"
 const KEEN: Array[StringName] = [&"spitter", &"charger", &"boss_zakhar", &"boss_minion", &"boss_mega_hamster", &"boss_rat_queen", &"boss_blue_whale", &"boss_roach_king", &"boss_mother_in_law", &"boss_uk", &"boss_trash_golem", &"boss_pigeon_papa"]
 const KEEN_SIGHT: float = 220.0
 const SHOT_REACH: float = 22.0
 const SHOT_HORIZON: float = 0.8
 const SHOT_RISK: float = 2.5
-const REROLL_BELOW: float = 9.0
-const REROLL_RESERVE: int = 18
-const REROLL_RESERVE_PER_WAVE: int = 3
-const REROLL_CAP: int = 12
 const REROLL_CAP_PLAIN: int = 4
 const SECTORS: int = 24   # круг вокруг героя для поиска дыр в окружении
-const STAT_WEIGHT: Dictionary = {&"damage": 4.2, &"attack_speed": 3.6, &"max_hp": 3.4, &"armor": 3.0, &"crit": 1.6,
-		&"speed": 2.0, &"dodge": 2.2, &"regen": 2.2, &"pickup": 0.8}
 const DANGEROUS: Array[StringName] = [&"charger", &"bruiser", &"boss_zakhar", &"boss_minion", &"boss_mega_hamster", &"boss_rat_queen", &"boss_blue_whale", &"boss_roach_king", &"boss_mother_in_law", &"boss_uk", &"boss_trash_golem", &"boss_pigeon_papa"]
 
 var _skill_id: StringName = &"mid"
 var _skill: Dictionary = {}
 var _brain: Dictionary = {}
+var _pol: RefCounted = POLICY.new()
 var _orbit_sign: float = 1.0
 var _orbit_left: float = 0.0
 var _surround_max: float = 0.0   # макс. окружённость за волну (0..1), для отчёта
@@ -142,12 +139,26 @@ func _parse_args() -> void:
 		var overrides: Variant = JSON.parse_string(FileAccess.get_file_as_string(String(args["balance"])))
 		if overrides is Dictionary:
 			Balance.apply_overrides(overrides)
+	_pol.load_file(String(args.get("policy", ProjectSettings.globalize_path(POLICY_PATH))))
+	_pol.explore = float(args.get("explore", "0"))
 	var heroes: String = args.get("heroes", "all")
 	if heroes == "all":
 		_heroes.assign(Balance.CHARACTER_ORDER)
 	else:
 		for h: String in heroes.split(","):
 			_heroes.append(StringName(h))
+
+
+func _pick_build() -> StringName:
+	var total: float = _builds.reduce(func(sum: float, b: StringName) -> float: return sum + _pol.build_weight(b), 0.0)
+	if total <= 0.0:
+		return _builds[(_seed * 3 + _run_index) % _builds.size()]
+	var roll: float = _pol.rand_unit() * total
+	for b: StringName in _builds:
+		roll -= _pol.build_weight(b)
+		if roll <= 0.0:
+			return b
+	return _builds[0]
 
 
 func _next_run() -> void:
@@ -162,9 +173,10 @@ func _next_run() -> void:
 		get_tree().quit()
 		return
 	get_tree().paused = false
-	_hero = _heroes[randi() % _heroes.size()]
+	_pol.start_run(_seed * 7919 + _run_index)
+	_hero = _heroes[_pol.rand_index(_heroes.size())]
 	GameState.character = _hero
-	_build = _builds[(_seed * 3 + _run_index) % _builds.size()] if _skill["shop"] == &"sets" or _skill["shop"] == &"greedy" else &"free"
+	_build = _pick_build() if _skill["shop"] == &"sets" or _skill["shop"] == &"greedy" else &"free"
 	_rolled = 0
 	_bought = []
 	_level = MAIN.instantiate()
@@ -711,7 +723,7 @@ func _process(_delta: float) -> void:
 		return
 	var ev: Node = get_tree().get_first_node_in_group(&"wave_event")
 	if ev != null and is_instance_valid(ev) and not ev.is_queued_for_deletion():
-		ev.call(&"choose", 0 if randf() < 0.5 else 1)   # события: пока наугад
+		ev.call(&"choose", 0 if _pol.rand_unit() < 0.5 else 1)   # события: пока наугад
 		return
 	var root: Control = _ui.get("_root")
 	if not root.visible:
@@ -736,7 +748,7 @@ func _take_prize(prize: PrizePick) -> void:
 	var items: Array[StringName] = prize.get("_items")
 	var best: int = 0
 	for i: int in items.size():
-		if _item_score(items[i], 3) + BUILDS.item_bonus(_build, items[i]) > _item_score(items[best], 3) + BUILDS.item_bonus(_build, items[best]):
+		if _item_score(items[i], 3) + _item_build_bonus(items[i]) > _item_score(items[best], 3) + _item_build_bonus(items[best]):
 			best = i
 	prize.choose(best)
 
@@ -747,7 +759,7 @@ func _start_pick() -> int:
 			found.append(i)
 		return found
 	, [])
-	return randi() % PerkLibrary.START_WEAPONS.size() if fitting.is_empty() else fitting.pick_random()
+	return _pol.rand_index(PerkLibrary.START_WEAPONS.size()) if fitting.is_empty() else fitting[_pol.rand_index(fitting.size())]
 
 
 func _level_up() -> void:
@@ -767,44 +779,41 @@ func _level_up() -> void:
 	_ui.call("_on_card_pressed", best)
 
 
-## Цена карточки стата под текущий билд: стрелку нужен крит и темп, аурам и структурам - урон,
-## при низком ХП и с 9-й волны жизни важнее процентов урона.
 func _card_score(id: StringName, tier: int) -> float:
-	var base: float = STAT_WEIGHT.get(id, 1.0)
-	var p: Dictionary = _build_profile()
+	var prof: Dictionary = _build_profile()
 	var safety: float = _safety_demand()
+	var base: float = _pol.p("cb_other")
 	match id:
 		&"damage":
-			base = 4.4
+			base = _pol.p("cb_damage")
 		&"attack_speed":
-			base = 3.0 + 0.9 * float(p["ranged"]) + 0.4 * float(p["fire"])
+			base = _pol.p("cb_attack_speed") + _pol.p("cr_attack_speed_ranged") * float(prof["ranged"]) + _pol.p("cr_attack_speed_fire") * float(prof["fire"])
 		&"crit":
-			base = 1.4 + 2.6 * float(p["pellet"]) + 0.8 * float(p["ranged"])
+			base = _pol.p("cb_crit") + _pol.p("cr_crit_pellet") * float(prof["pellet"]) + _pol.p("cr_crit_ranged") * float(prof["ranged"])
 		&"max_hp":
-			base = 3.0 + 2.6 * safety
+			base = _pol.p("cb_max_hp") + _pol.p("cs_max_hp") * safety
 		&"armor":
-			base = 2.6 + 3.0 * safety
+			base = _pol.p("cb_armor") + _pol.p("cs_armor") * safety
 		&"regen":
-			base = 2.0 + 1.6 * safety
+			base = _pol.p("cb_regen") + _pol.p("cs_regen") * safety
 		&"dodge":
-			base = 2.2 + 1.2 * safety
+			base = _pol.p("cb_dodge") + _pol.p("cs_dodge") * safety
 		&"speed":
-			base = 2.0 + 0.6 * float(p["melee"])
+			base = _pol.p("cb_speed") + _pol.p("cr_speed_melee") * float(prof["melee"])
 		&"pickup":
-			base = 0.8 + 0.6 * (1.0 - safety)
-	return base * (0.6 + 0.4 * float(tier)) * BUILDS.stat_mult(_build, id)
+			base = _pol.p("cb_pickup") + _pol.p("cs_pickup") * safety
+	return base * (1.0 - _pol.p("card_tier_k") + _pol.p("card_tier_k") * float(tier)) * BUILDS.stat_mult(_build, id)
 
 
-## Насколько боту нужна живучесть: 0 - всё в урон, 1 - спасать шкуру.
 func _safety_demand() -> float:
 	var ratio: float = 1.0
 	if GameState.max_hp > 0.0:
 		ratio = GameState.hp / GameState.max_hp
 	var demand: float = clampf(1.0 - ratio, 0.0, 1.0)
 	if GameState.wave >= 9:
-		demand += 0.15
+		demand += _pol.p("safety_w9")
 	if GameState.wave >= 12:
-		demand += 0.15
+		demand += _pol.p("safety_w12")
 	return clampf(demand, 0.0, 1.0)
 
 
@@ -881,85 +890,96 @@ func _worst_weapon() -> int:
 	var worst: int = -1
 	var worst_power: float = INF
 	for i: int in GameState.weapons.size():
-		var pw: float = _weapon_power(GameState.weapons[i]["id"], GameState.weapons[i]["tier"]) * BUILDS.keep_value(_build, GameState.weapons[i]["id"])
+		var pw: float = _weapon_power(GameState.weapons[i]["id"], GameState.weapons[i]["tier"]) * _weapon_keep(GameState.weapons[i]["id"])
 		if pw < worst_power:
 			worst_power = pw
 			worst = i
 	return worst
 
 
-## Синергия с наборами (только у задрота): чем больше уже оружий этого класса, тем ценнее.
 func _set_bonus_score(weapon_id: StringName) -> float:
 	if _skill["shop"] != &"sets":
 		return 0.0
 	var counts: Dictionary = WeaponLibrary.class_counts(GameState.weapons)
 	var score: float = 0.0
 	for c: StringName in WeaponLibrary.classes(weapon_id):
-		score += minf(float(counts.get(c, 0)), 4.0) * 3.0
+		score += minf(float(counts.get(c, 0)), 4.0) * _pol.p("wp_set")
 	return score
+
+
+func _weapon_fit_bonus(weapon_id: StringName) -> float:
+	if not BUILDS.picks_weapons(_build):
+		return 0.0
+	return _pol.p("wp_fit") if BUILDS.fits(_build, weapon_id) else _pol.p("wp_miss")
+
+
+func _weapon_keep(weapon_id: StringName) -> float:
+	return 1.0 if BUILDS.fits(_build, weapon_id) else _pol.p("wp_keep_off")
 
 
 func _offer_score(offer: Dictionary) -> float:
 	var tier: int = offer["tier"]
 	if offer["kind"] == &"weapon":
-		var merge: float = 10.0 if GameState.find_weapon(offer["id"], tier) >= 0 else 0.0
+		var merge: float = _pol.p("wp_merge") if GameState.find_weapon(offer["id"], tier) >= 0 else 0.0
 		var power: float = _weapon_power(offer["id"], tier)
-		var synergy: float = _set_bonus_score(offer["id"]) + BUILDS.weapon_bonus(_build, offer["id"])
+		var synergy: float = _set_bonus_score(offer["id"]) + _weapon_fit_bonus(offer["id"]) + _pol.weapon_bias(offer["id"])
 		if GameState.weapons.size() < Balance.WEAPON_SLOTS:
-			if merge == 0.0 and GameState.weapons.size() >= 3 and power < _avg_power() * 0.9 and synergy < 6.0:
+			if merge == 0.0 and GameState.weapons.size() >= 3 and power < _avg_power() * _pol.p("wp_weak_skip") and synergy < 6.0:
 				return -50.0
-			return 8.0 + power * 0.5 + merge + synergy
+			return _pol.p("wp_base") + power * _pol.p("wp_power") + merge + synergy
 		if merge > 0.0:
-			return 8.0 + merge + synergy
+			return _pol.p("wp_base") + merge + synergy
 		var worst: int = _worst_weapon()
 		var worst_power: float = _weapon_power(GameState.weapons[worst]["id"], GameState.weapons[worst]["tier"])
-		var upgrade: bool = BUILDS.fits(_build, offer["id"]) and not BUILDS.fits(_build, GameState.weapons[worst]["id"]) and power >= worst_power * 0.9
-		if (upgrade or power > worst_power * 1.4) and GameState.weapons.size() > 1:
-			return 6.0 + (power - worst_power) * 0.4 + synergy
+		var upgrade: bool = BUILDS.fits(_build, offer["id"]) and not BUILDS.fits(_build, GameState.weapons[worst]["id"]) and power >= worst_power * _pol.p("wp_weak_skip")
+		if (upgrade or power > worst_power * _pol.p("wp_swap_mult")) and GameState.weapons.size() > 1:
+			return 6.0 + (power - worst_power) * _pol.p("wp_swap_gain") + synergy
 		return -50.0
 	if offer["kind"] == &"item":
-		return _item_score(offer["id"], tier) + BUILDS.item_bonus(_build, offer["id"])
-	return 4.0 + STAT_WEIGHT.get(offer["id"], 1.0) * 0.5
+		return _item_score(offer["id"], tier) + _item_build_bonus(offer["id"])
+	return 4.0 + _card_score(offer["id"], tier) * 0.5
 
 
-## Цена предмета по его эффекту, а не по сумме статов: питомцы, лечение, шипы и эволюции оружия
-## важнее пары процентов скорости, а проклятия минусуются.
+func _item_build_bonus(id: StringName) -> float:
+	return BUILDS.item_bonus(_build, id) * _pol.p("it_build_scale")
+
+
 func _item_score(id: StringName, tier: int) -> float:
 	if id == ItemLibrary.SHOES:
-		return 60.0   # рывок - первое, что покупает любой живой человек
+		return _pol.p("it_shoes")
 	var data: Dictionary = Balance.ITEMS.get(id, {})
 	if data.is_empty():
-		return 3.0
-	var score: float = 3.0 + tier * 2.5
+		return _pol.p("it_base")
+	var score: float = _pol.p("it_base") + tier * _pol.p("it_tier") + _pol.item_bias(id)
 	var safety: float = _safety_demand()
 	for stat: StringName in data.get("mods", {}):
 		var v: float = float(data["mods"][stat])
-		var weight: float = STAT_WEIGHT.get(stat, 1.0)
+		var weight: float = _card_score(stat, 1)
 		if stat == &"max_hp" or stat == &"armor" or stat == &"regen" or stat == &"dodge":
-			weight += 2.4 * safety
-		score += weight * v * (0.35 if v > 0.0 else 0.45)   # минус больнее плюса: проклятое берём осознанно
+			weight += _pol.p("it_safety_stat") * safety
+		score += weight * v * (_pol.p("it_mod_pos") if v > 0.0 else _pol.p("it_mod_neg"))
 	var fx: Dictionary = data.get("fx", {})
 	for key: StringName in fx:
 		var amount: float = float(fx[key])
 		match key:
 			&"pets", &"turrets", &"dogs", &"pigeons", &"mines", &"lamps", &"mortars", &"ghost_granny", &"ghost_drunk":
-				score += 5.0 + minf(amount, 3.0) * 2.0          # компаньон - это урон, который не отвлекает
+				score += _pol.p("it_companion") + minf(amount, 3.0) * _pol.p("it_companion_per")
 			&"lifesteal":
-				score += 4.0 + 2.4 * safety
+				score += _pol.p("it_lifesteal") + _pol.p("it_lifesteal_safety") * safety
 			&"thorns", &"explode", &"bash", &"repel", &"slow_field":
-				score += 4.5
+				score += _pol.p("it_thorn")
 			&"still_regen", &"bandage":
-				score += 3.0 + 2.0 * safety
+				score += _pol.p("it_still") + _pol.p("it_still_safety") * safety
 			&"coin_bonus", &"stash", &"discount":
-				score += 3.0
+				score += _pol.p("it_coin")
 			&"crit_coin", &"combo", &"burn", &"set_fire":
-				score += 3.0
+				score += _pol.p("it_crit_coin")
 			&"dash_cost", &"hp_drain", &"no_regen", &"enemy_haste", &"diarrhea":
-				score -= 6.0
+				score += _pol.p("it_neg")
 	if WeaponLibrary.evolution_by_item(id) != "":
-		score += 25.0   # предмет доводит пушку IV тира до эволюции
+		score += _pol.p("it_evo")
 	if String(id).begins_with("cursed_"):
-		score -= 4.0
+		score += _pol.p("it_curse")
 	return score
 
 
@@ -1006,7 +1026,7 @@ func _shop() -> void:
 		return
 	var locked_any: bool = false   # заморозить дорогое, но нужное
 	for offer: Dictionary in offers:
-		if not offer["sold"] and not offer["locked"] and offer["price"] > GameState.coins and _offer_score(offer) >= 9.0:
+		if not offer["sold"] and not offer["locked"] and offer["price"] > GameState.coins and _offer_score(offer) >= _pol.p("lock_min"):
 			offer["locked"] = true
 			locked_any = true
 	if locked_any:
@@ -1016,9 +1036,9 @@ func _shop() -> void:
 	var best_left: float = offers.reduce(func(top: float, offer: Dictionary) -> float:
 		return top if offer["sold"] else maxf(top, _offer_score(offer))
 	, -1.0)
-	var cap: int = REROLL_CAP if _skill["shop"] == &"sets" else REROLL_CAP_PLAIN
-	var reserve: int = REROLL_RESERVE + REROLL_RESERVE_PER_WAVE * GameState.wave
-	if best_left < REROLL_BELOW and GameState.wave >= 2 and _rerolls < cap and GameState.coins >= cost + reserve:
+	var cap: int = int(_pol.p("rr_cap")) if _skill["shop"] == &"sets" else REROLL_CAP_PLAIN
+	var reserve: int = int(_pol.p("rr_reserve") + _pol.p("rr_wave") * float(GameState.wave))
+	if best_left < _pol.p("rr_below") and GameState.wave >= int(_pol.p("rr_min_wave")) and _rerolls < cap and GameState.coins >= cost + reserve:
 		_rerolls += 1
 		_rolled += 1
 		_ui.call("_on_reroll_pressed")

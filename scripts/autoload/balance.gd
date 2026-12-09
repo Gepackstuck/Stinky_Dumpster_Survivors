@@ -676,7 +676,7 @@ const CURSED_FROM_WAVE: int = 4
 const CURSED_SHOP_CHANCE: float = 0.12       # шанс, что товар-предмет в Ларьке - проклятый
 const CURSED_HP_DRAIN_SEC: float = 8.0       # портсигар: -1 ХП раз в столько секунд боя
 
-const ITEMS: Dictionary = {
+var ITEMS: Dictionary = {
 	# Обувь героя = рывок: герой начинает босиком, рывок покупается в Ларьке (у каждого своя пара).
 	# limit считает ItemLibrary.max_count: заряды рывка героя (HERO_DASH charges, обычно 1, у шустрых 2).
 	&"dash_shoes": {"tier": 1, "price": 16, "limit": 1, "fx": {&"dash": 1.0}},
@@ -769,7 +769,7 @@ const OUTLINE_FULL_HP_COLOR: Color = Color(1.0, 0.0, 0.2)   # полное ХП 
 const OUTLINE_HP_CURVE: float = 2.0
 const LEVEL_UP_CHOICES: int = 4
 # Статы при повышении уровня (Brotato): значения по тирам I-IV.
-const STAT_VALUES: Dictionary = {
+var STAT_VALUES: Dictionary = {
 	&"max_hp": [3.0, 6.0, 9.0, 12.0],
 	&"regen": [2.0, 3.0, 4.0, 5.0],
 	&"damage": [5.0, 8.0, 12.0, 16.0],
@@ -858,7 +858,7 @@ const WEAPON_TIER_PROPS: Dictionary = {
 	&"tin_bomb": {"aoe_radius": [0.0, 6.0, 12.0, 20.0]},
 	&"extension_cord": {"chain_jumps": [0, 1, 2, 3]},
 }
-const WEAPON_PRICE: Dictionary = {&"lighter": 22, &"sock": 24, &"slingshot": 22, &"mop": 26, &"laser_pointer": 24, &"slipper": 30, &"condensed_milk": 22,
+var WEAPON_PRICE: Dictionary = {&"lighter": 22, &"sock": 24, &"slingshot": 22, &"mop": 26, &"laser_pointer": 24, &"slipper": 30, &"condensed_milk": 22,
 		&"pipe_gun": 26, &"crossbow": 30, &"frying_pan": 24, &"rolling_pin": 20, &"rotten_cheese": 26, &"spray_can": 24, &"bottle": 22, &"mosin": 31,
 		&"plunger": 22, &"shiv": 18, &"shovel": 30, &"blowtorch": 28, &"syringe": 24, &"tin_bomb": 30, &"extension_cord": 28}
 const PERK_PRICE: Dictionary = {&"speed": 14, &"regen": 16, &"double_shot": 30, &"loot_goblin": 12}
@@ -978,7 +978,7 @@ const GLUTTON_GROW_STEP: float = 0.08
 const GLUTTON_MAX_SCALE: float = 1.9
 
 # --- Враги: hp, damage, speed, xp, coins (GDD) ---
-const ENEMIES: Dictionary = {
+var ENEMIES: Dictionary = {
 	&"squid_gopnik": {"hp": 40.0, "damage": 2.0, "speed": 68.0, "xp": 2, "coins": 1},
 	&"microbe": {"hp": 60.0, "damage": 1.2, "speed": 40.0, "xp": 3, "coins": 1},
 	&"npc_bot": {"hp": 32.0, "damage": 1.6, "speed": 50.0, "xp": 2, "coins": 1},
@@ -1178,7 +1178,7 @@ const BOSS_BLUE_WHALE_SPAWN_SEC: float = 900.0
 const BOSS_BLUE_WHALE_TEARS_COUNT: int = 5  # веер снарядов
 
 # --- Оружие: damage, cooldown (GDD) ---
-const WEAPONS: Dictionary = {
+var WEAPONS: Dictionary = {
 	&"lighter": {"projectile": "res://assets/sprites/proj_spark.png", "damage": 12.0, "cooldown": 0.35, "burn_dps": 2.0, "burn_duration": 3.0, "pierce": 1, "tag": "ПОДЖИГАЕТ"},
 	&"sock": {"damage": 9.0, "cooldown": 1.0, "radius": 66.0, "tag": "ВОНЬ ВОКРУГ"},
 	&"slingshot": {"damage": 14.0, "cooldown": 0.55, "ricochets": 2, "ricochet_range": 110.0, "tag": "ОТСКОКИ"},
@@ -1270,7 +1270,7 @@ const PERK_REGEN_HP: float = 1.0
 const PERK_REGEN_INTERVAL_SEC: float = 5.0
 
 # --- Мета-прогрессия, цены в ₽ (GDD, пост-MVP) ---
-const SHOP_PRICES: Dictionary = {
+var SHOP_PRICES: Dictionary = {
 	&"max_hp_10": 50,
 	&"move_speed_5": 40,
 	&"start_weapon_level": 100,
@@ -1282,7 +1282,7 @@ const SHOP_PRICES: Dictionary = {
 # --- Персонажи кладбища (Шаг 8). mods/fx - как у предметов; weapon - стартовое оружие (пусто - выбор в начале).
 # unlock: open | kills | coins | deaths | wins (накопительные счётчики профиля).
 const CHARACTER_ORDER: Array[StringName] = [&"hobo", &"squid", &"clerk", &"janitor", &"uncle_vitya", &"blogger", &"granny", &"courier", &"pigeon", &"punk", &"shawarma", &"guard", &"student", &"plumber", &"dacha", &"skater", &"slime", &"gopnik_jock", &"cat"]
-const CHARACTERS: Dictionary = {
+var CHARACTERS: Dictionary = {
 	&"hobo": {"weapon": &"", "mods": {&"max_hp": 4.0, &"pickup": 15.0}, "fx": {&"stash": 30.0}, "unlock": &"open", "need": 0, "tint": Color(1.0, 1.0, 1.0), "hat": &"ushanka"},
 	&"squid": {"weapon": &"mop", "mods": {&"damage": 15.0, &"speed": 8.0, &"max_hp": -3.0}, "fx": {&"ink": 12.0}, "unlock": &"open", "need": 0, "tint": Color(0.65, 0.85, 1.0), "hat": &"cigarette"},
 	&"clerk": {"weapon": &"slingshot", "mods": {&"crit": 7.0, &"attack_speed": 10.0, &"max_hp": -3.0}, "fx": {&"salary": 3.0}, "unlock": &"open", "need": 0, "tint": Color(0.85, 0.85, 1.0), "hat": &"dirty_glasses"},
@@ -1909,11 +1909,70 @@ const TUNABLE: Array[StringName] = [
 
 func apply_overrides(values: Dictionary) -> void:
 	for key: String in values:
-		if not TUNABLE.has(StringName(key)):
-			continue
-		var current: Variant = get(key)
-		if current is Array:
-			var target: Array = current
-			target.assign(values[key])
+		var value: Variant = values[key]
+		if key == "_scale":
+			_apply_scales(value)
+		elif key == "_hero_scale":
+			_apply_hero_scales(value)
+		elif TUNABLE.has(StringName(key)):
+			_apply_tunable(key, value)
+
+
+func _apply_tunable(key: String, value: Variant) -> void:
+	var current: Variant = get(key)
+	if current is Array:
+		var target: Array = current
+		if value is Dictionary and value.has("mul_list"):
+			var factors: Array = value["mul_list"]
+			for i: int in mini(target.size(), factors.size()):
+				target[i] = target[i] * float(factors[i])
 		else:
-			set(key, type_convert(values[key], typeof(current)))
+			target.assign(value)
+	elif value is Dictionary and value.has("mul"):
+		set(key, type_convert(float(current) * float(value["mul"]), typeof(current)))
+	else:
+		set(key, type_convert(value, typeof(current)))
+
+
+func _scale_numbers(data: Variant, factor: float, skip: Array[String]) -> void:
+	if data is Dictionary:
+		var table: Dictionary = data
+		for k: Variant in table.keys():
+			if skip.has(String(k)):
+				continue
+			var v: Variant = table[k]
+			if v is Dictionary:
+				_scale_numbers(v, factor, skip)
+			elif v is float:
+				table[k] = v * factor
+			elif v is int:
+				table[k] = roundi(float(v) * factor)
+
+
+func _apply_scales(groups: Dictionary) -> void:
+	for group: String in groups:
+		var table: Dictionary = get(group)
+		var factors: Dictionary = groups[group]
+		for id: Variant in table.keys():
+			if not factors.has(String(id)):
+				continue
+			var entry: Dictionary = table[id]
+			var factor: float = float(factors[String(id)])
+			if group == "ITEMS":
+				for part: String in ["mods", "fx"]:
+					if entry.has(part):
+						_scale_numbers(entry[part], factor, [])
+			elif group == "WEAPONS":
+				if entry.has("damage"):
+					entry["damage"] = float(entry["damage"]) * factor
+
+
+func _apply_hero_scales(factors: Dictionary) -> void:
+	for id: Variant in CHARACTERS.keys():
+		if not factors.has(String(id)):
+			continue
+		var mods: Dictionary = CHARACTERS[id].get("mods", {})
+		var factor: float = float(factors[String(id)])
+		for stat: Variant in mods.keys():
+			if float(mods[stat]) > 0.0:
+				mods[stat] = float(mods[stat]) * factor
