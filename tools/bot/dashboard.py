@@ -5,12 +5,17 @@ import glob, json, os, statistics, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(__file__))
 from botlib import run_fitness, TARGET_WIN, wilson
+from train import RANGES as BRAIN_RANGES, DEFAULT as BRAIN_DEFAULT
+import ceiling
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 RUNS = os.path.join(ROOT, "tools", "_bot_runs")
 PORT = int(os.environ.get("BOT_DASH_PORT", "8765"))
 CACHE = {}
+HERO_TYPES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero_types.json")))
+GEN_TOTAL = 144
+CONV = {}
 LOCK = threading.Lock()
 SNAP = {"t": 0, "data": {}}
 
@@ -291,6 +296,76 @@ def status():
     return {"status": rd(os.path.join(RUNS, "STATUS.md")), "live_tail": ""}
 
 
+def type_of_dir(name):
+    return next((t for t in HERO_TYPES if name.endswith("_" + t)), None)
+
+
+def read_json(path, default):
+    try:
+        return json.load(open(path))
+    except Exception:
+        return default
+
+
+def learning_type(t, everything):
+    dirs = [d for d in glob.glob(os.path.join(RUNS, "train2_*_" + t)) if os.path.isdir(d)]
+    if not dirs:
+        return {"type": t, "heroes": HERO_TYPES[t], "started": False}
+    d = max(dirs, key=os.path.getmtime)
+    name = os.path.basename(d)
+    st = read_json(os.path.join(d, "cma_state.json"), {})
+    tr = [r for r in everything if r["src"]["dir"] == name and r["src"]["kind"] == "train"]
+    bench_runs = [r for r in everything if r["src"]["dir"] == name and r["src"]["kind"] == "bench"]
+    gens = {}
+    for r in tr:
+        gens.setdefault(int(r["src"]["sub"].split("_")[0][1:]), []).append(r)
+    series = [{"gen": g + 1, "n": len(rs), "win": pct(sum(x["result"] == "win" for x in rs), len(rs)), "wave": round(statistics.mean(x["wave"] for x in rs), 2),
+               "by_danger": {k: pct(sum(x["result"] == "win" for x in rs if x["danger"] == k), sum(1 for x in rs if x["danger"] == k)) for k in range(6)}} for g, rs in sorted(gens.items())]
+    bench = []
+    for sub in sorted({r["src"]["sub"] for r in bench_runs}):
+        rs = [r for r in bench_runs if r["src"]["sub"] == sub]
+        bench.append({"gen": int(sub.split("_g")[1]) + 1, "n": len(rs), "win": pct(sum(x["result"] == "win" for x in rs), len(rs)), "wave": round(statistics.mean(x["wave"] for x in rs), 2)})
+    cur_gen = st.get("gen", 0)
+    cur_n = len(gens.get(cur_gen, []))
+    key = (name, len(tr))
+    if CONV.get(name, (None,))[0] != key:
+        CONV[name] = (key, ceiling.converged(d))
+    conv = CONV[name][1]
+    drift = []
+    mean_files = sorted(glob.glob(os.path.join(d, "g*_c0", "brain.json")))
+    snaps = [read_json(p, {}) for p in mean_files]
+    for k, (lo, hi) in BRAIN_RANGES.items():
+        vals = [round((sn.get(k, BRAIN_DEFAULT[k]) - lo) / (hi - lo), 3) for sn in snaps if sn]
+        if vals:
+            drift.append({"k": k, "now": snaps[-1].get(k, BRAIN_DEFAULT[k]), "start": snaps[0].get(k, BRAIN_DEFAULT[k]), "move": round(vals[-1] - vals[0], 3), "series": vals})
+    drift = sorted(drift, key=lambda x: -abs(x["move"]))[:10]
+    pol = {}
+    pp = sorted(glob.glob(os.path.join(d, "g*_c0", "policy.json")))
+    if pp:
+        pol = read_json(pp[-1], {})
+    kinds = {}
+    for kind in ("weapons", "items"):
+        vals = sorted((pol.get(kind) or {}).items(), key=lambda kv: -kv[1])
+        kinds[kind] = {"top": vals[:6], "bottom": vals[-4:] if len(vals) > 6 else []}
+    killers = {}
+    for r in tr:
+        if r["result"] != "win" and r["killer"]:
+            killers[r["killer"]] = killers.get(r["killer"], 0) + 1
+    deaths = {}
+    for r in tr:
+        if r["result"] != "win":
+            deaths[r["wave"]] = deaths.get(r["wave"], 0) + 1
+    by_danger = {k: pct(sum(x["result"] == "win" for x in tr if x["danger"] == k), sum(1 for x in tr if x["danger"] == k)) for k in range(6)}
+    return {"type": t, "heroes": HERO_TYPES[t], "started": True, "dir": name, "gen": cur_gen + 1, "cur_n": cur_n, "gen_total": GEN_TOTAL, "sigma": round(st.get("sigma", 0), 4),
+            "done_gens": len(series) - (1 if cur_n and series and series[-1]["gen"] == cur_gen + 1 else 0), "series": series, "bench": bench, "converged": conv[0], "why": conv[1],
+            "drift": drift, "learned": kinds, "killers": sorted(killers.items(), key=lambda kv: -kv[1])[:8], "death_waves": deaths, "by_danger": by_danger, "n": len(tr),
+            "wins": sum(r["result"] == "win" for r in tr), "mtime": os.path.getmtime(d)}
+
+
+def learning(everything):
+    return [learning_type(t, everything) for t in HERO_TYPES]
+
+
 def build(scope="train"):
     everything = load_all()
     bench_runs = [r for r in everything if r["src"]["kind"] == "bench"]
@@ -300,13 +375,15 @@ def build(scope="train"):
         if tr:
             latest = max({r["src"]["dir"] for r in tr}, key=lambda d: max(x["src"]["mtime"] for x in tr if x["src"]["dir"] == d))
             runs = [r for r in tr if r["src"]["dir"] == latest]
-    if not runs:
+    if not runs and not any(os.path.isdir(d) for d in glob.glob(os.path.join(RUNS, "train2_*_melee"))):
         return {"empty": True}
+    if not runs:
+        return {"learning": learning(everything), "targets": TARGET_WIN, "total": 0, "wins": 0, "by_danger": {}, "recent": [], "status": status(), "partial": True}
     zscore(runs)
     ds = {d: pct(sum(r["result"] == "win" for r in runs if r["danger"] == d), sum(1 for r in runs if r["danger"] == d)) for d in range(6)}
     recent = sorted(runs, key=lambda r: -r["src"]["mtime"])[:25]
     return {"t": time.time(), "scope": scope, "total": len(runs), "wins": sum(r["result"] == "win" for r in runs), "by_danger": ds, "targets": TARGET_WIN,
-            "training": training(runs, bench_runs), "heroes": heroes(runs), "weapons": objects(runs, "weapon"), "items": objects(runs, "item"), "levelups": levelups(runs),
+            "learning": learning(everything), "training": training(runs, bench_runs), "heroes": heroes(runs), "weapons": objects(runs, "weapon"), "items": objects(runs, "item"), "levelups": levelups(runs),
             "enemies": enemies(runs), "waves": waves(runs), "builds": builds(runs), "balance": balance(), "status": status(),
             "recent": [{"hero": r["hero"], "danger": r["danger"], "wave": r["wave"], "result": r["result"], "killer": r["killer"], "t": r["src"]["mtime"], "level": r["level"],
                         "weapons": [f'{w["id"]}:{w["tier"]}' for w in r["weapons"]]} for r in recent]}

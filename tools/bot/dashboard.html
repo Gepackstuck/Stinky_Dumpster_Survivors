@@ -21,6 +21,7 @@ tr:hover td{background:#1a212c}.num{text-align:right;font-variant-numeric:tabula
 pre{margin:0;white-space:pre-wrap;color:var(--mut);font-size:12px}.hint{color:var(--mut);font-size:12px;margin:2px 0 8px}
 .heat td{text-align:center;padding:4px 6px;border-radius:4px;font-variant-numeric:tabular-nums}
 .tag{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);font-size:11px;margin:1px 2px 1px 0}
+button.chip{background:var(--panel2);color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:4px 12px;cursor:pointer;font:inherit}button.chip.on{color:var(--tx);border-color:var(--acc)}
 select{background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}
 input[type=search]{background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:inherit;width:200px}
 .ic{display:inline-block;vertical-align:middle;margin-right:8px;flex:none}img.ic{width:34px;height:34px;object-fit:contain;image-rendering:auto}
@@ -48,13 +49,13 @@ function wl(w,cls){const a=String(w).split(':');return `<span class="lab ${cls||
 function dn(d){return d+' · '+(N.danger[d]||'')}
 const DNAMES=[0,1,2,3,4,5].map(d=>String(d));
 const COL=['#7ee787','#79c0ff','#d2a8ff','#ffa657','#ff7b72','#f2cc60','#56d4dd','#ffb1d8'];
-const TABS=[['ov','Обзор'],['tr','Обучение'],['he','Герои'],['we','Оружие'],['it','Предметы'],['lv','Прокачка'],['en','Враги'],['wv','Волны'],['bd','Сборки'],['bl','Баланс']];
-let tab=new URLSearchParams(location.search).get('t')||localStorage.tab||'ov',D=null,scope=localStorage.scope||'train',filt='';
+const TABS=[['home','Главная'],['ov','Обзор'],['tr','Обучение'],['he','Герои'],['we','Оружие'],['it','Предметы'],['lv','Прокачка'],['en','Враги'],['wv','Волны'],['bd','Сборки'],['bl','Баланс']];
+let tab=new URLSearchParams(location.search).get('t')||localStorage.tab2||'home',D=null,scope=localStorage.scope||'train',filt='';
 const $=s=>document.querySelector(s);
 const fmt=(x,n=1)=>x==null?'–':Number(x).toFixed(n);
 function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
 function nav(){$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('');
- document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;localStorage.tab=tab;nav();render()})}
+ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;localStorage.tab2=tab;nav();render()})}
 $('#scope').value=scope;$('#scope').onchange=e=>{scope=e.target.value;localStorage.scope=scope;load()};
 /* ---------- мини-графики на canvas ---------- */
 function cv(box,h){const c=document.createElement('canvas');const w=box.clientWidth||600;const r=devicePixelRatio||1;c.width=w*r;c.height=h*r;c.style.height=h+'px';box.appendChild(c);const g=c.getContext('2d');g.scale(r,r);return{g,w,h}}
@@ -132,7 +133,43 @@ function bl(){const B=D.balance;const ab=Object.entries(B.ab||{}).sort((a,b)=>b[
  <div class="card"><h2>Журнал цикла баланса</h2><pre>${(B.log||'цикл баланса ещё не запускался').replace(/</g,'&lt;')}</pre></div>
  <div class="card"><h2>Парный A/B: сила предметов и оружия</h2><div class="hint">Δ z = разница фитнеса с объектом и без при тех же герое, сиде и danger (честная оценка).</div><div class="scroll"><table><tr><th>Что</th><th class="num">Пар</th><th class="num">Побед с/без</th><th class="num">Δ z</th><th style="width:25%"></th></tr>${ab.map(([k,v])=>{const kk=k.split(':');const kind=kk[0]=='weapon'?'weapon':'item';return `<tr><td>${lab(kind,kk[1])}</td><td class="num">${v.n}</td><td class="num">${v.win_with}/${v.win_without}</td><td class="num ${v.dz>0?'good':'badc'}">${fmt(v.dz,2)}</td><td><div class="bar"><i style="width:${Math.min(100,Math.abs(v.dz)*50)}%;background:${v.dz>0?'var(--acc)':'var(--bad)'}"></i></div></td></tr>`}).join('')||'<tr><td class="mut">A/B ещё не запускался</td></tr>'}</table></div></div></div>`;
  return{h}}
-const VIEWS={ov,tr,he,we:()=>objTab('weapons','Оружие: частота, победы, урон, тиры',true),it:()=>objTab('items','Предметы: частота и победы',false),lv,en,wv,bd,bl};
+
+const TYPE_RU={melee:'Ближний бой',ranged:'Дальний бой',aura:'Аура',structures:'Постройки'};
+const BP={danger_w:'страх перед врагами',danger_pad:'запас до врага',proj_w:'уклонение от снарядов',hazard_w:'обход луж и ловушек',edge_w:'отталкивание от края',wall_w:'отталкивание от стен',space_w:'тяга к простору',pickup_w:'тяга к подбору',range_w:'держит дистанцию',inertia_w:'плавность хода',goal_w:'упорство цели',orbit_w:'кружение вокруг врага',orbit_flip_sec:'смена круга, с',gap_w:'поиск дыр в толпе',surround_at:'порог окружения',surround_r:'радиус окружения',hp_caution:'осторожность при малом ХП',melee_bold:'смелость вблизи',dash_surround:'рывок при окружении',dash_proj_dist:'рывок от снаряда',dash_melee_dist:'рывок от ближника',strafe_w:'стрейф'};
+let homeType=localStorage.ht||null;
+function spark(v,w,h,c){if(!v.length)return '';const mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1,st=w/Math.max(1,v.length-1);const p=v.map((y,i)=>(i*st).toFixed(1)+','+(h-2-(y-mn)/r*(h-4)).toFixed(1)).join(' ');return `<svg width="${w}" height="${h}"><polyline points="${p}" fill="none" stroke="${c||'#7ee787'}" stroke-width="1.8"/></svg>`}
+function done(L){return L.series}
+function hi(h){return `<span title="${nm('hero',h)}" style="display:inline-block">${ic('hero',h)}</span>`}
+function tcard(L,i){const nm=TYPE_RU[L.type];const hs=L.heroes.map(hi).join('');
+ if(!L.started)return `<div class="card"><h2>${nm}</h2><div class="hint">${hs}</div><div class="mut">в очереди: обучение начнётся после предыдущего типа</div></div>`;
+ const d=done(L),b=L.bench[L.bench.length-1],first=d[0],last=d[d.length-1];const delta=d.length>1?last.win-first.win:null;
+ const pr=Math.min(100,100*L.cur_n/L.gen_total);
+ return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;color:${COL[i]}">${nm}</h2><span class="pill ${L.converged?'good':''}">${L.converged?'сошёлся':'учится'}</span></div>
+ <div class="hint" style="margin:4px 0 8px">${hs}</div>
+ <div style="display:flex;gap:16px;align-items:flex-end"><div><div class="mut" style="font-size:11px">ВИНРЕЙТ ${last&&last.gen>=L.gen?'ПОКОЛЕНИЯ (идёт)':'ПОКОЛЕНИЯ'}</div><div style="font-size:30px;font-weight:700" class="${last&&last.win>0?'good':''}">${last?fmt(last.win)+'%':'–'}</div>
+ <div class="mut" style="font-size:12px">${delta==null?'пока одно поколение':'с 1-го: '+(delta>=0?'+':'')+fmt(delta)+' п.п.'}</div></div>
+ <div>${spark(d.map(x=>x.win),110,36,COL[i])}<div class="mut" style="font-size:11px">${d.length} поколений</div></div></div>
+ <div class="mut" style="font-size:12px;margin-top:8px">контрольный набор: <b class="${b&&b.win>0?'good':''}">${b?fmt(b.win)+'%, волна '+fmt(b.wave):'замер после 4-го поколения'}</b></div>
+ <div class="mut" style="font-size:12px;margin-top:6px">идёт поколение ${L.gen}: ${L.cur_n}/${L.gen_total} забегов${L.sigma?' · σ '+L.sigma:''}</div><div class="bar" style="margin-top:3px"><i style="width:${pr}%;background:${COL[i]}"></i></div></div>`}
+function home(){const Ls=D.learning||[];const act=Ls.filter(x=>x.started);if(!homeType||!act.find(x=>x.type==homeType))homeType=(act.slice().sort((a,b)=>b.mtime-a.mtime)[0]||{}).type;
+ const L=act.find(x=>x.type==homeType);const T=D.targets;
+ const heat=`<table class="heat"><tr><th>Тип</th>${[0,1,2,3,4,5].map(d=>`<th style="text-align:center">d${d}</th>`).join('')}</tr><tr><td class="mut">цель</td>${[0,1,2,3,4,5].map(d=>`<td>${fmt(100*T[d],0)}%</td>`).join('')}</tr>${act.map((x,i)=>`<tr><td style="color:${COL[Ls.indexOf(x)]}">${TYPE_RU[x.type]}</td>${[0,1,2,3,4,5].map(d=>`<td style="background:${heatc(x.by_danger[d],60)}">${fmt(x.by_danger[d],0)}%</td>`).join('')}</tr>`).join('')}</table>`;
+ const chips=act.map(x=>`<button class="chip ${x.type==homeType?'on':''}" data-ht="${x.type}">${TYPE_RU[x.type]}</button>`).join('');
+ let learn='<div class="mut">пока нет данных</div>',dth='';
+ if(L){const mxm=Math.max(.01,...L.drift.map(x=>Math.abs(x.move)));
+  const dr=L.drift.map(x=>`<tr><td>${BP[x.k]||x.k}</td><td class="num mut">${fmt(x.start,2)}</td><td class="num">${fmt(x.now,2)}</td><td>${spark(x.series,70,20,x.move>=0?'#7ee787':'#ff7b72')}</td><td class="num ${x.move>=0?'good':'badc'}">${x.move>=0?'+':''}${fmt(100*x.move,0)}%</td></tr>`).join('');
+  const lv=(k,kind)=>{const e=L.learned[k];const mx=Math.max(1,...e.top.concat(e.bottom).map(p=>Math.abs(p[1])));const row=(p)=>`<tr><td>${lab(kind,p[0],'sm')}</td><td style="width:90px"><div class="bar"><i style="width:${100*Math.abs(p[1])/mx}%;background:${p[1]>=0?'var(--acc)':'var(--bad)'}"></i></div></td><td class="num ${p[1]>=0?'good':'badc'}" style="width:50px">${p[1]>=0?'+':''}${fmt(p[1],1)}</td></tr>`;return `<table>${e.top.map(row).join('')}${e.bottom.length?'<tr><td colspan=3 class="mut" style="font-size:11px">избегает:</td></tr>'+e.bottom.map(row).join(''):''}</table>`};
+  learn=`<div class="grid g2" style="grid-template-columns:1.2fr 1fr 1fr"><div><h3>Как менялся мозг (манёвры): было → стало</h3><table><tr><th>Что</th><th class="num">было</th><th class="num">стало</th><th>путь</th><th class="num">сдвиг</th></tr>${dr}</table><div class="hint">Сдвиг в % от допустимого диапазона параметра. Чем больше, тем сильнее бот переучился.</div></div><div><h3>Оружие: что полюбил</h3>${lv('weapons','weapon')}</div><div><h3>Предметы: что полюбил</h3>${lv('items','item')}</div></div>`;
+  const dw=Object.entries(L.death_waves).map(([w,n])=>[+w,n]).sort((a,b)=>a[0]-b[0]);const mxd=Math.max(1,...dw.map(x=>x[1]));
+  dth=`<div class="grid g2" style="grid-template-columns:1fr 1fr"><div><h3>Кто убивает (${TYPE_RU[L.type]})</h3><table>${L.killers.map(k=>`<tr><td>${lab('enemy',k[0],'sm')}</td><td class="num" style="width:50px">${k[1]}</td></tr>`).join('')||'<tr><td class="mut">смертей пока нет</td></tr>'}</table></div><div><h3>На какой волне умирает</h3><div style="display:flex;gap:3px;align-items:flex-end;height:90px">${dw.map(x=>`<div title="волна ${x[0]}: ${x[1]}" style="flex:1;text-align:center"><div style="height:${70*x[1]/mxd}px;background:var(--bad);border-radius:3px 3px 0 0"></div><div class="mut" style="font-size:10px">${x[0]}</div></div>`).join('')||'<span class="mut">нет данных</span>'}</div></div></div>`}
+ const feed=`<div class="scroll" style="max-height:330px"><table>${D.recent.slice(0,14).map(r=>`<tr><td class="mono mut">${new Date(r.t*1000).toLocaleTimeString().slice(0,5)}</td><td>${hi(r.hero)}</td><td class="mut">d${r.danger}</td><td class="num">в.${r.wave}</td><td class="${r.result=='win'?'good':'badc'}">${r.result=='win'?'победа':'смерть'}</td></tr>`).join('')}</table></div>`;
+ const h=`<div class="grid g4">${Ls.map(tcard).join('')}</div>
+ <div class="grid" style="grid-template-columns:2fr 2fr 1.4fr;margin-top:14px"><div class="card"><h2>Винрейт популяции по поколениям</h2><div id="h1"></div></div><div class="card"><h2>Средняя волна по поколениям</h2><div id="h2"></div></div><div class="card"><h2>Победы по сложности против цели</h2>${heat}<h3>Последние забеги</h3>${feed}</div></div>
+ <div class="card" style="margin-top:14px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Чему научился бот</h2>${chips}</div>${learn}${dth}</div>`;
+ return{h,after(){const S=k=>Ls.map((x,i)=>({name:TYPE_RU[x.type],c:COL[i],pts:x.started?done(x).map(p=>[p.gen,p[k]]):[]}));
+  line($('#h1'),S('win'),{min:0,unit:'%',h:210});line($('#h2'),S('wave'),{min:0,dec:1,h:210});
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{homeType=b.dataset.ht;localStorage.ht=homeType;render()})}}}
+const VIEWS={home,ov,tr,he,we:()=>objTab('weapons','Оружие: частота, победы, урон, тиры',true),it:()=>objTab('items','Предметы: частота и победы',false),lv,en,wv,bd,bl};
 function render(){if(!D||D.empty||D.error){$('#main').innerHTML=`<div class="card">${D&&D.error?'ошибка: '+D.error:'Пока нет прогонов — ждём первые результаты…'}</div>`;return}
  const v=VIEWS[tab]();$('#main').innerHTML=v.h;if(v.after)v.after()}
 async function load(){try{const r=await fetch('/api/data?scope='+scope+'&_='+Date.now());D=await r.json();$('#upd').textContent='обновлено '+new Date().toLocaleTimeString()+' · забегов '+(D.total||0);
