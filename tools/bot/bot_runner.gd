@@ -8,6 +8,8 @@ extends Node
 
 const MAIN: PackedScene = preload("res://scenes/levels/main.tscn")
 const GAME_TIMEOUT_SEC: float = 3600.0
+const STALL_REAL_SEC: int = 120000
+const RUN_REAL_LIMIT_SEC: int = 1500000
 const ALIVE_SAMPLE_FRAMES: int = 15
 const SHOP_ACTIONS_MAX: int = 300         # защита от зацикливания в Ларьке (человек скупает всё - бот тоже)
 const SKILLS: Dictionary = {
@@ -50,6 +52,8 @@ var _dangers: Array[int] = [0]
 var _ab: String = ""
 var _ab_arm: String = ""
 var _policy_tag: String = ""
+var _stall_game_mark: float = 0.0
+var _stall_real_mark: int = 0
 var _balance_tag: String = ""
 var _orbit_sign: float = 1.0
 var _orbit_left: float = 0.0
@@ -207,6 +211,8 @@ func _next_run() -> void:
 	_waves.clear()
 	_wave = {}
 	_real_start = Time.get_ticks_msec()
+	_stall_game_mark = 0.0
+	_stall_real_mark = _real_start
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var found: Array[Node] = _level.find_children("*", "LevelUpScreen", true, false)
@@ -740,7 +746,23 @@ func _want_range() -> float:
 
 # ---------------------------------------------------------------- экраны между волнами
 
+func _watchdog() -> bool:
+	var now: int = Time.get_ticks_msec()
+	if _game_time - _stall_game_mark >= 1.0:
+		_stall_game_mark = _game_time
+		_stall_real_mark = now
+	if now - _real_start > RUN_REAL_LIMIT_SEC:
+		_end_run("timeout")
+		return true
+	if now - _stall_real_mark > STALL_REAL_SEC:
+		_end_run("stuck")
+		return true
+	return false
+
+
 func _process(_delta: float) -> void:
+	if _running and _watchdog():
+		return
 	if not _running or _ui == null or not is_instance_valid(_ui):
 		return
 	var prize: PrizePick = get_tree().get_first_node_in_group(&"prize_pick") as PrizePick

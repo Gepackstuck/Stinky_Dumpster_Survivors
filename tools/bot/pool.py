@@ -20,7 +20,7 @@ def min_idle():
 
 
 MIN_IDLE = DAY_IDLE   # для статуса (обновляется в цикле)
-JOB_LIMIT_SEC = float(os.environ.get("BOT_JOB_LIMIT", "1800"))
+JOB_LIMIT_SEC = float(os.environ.get("BOT_JOB_LIMIT", "3000"))
 START_IDLE = MIN_IDLE + 8
 
 

@@ -77,8 +77,8 @@ def qa_section(runs, d):
     L.append(f"Строк с ошибками движка/скриптов: {sum(counts.values())}")
     for k, v in counts.most_common(8):
         L.append(f"- {v}x {k}")
-    timeouts = [r for r in runs if r["result"] == "timeout"]
-    L.append(f"\nТаймаутов (зависание): {len(timeouts)}")
+    timeouts = [r for r in runs if r["result"] in ("timeout", "stuck")]
+    L.append(f"\nЗависаний/таймаутов (результат timeout или stuck): {len(timeouts)}")
     slow = [(x.get("real_sec", 0) / max(x["sec"], 1.0), r["hero"], x["w"]) for r in runs for x in r["waves"] if x.get("sec")]
     if slow:
         slow.sort(reverse=True)

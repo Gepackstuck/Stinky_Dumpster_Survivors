@@ -4,7 +4,7 @@
   python3 tools/bot/train2.py --gens 12 --pop 10 --runs 12 --jobs 8 --tag a
 Фитнес забега: победа, пройденные волны, доля ХП (насколько неубиваем), скорость убоя босса; нормируется внутри каждого danger.
 Все кандидаты поколения играют одинаковых героев/сиды/danger."""
-import argparse, json, os, random, sys, time, statistics, copy
+import argparse, glob, json, os, random, sys, time, statistics, copy
 sys.path.insert(0, os.path.dirname(__file__))
 from pool import Pool, godot_cmd, ROOT
 from train import RANGES as BRAIN_RANGES, DEFAULT as BRAIN_DEFAULT
@@ -89,6 +89,17 @@ def write_genome(g, brain_path, policy_path):
                "weapons": {k: round(v, 3) for k, v in g["weapons"].items()}}, open(policy_path, "w"), indent=1)
 
 
+def read_genome(d):
+    g = {"brain": {**BRAIN_DEFAULT, **json.load(open(os.path.join(d, "brain.json")))}, "params": dict(POLICY_DEFAULTS), "items": {}, "weapons": {}}
+    pj = json.load(open(os.path.join(d, "policy.json")))
+    g["params"].update(pj.get("params", {})); g["items"] = pj.get("items", {}); g["weapons"] = pj.get("weapons", {})
+    return g
+
+
+def chunk_done(d, skill, seed, count):
+    return all(os.path.exists(os.path.join(d, f"{skill}_s{seed}_r{j}.json")) for j in range(count))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gens", type=int, default=12); ap.add_argument("--pop", type=int, default=10)
@@ -96,34 +107,58 @@ def main():
     ap.add_argument("--seed", type=int, default=11); ap.add_argument("--dangers", default="0,1,2,3,4,5")
     ap.add_argument("--explore", type=float, default=4.0); ap.add_argument("--lr", type=float, default=0.6)
     ap.add_argument("--tag", default=""); ap.add_argument("--balance", default=None)
-    ap.add_argument("--resume", action="store_true"); ap.add_argument("--skill", default="pro")
+    ap.add_argument("--resume", action="store_true", help="стартовать от текущих brain.json/policy.json")
+    ap.add_argument("--resume_dir", default=None, help="продолжить прерванное обучение из папки train2_...: уже сделанные забеги не повторяются")
+    ap.add_argument("--skill", default="pro")
     a = ap.parse_args()
-    rng = random.Random(a.seed)
+    rng = random.Random(a.seed + (int(time.time()) if a.resume_dir else 0))
     base = {"brain": {**BRAIN_DEFAULT, **(json.load(open(BRAIN)) if os.path.exists(BRAIN) else {})}, "params": dict(POLICY_DEFAULTS), "items": {}, "weapons": {}}
-    if a.resume and os.path.exists(POLICY):
+    if (a.resume or a.resume_dir) and os.path.exists(POLICY):
         pj = json.load(open(POLICY))
         base["params"].update(pj.get("params", {})); base["items"] = pj.get("items", {}); base["weapons"] = pj.get("weapons", {})
-    run_dir = os.path.join(ROOT, "tools", "_bot_runs", "train2_" + time.strftime("%Y%m%d_%H%M%S") + (("_" + a.tag) if a.tag else ""))
-    os.makedirs(run_dir)
+    if a.resume_dir:
+        run_dir = os.path.abspath(a.resume_dir)
+    else:
+        run_dir = os.path.join(ROOT, "tools", "_bot_runs", "train2_" + time.strftime("%Y%m%d_%H%M%S") + (("_" + a.tag) if a.tag else ""))
+        os.makedirs(run_dir)
     pop = [base] + [mutate(base, 0.25, rng) for _ in range(a.pop - 1)]
     pool_runs = []
     history = []
-    key = lambda g: json.dumps([sorted(g["brain"].items()), sorted(g["params"].items())])
+    key = lambda g: json.dumps([[k, round(v, 2)] for k, v in sorted(g["brain"].items())] + [[k, round(v, 2)] for k, v in sorted(g["params"].items())])
     evals = {}
     per_proc = max(1, a.runs // 3)
+    shared = {"items": base["items"], "weapons": base["weapons"]}
     for gen in range(a.gens):
-        jobs, dirs = [], []
+        existing = sorted(glob.glob(os.path.join(run_dir, f"g{gen:02d}_c*")), key=lambda x: int(x.rsplit("_c", 1)[1]))
+        if existing:
+            pop = [read_genome(d) for d in existing]
+            for g in pop:
+                g["items"], g["weapons"] = shared["items"], shared["weapons"]
+        dirs = []
         for i, g in enumerate(pop):
-            d = os.path.join(run_dir, f"g{gen:02d}_c{i}")
-            os.makedirs(d)
-            write_genome(g, os.path.join(d, "brain.json"), os.path.join(d, "policy.json"))
+            d = existing[i] if existing else os.path.join(run_dir, f"g{gen:02d}_c{i}")
+            if not existing:
+                os.makedirs(d)
+                write_genome(g, os.path.join(d, "brain.json"), os.path.join(d, "policy.json"))
             dirs.append(d)
-            for k in range(0, a.runs, per_proc):
-                seed = 1000 * gen + k + 1
-                jobs.append((godot_cmd(a.skill, seed, min(per_proc, a.runs - k), d, "all", os.path.join(d, "brain.json"), a.dangers,
-                                       os.path.join(d, "policy.json"), a.explore, a.balance), os.path.join(d, f"log_{seed}.log"), f"c{i}"))
+
+        def missing_jobs():
+            out = []
+            for i, d in enumerate(dirs):
+                for k in range(0, a.runs, per_proc):
+                    seed = 1000 * gen + k + 1
+                    count = min(per_proc, a.runs - k)
+                    if not chunk_done(d, a.skill, seed, count):
+                        out.append((godot_cmd(a.skill, seed, count, d, "all", os.path.join(d, "brain.json"), a.dangers,
+                                              os.path.join(d, "policy.json"), a.explore, a.balance), os.path.join(d, f"log_{seed}.log"), f"c{i}"))
+            return out
+
         status = lambda: "Обучение v2:\n" + "\n".join("- " + h for h in history[-10:])
-        Pool(f"Обучение v2: поколение {gen + 1}/{a.gens}", a.jobs, status).run(jobs)
+        for attempt in range(3):
+            jobs = missing_jobs()
+            if not jobs:
+                break
+            Pool(f"Обучение v2: поколение {gen + 1}/{a.gens}" + (f" (повтор {attempt})" if attempt else ""), a.jobs, status).run(jobs)
         per_cand = [load_runs(d) for d in dirs]
         normalize([r for rs in per_cand for r in rs])
         gen_wins = 0
@@ -144,17 +179,18 @@ def main():
         champ = max((e for e in evals.values() if len(e["fits"]) >= 2), key=lambda e: statistics.mean(e["fits"]), default=top)
         best = champ["g"]
         update_values(pool_runs[-4 * a.pop * a.runs:], best, a.lr, a.explore)
+        shared = {"items": best["items"], "weapons": best["weapons"]}
         write_genome(best, BRAIN, POLICY)
+        json.dump(pool_runs[-3000:], open(os.path.join(run_dir, "pool_runs.json"), "w"))
+        if os.path.isdir(os.path.join(run_dir, f"g{gen + 1:02d}_c0")):
+            continue
         elite = [e["g"] for e in ranked[: max(2, a.pop // 4)]]
-        for g in elite:
-            g["items"], g["weapons"] = best["items"], best["weapons"]
         rate = 0.25 * (1 - gen / max(1, a.gens)) + 0.05
         pop = elite + [mutate(cross(rng.choice(elite), rng.choice(elite), rng), rate, rng) for _ in range(a.pop - len(elite))]
         for g in pop:
-            g["items"], g["weapons"] = best["items"], best["weapons"]
-        json.dump(pool_runs[-3000:], open(os.path.join(run_dir, "pool_runs.json"), "w"))
+            g["items"], g["weapons"] = shared["items"], shared["weapons"]
     open(os.path.join(run_dir, "TRAIN.md"), "w").write("\n".join(history) + "\n")
-    print("готово: brain.json и policy.json обновлены")
+    print("готово: brain.json и policy.json обновлены", flush=True)
 
 
 if __name__ == "__main__":
