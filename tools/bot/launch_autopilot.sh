@@ -7,5 +7,8 @@ LOG="tools/_bot_runs/autopilot_$(date +%Y%m%d_%H%M%S).log"
 mkdir -p tools/_bot_runs
 perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' caffeinate -i python3 -u tools/bot/autopilot.py "$RUN_DIR" > "$LOG" 2>&1 < /dev/null &
 perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' caffeinate -i python3 -u tools/bot/live.py > /dev/null 2>&1 < /dev/null &
+if ! pgrep -f "tools/bot/watchdog.sh" > /dev/null; then
+  perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' caffeinate -i tools/bot/watchdog.sh "$RUN_DIR" > /dev/null 2>&1 < /dev/null &
+fi
 echo "автопилот запущен, лог: $LOG, живой статус: tools/bot/LIVE.md"
 echo "панель http://127.0.0.1:8765 поднимет и откроет сам автопилот"

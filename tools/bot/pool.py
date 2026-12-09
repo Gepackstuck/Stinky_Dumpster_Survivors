@@ -34,6 +34,21 @@ def cpu_idle():
         return 50.0
 
 
+def mem_free_mb():
+    """Свободная память в МБ: при нехватке система снимает процессы, это видно в статусе."""
+    try:
+        out = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=5).stdout
+        page = re.search(r"page size of (\d+) bytes", out)
+        free = re.search(r"Pages free:\s+(\d+)\.", out)
+        spec = re.search(r"Pages speculative:\s+(\d+)\.", out)
+        if not page:
+            return 0
+        n = int(free.group(1) if free else 0) + int(spec.group(1) if spec else 0)
+        return n * int(page.group(1)) // (1024 * 1024)
+    except Exception:
+        return 0
+
+
 def godot_cmd(skill, seed, runs, out, heroes="all", brain=None, danger="0,1,2,3,4,5", policy=None, explore=0.0, balance=None, extra=()):
     cmd = ["nice", "-n", "15", GODOT, "--headless", "--fixed-fps", "60", "--path", ROOT, "res://tools/bot/bot_runner.tscn", "--",
            f"--skill={skill}", f"--seed={seed}", f"--runs={runs}", f"--heroes={heroes}", f"--out={out}", f"--dangers={danger}"]
@@ -66,6 +81,7 @@ class Pool:
                  f"- пачек готово: {done}/{total} ({100 * done // max(total, 1)}%)",
                  f"- идёт процессов: {running}, на паузе (бережём ЦП): {paused}",
                  f"- свободно ЦП: {idle:.0f}% (порог {MIN_IDLE:.0f}%)",
+                 f"- свободно памяти: {mem_free_mb()} МБ",
                  f"- прошло: {el / 60:.0f} мин, осталось примерно: {eta / 60:.0f} мин"]
         if self.extra:
             lines += ["", self.extra()]
