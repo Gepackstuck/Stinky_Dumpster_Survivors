@@ -4,7 +4,7 @@
 Оверрайды версиями: tools/bot/balance_overrides/balance_override_NNN.json; принятый копируется в tools/bot/balance_override.json.
   python3 tools/bot/balance_loop.py --cycles 3 --per_hero 6 --jobs 8 --max_step 1.0
 Бот в ферме играет финальным мозгом (tools/bot/brain.json, policy.json) без шума цен."""
-import argparse, glob, json, os, shutil, subprocess, sys, time
+import argparse, glob, json, math, os, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
 from botlib import load_runs, wilson, TARGET_WIN
 import ceiling
@@ -70,6 +70,15 @@ def main():
         cand = os.path.join(VERS, f"balance_override_{version:03d}.json")
         shutil.copy(ACCEPTED, cand)
         subprocess.run([sys.executable, os.path.join(HERE, "advise.py"), base_dir, "--override", cand, "--max_step", str(step)], check=True, stdout=subprocess.DEVNULL)
+        sur_path = os.path.join(HERE, "surrogate_candidate.json")
+        if os.path.exists(sur_path):
+            sur = json.load(open(sur_path))["knobs"]
+            ov, acc = json.load(open(cand)), json.load(open(ACCEPTED))
+            for name, x in sur.items():
+                cur = acc.get(name, {"mul": 1.0})
+                cur = cur if isinstance(cur, dict) else {"mul": 1.0}
+                ov[name] = {"mul": round(cur.get("mul", 1.0) * math.exp(step * x), 4)}
+            json.dump(ov, open(cand, "w"), indent=1, ensure_ascii=False)
         new_dir = farm(f"{a.tag}_c{cycle}", cand, a)
         new_score, new_rows = score(new_dir)
         better = new_score < base_score - 0.005

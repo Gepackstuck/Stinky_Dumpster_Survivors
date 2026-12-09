@@ -1,0 +1,266 @@
+{
+	"danger": [
+		"ПОМОЙКА",
+		"ВОНЮЧКА",
+		"ГНИЛЬ",
+		"ТРУПНЯК",
+		"АД КАНАЛИЗАЦИИ",
+		"ДНО ДНА"
+	],
+	"enemies": {
+		"blinker": {
+			"name": "ГЛЮЧНЫЙ БОМЖ",
+			"rows": 1
+		},
+		"boss_blue_whale": {
+			"name": "СИНИЙ КИТ",
+			"rows": 5
+		},
+		"boss_mega_hamster": {
+			"name": "МЕГА-ХОМЯК",
+			"rows": 5
+		},
+		"boss_minion": {
+			"name": "МИНЬОН-ПСИХ",
+			"rows": 5
+		},
+		"boss_mother_in_law": {
+			"name": "ТЁЩА",
+			"rows": 5
+		},
+		"boss_pigeon_papa": {
+			"name": "ГОЛУБИНЫЙ ПАПА",
+			"rows": 5
+		},
+		"boss_rat_queen": {
+			"name": "КОРОЛЕВА КРЫС",
+			"rows": 5
+		},
+		"boss_roach_king": {
+			"name": "ТАРАКАН-КАЧОК",
+			"rows": 5
+		},
+		"boss_trash_golem": {
+			"name": "МУСОРНЫЙ ГОЛЕМ",
+			"rows": 5
+		},
+		"boss_uk": {
+			"name": "УПРАВЛЯЮЩАЯ КОМПАНИЯ",
+			"rows": 5
+		},
+		"boss_zakhar": {
+			"name": "ЗАХАР ИЗ МОРКОВСКА",
+			"rows": 6
+		},
+		"bruiser": {
+			"name": "ГРУЗЧИК-БУГАЙ",
+			"rows": 1
+		},
+		"charger": {
+			"name": "ТЕЛЕЖКА-УБИЙЦА",
+			"rows": 1
+		},
+		"chaser": {
+			"name": "НАВОЗНАЯ МУХА",
+			"rows": 1
+		},
+		"cockroach": {
+			"name": "ТАРАКАН",
+			"rows": 1
+		},
+		"egg": {
+			"name": "ЯЙЦО-ЛИЧИНКА",
+			"rows": 1
+		},
+		"glutton": {
+			"name": "ЖРУН",
+			"rows": 1
+		},
+		"healer": {
+			"name": "ЛЕКАРЬ-ПОДЛИЗА",
+			"rows": 1
+		},
+		"looter": {
+			"name": "КРЫСА-ВОРЮГА",
+			"rows": 1
+		},
+		"mamka": {
+			"name": "МАМКА",
+			"rows": 1
+		},
+		"microbe": {
+			"name": "МИКРОБ",
+			"rows": 1
+		},
+		"mirror": {
+			"name": "ТРЮМО-МУТАНТ",
+			"rows": 1
+		},
+		"npc_bot": {
+			"name": "НПС-БОТ",
+			"rows": 1
+		},
+		"shield_bearer": {
+			"name": "ГОПНИК С КРЫШКОЙ",
+			"rows": 1
+		},
+		"spitter": {
+			"name": "ПЛЕВАКА",
+			"rows": 1
+		},
+		"squid_gopnik": {
+			"name": "КАЛЬМАР-ГОПНИК",
+			"rows": 1
+		},
+		"thief": {
+			"name": "ЩИПАЧ",
+			"rows": 1
+		},
+		"trash_bin": {
+			"name": "МУСОРНЫЙ БАК",
+			"rows": 1
+		},
+		"wifi_ghost": {
+			"name": "ВАЙФАЙ-ПРИЗРАК",
+			"rows": 1
+		}
+	},
+	"heroes": {
+		"blogger": "ЗОМБИ-БЛОГЕР",
+		"cat": "КОТ-ПОМОЕЧНИК",
+		"clerk": "ОФИСНЫЙ ПЛАНКТОН",
+		"courier": "КУРЬЕР-ПОПРЫГУН",
+		"dacha": "ТЁТЯ ЗИНА С ДАЧИ",
+		"gopnik_jock": "ГОПНИК-КАЧОК ЖОРА",
+		"granny": "БАБКА С ЛАВОЧКИ",
+		"guard": "ОХРАННИК САНЫЧ",
+		"hobo": "БОМЖ ВАСЯ",
+		"janitor": "ДВОРНИК ПАЛЫЧ",
+		"pigeon": "ГОЛУБЬ-МУТАНТ",
+		"plumber": "САНТЕХНИК ВАЛЕРА",
+		"punk": "КРЫС-ПАНК",
+		"shawarma": "ШАУРМИСТ ЭДИК",
+		"skater": "СКЕЙТЕР-ВЕЧНИК",
+		"slime": "СЛИЗЕНЬ ГРИША",
+		"squid": "ГОПНИК-КАЛЬМАР",
+		"student": "СТУДЕНТ-ДОЛЖНИК",
+		"uncle_vitya": "ДЯДЯ ВИТЯ"
+	},
+	"items": {
+		"bandage": "ГРЯЗНЫЙ БИНТ",
+		"barbed_wire": "КОЛЮЧКА",
+		"battery": "БАТАРЕЙКА ИЗ ПУЛЬТА",
+		"binoculars": "БИНОКЛЬ ИЗ ТРУБ",
+		"bloody_rag": "КРОВАВАЯ ТРЯПКА",
+		"bomber_pigeon": "ГОЛУБЬ-БОМБАРДИР",
+		"bone_club": "ДУБИНА ИЗ БЕДРА",
+		"bottle_cap": "КРЫШКА ОТ ПИВА",
+		"bottle_mine": "МИНА ИЗ КРЫШЕК",
+		"bottle_silencer": "ГЛУШИТЕЛЬ ИЗ БУТЫЛКИ",
+		"bucket_turret": "ТУРЕЛЬ ИЗ ВЕДРА",
+		"cart_mortar": "ТЕЛЕЖКА-МИНОМЁТ",
+		"chef_apron": "ФАРТУК ПОВАРА",
+		"cigarette": "ОКУРОК",
+		"combo_dacha_defense": "ОБОРОНА ДАЧИ",
+		"combo_double_head": "ДВОЙНАЯ БАШКА",
+		"combo_friendship": "ДРУЖБА НАРОДОВ",
+		"combo_golden_poop": "ЗОЛОТОЕ ГОВНО",
+		"combo_rotten_lunch": "ПРОСРОЧЕННЫЙ ОБЕД",
+		"combo_russian_winter": "РУССКАЯ ЗИМА",
+		"combo_smoke": "ЗАКУРИЛ",
+		"combo_stink_set": "КОМПЛЕКТ ВОНИ",
+		"coupon": "ТАЛОН БОМЖА",
+		"crowbar": "ЛОМ",
+		"crown": "КОРОНА ИЗ КРЫШЕК",
+		"cursed_chain": "ЦЕПЬ АЛКАША",
+		"cursed_cigcase": "ПОРТСИГАР МЕРТВЕЦА",
+		"cursed_mirror": "ОСКОЛОК ЗЕРКАЛА",
+		"cursed_rat_crown": "КОРОНА КРЫСИНОГО КОРОЛЯ",
+		"cursed_shawarma": "ШАУРМА ИЗ МУСОРКИ",
+		"cursed_teeth": "ЧУЖИЕ ЗУБЫ",
+		"cursed_voodoo": "КУКЛА ВУДУ",
+		"cursed_wallet": "КОШЕЛЁК С КЛАДБИЩА",
+		"dead_rat": "КРЫСА-ПРИЯТЕЛЬ",
+		"diarrhea": "ВЗРЫВНОЙ ПОНОС",
+		"dirty_glasses": "ГРЯЗНЫЕ ОЧКИ",
+		"dog_house": "СОБАЧЬЯ БУДКА",
+		"dried_fish": "ВЯЛЕНАЯ РЫБА",
+		"energy_can": "БАНКА ЭНЕРГЕТИКА",
+		"foil_hat": "ШАПКА ИЗ ФОЛЬГИ",
+		"gas_can": "КАНИСТРА",
+		"ghost_drunk": "ДУХ ДРУГА-АЛКАША",
+		"ghost_granny": "ДУХ БАБКИ-ПОВИТУХИ",
+		"gold_tooth": "ЗОЛОТОЙ ЗУБ",
+		"golden_toilet": "ЗОЛОТОЙ УНИТАЗ",
+		"gum": "ЖВАЧКА С АСФАЛЬТА",
+		"helmet": "КАСКА СТРОИТЕЛЯ",
+		"holey_sock": "ДЫРЯВЫЙ НОСОК",
+		"hot_dog": "ПРОТУХШИЙ ХОТ-ДОГ",
+		"junk_backpack": "РЮКЗАК С ХЛАМОМ",
+		"junk_magnet": "МАГНИТ С ПОМОЙКИ",
+		"lighter": "ЗАЖИГАЛКА",
+		"lottery_ticket": "ГОВНОЛОТО",
+		"nail_knuckles": "КАСТЕТ ИЗ ГВОЗДЕЙ",
+		"old_milk": "ТУХЛАЯ СГУЩЁНКА",
+		"pigeon_loft": "ГОЛУБЯТНЯ",
+		"plastic_bag": "ПАКЕТ ИЗ ПРОДМАГА",
+		"poop_wallet": "КОШЕЛЁК С ГОВНОМ",
+		"pot": "РЖАВАЯ КАСТРЮЛЯ",
+		"prison_tattoo": "НАКОЛКА «НЕ ЗАБУДУ»",
+		"rubber_boot": "РЕЗИНОВЫЙ САПОГ",
+		"sandwich": "ТУХЛЫЙ СЭНДВИЧ",
+		"scarf": "ШАРФ ИЗ ТРЯПЬЯ",
+		"shawarma": "ТУХЛАЯ ШАУРМА",
+		"skateboard": "ДОСКА С КОЛЁСАМИ",
+		"stink_lamp": "ЛАМПА-ВОНЯЛКА",
+		"stinky_pants": "ОБОСРАННЫЕ ШТАНЫ",
+		"stray_dog": "ПЁС С ПОМОЙКИ",
+		"ushanka": "УШАНКА БОМЖА",
+		"vodka": "БУТЫЛКА ПАЛЁНКИ",
+		"week_socks": "НЕДЕЛЬНЫЕ НОСКИ",
+		"work_gloves": "РАБОЧИЕ ПЕРЧАТКИ"
+	},
+	"perks": {
+		"double_shot": "Двойной выстрел",
+		"loot_goblin": "Лут-Гоблин",
+		"regen": "Регенерация",
+		"speed": "Скорость"
+	},
+	"stats": {
+		"armor": "БРОНИ",
+		"attack_speed": "% СКОР. АТАКИ",
+		"crit": "% КРИТА",
+		"damage": "% УРОНА",
+		"dodge": "% УВОРОТА",
+		"max_hp": "МАКС. ХП",
+		"pickup": "% ПОДБОРА",
+		"regen": "РЕГЕН",
+		"speed": "% СКОРОСТИ"
+	},
+	"weapons": {
+		"blowtorch": "Паяльная лампа",
+		"bottle": "Бутылка",
+		"cart_mortar": "ТЕЛЕЖКА-МИНОМЁТ",
+		"condensed_milk": "Сгущёнка",
+		"crossbow": "Арбалет",
+		"extension_cord": "Удлинитель",
+		"frying_pan": "Сковородка",
+		"laser_pointer": "Лазерная указка",
+		"lighter": "Зажигалка",
+		"mop": "Швабра",
+		"mosin": "Мосинка",
+		"pipe_gun": "Самопал",
+		"plunger": "Вантуз",
+		"rolling_pin": "Скалка",
+		"rotten_cheese": "Тухлый сыр",
+		"shiv": "Заточка",
+		"shovel": "Лопата",
+		"slingshot": "Рогатка",
+		"slipper": "Заминированный тапок",
+		"sock": "Вонючий носок",
+		"spray_can": "Баллончик",
+		"stink_lamp": "ЛАМПА-ВОНЯЛКА",
+		"syringe": "Шприц",
+		"tin_bomb": "Банка гвоздей"
+	}
+}

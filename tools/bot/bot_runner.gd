@@ -47,6 +47,7 @@ var _dangers: Array[int] = [0]
 var _ab: String = ""
 var _ab_arm: String = ""
 var _policy_tag: String = ""
+var _probe: String = ""
 var _cards: Array = []
 var _bought_log: Array = []
 var _kills_by: Dictionary = {}
@@ -126,6 +127,10 @@ func _parse_args() -> void:
 	for d: String in String(args.get("dangers", args.get("danger", "0"))).split(","):
 		_dangers.append(int(d))
 	_ab = String(args.get("ab", ""))
+	_probe = String(args.get("probe", ""))
+	if args.has("react"):
+		_skill = _skill.duplicate()
+		_skill["react"] = float(args["react"])
 	if args.has("art"):   # рисовка на время прогона (в настройки не пишется): у новой другие размеры тел
 		Settings.art_style = String(args["art"])
 		ArtStyle.apply_ui()
@@ -314,7 +319,7 @@ func _end_run(result: String) -> void:
 		"kills": GameState.kills, "weapons": weapons, "sets": sets, "items": items, "waves": _waves.duplicate(true),
 		"real_sec": snappedf((Time.get_ticks_msec() - _real_start) / 1000.0, 0.1),
 		"cards": _cards, "bought_log": _bought_log, "kills_by": _kills_by, "dealt": GameState.damage_by_source.duplicate(), "max_hp_end": snappedf(GameState.max_hp, 0.1),
-		"explore": _pol.explore, "policy_tag": _policy_tag, "balance_tag": _balance_tag, "ab": _ab, "ab_arm": _ab_arm, "noise": _pol.noise_report(),
+		"explore": _pol.explore, "policy_tag": _policy_tag, "balance_tag": _balance_tag, "ab": _ab, "ab_arm": _ab_arm, "probe": _probe, "noise": _pol.noise_report(),
 	}
 	var path: String = _out_dir.path_join("%s_s%d_r%d.json" % [_skill_id, _seed, _run_index])
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
@@ -353,6 +358,9 @@ func _physics_process(delta: float) -> void:
 	_last_hp = GameState.hp
 	if _game_time > GAME_TIMEOUT_SEC:
 		_end_run("timeout")
+		return
+	if _probe == "afk":
+		_release_keys()
 		return
 	_steer(delta)
 
@@ -602,6 +610,8 @@ func _maybe_ult(near: Array, hp_ratio: float) -> void:
 
 ## Рывок: задрот рвётся в дыру, когда кольцо смыкается, и уходит из-под снаряда/удара; рукожоп жмёт наугад.
 func _maybe_dash(pos: Vector2, near: Array, coverage: float, gap_dir: Vector2, best_dir: Vector2, hp_ratio: float) -> void:
+	if _probe == "nodash":
+		return
 	var mode: StringName = _skill["dash"]
 	var dir: Vector2 = Vector2.ZERO
 	if mode == &"random":
@@ -983,6 +993,27 @@ func _weapon_keep(weapon_id: StringName) -> float:
 
 
 func _offer_score(offer: Dictionary) -> float:
+	var hand: float = _hand_offer_score(offer)
+	if hand <= -40.0 or _pol.net.is_empty():
+		return hand
+	return hand + _pol.net_score(_offer_features(offer, hand))
+
+
+func _offer_features(offer: Dictionary, hand: float) -> Array[float]:
+	var prof: Dictionary = _build_profile()
+	var kind: StringName = offer["kind"]
+	var price: float = float(offer["price"])
+	var f: Array[float] = []
+	f.assign([1.0 if kind == &"weapon" else 0.0, 1.0 if kind == &"item" else 0.0, 1.0 if kind != &"weapon" and kind != &"item" else 0.0,
+			float(offer["tier"]) / 5.0, price / 100.0, float(GameState.coins) / 100.0, 1.0 if GameState.coins >= price else 0.0,
+			float(GameState.wave) / 15.0, GameState.hp / maxf(GameState.max_hp, 1.0), float(GameState.weapons.size()) / 6.0,
+			1.0 if GameState.weapons.size() >= Balance.WEAPON_SLOTS else 0.0, 1.0 if kind == &"weapon" and GameState.find_weapon(offer["id"], offer["tier"]) >= 0 else 0.0,
+			clampf(hand / 30.0, -1.5, 1.5), float(GameState.danger) / 5.0, float(GameState.level) / 30.0, float(_rerolls) / 12.0,
+			float(prof["ranged"]), float(prof["melee"]), float(prof["aura"]) + float(prof["structure"]), _safety_demand()])
+	return f
+
+
+func _hand_offer_score(offer: Dictionary) -> float:
 	var tier: int = offer["tier"]
 	if offer["kind"] == &"weapon":
 		var merge: float = _pol.p("wp_merge") if GameState.find_weapon(offer["id"], tier) >= 0 else 0.0

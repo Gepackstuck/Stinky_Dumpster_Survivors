@@ -16,6 +16,11 @@ const DEFAULTS: Dictionary = {
 const STAT_IDS: Array[StringName] = [&"damage", &"attack_speed", &"crit", &"max_hp", &"armor", &"regen", &"dodge", &"speed", &"pickup"]
 
 var params: Dictionary = {}
+const NET_IN: int = 20
+const NET_HIDDEN: int = 8
+const NET_SCALE: float = 6.0
+
+var net: Array[float] = []
 var items: Dictionary = {}
 var weapons: Dictionary = {}
 var explore: float = 0.0
@@ -34,6 +39,11 @@ func load_file(path: String) -> void:
 	for key: String in loaded:
 		if params.has(key):
 			params[key] = float(loaded[key])
+	var raw_net: Array = data.get("net", [])
+	net.clear()
+	if raw_net.size() == NET_IN * NET_HIDDEN + NET_HIDDEN * 2 + 1:
+		for v: Variant in raw_net:
+			net.append(float(v))
 	items = data.get("items", {})
 	weapons = data.get("weapons", {})
 
@@ -70,6 +80,18 @@ func noise_report() -> Dictionary:
 		var group: String = "items" if key.begins_with("i") else "weapons"
 		out[group][key.substr(1)] = snappedf(float(_noise[key]), 0.001)
 	return out
+
+
+func net_score(features: Array[float]) -> float:
+	if net.is_empty():
+		return 0.0
+	var out: float = net[NET_IN * NET_HIDDEN + NET_HIDDEN * 2]
+	for h: int in NET_HIDDEN:
+		var acc: float = net[NET_IN * NET_HIDDEN + h]
+		for i: int in NET_IN:
+			acc += net[h * NET_IN + i] * features[i]
+		out += net[NET_IN * NET_HIDDEN + NET_HIDDEN + h] * tanh(acc)
+	return out * NET_SCALE
 
 
 func item_bias(id: StringName) -> float:

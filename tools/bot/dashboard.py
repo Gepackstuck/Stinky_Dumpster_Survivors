@@ -44,7 +44,18 @@ def load_all():
         except Exception:
             continue
         rel = os.path.relpath(p, RUNS).split(os.sep)
-        src = {"kind": "train" if rel[0].startswith("train2_") else ("ab" if rel[0].startswith("ab_") else "farm"), "dir": rel[0], "sub": rel[1] if len(rel) > 2 else "", "mtime": mt}
+        sub = rel[1] if len(rel) > 2 else ""
+        if rel[0].startswith("train2_"):
+            kind = "bench" if sub.startswith("bench_g") else "train"
+        elif rel[0].startswith("ab_"):
+            kind = "ab"
+        elif rel[0].startswith("probe_"):
+            kind = "probe"
+        elif rel[0].startswith("surrogate_") or "_sur" in rel[0]:
+            kind = "surrogate"
+        else:
+            kind = "farm"
+        src = {"kind": kind, "dir": rel[0], "sub": sub, "mtime": mt}
         CACHE[p] = (mt, compact(r, src))
     for p in list(CACHE):
         if p not in seen:
@@ -70,7 +81,7 @@ def agg_basic(rs):
     return {"n": len(rs), "win": pct(w, len(rs)), "wave": round(statistics.mean(r["wave"] for r in rs), 2) if rs else 0, "fz": round(statistics.mean(r["fz"] for r in rs), 3) if rs else 0}
 
 
-def training(runs):
+def training(runs, bench_runs):
     tr = [r for r in runs if r["src"]["kind"] == "train"]
     if not tr:
         return {}
@@ -101,7 +112,26 @@ def training(runs):
     for r in gens[last]:
         cur.setdefault(r["src"]["sub"], []).append(r)
     cands = [{"id": c.split("_")[1], "n": len(v), "win": pct(sum(x["result"] == "win" for x in v), len(v)), "wave": round(statistics.mean(x["wave"] for x in v), 1)} for c, v in sorted(cur.items())]
-    return {"dir": latest, "series": series, "cands": cands, "gen": last + 1}
+    bench = []
+    for sub in sorted({r["src"]["sub"] for r in bench_runs if r["src"]["dir"] == latest}):
+        rs = [r for r in bench_runs if r["src"]["dir"] == latest and r["src"]["sub"] == sub]
+        bench.append({"gen": int(sub.split("_g")[1]) + 1, "n": len(rs), "win": pct(sum(r["result"] == "win" for r in rs), len(rs)), "wave": round(statistics.mean(r["wave"] for r in rs), 2),
+                      "hp": round(statistics.mean(w["hp"] for r in rs for w in r["waves"] if w["w"] >= 3 and w["hp"] is not None), 3)})
+    hist = []
+    hp = os.path.join(RUNS, latest, "history.json")
+    if os.path.exists(hp):
+        try:
+            hist = json.load(open(hp))[-12:]
+        except Exception:
+            pass
+    probes = []
+    pp = os.path.join(HERE, "probe_results.json")
+    if os.path.exists(pp):
+        try:
+            probes = json.load(open(pp))[-12:]
+        except Exception:
+            pass
+    return {"dir": latest, "series": series, "cands": cands, "gen": last + 1, "bench": bench, "history": hist, "probes": probes}
 
 
 def heroes(runs):
@@ -257,7 +287,9 @@ def status():
 
 
 def build(scope="train"):
-    runs = [r for r in load_all() if not r["ab"]]
+    everything = load_all()
+    bench_runs = [r for r in everything if r["src"]["kind"] == "bench"]
+    runs = [r for r in everything if r["src"]["kind"] in ("train", "farm", "surrogate") and not r["ab"]]
     if scope == "train":
         tr = [r for r in runs if r["src"]["kind"] == "train"]
         if tr:
@@ -269,7 +301,7 @@ def build(scope="train"):
     ds = {d: pct(sum(r["result"] == "win" for r in runs if r["danger"] == d), sum(1 for r in runs if r["danger"] == d)) for d in range(6)}
     recent = sorted(runs, key=lambda r: -r["src"]["mtime"])[:25]
     return {"t": time.time(), "scope": scope, "total": len(runs), "wins": sum(r["result"] == "win" for r in runs), "by_danger": ds, "targets": TARGET_WIN,
-            "training": training(runs), "heroes": heroes(runs), "weapons": objects(runs, "weapon"), "items": objects(runs, "item"), "levelups": levelups(runs),
+            "training": training(runs, bench_runs), "heroes": heroes(runs), "weapons": objects(runs, "weapon"), "items": objects(runs, "item"), "levelups": levelups(runs),
             "enemies": enemies(runs), "waves": waves(runs), "builds": builds(runs), "balance": balance(), "status": status(),
             "recent": [{"hero": r["hero"], "danger": r["danger"], "wave": r["wave"], "result": r["result"], "killer": r["killer"], "t": r["src"]["mtime"], "level": r["level"],
                         "weapons": [f'{w["id"]}:{w["tier"]}' for w in r["weapons"]]} for r in recent]}
@@ -296,12 +328,25 @@ class H(BaseHTTPRequestHandler):
             scope = "all" if "scope=all" in self.path else "train"
             body = json.dumps(SNAP["data"].get(scope, {}), ensure_ascii=False).encode()
             ct = "application/json; charset=utf-8"
+        elif self.path.startswith("/api/names"):
+            path = os.path.join(HERE, "names.json")
+            body = open(path, "rb").read() if os.path.exists(path) else b"{}"
+            ct = "application/json; charset=utf-8"
+        elif self.path.startswith("/a/"):
+            rel = self.path[3:].split("?")[0]
+            full = os.path.realpath(os.path.join(ROOT, "assets", rel))
+            if not full.startswith(os.path.join(ROOT, "assets") + os.sep) or not os.path.isfile(full):
+                self.send_response(404)
+                self.end_headers()
+                return
+            body = open(full, "rb").read()
+            ct = "image/png"
         else:
             body = open(os.path.join(HERE, "dashboard.html"), "rb").read()
             ct = "text/html; charset=utf-8"
         self.send_response(200)
         self.send_header("Content-Type", ct)
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "no-store" if not self.path.startswith("/a/") else "max-age=3600")
         self.end_headers()
         self.wfile.write(body)
 
