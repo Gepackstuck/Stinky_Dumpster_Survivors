@@ -1,6 +1,0 @@
-{
- "melee": ["hobo", "squid", "punk", "shawarma", "gopnik_jock", "slime"],
- "ranged": ["clerk", "uncle_vitya", "blogger", "courier", "pigeon", "guard", "student", "plumber", "skater", "granny", "cat"],
- "aura": ["janitor"],
- "structures": ["dacha"]
-}
