@@ -45,8 +45,8 @@ const WAVE_DURATION_FIRST_SEC: float = 20.0
 const WAVE_DURATION_STEP_SEC: float = 5.0
 const WAVE_DURATION_MAX_SEC: float = 60.0
 const WAVE_DURATION_FINAL_SEC: float = 90.0       # последняя волна (боссы)
-const WAVE_ENEMIES_BASE: int = 36   # врагов за 1-ю волну (баланс по Brotato: старт спокойный)
-const WAVE_ENEMIES_PER_WAVE: int = 29   # + столько за каждую следующую (толпа плотнее в 1.4 раза)
+var WAVE_ENEMIES_BASE: int = 36   # врагов за 1-ю волну (баланс по Brotato: старт спокойный)
+var WAVE_ENEMIES_PER_WAVE: int = 29   # + столько за каждую следующую (толпа плотнее в 1.4 раза)
 const SPAWN_PER_FRAME: int = 3                          # сколько врагов за кадр выходит из-под красных крестов (пачка в 25 штук тормозила кадр)
 const SPAWN_POOL_WARM: int = 80                          # врагов создаётся заранее по одному за кадр в начале забега
 const PREWARM_WAVES_AHEAD: int = 2
@@ -77,23 +77,23 @@ const FINAL_BOSS_SPAWN_SEC: float = 1.5
 const WAVE_END_BONUS_XP_BASE: int = 6          # «копание в помойке» в конце волны (аналог Harvesting в Brotato)
 const WAVE_END_BONUS_XP_PER_WAVE: int = 2
 const WAVE_END_COLLECT_SEC: float = 0.9           # время на авто-сбор материалов после волны
-const WAVE_EARLY_HP: Array[float] = [0.5, 0.45, 0.42, 0.42, 0.48, 0.56, 0.86, 1.08, 1.2, 1.25, 1.3, 1.35, 1.38, 1.42, 1.35]
-const ENEMY_HP_MULT: float = 0.32                 # общий множитель HP врагов (под Brotato: на 1-й волне 1-2 удара; было 0.8 - на 5-й волне кальмар 120 ХП против зажигалки 9)
+var WAVE_EARLY_HP: Array[float] = [0.5, 0.45, 0.42, 0.42, 0.48, 0.56, 0.86, 1.08, 1.2, 1.25, 1.3, 1.35, 1.38, 1.42, 1.35]
+var ENEMY_HP_MULT: float = 0.32                 # общий множитель HP врагов (под Brotato: на 1-й волне 1-2 удара; было 0.8 - на 5-й волне кальмар 120 ХП против зажигалки 9)
 # Поздние волны растут быстрее (как в Brotato: к 10-й волне экран уже забит, к 15-й это настоящая орда).
 const WAVE_LATE_START: int = 7
-const WAVE_ENEMIES_LATE: float = 3.6        # + это * (волна - LATE_START)^2 врагов за волну
-const WAVE_HP_QUAD: float = 0.12           # + это * (волна-1)^2 к множителю HP
-const WAVE_DAMAGE_QUAD: float = 0.05       # + это * (волна-1)^2 к множителю урона
-const BOSS_CURVE_BASE: float = 0.45
-const BOSS_CURVE_GROWTH: float = 0.85
-const BOSS_CURVE_QUAD: float = 0.65
-const BOSS_HP_MULT: float = 3.6
-const BOSS_SOLO_HP_MULT: float = 1.7
-const ELITE_HP_MULT: float = 1.65
+var WAVE_ENEMIES_LATE: float = 3.6        # + это * (волна - LATE_START)^2 врагов за волну
+var WAVE_HP_QUAD: float = 0.12           # + это * (волна-1)^2 к множителю HP
+var WAVE_DAMAGE_QUAD: float = 0.05       # + это * (волна-1)^2 к множителю урона
+var BOSS_CURVE_BASE: float = 0.45
+var BOSS_CURVE_GROWTH: float = 0.85
+var BOSS_CURVE_QUAD: float = 0.65
+var BOSS_HP_MULT: float = 3.6
+var BOSS_SOLO_HP_MULT: float = 1.7
+var ELITE_HP_MULT: float = 1.65
 const ELITE_HP_BY_WAVE: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.05, 1.2, 1.7, 2.3, 2.1, 1.7, 1.5, 1.4, 1.4]
-const ENEMY_SPEED_GLOBAL: float = 1.38
+var ENEMY_SPEED_GLOBAL: float = 1.38
 const REGEN_OFFER_SKIP: float = 0.6               # шанс выкинуть «заживление» из предложений (раньше падало слишком часто)
-const WAVE_HP_GROWTH: float = 0.5  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
+var WAVE_HP_GROWTH: float = 0.5  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
 const PLAYER_MAX_HIT_FRACTION: float = 0.22   # один удар не снимает больше этой доли максимума HP (нет быстрых убийств тремя ударами)
 const HP_PER_LEVEL: float = 1.0
 const HEAVY_HIT_FRACTION: float = 0.15
@@ -108,9 +108,9 @@ const KILL_DROP_BY_WAVE: Array[float] = [0.9, 0.59, 0.54, 0.46, 0.4, 0.46, 0.43,
 const COIN_LATE_START: int = 5
 const COIN_LATE_DECAY: float = 0.075
 const COIN_LATE_MIN: float = 0.35
-const WAVE_EARLY_DAMAGE: Array[float] = [1.15, 1.2, 0.9, 1.0, 1.15, 1.0, 1.4, 1.45, 1.5, 1.5, 1.55, 1.55, 1.5, 1.6, 1.45]
-const WAVE_EARLY_COUNT: Array[float] = [1.2, 1.2, 1.0, 1.0, 1.15, 1.0, 1.15]
-const WAVE_DAMAGE_GROWTH: float = 0.3  # рост урона врагов за волну
+var WAVE_EARLY_DAMAGE: Array[float] = [1.15, 1.2, 0.9, 1.0, 1.15, 1.0, 1.4, 1.45, 1.5, 1.5, 1.55, 1.55, 1.5, 1.6, 1.45]
+var WAVE_EARLY_COUNT: Array[float] = [1.2, 1.2, 1.0, 1.0, 1.15, 1.0, 1.15]
+var WAVE_DAMAGE_GROWTH: float = 0.3  # рост урона врагов за волну
 const WAVE_SPEED_GROWTH: float = 0.045       # +4.5% скорости за волну (было 3%: почти все враги медленнее героя, от них уходили пешком)
 const WAVE_SPEED_MAX_MULT: float = 1.55
 const GROUND_BODY_LAYER: int = 2                 # тела наземных врагов толкаются друг с другом и со стеной
@@ -118,7 +118,7 @@ const PROP_BODY_LAYER: int = 128                       # слой 8: твёрд�
 const GROUND_BODY_MASK: int = 160   # только стена: друг друга враги мягко расталкивают (жёсткие тела вставали пробкой)
 const FLYER_BODY_LAYER: int = 64                 # летающие: свой слой, сталкиваются только со стеной (бит 6)
 const FLYER_BODY_MASK: int = 32
-const ENEMY_DAMAGE_MULT: float = 1.25   # общий множитель урона врагов по игроку
+var ENEMY_DAMAGE_MULT: float = 1.25   # общий множитель урона врагов по игроку
 const WAVE_ENEMY_UNLOCK: Dictionary = {     # с какой волны тип может выпасть (15 волн)
 	&"squid_gopnik": 1, &"chaser": 3, &"microbe": 3, &"charger": 4, &"npc_bot": 3, &"spitter": 3,
 	&"looter": 4, &"cockroach": 5, &"bruiser": 5, &"wifi_ghost": 6,
@@ -866,7 +866,7 @@ const SHOP_MAX_SAME: int = 2
 const SHOP_DUPLICATE_REROLLS: int = 6
 const SHOP_SLOTS: int = 4
 const SHOP_PRICE_TIER_MULT: Array[float] = [1.0, 1.8, 3.8, 6.8, 10.0]
-const COIN_PER_XP: float = 0.5   # (плейтест 2: на 0.5 и толстых врагах к 5-й волне 1 предмет)  сколько говна даёт 1 XP (было 1.3 -> 0.6 -> 0.5: к 15-й волне копилось 8000 - скупал всё)
+var COIN_PER_XP: float = 0.5   # (плейтест 2: на 0.5 и толстых врагах к 5-й волне 1 предмет)  сколько говна даёт 1 XP (было 1.3 -> 0.6 -> 0.5: к 15-й волне копилось 8000 - скупал всё)
 const SHOP_PRICE_WAVE_QUAD: float = 0.0035     # + это * волна^2: поздно доход 800+/волну (плейтест 4) - цены догоняют
 const SHOP_PRICE_WAVE_GROWTH: float = 0.09   # (плейтест 3: при 0.25 рогатка II на 4-й волне стоила 88 при доходе ~45 за волну)          # цена *(1 + это * волна)
 const SHOP_WEAPON_CHANCE: float = 0.45              # шанс, что слот — оружие (предмет — SHOP_ITEM_CHANCE, иначе перк)
@@ -1881,3 +1881,39 @@ const LAUNCH_LAMP_SCALE: float = 3.2
 const LAUNCH_GLOW: float = 0.55
 const LAUNCH_GLOW_SIZE: float = 12.0
 const LAUNCH_PROPS: Array = [["crate", Vector3(13.4, -9.6, 3.6), 2.3, -22.0], ["junk", Vector3(-16.5, -9.6, 17.0), 2.6, 15.0], ["junk", Vector3(17.5, -9.6, 29.0), 2.4, -35.0], ["jar", Vector3(9.4, -9.6, 7.0), 2.2, -8.0], ["slipper", Vector3(5.0, -9.5, 15.0), 2.4, 30.0], ["slipper", Vector3(2.2, -9.5, 17.5), 2.4, -50.0], ["mattress", Vector3(17.0, -9.5, 15.0), 3.0, -68.0], ["remote", Vector3(-5.5, -9.5, 15.5), 2.2, 40.0], ["tape", Vector3(-9.0, -9.5, 24.0), 2.4, -20.0], ["junk", Vector3(-22.0, -9.6, 44.0), 2.8, 40.0]]
+
+
+const TUNABLE: Array[StringName] = [
+	&"ENEMY_HP_MULT",
+	&"WAVE_HP_GROWTH",
+	&"WAVE_HP_QUAD",
+	&"WAVE_DAMAGE_GROWTH",
+	&"WAVE_DAMAGE_QUAD",
+	&"BOSS_HP_MULT",
+	&"BOSS_SOLO_HP_MULT",
+	&"ELITE_HP_MULT",
+	&"BOSS_CURVE_BASE",
+	&"BOSS_CURVE_GROWTH",
+	&"BOSS_CURVE_QUAD",
+	&"ENEMY_SPEED_GLOBAL",
+	&"WAVE_ENEMIES_BASE",
+	&"WAVE_ENEMIES_PER_WAVE",
+	&"WAVE_ENEMIES_LATE",
+	&"ENEMY_DAMAGE_MULT",
+	&"WAVE_EARLY_HP",
+	&"WAVE_EARLY_DAMAGE",
+	&"WAVE_EARLY_COUNT",
+	&"COIN_PER_XP",
+]
+
+
+func apply_overrides(values: Dictionary) -> void:
+	for key: String in values:
+		if not TUNABLE.has(StringName(key)):
+			continue
+		var current: Variant = get(key)
+		if current is Array:
+			var target: Array = current
+			target.assign(values[key])
+		else:
+			set(key, type_convert(values[key], typeof(current)))

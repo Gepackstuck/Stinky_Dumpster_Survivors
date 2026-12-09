@@ -138,6 +138,10 @@ func _parse_args() -> void:
 			for key: String in loaded:
 				if _brain.has(key):
 					_brain[key] = float(loaded[key])
+	if args.has("balance") and FileAccess.file_exists(String(args["balance"])):
+		var overrides: Variant = JSON.parse_string(FileAccess.get_file_as_string(String(args["balance"])))
+		if overrides is Dictionary:
+			Balance.apply_overrides(overrides)
 	var heroes: String = args.get("heroes", "all")
 	if heroes == "all":
 		_heroes.assign(Balance.CHARACTER_ORDER)
