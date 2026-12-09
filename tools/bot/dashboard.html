@@ -32,6 +32,8 @@ td:has(.tag){white-space:nowrap}td{padding-top:5px!important;padding-bottom:5px!
 <header><h1><span class="live"></span>Помойка: обучение ботов</h1>
 <nav id="nav"></nav><div class="sp"></div>
 <select id="scope"></select>
+<button class="chip" id="pausebtn">⏸ пауза</button>
+<span class="pill" id="runst">—</span>
 <span class="pill" id="upd">загрузка…</span></header>
 <main id="main"></main>
 <script>
@@ -173,7 +175,11 @@ const VIEWS={home,cmp,ov,tr,he,we:()=>objTab('weapons','Оружие: часто
 function render(){if(!D||D.empty||D.error){$('#main').innerHTML=`<div class="card">${D&&D.error?'ошибка: '+D.error:'Пока нет прогонов — ждём первые результаты…'}</div>`;return}
  const v=VIEWS[tab]();$('#main').innerHTML=v.h;if(v.after)v.after()}
 async function load(){try{const r=await fetch('/api/data?scope='+scope+'&_='+Date.now());D=await r.json();if(!D.error&&!D.empty&&document.activeElement!==$('#scope'))fillScope();$('#upd').textContent='обновлено '+new Date().toLocaleTimeString()+' · забегов '+(D.total||0);
+ const S=D.state||{};const pb=$('#pausebtn');pb.textContent=S.paused?'▶ продолжить':'⏸ пауза';pb.classList.toggle('on',!!S.paused);
+ $('#runst').textContent=S.paused?'обучение на паузе с '+S.paused_at:(S.stop?'обучение остановлено':'обучение идёт');
  if(document.activeElement&&document.activeElement.id==='flt')return;render()}catch(e){$('#upd').textContent='нет связи с сервером'}}
+async function ctl(cmd){try{const r=await fetch('/api/control?cmd='+cmd,{method:'POST'});const j=await r.json();const S=j.state||{};const pb=$('#pausebtn');pb.textContent=S.paused?'▶ продолжить':'⏸ пауза';pb.classList.toggle('on',!!S.paused);$('#runst').textContent=S.paused?'обучение на паузе с '+S.paused_at:'обучение идёт';await load()}catch(e){$('#upd').textContent='нет связи с сервером'}}
+$('#pausebtn').onclick=()=>ctl((D&&D.state&&D.state.paused)?'resume':'pause');
 fetch('/api/names').then(r=>r.json()).then(x=>{N=Object.assign(N,x);if(D)render()}).catch(()=>{});
 nav();load();setInterval(load,5000);
 </script></body></html>

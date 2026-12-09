@@ -11,6 +11,8 @@ import ceiling
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 RUNS = os.path.join(ROOT, "tools", "_bot_runs")
+PAUSE = os.path.join(ROOT, "tools", "bot", "PAUSE")
+STOP = os.path.join(ROOT, "tools", "bot", "STOP")
 PORT = int(os.environ.get("BOT_DASH_PORT", "8765"))
 CACHE = {}
 GEN_TOTAL = 144
@@ -296,6 +298,12 @@ def status():
     return {"status": rd(os.path.join(RUNS, "STATUS.md")), "live_tail": ""}
 
 
+def control_state():
+    """Что сейчас с обучением: стоит ли пауза по кнопке, есть ли файл остановки."""
+    return {"paused": os.path.exists(PAUSE), "stop": os.path.exists(STOP),
+            "paused_at": (time.strftime("%H:%M:%S", time.localtime(os.path.getmtime(PAUSE))) if os.path.exists(PAUSE) else "")}
+
+
 STYLES = ["melee", "ranged", "aura", "structure"]
 
 
@@ -463,6 +471,8 @@ class H(BaseHTTPRequestHandler):
                 data = hit[1]
             else:
                 data = SNAP["data"].get(scope, {})
+            data = dict(data)
+            data["state"] = control_state()
             body = json.dumps(data, ensure_ascii=False).encode()
             ct = "application/json; charset=utf-8"
         elif self.path.startswith("/api/names"):
@@ -484,6 +494,26 @@ class H(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", ct)
         self.send_header("Cache-Control", "no-store" if not self.path.startswith("/a/") else "max-age=3600")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        if not self.path.startswith("/api/control"):
+            self.send_error(404)
+            return
+        m = re.search(r"cmd=(\w+)", self.path)
+        cmd = m.group(1) if m else ""
+        if cmd == "pause":
+            open(PAUSE, "w").write(time.strftime("%Y-%m-%d %H:%M:%S"))
+        elif cmd == "resume":
+            if os.path.exists(PAUSE):
+                os.remove(PAUSE)
+        elif cmd == "stop":
+            open(STOP, "w").write(time.strftime("%Y-%m-%d %H:%M:%S"))
+        body = json.dumps({"ok": cmd in ("pause", "resume", "stop"), "cmd": cmd, "state": control_state()}, ensure_ascii=False).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 

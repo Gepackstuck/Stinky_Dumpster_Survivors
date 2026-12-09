@@ -62,6 +62,7 @@ def build():
 
 
 def main():
+    open(os.path.join(RUNS, "live.pid"), "w").write(str(os.getpid()))
     while True:
         try:
             with open(LIVE, "w") as f:

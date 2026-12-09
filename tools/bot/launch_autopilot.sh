@@ -9,8 +9,9 @@ perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' caffeinate -i python3 -u tools/bot
 if ! pgrep -f "tools/bot/live.py" > /dev/null; then
   perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' caffeinate -i python3 -u tools/bot/live.py > /dev/null 2>&1 < /dev/null &
 fi
-if ! pgrep -f "tools/bot/watchdog.sh" > /dev/null; then
-  perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' caffeinate -i tools/bot/watchdog.sh "$RUN_DIR" > /dev/null 2>&1 < /dev/null &
+WPID="$(cat tools/_bot_runs/watchdog.pid 2>/dev/null)"
+if [ -z "$WPID" ] || ! ps -p "$WPID" -o command= 2>/dev/null | grep -q "watchdog.py"; then
+  perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' caffeinate -i python3 -u tools/bot/watchdog.py "$RUN_DIR" > /dev/null 2>&1 < /dev/null &
 fi
 echo "автопилот запущен, лог: $LOG, живой статус: tools/bot/LIVE.md"
 echo "панель http://127.0.0.1:8765 поднимет и откроет сам автопилот"

@@ -7,7 +7,7 @@
   python3 tools/bot/train3.py --resume_dir <папка> --gens 0 --until_converged --balance_file tools/bot/balance_override.json"""
 import argparse, glob, itertools, json, math, os, random, subprocess, sys, time, statistics
 sys.path.insert(0, os.path.dirname(__file__))
-from pool import Pool, godot_cmd, ROOT
+from pool import Pool, godot_cmd, ROOT, wait_pause
 from train import RANGES as BRAIN_RANGES, DEFAULT as BRAIN_DEFAULT
 from train2 import PRANGES, POLICY_DEFAULTS, update_values
 from botlib import load_runs, normalize, mean_by_danger
@@ -172,6 +172,7 @@ def main():
     for gen in itertools.count(st["gen"]):
         if a.gens and gens_run >= a.gens:
             break
+        wait_pause(stop_file)
         balance = a.balance_file if a.balance_file and os.path.exists(a.balance_file) and json.load(open(a.balance_file)) else None
         if st["pending"] and st["pending"]["gen"] == gen:
             xs = st["pending"]["xs"]

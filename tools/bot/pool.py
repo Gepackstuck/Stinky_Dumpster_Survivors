@@ -22,6 +22,22 @@ def min_idle():
 MIN_IDLE = DAY_IDLE   # для статуса (обновляется в цикле)
 JOB_LIMIT_SEC = float(os.environ.get("BOT_JOB_LIMIT", "3000"))
 START_IDLE = MIN_IDLE + 3
+START_FREE_MB = float(os.environ.get("BOT_MIN_FREE_MB", "1200"))
+HARD_FREE_MB = START_FREE_MB / 2
+PAUSE = os.path.join(ROOT, "tools", "bot", "PAUSE")
+
+
+def wait_pause(stop_file=None):
+    """Ждёт снятия паузы, поставленной кнопкой на панели. True, если стояли на паузе."""
+    if not os.path.exists(PAUSE):
+        return False
+    print(f"[{time.strftime('%H:%M:%S')}] пауза по кнопке, жду продолжения", flush=True)
+    while os.path.exists(PAUSE):
+        if stop_file and os.path.exists(stop_file):
+            return False
+        time.sleep(2)
+    print(f"[{time.strftime('%H:%M:%S')}] пауза снята, продолжаю", flush=True)
+    return True
 
 
 def cpu_idle():
@@ -35,16 +51,17 @@ def cpu_idle():
 
 
 def mem_free_mb():
-    """Свободная память в МБ: при нехватке система снимает процессы, это видно в статусе."""
+    """Доступная память в МБ (свободная + неактивная + очищаемая): при нехватке система снимает процессы, это видно в статусе."""
     try:
         out = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=5).stdout
         page = re.search(r"page size of (\d+) bytes", out)
-        free = re.search(r"Pages free:\s+(\d+)\.", out)
-        spec = re.search(r"Pages speculative:\s+(\d+)\.", out)
         if not page:
             return 0
-        n = int(free.group(1) if free else 0) + int(spec.group(1) if spec else 0)
-        return n * int(page.group(1)) // (1024 * 1024)
+        pages = 0
+        for key in ("Pages free", "Pages inactive", "Pages speculative", "Pages purgeable"):
+            m = re.search(key + r":\s+(\d+)\.", out)
+            pages += int(m.group(1)) if m else 0
+        return pages * int(page.group(1)) // (1024 * 1024)
     except Exception:
         return 0
 
@@ -79,9 +96,9 @@ class Pool:
         lines = [f"# {self.title}", "",
                  f"- обновлено: {time.strftime('%H:%M:%S')}",
                  f"- пачек готово: {done}/{total} ({100 * done // max(total, 1)}%)",
-                 f"- идёт процессов: {running}, на паузе (бережём ЦП): {paused}",
+                 f"- идёт процессов: {running}, на паузе: {paused}",
                  f"- свободно ЦП: {idle:.0f}% (порог {MIN_IDLE:.0f}%)",
-                 f"- свободно памяти: {mem_free_mb()} МБ",
+                 f"- доступно памяти: {mem_free_mb()} МБ",
                  f"- прошло: {el / 60:.0f} мин, осталось примерно: {eta / 60:.0f} мин"]
         if self.extra:
             lines += ["", self.extra()]
@@ -94,35 +111,68 @@ class Pool:
         queue = list(jobs)
         total = len(queue)
         running = []   # [proc, label, paused, started]
+        held = set()   # pid, придержанные кнопкой паузы
         done = 0
         last_print = 0
         idle = cpu_idle()
         while queue or running:
+            paused_by_button = os.path.exists(PAUSE)
             for item in running[:]:
-                if item[0].poll() is None and time.time() - item[3] > JOB_LIMIT_SEC:
+                if not paused_by_button and item[0].poll() is None and time.time() - item[3] > JOB_LIMIT_SEC:
                     print(f"зависла пачка {item[1]}, снимаю", flush=True)
                     item[0].kill(); item[0].wait()
                 if item[0].poll() is not None:
                     running.remove(item); done += 1
+            if paused_by_button:
+                for item in running:
+                    if item[0].pid not in held:
+                        try:
+                            os.kill(item[0].pid, signal.SIGSTOP)
+                        except OSError:
+                            pass
+                        held.add(item[0].pid)
+                self._write_status(done, total, 0, len(running), idle, "ПАУЗА по кнопке на панели (tools/bot/PAUSE): процессы стоят, новые не стартуют")
+                if time.time() - last_print > 20:
+                    last_print = time.time()
+                    print(f"[{time.strftime('%H:%M:%S')}] {self.title}: пауза по кнопке, {done}/{total} пачек", flush=True)
+                time.sleep(2)
+                continue
+            if held:
+                for pid in held:
+                    try:
+                        os.kill(pid, signal.SIGCONT)
+                    except OSError:
+                        pass
+                held.clear()
+                for item in running:
+                    item[2] = False
             idle = cpu_idle()
+            mem = mem_free_mb()
             global MIN_IDLE, START_IDLE
             MIN_IDLE = min_idle(); START_IDLE = MIN_IDLE + 3
             active = [r for r in running if not r[2]]
             paused = [r for r in running if r[2]]
+            low_mem = mem < START_FREE_MB
+            note = ""
             if idle < MIN_IDLE and active:
                 active[-1][2] = True; os.kill(active[-1][0].pid, signal.SIGSTOP)
-            elif idle > START_IDLE and paused:
+            elif mem < HARD_FREE_MB and active:
+                active[-1][2] = True; os.kill(active[-1][0].pid, signal.SIGSTOP)
+                note = f"мало памяти ({mem:.0f} МБ), пачки на паузе"
+            elif idle > START_IDLE and not low_mem and paused:
                 paused[0][2] = False; os.kill(paused[0][0].pid, signal.SIGCONT)
-            elif idle > START_IDLE and queue and len(active) < self.max_jobs and not paused:
+            elif idle > START_IDLE and not low_mem and queue and len(active) < self.max_jobs and not paused:
                 cmd, log, label = queue.pop(0)
                 running.append([subprocess.Popen(cmd, stdout=open(log, "w"), stderr=subprocess.STDOUT), label, False, time.time()])
+            elif low_mem and not active and queue:
+                note = f"мало памяти ({mem:.0f} МБ), новые пачки не стартуют"
             n_paused = sum(1 for r in running if r[2])
-            self._write_status(done, total, len(running) - n_paused, n_paused, idle)
+            self._write_status(done, total, len(running) - n_paused, n_paused, idle, note)
             if time.time() - last_print > 20:
                 last_print = time.time()
                 el = time.time() - self.t0
                 eta = f", осталось ~{el / done * (total - done) / 60:.0f} мин" if done else ""
-                print(f"[{time.strftime('%H:%M:%S')}] {self.title}: {done}/{total} пачек, процессов {len(running) - n_paused} (+{n_paused} на паузе), свободно ЦП {idle:.0f}%{eta}", flush=True)
+                print(f"[{time.strftime('%H:%M:%S')}] {self.title}: {done}/{total} пачек, процессов {len(running) - n_paused} (+{n_paused} на паузе), свободно ЦП {idle:.0f}%, памяти {mem:.0f} МБ{eta}", flush=True)
                 if self.extra:
                     print("    " + self.extra().replace("\n", "\n    "), flush=True)
             time.sleep(2)
