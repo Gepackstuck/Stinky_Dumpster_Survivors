@@ -22,9 +22,20 @@ def min_idle():
 MIN_IDLE = DAY_IDLE   # для статуса (обновляется в цикле)
 JOB_LIMIT_SEC = float(os.environ.get("BOT_JOB_LIMIT", "3000"))
 START_IDLE = MIN_IDLE + 3
-START_FREE_MB = float(os.environ.get("BOT_MIN_FREE_MB", "1200"))
-HARD_FREE_MB = START_FREE_MB / 2
+START_FREE_MB = float(os.environ.get("BOT_MIN_FREE_MB", "2500"))
+HARD_FREE_MB = float(os.environ.get("BOT_HARD_FREE_MB", "1200"))
+MODEL_LIMIT_MB = int(os.environ.get("BOT_MODEL_LIMIT_MB", "4000"))
+MODEL_JOBS = int(os.environ.get("BOT_MODEL_JOBS", "2"))
 PAUSE = os.path.join(ROOT, "tools", "bot", "PAUSE")
+
+
+def model_rss_mb():
+    """Сколько памяти заняла локальная модель (ollama/llama-server): пока она загружена, машина душит обучение."""
+    try:
+        out = subprocess.run(["ps", "-axo", "rss=,command="], capture_output=True, text=True, timeout=10).stdout
+        return sum(int(line.split(None, 1)[0]) for line in out.splitlines() if "llama-server" in line) // 1024
+    except Exception:
+        return 0
 
 
 def wait_pause(stop_file=None):
@@ -117,13 +128,16 @@ class Pool:
         idle = cpu_idle()
         while queue or running:
             paused_by_button = os.path.exists(PAUSE)
+            model_mb = model_rss_mb()
+            model_busy = model_mb > MODEL_LIMIT_MB
+            halted = paused_by_button
             for item in running[:]:
-                if not paused_by_button and item[0].poll() is None and time.time() - item[3] > JOB_LIMIT_SEC:
+                if not halted and item[0].poll() is None and time.time() - item[3] > JOB_LIMIT_SEC:
                     print(f"зависла пачка {item[1]}, снимаю", flush=True)
                     item[0].kill(); item[0].wait()
                 if item[0].poll() is not None:
                     running.remove(item); done += 1
-            if paused_by_button:
+            if halted:
                 for item in running:
                     if item[0].pid not in held:
                         try:
@@ -153,7 +167,8 @@ class Pool:
             active = [r for r in running if not r[2]]
             paused = [r for r in running if r[2]]
             low_mem = mem < START_FREE_MB
-            note = ""
+            limit = min(self.max_jobs, MODEL_JOBS) if model_busy else self.max_jobs
+            note = f"локальная модель занимает {model_mb} МБ: пачек одновременно не больше {limit}" if model_busy else ""
             if idle < MIN_IDLE and active:
                 active[-1][2] = True; os.kill(active[-1][0].pid, signal.SIGSTOP)
             elif mem < HARD_FREE_MB and active:
@@ -161,7 +176,7 @@ class Pool:
                 note = f"мало памяти ({mem:.0f} МБ), пачки на паузе"
             elif idle > START_IDLE and not low_mem and paused:
                 paused[0][2] = False; os.kill(paused[0][0].pid, signal.SIGCONT)
-            elif idle > START_IDLE and not low_mem and queue and len(active) < self.max_jobs and not paused:
+            elif idle > START_IDLE and not low_mem and queue and len(active) < limit and not paused:
                 cmd, log, label = queue.pop(0)
                 running.append([subprocess.Popen(cmd, stdout=open(log, "w"), stderr=subprocess.STDOUT), label, False, time.time()])
             elif low_mem and not active and queue:

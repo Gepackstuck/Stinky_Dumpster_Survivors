@@ -21,7 +21,7 @@ tr:hover td{background:#1a212c}.num{text-align:right;font-variant-numeric:tabula
 pre{margin:0;white-space:pre-wrap;color:var(--mut);font-size:12px}.hint{color:var(--mut);font-size:12px;margin:2px 0 8px}
 .heat td{text-align:center;padding:4px 6px;border-radius:4px;font-variant-numeric:tabular-nums}
 .tag{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);font-size:11px;margin:1px 2px 1px 0}
-button.chip{background:var(--panel2);color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:4px 12px;cursor:pointer;font:inherit}button.chip.on{color:var(--tx);border-color:var(--acc)}
+button.chip{background:var(--panel2);color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:4px 12px;cursor:pointer;font:inherit}button.chip.on{color:var(--tx);border-color:var(--acc)}button.chip[disabled]{opacity:.4;cursor:default}
 select{background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}
 input[type=search]{background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:inherit;width:200px}
 .ic{display:inline-block;vertical-align:middle;margin-right:8px;flex:none}img.ic{width:34px;height:34px;object-fit:contain;image-rendering:auto}
@@ -175,8 +175,9 @@ const VIEWS={home,cmp,ov,tr,he,we:()=>objTab('weapons','Оружие: часто
 function render(){if(!D||D.empty||D.error){$('#main').innerHTML=`<div class="card">${D&&D.error?'ошибка: '+D.error:'Пока нет прогонов — ждём первые результаты…'}</div>`;return}
  const v=VIEWS[tab]();$('#main').innerHTML=v.h;if(v.after)v.after()}
 async function load(){try{const r=await fetch('/api/data?scope='+scope+'&_='+Date.now());D=await r.json();if(!D.error&&!D.empty&&document.activeElement!==$('#scope'))fillScope();$('#upd').textContent='обновлено '+new Date().toLocaleTimeString()+' · забегов '+(D.total||0);
- const S=D.state||{};const pb=$('#pausebtn');pb.textContent=S.paused?'▶ продолжить':'⏸ пауза';pb.classList.toggle('on',!!S.paused);
- $('#runst').textContent=S.paused?'обучение на паузе с '+S.paused_at:(S.stop?'обучение остановлено':'обучение идёт');
+ const S=D.state||{};const pb=$('#pausebtn');const trained=!!S.training;pb.disabled=!trained;pb.textContent=S.paused?'▶ продолжить':'⏸ пауза';pb.classList.toggle('on',!!S.paused);
+ const mdl=Math.round((S.model_mb||0)/1024);
+ $('#runst').textContent=(S.paused?'обучение на паузе с '+S.paused_at:(trained?'обучение идёт':'обучение не запущено'))+(mdl>=4?' · локальная модель '+mdl+' ГБ, обучение медленнее':'');
  if(document.activeElement&&document.activeElement.id==='flt')return;render()}catch(e){$('#upd').textContent='нет связи с сервером'}}
 async function ctl(cmd){try{const r=await fetch('/api/control?cmd='+cmd,{method:'POST'});const j=await r.json();const S=j.state||{};const pb=$('#pausebtn');pb.textContent=S.paused?'▶ продолжить':'⏸ пауза';pb.classList.toggle('on',!!S.paused);$('#runst').textContent=S.paused?'обучение на паузе с '+S.paused_at:'обучение идёт';await load()}catch(e){$('#upd').textContent='нет связи с сервером'}}
 $('#pausebtn').onclick=()=>ctl((D&&D.state&&D.state.paused)?'resume':'pause');

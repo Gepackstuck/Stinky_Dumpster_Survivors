@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ЖИВАЯ ПАНЕЛЬ БОТОВ: локальный сервер с диаграммами по всем забегам (обучение, герои, оружие, предметы, прокачка, враги, волны, сборки, баланс).
 Обновляется сама каждые 5 секунд по свежим прогонам. Открыть: http://127.0.0.1:8765  (запуск: python3 tools/bot/dashboard.py)"""
-import glob, json, os, re, statistics, sys, threading, time, urllib.parse
+import glob, json, os, re, statistics, subprocess, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(__file__))
 from botlib import run_fitness, TARGET_WIN, wilson
@@ -299,8 +299,20 @@ def status():
 
 
 def control_state():
-    """Что сейчас с обучением: стоит ли пауза по кнопке, есть ли файл остановки."""
-    return {"paused": os.path.exists(PAUSE), "stop": os.path.exists(STOP),
+    """Что сейчас с обучением: стоит ли пауза по кнопке, жив ли автопилот, сколько заняла локальная модель."""
+    pidfile = os.path.join(RUNS, "autopilot.pid")
+    try:
+        pid = int(open(pidfile).read().strip())
+        cmd = subprocess.run(["ps", "-o", "command=", "-p", str(pid)], capture_output=True, text=True, timeout=5).stdout
+        training = "autopilot.py" in cmd
+    except Exception:
+        training = False
+    try:
+        ps = subprocess.run(["ps", "-axo", "rss=,command="], capture_output=True, text=True, timeout=10).stdout
+        model_mb = sum(int(line.split(None, 1)[0]) for line in ps.splitlines() if "llama-server" in line) // 1024
+    except Exception:
+        model_mb = 0
+    return {"paused": os.path.exists(PAUSE), "stop": os.path.exists(STOP), "training": training, "model_mb": model_mb,
             "paused_at": (time.strftime("%H:%M:%S", time.localtime(os.path.getmtime(PAUSE))) if os.path.exists(PAUSE) else "")}
 
 
