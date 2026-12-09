@@ -181,6 +181,7 @@ async function load(){try{const r=await fetch('/api/data?scope='+scope+'&_='+Dat
  if(document.activeElement&&document.activeElement.id==='flt')return;render()}catch(e){$('#upd').textContent='нет связи с сервером'}}
 async function ctl(cmd){try{const r=await fetch('/api/control?cmd='+cmd,{method:'POST'});const j=await r.json();const S=j.state||{};const pb=$('#pausebtn');pb.textContent=S.paused?'▶ продолжить':'⏸ пауза';pb.classList.toggle('on',!!S.paused);$('#runst').textContent=S.paused?'обучение на паузе с '+S.paused_at:'обучение идёт';await load()}catch(e){$('#upd').textContent='нет связи с сервером'}}
 $('#pausebtn').onclick=()=>ctl((D&&D.state&&D.state.paused)?'resume':'pause');
+
 fetch('/api/names').then(r=>r.json()).then(x=>{N=Object.assign(N,x);if(D)render()}).catch(()=>{});
 nav();load();setInterval(load,5000);
 </script></body></html>

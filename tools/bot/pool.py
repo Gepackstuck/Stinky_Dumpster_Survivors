@@ -25,7 +25,8 @@ START_IDLE = MIN_IDLE + 3
 START_FREE_MB = float(os.environ.get("BOT_MIN_FREE_MB", "2500"))
 HARD_FREE_MB = float(os.environ.get("BOT_HARD_FREE_MB", "1200"))
 MODEL_LIMIT_MB = int(os.environ.get("BOT_MODEL_LIMIT_MB", "4000"))
-MODEL_JOBS = int(os.environ.get("BOT_MODEL_JOBS", "2"))
+JOB_MEM_MB = float(os.environ.get("BOT_JOB_MEM_MB", "650"))
+MEM_RESERVE_MB = float(os.environ.get("BOT_MEM_RESERVE_MB", "2500"))
 PAUSE = os.path.join(ROOT, "tools", "bot", "PAUSE")
 
 
@@ -36,6 +37,24 @@ def model_rss_mb():
         return sum(int(line.split(None, 1)[0]) for line in out.splitlines() if "llama-server" in line) // 1024
     except Exception:
         return 0
+
+
+def swap_ratio():
+    """Доля занятого свопа: если система уже ушла в своп, пачек надо меньше."""
+    try:
+        out = subprocess.run(["sysctl", "-n", "vm.swapusage"], capture_output=True, text=True, timeout=5).stdout
+        total = re.search(r"total = ([\d.]+)M", out)
+        used = re.search(r"used = ([\d.]+)M", out)
+        if not total or not used or float(total.group(1)) <= 0:
+            return 0.0
+        return float(used.group(1)) / float(total.group(1))
+    except Exception:
+        return 0.0
+
+
+def mem_jobs_limit(mem, max_jobs, reserve):
+    """Сколько пачек пускает память: каждая пачка Godot занимает около JOB_MEM_MB."""
+    return max(1, min(max_jobs, int((mem - reserve) // JOB_MEM_MB)))
 
 
 def wait_pause(stop_file=None):
@@ -167,8 +186,12 @@ class Pool:
             active = [r for r in running if not r[2]]
             paused = [r for r in running if r[2]]
             low_mem = mem < START_FREE_MB
-            limit = min(self.max_jobs, MODEL_JOBS) if model_busy else self.max_jobs
-            note = f"локальная модель занимает {model_mb} МБ: пачек одновременно не больше {limit}" if model_busy else ""
+            sw = swap_ratio()
+            reserve = MEM_RESERVE_MB + (1000 if model_busy else 0)
+            limit = mem_jobs_limit(mem, self.max_jobs, reserve)
+            if sw > 0.75:
+                limit = max(1, limit // 2)
+            note = f"память: хватает на {limit} пачек (доступно {mem:.0f} МБ" + (f", модель {model_mb} МБ" if model_busy else "") + (f", своп {100 * sw:.0f}%" if sw > 0.5 else "") + ")"
             if idle < MIN_IDLE and active:
                 active[-1][2] = True; os.kill(active[-1][0].pid, signal.SIGSTOP)
             elif mem < HARD_FREE_MB and active:
@@ -187,7 +210,7 @@ class Pool:
                 last_print = time.time()
                 el = time.time() - self.t0
                 eta = f", осталось ~{el / done * (total - done) / 60:.0f} мин" if done else ""
-                print(f"[{time.strftime('%H:%M:%S')}] {self.title}: {done}/{total} пачек, процессов {len(running) - n_paused} (+{n_paused} на паузе), свободно ЦП {idle:.0f}%, памяти {mem:.0f} МБ{eta}", flush=True)
+                print(f"[{time.strftime('%H:%M:%S')}] {self.title}: {done}/{total} пачек, процессов {len(running) - n_paused} (+{n_paused} на паузе), свободно ЦП {idle:.0f}%, памяти {mem:.0f} МБ, пачек до {limit}{eta}", flush=True)
                 if self.extra:
                     print("    " + self.extra().replace("\n", "\n    "), flush=True)
             time.sleep(2)
