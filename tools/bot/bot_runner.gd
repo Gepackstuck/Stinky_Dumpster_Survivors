@@ -16,11 +16,6 @@ const SKILLS: Dictionary = {
 	# react - как часто бот пересматривает направление (с); noise - ошибка оценки позиции врагов (px);
 	# mistake - шанс дёрнуться не туда при решении; look - насколько вперёд предсказывает (с);
 	# see_proj - видит ли вражеские снаряды; shop/cards - как закупается и выбирает карточки.
-	&"noob": {"dash": &"random", "react": 0.30, "dirs": 8, "noise": 22.0, "mistake": 0.12, "look": [0.3], "see_proj": false, "shop": &"random", "cards": &"random"},
-	&"mid": {"dash": &"smart", "react": 0.12, "dirs": 12, "noise": 7.0, "mistake": 0.03, "look": [0.2, 0.5], "see_proj": true, "shop": &"greedy", "cards": &"weighted"},
-	&"god": {"dash": &"smart", "react": 0.0, "dirs": 32, "noise": 0.0, "mistake": 0.0, "look": [0.1, 0.25, 0.45, 0.8], "see_proj": true, "shop": &"sets", "cards": &"weighted", "god": true},
-	&"afk": {"dash": &"random", "react": 0.0, "dirs": 24, "noise": 0.0, "mistake": 0.0, "look": [0.15], "see_proj": false, "shop": &"sets", "cards": &"weighted", "afk": true},   # стоит на месте, закупается умно: мерило «можно ли не играть»
-	&"turret": {"dash": &"smart", "react": 0.0, "dirs": 24, "noise": 0.0, "mistake": 0.0, "look": [0.15, 0.4, 0.8], "see_proj": true, "shop": &"sets", "cards": &"weighted", "afk_from": 4},   # играет как задрот 3 волны, потом встаёт столбом
 	&"pro": {"dash": &"smart", "react": 0.0, "dirs": 24, "noise": 0.0, "mistake": 0.0, "look": [0.15, 0.4, 0.8], "see_proj": true, "shop": &"sets", "cards": &"weighted"},
 }
 # «Мозг» бота: веса манёвров. Подбираются обучением (tools/bot/train.py) и лежат в tools/bot/brain.json.
@@ -44,7 +39,7 @@ const REROLL_CAP_PLAIN: int = 4
 const SECTORS: int = 24   # круг вокруг героя для поиска дыр в окружении
 const DANGEROUS: Array[StringName] = [&"charger", &"bruiser", &"boss_zakhar", &"boss_minion", &"boss_mega_hamster", &"boss_rat_queen", &"boss_blue_whale", &"boss_roach_king", &"boss_mother_in_law", &"boss_uk", &"boss_trash_golem", &"boss_pigeon_papa"]
 
-var _skill_id: StringName = &"mid"
+var _skill_id: StringName = &"pro"
 var _skill: Dictionary = {}
 var _brain: Dictionary = {}
 var _pol: RefCounted = POLICY.new()
@@ -119,8 +114,8 @@ func _parse_args() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		var parts: PackedStringArray = arg.trim_prefix("--").split("=", true, 1)
 		args[parts[0]] = parts[1] if parts.size() > 1 else "1"
-	_skill_id = StringName(args.get("skill", "mid"))
-	_skill = SKILLS.get(_skill_id, SKILLS[&"mid"])
+	_skill_id = StringName(args.get("skill", "pro"))
+	_skill = SKILLS.get(_skill_id, SKILLS[&"pro"])
 	_runs_total = int(args.get("runs", "1"))
 	_dangers.clear()
 	for d: String in String(args.get("dangers", args.get("danger", "0"))).split(","):
@@ -329,9 +324,6 @@ func _physics_process(delta: float) -> void:
 	_last_hp = GameState.hp
 	if _game_time > GAME_TIMEOUT_SEC:
 		_end_run("timeout")
-		return
-	if _skill.get("afk", false) or (_skill.has("afk_from") and GameState.wave >= int(_skill["afk_from"])):
-		_release_keys()
 		return
 	_steer(delta)
 
@@ -574,9 +566,7 @@ func _maybe_ult(near: Array, hp_ratio: float) -> void:
 	var ult: Node = _player.get_node_or_null(^"Ultimate")
 	if ult == null or not ult.call(&"ready_to_fire"):
 		return
-	if _skill_id == &"noob" and randf() > 0.01:
-		return
-	if near.size() >= 10 or hp_ratio < 0.4 or _skill_id == &"noob":
+	if near.size() >= 10 or hp_ratio < 0.4:
 		ult.call(&"fire")
 		_ults += 1
 
@@ -680,7 +670,7 @@ func _escape_direction(pos: Vector2, near: Array) -> Vector2:
 ## Цель манёвра: точка простора подальше от толпы и стен.
 func _pick_goal(pos: Vector2, near: Array) -> void:
 	var pile: Node2D = get_tree().get_first_node_in_group(&"mod_pile") as Node2D
-	if pile != null and _skill_id != &"noob":   # куча-лотерея: азарт - идём вступать
+	if pile != null:   # куча-лотерея: азарт - идём вступать
 		_goal = pile.global_position
 		_goal_left = 1.0
 		return
@@ -813,9 +803,6 @@ func _start_pick() -> int:
 func _level_up() -> void:
 	var offers: Array = _ui.get("_stat_offers")
 	if offers.is_empty():
-		return
-	if _skill["cards"] == &"random":
-		_ui.call("_on_card_pressed", randi() % offers.size())
 		return
 	var best: int = 0
 	var best_score: float = -1.0
@@ -1033,17 +1020,6 @@ func _item_score(id: StringName, tier: int) -> float:
 
 func _shop() -> void:
 	var offers: Array[Dictionary] = GameState.shop_offers
-	if _skill["shop"] == &"random":
-		# рукожоп: берёт что попало, пока хватает, без слияний и рерроллов
-		var can: Array[int] = []
-		for i: int in offers.size():
-			if not offers[i]["sold"] and ShopLibrary.why_not(offers[i]) == "":
-				can.append(i)
-		if not can.is_empty() and randf() < 0.75:
-			_ui.call("_on_card_pressed", can[randi() % can.size()])
-		else:
-			_ui.call("_on_next_pressed")
-		return
 	for slot: int in GameState.weapons.size():   # слить одинаковые
 		if GameState.find_merge_partner(slot) >= 0:
 			GameState.merge_weapons(slot)

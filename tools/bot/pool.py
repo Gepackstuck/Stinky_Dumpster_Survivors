@@ -8,8 +8,8 @@ import os, re, signal, subprocess, time, threading
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GODOT = os.environ.get("GODOT", os.path.expanduser("~/Library/Application Support/Steam/steamapps/common/Godot Engine/Godot.app/Contents/MacOS/Godot"))
 STATUS = os.path.join(ROOT, "tools", "_bot_runs", "STATUS.md")
-DAY_IDLE = float(os.environ.get("BOT_MIN_IDLE", "3"))     # днём: % свободного ЦП, ниже которого ставим ботов на паузу
-NIGHT_IDLE = DAY_IDLE                                          # ночью так же, как днём: работаем на максимум (решение пользователя 2026-12-09)
+DAY_IDLE = float(os.environ.get("BOT_MIN_IDLE", "10"))     # % свободного ЦП: ниже ставим ботов на паузу, выше MIN+3 запускаем новых (10-13%)
+NIGHT_IDLE = DAY_IDLE                                          # ночью так же, как днём (решение пользователя 2026-12-09)
 
 
 def min_idle():
@@ -21,7 +21,7 @@ def min_idle():
 
 MIN_IDLE = DAY_IDLE   # для статуса (обновляется в цикле)
 JOB_LIMIT_SEC = float(os.environ.get("BOT_JOB_LIMIT", "3000"))
-START_IDLE = MIN_IDLE + 5
+START_IDLE = MIN_IDLE + 3
 
 
 def cpu_idle():
@@ -90,7 +90,7 @@ class Pool:
                     running.remove(item); done += 1
             idle = cpu_idle()
             global MIN_IDLE, START_IDLE
-            MIN_IDLE = min_idle(); START_IDLE = MIN_IDLE + 5
+            MIN_IDLE = min_idle(); START_IDLE = MIN_IDLE + 3
             active = [r for r in running if not r[2]]
             paused = [r for r in running if r[2]]
             if idle < MIN_IDLE and active:

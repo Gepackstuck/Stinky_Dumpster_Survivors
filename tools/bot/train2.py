@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from pool import Pool, godot_cmd, ROOT
 from train import RANGES as BRAIN_RANGES, DEFAULT as BRAIN_DEFAULT
 from botlib import load_runs, normalize, mean_by_danger
+import ceiling
 
 BRAIN = os.path.join(ROOT, "tools", "bot", "brain.json")
 POLICY = os.path.join(ROOT, "tools", "bot", "policy.json")
@@ -110,6 +111,9 @@ def main():
     ap.add_argument("--resume", action="store_true", help="стартовать от текущих brain.json/policy.json")
     ap.add_argument("--resume_dir", default=None, help="продолжить прерванное обучение из папки train2_...: уже сделанные забеги не повторяются")
     ap.add_argument("--skill", default="pro")
+    ap.add_argument("--min_run_gens", type=int, default=0, help="с --until_converged: не выходить, пока в этом запуске не сыграно столько поколений")
+    ap.add_argument("--until_converged", action="store_true", help="выйти с кодом 10, когда обучение сошлось (для автопилота)")
+    ap.add_argument("--balance_file", default=None, help="оверрайд баланса, перечитывается каждое поколение (пустой {} = без оверрайда)")
     a = ap.parse_args()
     rng = random.Random(a.seed + (int(time.time()) if a.resume_dir else 0))
     base = {"brain": {**BRAIN_DEFAULT, **(json.load(open(BRAIN)) if os.path.exists(BRAIN) else {})}, "params": dict(POLICY_DEFAULTS), "items": {}, "weapons": {}}
@@ -126,11 +130,15 @@ def main():
     history = []
     key = lambda g: json.dumps([[k, round(v, 2)] for k, v in sorted(g["brain"].items())] + [[k, round(v, 2)] for k, v in sorted(g["params"].items())])
     evals = {}
-    per_proc = max(1, a.runs // 3)
     shared = {"items": base["items"], "weapons": base["weapons"]}
     stop_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "STOP")
-    if os.path.exists(stop_file):
-        os.remove(stop_file)
+    chunk_file = os.path.join(run_dir, "chunking.json")
+    if os.path.exists(chunk_file):
+        single_from = json.load(open(chunk_file))["single_from"]
+    else:
+        single_from = len({os.path.basename(d).split("_")[0] for d in glob.glob(os.path.join(run_dir, "g*_c*"))})
+        json.dump({"single_from": single_from}, open(chunk_file, "w"))
+    gens_run = 0
     for gen in itertools.count():
         if a.gens and gen >= a.gens:
             break
@@ -139,6 +147,12 @@ def main():
             pop = [read_genome(d) for d in existing]
             for g in pop:
                 g["items"], g["weapons"] = shared["items"], shared["weapons"]
+        per_proc = 1 if gen >= single_from else max(1, a.runs // 3)
+        balance = None
+        if a.balance_file and os.path.exists(a.balance_file) and json.load(open(a.balance_file)):
+            balance = a.balance_file
+        elif a.balance:
+            balance = a.balance
         dirs = []
         for i, g in enumerate(pop):
             d = existing[i] if existing else os.path.join(run_dir, f"g{gen:02d}_c{i}")
@@ -155,7 +169,7 @@ def main():
                     count = min(per_proc, a.runs - k)
                     if not chunk_done(d, a.skill, seed, count):
                         out.append((godot_cmd(a.skill, seed, count, d, "all", os.path.join(d, "brain.json"), a.dangers,
-                                              os.path.join(d, "policy.json"), a.explore, a.balance), os.path.join(d, f"log_{seed}.log"), f"c{i}"))
+                                              os.path.join(d, "policy.json"), a.explore, balance), os.path.join(d, f"log_{seed}.log"), f"c{i}"))
             return out
 
         status = lambda: "Обучение v2:\n" + "\n".join("- " + h for h in history[-10:])
@@ -191,6 +205,13 @@ def main():
         if os.path.exists(stop_file):
             print("найден tools/bot/STOP: останавливаюсь после этого поколения", flush=True)
             break
+        gens_run += 1
+        if a.until_converged and gens_run >= a.min_run_gens:
+            ok, why = ceiling.converged(run_dir)
+            print(f"сходимость: {why}", flush=True)
+            if ok:
+                print("обучение сошлось, выхожу для правки баланса", flush=True)
+                sys.exit(10)
         if os.path.isdir(os.path.join(run_dir, f"g{gen + 1:02d}_c0")):
             continue
         elite = [e["g"] for e in ranked[: max(2, a.pop // 4)]]

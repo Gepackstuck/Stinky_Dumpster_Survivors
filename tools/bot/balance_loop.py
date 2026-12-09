@@ -13,6 +13,7 @@ from pool import ROOT
 HERE = os.path.dirname(os.path.abspath(__file__))
 VERS = os.path.join(HERE, "balance_overrides")
 ACCEPTED = os.path.join(HERE, "balance_override.json")
+STATE = os.path.join(HERE, "balance_loop_state.json")
 
 
 def farm(tag, override, a):
@@ -43,7 +44,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cycles", type=int, default=3); ap.add_argument("--per_hero", type=int, default=6)
     ap.add_argument("--jobs", type=int, default=8); ap.add_argument("--dangers", default="0,1,2,3,4,5")
-    ap.add_argument("--max_step", type=float, default=1.0); ap.add_argument("--tag", default="loop")
+    ap.add_argument("--max_step", type=float, default=None); ap.add_argument("--tag", default="loop")
     ap.add_argument("--force", action="store_true", help="не проверять, что обучение бота сошлось")
     a = ap.parse_args()
     run_dir = ceiling.latest_run_dir()
@@ -63,7 +64,7 @@ def main():
     base_dir = farm(f"{a.tag}_base", ACCEPTED, a)
     base_score, base_rows = score(base_dir)
     log += ["Базовая ферма: " + base_dir, *("- " + r for r in base_rows), f"Невязка с целями: {base_score:.3f}\n"]
-    step = a.max_step
+    step = a.max_step if a.max_step is not None else (json.load(open(STATE))["step"] if os.path.exists(STATE) else 1.0)
     for cycle in range(1, a.cycles + 1):
         version += 1
         cand = os.path.join(VERS, f"balance_override_{version:03d}.json")
@@ -79,8 +80,10 @@ def main():
             base_dir, base_score = new_dir, new_score
         else:
             step *= 0.5
-        open(os.path.join(HERE, "balance_loop_log.md"), "w").write("\n".join(log))
+        json.dump({"step": min(1.0, step * 1.5) if better else step}, open(STATE, "w"))
+        open(os.path.join(HERE, "balance_loop_log.md"), "a").write("\n".join(log) + "\n")
         print("\n".join(log[-8:]), flush=True)
+        log = []
     print("готово, журнал tools/bot/balance_loop_log.md")
 
 

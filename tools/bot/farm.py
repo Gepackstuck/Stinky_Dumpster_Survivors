@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Ферма прогонов (без окна, бережёт ЦП, см. pool.py). Сколько забегов на каждый скилл - отдельно:
-  python3 tools/bot/farm.py --plan noob=15,mid=40,pro=120 --jobs 4
+  python3 tools/bot/farm.py --plan pro=120 --jobs 4
 Результаты: tools/_bot_runs/<дата>/*.json, сводка REPORT.md; прогресс: tools/_bot_runs/STATUS.md."""
 import argparse, os, subprocess, sys, time, glob, json
 sys.path.insert(0, os.path.dirname(__file__))
 from pool import Pool, godot_cmd, ROOT
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--plan", default="noob=15,mid=40,pro=120")
+ap.add_argument("--plan", default="pro=120")
 ap.add_argument("--jobs", type=int, default=6)
 ap.add_argument("--chunk", type=int, default=5)
 ap.add_argument("--heroes", default="all")

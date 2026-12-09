@@ -25,9 +25,14 @@ def gens(run_dir):
     return out
 
 
+def gen_tag(cands):
+    tags = [r.get("balance_tag", "") for rs in cands.values() for r in rs]
+    return max(set(tags), key=tags.count) if tags else ""
+
+
 def report(run_dir):
     G = gens(run_dir)
-    lines, pop_rates = [], []
+    lines, pop_rates, tags = [], [], []
     for g in sorted(G):
         cands = G[g]
         full = [c for c, rs in cands.items() if rs]
@@ -45,8 +50,14 @@ def report(run_dir):
         per = sorted((statistics.mean(1.0 if cond[k].get(c) else 0.0 for k in complete if c in cond[k]) for c in full), reverse=True)
         top3 = statistics.mean(per[:3])
         pop_rates.append(mean)
+        tags.append(gen_tag(cands))
         lines.append(f"поколение {g + 1}: средняя доля побед {mean * 100:.0f}%, лучшая тройка {top3 * 100:.0f}%, оракул (хоть один выиграл) {oracle * 100:.0f}%, условий {len(complete)}")
-    return lines, pop_rates
+    tail = 0
+    for t in reversed(tags):
+        if t != tags[-1]:
+            break
+        tail += 1
+    return lines, pop_rates[len(pop_rates) - tail:] if tags else []
 
 
 def converged(run_dir, min_gens=6, window=3, eps=0.03):
