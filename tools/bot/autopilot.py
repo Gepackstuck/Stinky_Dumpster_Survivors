@@ -29,6 +29,7 @@ def dash_alive():
 
 def keep_dashboard():
     opened = False
+    stamp = os.path.join(ROOT, "tools", "_bot_runs", ".panel_opened")
     while not os.path.exists(STOP):
         if not dash_alive():
             subprocess.Popen([sys.executable, "-u", os.path.join(HERE, "dashboard.py")], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -37,10 +38,13 @@ def keep_dashboard():
                 time.sleep(0.5)
                 if dash_alive():
                     break
+        fresh = os.path.exists(stamp) and time.time() - os.path.getmtime(stamp) < 1800
         if not opened and dash_alive():
-            subprocess.run(["open", DASH_URL])
             opened = True
-            print(f"[{time.strftime('%H:%M:%S')}] автопилот: панель {DASH_URL} открыта в браузере", flush=True)
+            if not fresh:
+                subprocess.run(["open", DASH_URL])
+                open(stamp, "w").write(time.strftime("%Y-%m-%d %H:%M:%S"))
+                print(f"[{time.strftime('%H:%M:%S')}] автопилот: панель {DASH_URL} открыта в браузере", flush=True)
         time.sleep(20)
 
 
