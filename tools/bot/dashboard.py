@@ -81,6 +81,11 @@ def agg_basic(rs):
     return {"n": len(rs), "win": pct(w, len(rs)), "wave": round(statistics.mean(r["wave"] for r in rs), 2) if rs else 0, "fz": round(statistics.mean(r["fz"] for r in rs), 3) if rs else 0}
 
 
+def hp_mean(rs):
+    vals = [w["hp"] for r in rs for w in r["waves"] if w["w"] >= 3 and w["hp"] is not None]
+    return round(statistics.mean(vals), 3) if vals else 0
+
+
 def training(runs, bench_runs):
     tr = [r for r in runs if r["src"]["kind"] == "train"]
     if not tr:
@@ -105,7 +110,7 @@ def training(runs, bench_runs):
         byd = {d: pct(sum(x["result"] == "win" for x in rs if x["danger"] == d), sum(1 for x in rs if x["danger"] == d)) for d in range(6)}
         series.append({"gen": g + 1, "n": len(rs), "win": pct(sum(r["result"] == "win" for r in rs), len(rs)), "best": max(cw.values()) if cw else 0,
                        "oracle": oracle, "wave": round(statistics.mean(r["wave"] for r in rs), 2), "fz": round(statistics.mean(r["fz"] for r in rs), 3),
-                       "hp": round(statistics.mean(w["hp"] for r in rs for w in r["waves"] if w["w"] >= 3 and w["hp"] is not None) if rs else 0, 3),
+                       "hp": hp_mean(rs),
                        "by_danger": byd, "cands": len(cands)})
     last = max(gens)
     cur = {}
@@ -116,7 +121,7 @@ def training(runs, bench_runs):
     for sub in sorted({r["src"]["sub"] for r in bench_runs if r["src"]["dir"] == latest}):
         rs = [r for r in bench_runs if r["src"]["dir"] == latest and r["src"]["sub"] == sub]
         bench.append({"gen": int(sub.split("_g")[1]) + 1, "n": len(rs), "win": pct(sum(r["result"] == "win" for r in rs), len(rs)), "wave": round(statistics.mean(r["wave"] for r in rs), 2),
-                      "hp": round(statistics.mean(w["hp"] for r in rs for w in r["waves"] if w["w"] >= 3 and w["hp"] is not None), 3)})
+                      "hp": hp_mean(rs)})
     hist = []
     hp = os.path.join(RUNS, latest, "history.json")
     if os.path.exists(hp):
