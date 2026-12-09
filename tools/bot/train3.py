@@ -16,6 +16,7 @@ import ceiling
 HERE = os.path.dirname(os.path.abspath(__file__))
 BRAIN = os.path.join(HERE, "brain.json")
 POLICY = os.path.join(HERE, "policy.json")
+HERO_TYPES = os.path.join(HERE, "hero_types.json")
 NET_N = 20 * 8 + 8 * 2 + 1
 NET_RANGE = (-3.0, 3.0)
 KEYS = [("brain", k, lo, hi) for k, (lo, hi) in BRAIN_RANGES.items()] + [("params", k, lo, hi) for k, (lo, hi) in PRANGES.items()] + [("net", i, NET_RANGE[0], NET_RANGE[1]) for i in range(NET_N)]
@@ -48,7 +49,17 @@ def write_genome(g, d_brain, d_policy):
                "weapons": {k: round(v, 3) for k, v in g["weapons"].items()}, "net": [round(v, 4) for v in g["net"]]}, open(d_policy, "w"))
 
 
+def typed_paths(type_name):
+    if not type_name:
+        return BRAIN, POLICY
+    return os.path.join(HERE, f"brain_{type_name}.json"), os.path.join(HERE, f"policy_{type_name}.json")
+
+
 def read_genome_files(brain_path, policy_path):
+    if not os.path.exists(brain_path):
+        brain_path = BRAIN
+    if not os.path.exists(policy_path):
+        policy_path = POLICY
     g = {"brain": dict(BRAIN_DEFAULT), "params": dict(POLICY_DEFAULTS), "net": [0.0] * NET_N, "items": {}, "weapons": {}}
     if os.path.exists(brain_path):
         g["brain"].update(json.load(open(brain_path)))
@@ -140,6 +151,7 @@ def main():
     ap.add_argument("--sigma", type=float, default=0.12); ap.add_argument("--tag", default="")
     ap.add_argument("--resume_dir", default=None); ap.add_argument("--balance_file", default=None)
     ap.add_argument("--until_converged", action="store_true"); ap.add_argument("--min_run_gens", type=int, default=0)
+    ap.add_argument("--type", default=""); ap.add_argument("--side", action="store_true")
     ap.add_argument("--bench_every", type=int, default=4); ap.add_argument("--probe_every", type=int, default=8)
     a = ap.parse_args()
     rng = random.Random(a.seed + int(time.time()) % 100000)
@@ -150,7 +162,9 @@ def main():
     else:
         run_dir = os.path.join(ROOT, "tools", "_bot_runs", "train2_" + time.strftime("%Y%m%d_%H%M%S") + (("_" + a.tag) if a.tag else ""))
         os.makedirs(run_dir)
-    base = read_genome_files(BRAIN, POLICY)
+    brain_out, policy_out = typed_paths(a.type)
+    heroes = ",".join(json.load(open(HERO_TYPES))[a.type]) if a.type else "all"
+    base = read_genome_files(brain_out, policy_out)
     sig_scale = [1.0] * NET_START + [0.15] * NET_N
     cma = SepCMA(to_vec(base), a.sigma, a.pop - 1, rng, sig_scale)
     state_path = os.path.join(run_dir, "cma_state.json")
@@ -188,12 +202,12 @@ def main():
                     for k in ks:
                         seed = 1000 * gen + k + 1
                         if not done_file(dirs[i], seed):
-                            out.append((godot_cmd("pro", seed, 1, dirs[i], "all", os.path.join(dirs[i], "brain.json"), a.dangers, os.path.join(dirs[i], "policy.json"), a.explore, balance),
+                            out.append((godot_cmd("pro", seed, 1, dirs[i], heroes, os.path.join(dirs[i], "brain.json"), a.dangers, os.path.join(dirs[i], "policy.json"), a.explore, balance),
                                         os.path.join(dirs[i], f"log_{seed}.log"), f"c{i}"))
                 return out
             return make
 
-        title = f"Обучение v3: поколение {gen + 1}"
+        title = f"Обучение v3{(' [' + a.type + ']') if a.type else ''}: поколение {gen + 1}"
         run_pool(title + " этап 1", jobs_for(range(len(dirs)), range(0, 6)), a.jobs, status)
         runs1 = [load_runs(d) for d in dirs]
         normalize([r for rs in runs1 for r in rs])
@@ -219,7 +233,7 @@ def main():
         best = to_genome(cma.m, shared["items"], shared["weapons"])
         update_values(recent, best, a.lr, a.explore)
         shared = {"items": best["items"], "weapons": best["weapons"]}
-        write_genome(best, BRAIN, POLICY)
+        write_genome(best, brain_out, policy_out)
         st.update({"gen": gen + 1, "cma": cma.state(), "pending": None, "shared": shared, "gen_total": gen + 1})
         json.dump(st, open(state_path, "w"))
         gens_run += 1
@@ -227,11 +241,12 @@ def main():
             bench_dir = os.path.join(run_dir, f"bench_g{gen:02d}")
             os.makedirs(bench_dir, exist_ok=True)
             write_genome(best, os.path.join(bench_dir, "brain.json"), os.path.join(bench_dir, "policy.json"))
-            bench_jobs = lambda: [(godot_cmd("pro", s, 1, bench_dir, "all", os.path.join(bench_dir, "brain.json"), a.dangers, os.path.join(bench_dir, "policy.json"), 0.0, balance),
+            bench_jobs = lambda: [(godot_cmd("pro", s, 1, bench_dir, heroes, os.path.join(bench_dir, "brain.json"), a.dangers, os.path.join(bench_dir, "policy.json"), 0.0, balance),
                                    os.path.join(bench_dir, f"log_{s}.log"), "bench") for s in range(90001, 90037) if not done_file(bench_dir, s)]
             run_pool(f"Контрольный набор после поколения {gen + 1}", bench_jobs, a.jobs, status)
-            subprocess.run([sys.executable, "-u", os.path.join(HERE, "ab_rotate.py"), "--jobs", str(a.jobs)], cwd=ROOT)
-        if a.probe_every and (gen + 1) % a.probe_every == 0:
+            if a.side or not a.type:
+                subprocess.run([sys.executable, "-u", os.path.join(HERE, "ab_rotate.py"), "--jobs", str(a.jobs)], cwd=ROOT)
+        if a.probe_every and (gen + 1) % a.probe_every == 0 and (a.side or not a.type):
             subprocess.run([sys.executable, "-u", os.path.join(HERE, "probe.py"), "--jobs", str(a.jobs)], cwd=ROOT)
         json.dump(history[-50:], open(os.path.join(run_dir, "history.json"), "w"), ensure_ascii=False)
         if os.path.exists(stop_file):

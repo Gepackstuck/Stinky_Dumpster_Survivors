@@ -30,6 +30,7 @@ const BRAIN_PATH: String = "res://tools/bot/brain.json"
 const BUILDS: GDScript = preload("res://tools/bot/bot_builds.gd")
 const POLICY: GDScript = preload("res://tools/bot/bot_policy.gd")
 const POLICY_PATH: String = "res://tools/bot/policy.json"
+const TYPES_PATH: String = "res://tools/bot/hero_types.json"
 const KEEN: Array[StringName] = [&"spitter", &"charger", &"boss_zakhar", &"boss_minion", &"boss_mega_hamster", &"boss_rat_queen", &"boss_blue_whale", &"boss_roach_king", &"boss_mother_in_law", &"boss_uk", &"boss_trash_golem", &"boss_pigeon_papa"]
 const KEEN_SIGHT: float = 220.0
 const SHOT_REACH: float = 22.0
@@ -47,6 +48,11 @@ var _dangers: Array[int] = [0]
 var _ab: String = ""
 var _ab_arm: String = ""
 var _policy_tag: String = ""
+var _brain_path: String = ""
+var _policy_path: String = ""
+var _mind_key: String = ""
+var _typed_mind: bool = false
+var _hero_type: Dictionary = {}
 var _probe: String = ""
 var _cards: Array = []
 var _bought_log: Array = []
@@ -144,22 +150,21 @@ func _parse_args() -> void:
 		for b: String in builds.split(","):
 			_builds.append(StringName(b))
 	_out_dir = args.get("out", ProjectSettings.globalize_path("res://tools/_bot_runs/manual"))
-	_brain = BRAIN_DEFAULT.duplicate()
-	var brain_path: String = args.get("brain", ProjectSettings.globalize_path(BRAIN_PATH))
-	if FileAccess.file_exists(brain_path):
-		var loaded: Variant = JSON.parse_string(FileAccess.get_file_as_string(brain_path))
-		if loaded is Dictionary:
-			for key: String in loaded:
-				if _brain.has(key):
-					_brain[key] = float(loaded[key])
+	_brain_path = args.get("brain", ProjectSettings.globalize_path(BRAIN_PATH))
+	_policy_path = String(args.get("policy", ProjectSettings.globalize_path(POLICY_PATH)))
+	_typed_mind = not args.has("brain") and not args.has("policy")
+	if _typed_mind:
+		var types: Variant = JSON.parse_string(FileAccess.get_file_as_string(TYPES_PATH))
+		if types is Dictionary:
+			for type_name: String in types:
+				for hero: String in types[type_name]:
+					_hero_type[StringName(hero)] = type_name
+	_apply_mind(_brain_path, _policy_path)
 	if args.has("balance") and FileAccess.file_exists(String(args["balance"])):
 		var overrides: Variant = JSON.parse_string(FileAccess.get_file_as_string(String(args["balance"])))
 		if overrides is Dictionary:
 			Balance.apply_overrides(overrides)
 			_balance_tag = FileAccess.get_file_as_string(String(args["balance"])).md5_text().substr(0, 10)
-	var policy_path: String = String(args.get("policy", ProjectSettings.globalize_path(POLICY_PATH)))
-	_pol.load_file(policy_path)
-	_policy_tag = (FileAccess.get_file_as_string(policy_path) + FileAccess.get_file_as_string(brain_path)).md5_text().substr(0, 10)
 	_pol.explore = float(args.get("explore", "0"))
 	var heroes: String = args.get("heroes", "all")
 	if heroes == "all":
@@ -167,6 +172,34 @@ func _parse_args() -> void:
 	else:
 		for h: String in heroes.split(","):
 			_heroes.append(StringName(h))
+
+
+func _apply_mind(brain_path: String, policy_path: String) -> void:
+	_brain = BRAIN_DEFAULT.duplicate()
+	if FileAccess.file_exists(brain_path):
+		var loaded: Variant = JSON.parse_string(FileAccess.get_file_as_string(brain_path))
+		if loaded is Dictionary:
+			for key: String in loaded:
+				if _brain.has(key):
+					_brain[key] = float(loaded[key])
+	_pol.load_file(policy_path)
+	_policy_tag = (FileAccess.get_file_as_string(policy_path) + FileAccess.get_file_as_string(brain_path)).md5_text().substr(0, 10)
+	_mind_key = brain_path + "|" + policy_path
+
+
+func _apply_hero_mind() -> void:
+	if not _typed_mind:
+		return
+	var type_name: String = _hero_type.get(_hero, "")
+	var dir: String = ProjectSettings.globalize_path("res://tools/bot/")
+	var brain_path: String = dir + "brain_%s.json" % type_name
+	var policy_path: String = dir + "policy_%s.json" % type_name
+	if not FileAccess.file_exists(brain_path):
+		brain_path = _brain_path
+	if not FileAccess.file_exists(policy_path):
+		policy_path = _policy_path
+	if brain_path + "|" + policy_path != _mind_key:
+		_apply_mind(brain_path, policy_path)
 
 
 func _pick_build() -> StringName:
@@ -202,6 +235,7 @@ func _next_run() -> void:
 	_pol.start_run(_seed * 7919 + stream)
 	_hero = _heroes[_pol.rand_index(_heroes.size())]
 	GameState.character = _hero
+	_apply_hero_mind()
 	_build = _pick_build() if _skill["shop"] == &"sets" or _skill["shop"] == &"greedy" else &"free"
 	_rolled = 0
 	_bought = []
