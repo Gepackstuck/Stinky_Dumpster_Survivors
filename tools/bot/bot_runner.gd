@@ -47,6 +47,10 @@ var _dangers: Array[int] = [0]
 var _ab: String = ""
 var _ab_arm: String = ""
 var _policy_tag: String = ""
+var _cards: Array = []
+var _bought_log: Array = []
+var _kills_by: Dictionary = {}
+var _dealt_mark: Dictionary = {}
 var _stall_game_mark: float = 0.0
 var _stall_real_mark: int = 0
 var _balance_tag: String = ""
@@ -106,6 +110,7 @@ func _ready() -> void:
 	EventBus.wave_started.connect(_on_wave_started)
 	EventBus.wave_ended.connect(_on_wave_ended)
 	EventBus.player_hit.connect(_on_hit)
+	EventBus.enemy_died.connect(_on_enemy_died)
 	_next_run.call_deferred()
 
 
@@ -195,6 +200,10 @@ func _next_run() -> void:
 	_build = _pick_build() if _skill["shop"] == &"sets" or _skill["shop"] == &"greedy" else &"free"
 	_rolled = 0
 	_bought = []
+	_cards = []
+	_bought_log = []
+	_kills_by = {}
+	_dealt_mark = {}
 	_level = MAIN.instantiate()
 	get_tree().root.add_child(_level)
 	_running = true
@@ -222,6 +231,16 @@ func _next_run() -> void:
 			GameState.add_item(StringName(parts[1]))
 
 
+func _on_enemy_died(enemy_id: StringName, _pos: Vector2) -> void:
+	if not _running:
+		return
+	var key: String = String(enemy_id)
+	_kills_by[key] = int(_kills_by.get(key, 0)) + 1
+	if not _wave.is_empty():
+		var by: Dictionary = _wave["kills_by"]
+		by[key] = int(by.get(key, 0)) + 1
+
+
 func _on_hit(damage: float) -> void:
 	if _wave.is_empty():
 		return
@@ -232,7 +251,7 @@ func _on_hit(damage: float) -> void:
 
 func _on_wave_started(wave: int) -> void:
 	_wave = {"w": wave, "kind": String(GameState.wave_kind), "min_hp": GameState.hp, "max_hp": GameState.max_hp,
-			"dmg": 0.0, "kills0": GameState.kills, "coins0": GameState.coins, "src": {}, "t0": _game_time, "real0": Time.get_ticks_msec(), "left": 0, "alive_max": 0}
+			"dmg": 0.0, "kills0": GameState.kills, "coins0": GameState.coins, "src": {}, "kills_by": {}, "t0": _game_time, "real0": Time.get_ticks_msec(), "left": 0, "alive_max": 0}
 	_rerolls = 0
 	_surround_max = 0.0
 
@@ -252,6 +271,15 @@ func _close_wave() -> void:
 	_wave["earned"] = GameState.coins - int(_wave["coins0"])
 	_wave.erase("coins0")
 	_wave["level"] = GameState.level
+	var dealt: Dictionary = {}
+	for src: Variant in GameState.damage_by_source:
+		var diff: float = float(GameState.damage_by_source[src]) - float(_dealt_mark.get(src, 0.0))
+		if diff > 0.5:
+			dealt[String(src)] = roundi(diff)
+	_dealt_mark = GameState.damage_by_source.duplicate()
+	_wave["dealt"] = dealt
+	_wave["weapons"] = GameState.weapons.map(func(w: Dictionary) -> String: return "%s:%d" % [w["id"], w["tier"]])
+	_wave["items_n"] = GameState.items.size()
 	_waves.append(_wave)
 	_wave = {}
 
@@ -285,6 +313,7 @@ func _end_run(result: String) -> void:
 		"surrounded_at_end": snappedf(_last_coverage, 0.01), "hp_end_ratio": snappedf(GameState.hp / maxf(GameState.max_hp, 1.0), 0.01), "level": GameState.level,
 		"kills": GameState.kills, "weapons": weapons, "sets": sets, "items": items, "waves": _waves.duplicate(true),
 		"real_sec": snappedf((Time.get_ticks_msec() - _real_start) / 1000.0, 0.1),
+		"cards": _cards, "bought_log": _bought_log, "kills_by": _kills_by, "dealt": GameState.damage_by_source.duplicate(), "max_hp_end": snappedf(GameState.max_hp, 0.1),
 		"explore": _pol.explore, "policy_tag": _policy_tag, "balance_tag": _balance_tag, "ab": _ab, "ab_arm": _ab_arm, "noise": _pol.noise_report(),
 	}
 	var path: String = _out_dir.path_join("%s_s%d_r%d.json" % [_skill_id, _seed, _run_index])
@@ -811,6 +840,7 @@ func _level_up() -> void:
 		if score > best_score:
 			best_score = score
 			best = i
+	_cards.append([GameState.wave, GameState.level, String(offers[best]["id"]), int(offers[best]["tier"]), offers.map(func(o: Dictionary) -> String: return "%s:%d" % [o["id"], o["tier"]])])
 	_ui.call("_on_card_pressed", best)
 
 
@@ -1046,6 +1076,7 @@ func _shop() -> void:
 		if offer["kind"] == &"weapon" and GameState.weapons.size() >= Balance.WEAPON_SLOTS and GameState.find_weapon(offer["id"], offer["tier"]) < 0:
 			GameState.recycle_weapon(_worst_weapon())
 		_bought.append(String(offer["id"]))
+		_bought_log.append([GameState.wave, String(offer["id"]), String(offer["kind"]), int(offer["price"])])
 		_ui.call("_on_card_pressed", best)
 		return
 	var locked_any: bool = false   # заморозить дорогое, но нужное

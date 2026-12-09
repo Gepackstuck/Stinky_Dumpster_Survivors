@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""ЖИВАЯ ПАНЕЛЬ БОТОВ: локальный сервер с диаграммами по всем забегам (обучение, герои, оружие, предметы, прокачка, враги, волны, сборки, баланс).
+Обновляется сама каждые 5 секунд по свежим прогонам. Открыть: http://127.0.0.1:8765  (запуск: python3 tools/bot/dashboard.py)"""
+import glob, json, os, statistics, sys, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+sys.path.insert(0, os.path.dirname(__file__))
+from botlib import run_fitness, TARGET_WIN, wilson
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+RUNS = os.path.join(ROOT, "tools", "_bot_runs")
+PORT = int(os.environ.get("BOT_DASH_PORT", "8765"))
+CACHE = {}
+LOCK = threading.Lock()
+SNAP = {"t": 0, "data": {}}
+
+
+def compact(r, src):
+    waves = [{"w": w["w"], "kind": w.get("kind"), "hp": w.get("min_hp_ratio"), "kills": w.get("kills", 0), "level": w.get("level"), "earned": w.get("earned", 0),
+              "dmg": round(w.get("dmg", 0), 1), "src": w.get("src", {}), "dealt": w.get("dealt", {}), "kills_by": w.get("kills_by", {}), "sec": w.get("sec"),
+              "weapons": w.get("weapons", [])} for w in r.get("waves", [])]
+    return {"hero": r["hero"], "danger": r.get("danger", 0), "result": r["result"], "wave": r["wave"], "killer": r.get("killer", ""), "level": r.get("level", 0),
+            "build": r.get("build", ""), "weapons": r.get("weapons", []), "items": r.get("items", {}), "bought_log": r.get("bought_log", []), "cards": r.get("cards", []),
+            "kills_by": r.get("kills_by", {}), "dealt": r.get("dealt", {}), "waves": waves, "src": src, "fit": run_fitness(r), "game_sec": r.get("game_sec", 0),
+            "ab": r.get("ab", ""), "arm": r.get("ab_arm", ""), "explore": r.get("explore", 0), "seed": r.get("seed"), "run": r.get("run"), "sets": r.get("sets", {}),
+            "hp_end": r.get("hp_end_ratio", 0), "rerolls": r.get("rerolls", 0), "balance_tag": r.get("balance_tag", ""), "policy_tag": r.get("policy_tag", "")}
+
+
+def load_all():
+    seen = set()
+    for p in glob.glob(os.path.join(RUNS, "**", "*_s*_r*.json"), recursive=True):
+        if "/b_t" in p or "/b_test" in p:
+            continue
+        seen.add(p)
+        try:
+            mt = os.path.getmtime(p)
+        except OSError:
+            continue
+        c = CACHE.get(p)
+        if c and c[0] == mt:
+            continue
+        try:
+            r = json.load(open(p))
+        except Exception:
+            continue
+        rel = os.path.relpath(p, RUNS).split(os.sep)
+        src = {"kind": "train" if rel[0].startswith("train2_") else ("ab" if rel[0].startswith("ab_") else "farm"), "dir": rel[0], "sub": rel[1] if len(rel) > 2 else "", "mtime": mt}
+        CACHE[p] = (mt, compact(r, src))
+    for p in list(CACHE):
+        if p not in seen:
+            del CACHE[p]
+    return [c[1] for c in CACHE.values()]
+
+
+def zscore(runs):
+    by = {}
+    for r in runs:
+        by.setdefault(r["danger"], []).append(r["fit"])
+    st = {d: (statistics.mean(v), statistics.pstdev(v) or 1.0) for d, v in by.items()}
+    for r in runs:
+        r["fz"] = (r["fit"] - st[r["danger"]][0]) / st[r["danger"]][1]
+
+
+def pct(a, b):
+    return round(100.0 * a / b, 1) if b else 0.0
+
+
+def agg_basic(rs):
+    w = sum(r["result"] == "win" for r in rs)
+    return {"n": len(rs), "win": pct(w, len(rs)), "wave": round(statistics.mean(r["wave"] for r in rs), 2) if rs else 0, "fz": round(statistics.mean(r["fz"] for r in rs), 3) if rs else 0}
+
+
+def training(runs):
+    tr = [r for r in runs if r["src"]["kind"] == "train"]
+    if not tr:
+        return {}
+    latest = max({r["src"]["dir"] for r in tr}, key=lambda d: max(x["src"]["mtime"] for x in tr if x["src"]["dir"] == d))
+    tr = [r for r in tr if r["src"]["dir"] == latest]
+    gens = {}
+    for r in tr:
+        g = int(r["src"]["sub"].split("_")[0][1:])
+        gens.setdefault(g, []).append(r)
+    series = []
+    for g in sorted(gens):
+        rs = gens[g]
+        cands = {}
+        for r in rs:
+            cands.setdefault(r["src"]["sub"], []).append(r)
+        cw = {c: pct(sum(x["result"] == "win" for x in v), len(v)) for c, v in cands.items()}
+        cond = {}
+        for r in rs:
+            cond.setdefault((r["seed"], r["run"]), []).append(r["result"] == "win")
+        oracle = pct(sum(any(v) for v in cond.values()), len(cond))
+        byd = {d: pct(sum(x["result"] == "win" for x in rs if x["danger"] == d), sum(1 for x in rs if x["danger"] == d)) for d in range(6)}
+        series.append({"gen": g + 1, "n": len(rs), "win": pct(sum(r["result"] == "win" for r in rs), len(rs)), "best": max(cw.values()) if cw else 0,
+                       "oracle": oracle, "wave": round(statistics.mean(r["wave"] for r in rs), 2), "fz": round(statistics.mean(r["fz"] for r in rs), 3),
+                       "hp": round(statistics.mean(w["hp"] for r in rs for w in r["waves"] if w["w"] >= 3 and w["hp"] is not None) if rs else 0, 3),
+                       "by_danger": byd, "cands": len(cands)})
+    last = max(gens)
+    cur = {}
+    for r in gens[last]:
+        cur.setdefault(r["src"]["sub"], []).append(r)
+    cands = [{"id": c.split("_")[1], "n": len(v), "win": pct(sum(x["result"] == "win" for x in v), len(v)), "wave": round(statistics.mean(x["wave"] for x in v), 1)} for c, v in sorted(cur.items())]
+    return {"dir": latest, "series": series, "cands": cands, "gen": last + 1}
+
+
+def heroes(runs):
+    out = {}
+    for h in sorted({r["hero"] for r in runs}):
+        rs = [r for r in runs if r["hero"] == h]
+        row = agg_basic(rs)
+        row["hero"] = h
+        row["level"] = round(statistics.mean(r["level"] for r in rs), 1)
+        row["by_danger"] = {d: pct(sum(x["result"] == "win" for x in rs if x["danger"] == d), sum(1 for x in rs if x["danger"] == d)) for d in range(6)}
+        row["n_danger"] = {d: sum(1 for x in rs if x["danger"] == d) for d in range(6)}
+        out[h] = row
+    return list(out.values())
+
+
+def objects(runs, kind):
+    base = agg_basic(runs)
+    table = {}
+    for r in runs:
+        ids = {w["id"] for w in r["weapons"]} if kind == "weapon" else set(r["items"].keys())
+        for i in ids:
+            table.setdefault(i, []).append(r)
+    rows = []
+    for i, rs in table.items():
+        b = agg_basic(rs)
+        dmg = 0.0
+        if kind == "weapon":
+            dmg = statistics.mean(r["dealt"].get(i, 0.0) for r in rs)
+        tiers = {}
+        if kind == "weapon":
+            for r in rs:
+                for w in r["weapons"]:
+                    if w["id"] == i:
+                        tiers[w["tier"]] = tiers.get(w["tier"], 0) + 1
+        first = {}
+        for r in rs:
+            for rec in r["bought_log"]:
+                if rec[1] == i:
+                    first.setdefault(r["result"], []).append(rec[0])
+                    break
+        rows.append({"id": i, "n": b["n"], "win": b["win"], "wave": b["wave"], "dz": round(b["fz"], 3), "dmg": round(dmg), "tiers": tiers,
+                     "buy_wave": round(statistics.mean([x for v in first.values() for x in v]), 1) if first else None})
+    rows.sort(key=lambda x: -x["n"])
+    return {"base": base, "rows": rows}
+
+
+def levelups(runs):
+    picks = {}
+    by_wave = {}
+    offered = {}
+    for r in runs:
+        for w, lvl, cid, tier, offers in r["cards"]:
+            picks.setdefault(cid, {"n": 0, "tiers": {}})
+            picks[cid]["n"] += 1
+            picks[cid]["tiers"][tier] = picks[cid]["tiers"].get(tier, 0) + 1
+            by_wave.setdefault(w, {})
+            by_wave[w][cid] = by_wave[w].get(cid, 0) + 1
+            for o in offers:
+                oid = o.split(":")[0]
+                offered[oid] = offered.get(oid, 0) + 1
+    rows = [{"id": k, "n": v["n"], "offered": offered.get(k, 0), "tiers": v["tiers"]} for k, v in picks.items()]
+    rows.sort(key=lambda x: -x["n"])
+    # стат-карточки у победителей и проигравших
+    win_pick, lose_pick = {}, {}
+    for r in runs:
+        tgt = win_pick if r["result"] == "win" else lose_pick
+        for c in r["cards"]:
+            tgt[c[2]] = tgt.get(c[2], 0) + 1
+    nw = max(1, sum(r["result"] == "win" for r in runs))
+    nl = max(1, sum(r["result"] != "win" for r in runs))
+    for row in rows:
+        row["per_win"] = round(win_pick.get(row["id"], 0) / nw, 2)
+        row["per_lose"] = round(lose_pick.get(row["id"], 0) / nl, 2)
+    return {"rows": rows, "by_wave": {str(k): v for k, v in sorted(by_wave.items())}}
+
+
+def enemies(runs):
+    kills, killers, hurt = {}, {}, {}
+    death_wave = {}
+    for r in runs:
+        for k, v in r["kills_by"].items():
+            kills[k] = kills.get(k, 0) + v
+        if r["result"] == "death":
+            killers[r["killer"] or "?"] = killers.get(r["killer"] or "?", 0) + 1
+            death_wave.setdefault(r["killer"] or "?", {})
+            death_wave[r["killer"] or "?"][r["wave"]] = death_wave[r["killer"] or "?"].get(r["wave"], 0) + 1
+        for w in r["waves"]:
+            for k, v in w["src"].items():
+                hurt[k or "?"] = hurt.get(k or "?", 0) + v
+    nruns = max(1, len(runs))
+    names = set(kills) | set(killers) | set(hurt)
+    rows = [{"id": k, "kills": kills.get(k, 0), "killer": killers.get(k, 0), "hurt": round(hurt.get(k, 0), 1), "hurt_run": round(hurt.get(k, 0) / nruns, 2), "death_wave": death_wave.get(k, {})} for k in names]
+    rows.sort(key=lambda x: -(x["hurt"] + x["killer"] * 50))
+    wave_death = {}
+    for r in runs:
+        if r["result"] == "death":
+            wave_death.setdefault(r["wave"], {})
+            wave_death[r["wave"]][r["danger"]] = wave_death[r["wave"]].get(r["danger"], 0) + 1
+    return {"rows": rows[:60], "wave_death": {str(k): v for k, v in sorted(wave_death.items())}}
+
+
+def waves(runs):
+    out = {}
+    for d in range(6):
+        sub = [r for r in runs if r["danger"] == d]
+        curve = []
+        for w in range(1, 16):
+            xs = [x for r in sub for x in r["waves"] if x["w"] == w and x["hp"] is not None]
+            curve.append({"w": w, "hp": round(statistics.mean(x["hp"] for x in xs), 3) if len(xs) >= 3 else None,
+                          "kills": round(statistics.mean(x["kills"] for x in xs), 1) if xs else None, "level": round(statistics.mean(x["level"] for x in xs if x["level"]), 1) if xs else None,
+                          "earned": round(statistics.mean(x["earned"] for x in xs), 1) if xs else None, "dmg": round(statistics.mean(x["dmg"] for x in xs), 1) if xs else None, "n": len(xs)})
+        out[d] = curve
+    return out
+
+
+def builds(runs):
+    wins = sorted((r for r in runs if r["result"] == "win" and r["explore"] == 0 or r["result"] == "win"), key=lambda r: -r["fit"])[:12]
+    top = [{"hero": r["hero"], "danger": r["danger"], "wave": r["wave"], "fit": round(r["fit"], 1), "weapons": [f'{w["id"]}:{w["tier"]}' for w in r["weapons"]], "items": len(r["items"]),
+            "level": r["level"], "hp_end": r["hp_end"], "sets": r["sets"]} for r in wins]
+    cells = {}
+    for r in runs:
+        if r["result"] != "win" or not r["weapons"]:
+            continue
+        main = max(r["weapons"], key=lambda w: r["dealt"].get(w["id"], 0))["id"]
+        cell = (main, r["build"])
+        if cell not in cells or r["fit"] > cells[cell]["fit"]:
+            cells[cell] = {"main": main, "build": r["build"], "fit": round(r["fit"], 1), "hero": r["hero"], "danger": r["danger"], "wave": r["wave"], "weapons": [f'{w["id"]}:{w["tier"]}' for w in r["weapons"]]}
+    return {"top": top, "archive": sorted(cells.values(), key=lambda c: -c["fit"])[:40]}
+
+
+def balance():
+    out = {"versions": len(glob.glob(os.path.join(HERE, "balance_overrides", "*.json"))), "override": {}, "log": "", "ab": {}}
+    for name, path in (("override", os.path.join(HERE, "balance_override.json")), ("ab", os.path.join(HERE, "ab_effects.json"))):
+        if os.path.exists(path):
+            try:
+                out[name] = json.load(open(path))
+            except Exception:
+                pass
+    lp = os.path.join(HERE, "balance_loop_log.md")
+    if os.path.exists(lp):
+        out["log"] = open(lp, errors="ignore").read()[-4000:]
+    out["targets"] = TARGET_WIN
+    return out
+
+
+def status():
+    def rd(p):
+        try:
+            return open(p, errors="ignore").read()
+        except Exception:
+            return ""
+    return {"status": rd(os.path.join(RUNS, "STATUS.md")), "live_tail": ""}
+
+
+def build(scope="train"):
+    runs = [r for r in load_all() if not r["ab"]]
+    if scope == "train":
+        tr = [r for r in runs if r["src"]["kind"] == "train"]
+        if tr:
+            latest = max({r["src"]["dir"] for r in tr}, key=lambda d: max(x["src"]["mtime"] for x in tr if x["src"]["dir"] == d))
+            runs = [r for r in tr if r["src"]["dir"] == latest]
+    if not runs:
+        return {"empty": True}
+    zscore(runs)
+    ds = {d: pct(sum(r["result"] == "win" for r in runs if r["danger"] == d), sum(1 for r in runs if r["danger"] == d)) for d in range(6)}
+    recent = sorted(runs, key=lambda r: -r["src"]["mtime"])[:25]
+    return {"t": time.time(), "scope": scope, "total": len(runs), "wins": sum(r["result"] == "win" for r in runs), "by_danger": ds, "targets": TARGET_WIN,
+            "training": training(runs), "heroes": heroes(runs), "weapons": objects(runs, "weapon"), "items": objects(runs, "item"), "levelups": levelups(runs),
+            "enemies": enemies(runs), "waves": waves(runs), "builds": builds(runs), "balance": balance(), "status": status(),
+            "recent": [{"hero": r["hero"], "danger": r["danger"], "wave": r["wave"], "result": r["result"], "killer": r["killer"], "t": r["src"]["mtime"], "level": r["level"],
+                        "weapons": [f'{w["id"]}:{w["tier"]}' for w in r["weapons"]]} for r in recent]}
+
+
+def refresher():
+    while True:
+        try:
+            with LOCK:
+                SNAP["data"] = {"train": build("train"), "all": build("all")}
+                SNAP["t"] = time.time()
+        except Exception as e:
+            SNAP["data"] = {"train": {"error": repr(e)}, "all": {"error": repr(e)}}
+            print("dashboard:", repr(e), flush=True)
+        time.sleep(5)
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        if self.path.startswith("/api/data"):
+            scope = "all" if "scope=all" in self.path else "train"
+            body = json.dumps(SNAP["data"].get(scope, {}), ensure_ascii=False).encode()
+            ct = "application/json; charset=utf-8"
+        else:
+            body = open(os.path.join(HERE, "dashboard.html"), "rb").read()
+            ct = "text/html; charset=utf-8"
+        self.send_response(200)
+        self.send_header("Content-Type", ct)
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+
+if __name__ == "__main__":
+    threading.Thread(target=refresher, daemon=True).start()
+    print(f"панель: http://127.0.0.1:{PORT}", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
