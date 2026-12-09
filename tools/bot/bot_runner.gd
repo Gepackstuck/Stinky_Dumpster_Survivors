@@ -16,7 +16,7 @@ const SKILLS: Dictionary = {
 	# react - как часто бот пересматривает направление (с); noise - ошибка оценки позиции врагов (px);
 	# mistake - шанс дёрнуться не туда при решении; look - насколько вперёд предсказывает (с);
 	# see_proj - видит ли вражеские снаряды; shop/cards - как закупается и выбирает карточки.
-	&"pro": {"dash": &"smart", "react": 0.0, "dirs": 24, "noise": 0.0, "mistake": 0.0, "look": [0.15, 0.4, 0.8], "see_proj": true, "shop": &"sets", "cards": &"weighted"},
+	&"pro": {"dash": &"smart", "react": 0.0, "dirs": 32, "noise": 0.0, "mistake": 0.0, "look": [0.1, 0.25, 0.45, 0.8], "see_proj": true, "shop": &"sets", "cards": &"weighted"},
 }
 # «Мозг» бота: веса манёвров. Подбираются обучением (tools/bot/train.py) и лежат в tools/bot/brain.json.
 # Скилл (SKILLS) - это помехи поверх мозга: реакция, шум, ошибки, закупка. Мозг у всех уровней общий.
