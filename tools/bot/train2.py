@@ -4,7 +4,7 @@
   python3 tools/bot/train2.py --gens 12 --pop 10 --runs 12 --jobs 8 --tag a
 Фитнес забега: победа, пройденные волны, доля ХП (насколько неубиваем), скорость убоя босса; нормируется внутри каждого danger.
 Все кандидаты поколения играют одинаковых героев/сиды/danger."""
-import argparse, glob, json, os, random, sys, time, statistics, copy
+import argparse, glob, itertools, json, os, random, sys, time, statistics, copy
 sys.path.insert(0, os.path.dirname(__file__))
 from pool import Pool, godot_cmd, ROOT
 from train import RANGES as BRAIN_RANGES, DEFAULT as BRAIN_DEFAULT
@@ -102,7 +102,7 @@ def chunk_done(d, skill, seed, count):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--gens", type=int, default=12); ap.add_argument("--pop", type=int, default=10)
+    ap.add_argument("--gens", type=int, default=12, help="0 = бесконечно, пока не появится файл tools/bot/STOP"); ap.add_argument("--pop", type=int, default=10)
     ap.add_argument("--runs", type=int, default=12); ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--seed", type=int, default=11); ap.add_argument("--dangers", default="0,1,2,3,4,5")
     ap.add_argument("--explore", type=float, default=4.0); ap.add_argument("--lr", type=float, default=0.6)
@@ -128,7 +128,12 @@ def main():
     evals = {}
     per_proc = max(1, a.runs // 3)
     shared = {"items": base["items"], "weapons": base["weapons"]}
-    for gen in range(a.gens):
+    stop_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "STOP")
+    if os.path.exists(stop_file):
+        os.remove(stop_file)
+    for gen in itertools.count():
+        if a.gens and gen >= a.gens:
+            break
         existing = sorted(glob.glob(os.path.join(run_dir, f"g{gen:02d}_c*")), key=lambda x: int(x.rsplit("_c", 1)[1]))
         if existing:
             pop = [read_genome(d) for d in existing]
@@ -158,7 +163,7 @@ def main():
             jobs = missing_jobs()
             if not jobs:
                 break
-            Pool(f"Обучение v2: поколение {gen + 1}/{a.gens}" + (f" (повтор {attempt})" if attempt else ""), a.jobs, status).run(jobs)
+            Pool(f"Обучение v2: поколение {gen + 1}/{a.gens or "∞"}" + (f" (повтор {attempt})" if attempt else ""), a.jobs, status).run(jobs)
         per_cand = [load_runs(d) for d in dirs]
         normalize([r for rs in per_cand for r in rs])
         gen_wins = 0
@@ -181,11 +186,15 @@ def main():
         update_values(pool_runs[-4 * a.pop * a.runs:], best, a.lr, a.explore)
         shared = {"items": best["items"], "weapons": best["weapons"]}
         write_genome(best, BRAIN, POLICY)
-        json.dump(pool_runs[-3000:], open(os.path.join(run_dir, "pool_runs.json"), "w"))
+        pool_runs = pool_runs[-3000:]
+        json.dump(pool_runs, open(os.path.join(run_dir, "pool_runs.json"), "w"))
+        if os.path.exists(stop_file):
+            print("найден tools/bot/STOP: останавливаюсь после этого поколения", flush=True)
+            break
         if os.path.isdir(os.path.join(run_dir, f"g{gen + 1:02d}_c0")):
             continue
         elite = [e["g"] for e in ranked[: max(2, a.pop // 4)]]
-        rate = 0.25 * (1 - gen / max(1, a.gens)) + 0.05
+        rate = 0.25 * (1 - gen / a.gens) + 0.05 if a.gens else 0.07
         pop = elite + [mutate(cross(rng.choice(elite), rng.choice(elite), rng), rate, rng) for _ in range(a.pop - len(elite))]
         for g in pop:
             g["items"], g["weapons"] = shared["items"], shared["weapons"]
