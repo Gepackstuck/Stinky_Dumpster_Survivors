@@ -345,13 +345,48 @@ def new_autopilot_log():
     return max(logs, key=os.path.getmtime) if logs else ""
 
 
+def status_brief():
+    """Короткая выжимка текущей фермы из STATUS.md: заголовок, пачки, остаток времени."""
+    try:
+        text = open(os.path.join(RUNS, "STATUS.md"), errors="ignore").read()
+    except Exception:
+        return {}
+    t = re.search(r"^# (.+)$", text, re.M)
+    p = re.search(r"пачек готово: (\d+)/(\d+)", text)
+    left = re.search(r"осталось примерно: (\d+) мин", text)
+    upd = re.search(r"обновлено: (\d\d:\d\d:\d\d)", text)
+    return {"title": t.group(1) if t else "", "done": int(p.group(1)) if p else 0, "total": int(p.group(2)) if p else 0,
+            "left": int(left.group(1)) if left else 0, "at": upd.group(1) if upd else ""}
+
+
+def swap_pct():
+    """Занятость свопа в процентах: видно, не начал ли мак уходить в своп."""
+    try:
+        out = subprocess.run(["sysctl", "-n", "vm.swapusage"], capture_output=True, text=True, timeout=5).stdout
+        total = re.search(r"total = ([\d.]+)M", out)
+        used = re.search(r"used = ([\d.]+)M", out)
+        if not total or not used or float(total.group(1)) <= 0:
+            return 0
+        return int(round(100 * float(used.group(1)) / float(total.group(1))))
+    except Exception:
+        return 0
+
+
+def steps_state(active, done=()):
+    """Полоса этапов: что уже пройдено, что идёт сейчас, что впереди."""
+    names = ["обучение", "суррогат баланса", "правка баланса", "новая эпоха"]
+    return [{"name": n, "state": "active" if n == active else ("done" if n in done else "next")} for n in names]
+
+
 def now_phase():
     """Человеческим языком: что за шаг идёт, сколько сделано и что будет дальше."""
     procs = bot_procs()
     names = [p["name"] for p in procs]
     if not names:
-        return {"title": "Ничего не запущено", "detail": "Автопилот простаивает или остановлен", "next": "", "eta": ""}
+        return {"title": "Ничего не запущено", "detail": "Автопилот простаивает или остановлен", "next": "", "eta": "", "steps": []}
     etime = {p["name"]: p["sec"] for p in procs}
+    sb = status_brief()
+    farm_txt = (f"{sb['title']}: {sb['done']} из {sb['total']} пачек" if sb.get("total") else "")
     if "surrogate.py" in names:
         point, runs = 0, 0
         try:
@@ -366,8 +401,11 @@ def now_phase():
             left = etime["surrogate.py"] / point * (16 - point)
             eta = f"~{left / 3600:.1f} ч" if left > 3600 else f"~{max(1, int(left / 60))} мин"
         return {"title": "Готовим правку баланса: считаем «суррогат» - как числа баланса влияют на винрейт",
-                "detail": f"Точка {point} из 16" + (f", прогонов {runs}" if runs else "") + " (на каждой точке ферма играет ~57 забегов)",
-                "eta": eta, "next": "цикл правки баланса: сравним кандидатов правок и примем/откатим, затем начнётся новая эпоха обучения"}
+                "detail": f"Точка {point} из 16" + (f", прогонов {runs}" if runs else "") + " (на каждой точке ферма играет ~57 забегов)"
+                          + (f". Сейчас {farm_txt}" if farm_txt else ""),
+                "eta": eta or (f"{sb['left']} мин" if sb.get("left") else ""),
+                "next": "цикл правки баланса: сравним кандидатов правок и примем/откатим, затем начнётся новая эпоха обучения",
+                "steps": steps_state("суррогат баланса", ("обучение",))}
     if "balance_loop.py" in names:
         detail = ""
         try:
@@ -377,18 +415,24 @@ def now_phase():
                 detail = f"Цикл {m[-1][0]}: проверяем кандидата {m[-1][1]}, шаг x{m[-1][2]}"
         except Exception:
             pass
-        return {"title": "Правим баланс: проверяем кандидата правок", "detail": detail or "Идёт цикл правки баланса",
-                "eta": "", "next": "если винрейт стал ближе к целям - правка принимается, иначе откат; затем новая эпоха обучения"}
+        title = "Правим баланс: проверяем кандидата правок" if detail else "Правим баланс: собираем базовую ферму (замер до правок)"
+        body = detail or ("ферма ещё не играла" if not farm_txt else farm_txt)
+        return {"title": title, "detail": body,
+                "eta": f"{sb['left']} мин" if sb.get("left") else "",
+                "next": "кандидат принимается, только если винрейт стал ближе к целям, иначе откат; затем новая эпоха обучения",
+                "steps": steps_state("правка баланса", ("обучение", "суррогат баланса"))}
     if "train3.py" in names:
-        return {"title": "Учим бота: идёт поколение", "detail": "Прогоны кандидатов поколения идут по кругу",
-                "eta": "", "next": "лучший кандидат становится новым мозгом, затем контрольный набор и следующее поколение"}
+        return {"title": "Учим бота: идёт поколение", "detail": "Прогоны кандидатов поколения идут по кругу" + (f". {farm_txt}" if farm_txt else ""),
+                "eta": f"{sb['left']} мин" if sb.get("left") else "",
+                "next": "лучший кандидат становится новым мозгом, затем контрольный набор и следующее поколение",
+                "steps": steps_state("обучение")}
     if "ab_rotate.py" in names:
         return {"title": "Проверяем силу предметов и оружия (A/B)", "detail": "Парные забеги с предметом и без на одних и тех же условиях",
-                "eta": "", "next": "результат идёт в правки баланса"}
+                "eta": "", "next": "результат идёт в правки баланса", "steps": steps_state("правка баланса", ("обучение", "суррогат баланса"))}
     if "probe.py" in names:
         return {"title": "Ищем эксплойты бота", "detail": "Пробы: бот стоит на месте / без рывка - проверяем, не сломано ли поведение",
-                "eta": "", "next": "отчёт по пробам в панели"}
-    return {"title": "Ферма забегов", "detail": "Прогоны по героям и сложностям", "eta": "", "next": ""}
+                "eta": "", "next": "отчёт по пробам в панели", "steps": steps_state("обучение")}
+    return {"title": "Ферма забегов", "detail": farm_txt or "Прогоны по героям и сложностям", "eta": f"{sb['left']} мин" if sb.get("left") else "", "next": "", "steps": []}
 
 
 def control_state():
@@ -405,7 +449,7 @@ def control_state():
         model_mb = sum(int(line.split(None, 1)[0]) for line in ps.splitlines() if "llama-server" in line) // 1024
     except Exception:
         model_mb = 0
-    return {"paused": os.path.exists(PAUSE), "stop": os.path.exists(STOP), "training": training, "model_mb": model_mb,
+    return {"paused": os.path.exists(PAUSE), "stop": os.path.exists(STOP), "training": training, "model_mb": model_mb, "swap_pct": swap_pct(),
             "paused_at": (time.strftime("%H:%M:%S", time.localtime(os.path.getmtime(PAUSE))) if os.path.exists(PAUSE) else "")}
 
 
