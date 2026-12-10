@@ -25,7 +25,7 @@ START_IDLE = MIN_IDLE + 3
 START_FREE_MB = float(os.environ.get("BOT_MIN_FREE_MB", "2500"))
 HARD_FREE_MB = float(os.environ.get("BOT_HARD_FREE_MB", "1200"))
 MODEL_LIMIT_MB = int(os.environ.get("BOT_MODEL_LIMIT_MB", "4000"))
-JOB_MEM_MB = float(os.environ.get("BOT_JOB_MEM_MB", "650"))
+JOB_MEM_MB = float(os.environ.get("BOT_JOB_MEM_MB", "550"))
 MEM_RESERVE_MB = float(os.environ.get("BOT_MEM_RESERVE_MB", "2500"))
 PAUSE = os.path.join(ROOT, "tools", "bot", "PAUSE")
 
