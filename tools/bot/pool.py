@@ -140,8 +140,7 @@ class Pool:
     def run(self, jobs):
         queue = list(jobs)
         total = len(queue)
-        running = []   # [proc, label, paused, started]
-        held = set()   # pid, придержанные кнопкой паузы
+        running = []   # [proc, label, paused, started, cmd, log]
         done = 0
         last_print = 0
         idle = cpu_idle()
@@ -157,28 +156,20 @@ class Pool:
                 if item[0].poll() is not None:
                     running.remove(item); done += 1
             if halted:
-                for item in running:
-                    if item[0].pid not in held:
-                        try:
-                            os.kill(item[0].pid, signal.SIGSTOP)
-                        except OSError:
-                            pass
-                        held.add(item[0].pid)
-                self._write_status(done, total, 0, len(running), idle, "ПАУЗА по кнопке на панели (tools/bot/PAUSE): процессы стоят, новые не стартуют")
+                # Пауза освобождает память: недоделанные пачки снимаются и вернутся в очередь, прогресс готовых сохраняется.
+                for item in running[:]:
+                    try:
+                        item[0].kill(); item[0].wait()
+                    except Exception:
+                        pass
+                    running.remove(item)
+                    queue.insert(0, (item[4], item[5], item[1]))
+                self._write_status(done, total, 0, 0, idle, "ПАУЗА по кнопке (tools/bot/PAUSE): процессы сняты, память освобождена; недоделанные пачки пойдут заново после продолжения")
                 if time.time() - last_print > 20:
                     last_print = time.time()
-                    print(f"[{time.strftime('%H:%M:%S')}] {self.title}: пауза по кнопке, {done}/{total} пачек", flush=True)
+                    print(f"[{time.strftime('%H:%M:%S')}] {self.title}: пауза, процессы сняты, {done}/{total} пачек готово", flush=True)
                 time.sleep(2)
                 continue
-            if held:
-                for pid in held:
-                    try:
-                        os.kill(pid, signal.SIGCONT)
-                    except OSError:
-                        pass
-                held.clear()
-                for item in running:
-                    item[2] = False
             idle = cpu_idle()
             mem = mem_free_mb()
             global MIN_IDLE, START_IDLE
@@ -201,7 +192,7 @@ class Pool:
                 paused[0][2] = False; os.kill(paused[0][0].pid, signal.SIGCONT)
             elif idle > START_IDLE and not low_mem and queue and len(active) < limit and not paused:
                 cmd, log, label = queue.pop(0)
-                running.append([subprocess.Popen(cmd, stdout=open(log, "w"), stderr=subprocess.STDOUT), label, False, time.time()])
+                running.append([subprocess.Popen(cmd, stdout=open(log, "w"), stderr=subprocess.STDOUT), label, False, time.time(), cmd, log])
             elif low_mem and not active and queue:
                 note = f"мало памяти ({mem:.0f} МБ), новые пачки не стартуют"
             n_paused = sum(1 for r in running if r[2])
