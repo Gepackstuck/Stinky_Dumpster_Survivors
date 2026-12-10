@@ -180,8 +180,8 @@ class Pool:
             sw = swap_ratio()
             reserve = MEM_RESERVE_MB + (1000 if model_busy else 0)
             limit = mem_jobs_limit(mem, self.max_jobs, reserve)
-            if sw > 0.75:
-                limit = max(1, limit // 2)
+            if sw > 0.92 or (sw > 0.75 and mem < 8000):
+                limit = max(1, limit // 2)   # своп сам по себе не повод тормозить: держим лимит, пока память реально есть
             note = f"память: хватает на {limit} пачек (доступно {mem:.0f} МБ" + (f", модель {model_mb} МБ" if model_busy else "") + (f", своп {100 * sw:.0f}%" if sw > 0.5 else "") + ")"
             if idle < MIN_IDLE and active:
                 active[-1][2] = True; os.kill(active[-1][0].pid, signal.SIGSTOP)
