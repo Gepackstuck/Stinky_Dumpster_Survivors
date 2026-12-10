@@ -25,7 +25,7 @@ plist() {  # $1 label, $2 keepalive(true|failed), $3 лог, дальше - пр
   <key>Label</key><string>$label</string>
   <key>ProgramArguments</key><array>$args</array>
   <key>WorkingDirectory</key><string>$ROOT</string>
-  <key>EnvironmentVariables</key><dict><key>PYTHONUNBUFFERED</key><string>1</string><key>BOT_JOBS</key><string>${BOT_JOBS:-32}</string></dict>
+  <key>EnvironmentVariables</key><dict><key>PYTHONUNBUFFERED</key><string>1</string><key>BOT_JOBS</key><string>${BOT_JOBS:-10}</string></dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key>$kalive
   <key>ThrottleInterval</key><integer>30</integer>
@@ -52,20 +52,31 @@ case "${1:-status}" in
     plist com.pomoyka.botpanel true "$RUNS/dashboard.log" "$PY" -u "$ROOT/tools/bot/dashboard.py"
     plist com.pomoyka.bottrain failed "$RUNS/autopilot_agent.log" "$PY" -u "$ROOT/tools/bot/autopilot.py" "$RUN_DIR"
     plist com.pomoyka.botlive true "$RUNS/live.log" "$PY" -u "$ROOT/tools/bot/live.py"
-    load com.pomoyka.botpanel
-    load com.pomoyka.bottrain
-    load com.pomoyka.botlive
+    plist com.pomoyka.botwatch true "$RUNS/stall.log" "$PY" -u "$ROOT/tools/bot/stallcheck.py"
+    cat > "$LA/com.pomoyka.botawake.plist" <<PL
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.pomoyka.botawake</string>
+  <key>ProgramArguments</key><array><string>/usr/bin/caffeinate</string><string>-i</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/dev/null</string>
+  <key>StandardErrorPath</key><string>/dev/null</string>
+</dict></plist>
+PL
+    for l in com.pomoyka.botpanel com.pomoyka.bottrain com.pomoyka.botlive com.pomoyka.botwatch com.pomoyka.botawake; do load "$l"; done
     echo "службы установлены: панель http://127.0.0.1:8765, обучение $RUN_DIR"
     ;;
   remove)
-    for l in com.pomoyka.botpanel com.pomoyka.bottrain com.pomoyka.botlive; do
+    for l in com.pomoyka.botpanel com.pomoyka.bottrain com.pomoyka.botlive com.pomoyka.botwatch com.pomoyka.botawake; do
       launchctl bootout "gui/$UID_N/$l" > /dev/null 2>&1 || launchctl unload -w "$LA/$l.plist" > /dev/null 2>&1
       rm -f "$LA/$l.plist"
     done
     echo "службы удалены"
     ;;
   *)
-    for l in com.pomoyka.botpanel com.pomoyka.bottrain com.pomoyka.botlive; do
+    for l in com.pomoyka.botpanel com.pomoyka.bottrain com.pomoyka.botlive com.pomoyka.botwatch com.pomoyka.botawake; do
       echo "== $l"
       launchctl print "gui/$UID_N/$l" 2>/dev/null | grep -E "state|pid" | head -3 || echo "   не установлена"
     done
