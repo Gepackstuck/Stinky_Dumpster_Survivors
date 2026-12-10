@@ -182,10 +182,10 @@ const VIEWS={home,cmp,ov,tr,he,we:()=>objTab('weapons','Оружие: часто
 function render(){if(!D||D.empty||D.error){$('#main').innerHTML=`<div class="card">${D&&D.error?'ошибка: '+D.error:'Пока нет прогонов — ждём первые результаты…'}</div>`;return}
  const v=VIEWS[tab]();$('#main').innerHTML=v.h;if(v.after)v.after()}
 async function load(){try{const r=await fetch('/api/data?scope='+scope+'&_='+Date.now());D=await r.json();if(!D.error&&!D.empty&&document.activeElement!==$('#scope'))fillScope();$('#upd').textContent='обновлено '+new Date().toLocaleTimeString()+' · забегов '+(D.total||0);
- const S=D.state||{};const pb=$('#pausebtn');const trained=!!S.training;pb.disabled=!trained;pb.textContent=S.paused?'▶ продолжить':'⏸ пауза';pb.classList.toggle('on',!!S.paused);
+ const S=D.state||{};const pb=$('#pausebtn');const trained=!!(S.training||S.active);pb.disabled=!trained;pb.textContent=S.paused?'▶ продолжить':'⏸ пауза';pb.classList.toggle('on',!!S.paused);
  const mdl=Math.round((S.model_mb||0)/1024);
  const LM=D.learning||{};const STT=((D.status||{}).status)||'';const T0=(STT.match(/^# (.+)$/m)||[])[1]||'';const MP=(STT.match(/пачек готово: (\d+)\/(\d+)/)||[]);
- let rtxt=S.paused?'обучение на паузе с '+S.paused_at:(trained?'обучение идёт':'обучение не запущено');
+ let rtxt=S.paused?'обучение на паузе с '+S.paused_at:(trained?'конвейер работает':'обучение не запущено');
  if(trained&&LM.converged)rtxt='обучение сошлось'+((D.now&&D.now.title)?': '+D.now.title:'');
  if(mdl>=4)rtxt+=' · модель '+mdl+' ГБ';
  const swp=S.swap_pct||0;if(swp>=60)rtxt+=' · своп '+swp+'%';

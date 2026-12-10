@@ -449,7 +449,8 @@ def control_state():
         model_mb = sum(int(line.split(None, 1)[0]) for line in ps.splitlines() if "llama-server" in line) // 1024
     except Exception:
         model_mb = 0
-    return {"paused": os.path.exists(PAUSE), "stop": os.path.exists(STOP), "training": training, "model_mb": model_mb, "swap_pct": swap_pct(),
+    active = training or bool(bot_procs())
+    return {"paused": os.path.exists(PAUSE), "stop": os.path.exists(STOP), "training": training, "active": active, "model_mb": model_mb, "swap_pct": swap_pct(),
             "paused_at": (time.strftime("%H:%M:%S", time.localtime(os.path.getmtime(PAUSE))) if os.path.exists(PAUSE) else "")}
 
 
