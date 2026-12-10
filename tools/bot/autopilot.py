@@ -78,6 +78,14 @@ def main():
     threading.Thread(target=keep_dashboard, daemon=True).start()
     epochs = [int(m.group(1)) for d in glob.glob(base + "_e*") for m in [re.fullmatch(r"_e(\d+)", os.path.basename(d)[len(os.path.basename(base)):])] if m]
     epoch = max(epochs, default=0)
+    flag = os.path.join(HERE, "BALANCE_FIRST")
+    if os.path.exists(flag):
+        print(f"[{time.strftime('%H:%M:%S')}] автопилот: сначала чистый цикл баланса (флаг BALANCE_FIRST)", flush=True)
+        rc = run([os.path.join(HERE, "balance_loop.py"), "--cycles", "1", "--per_hero", "12", "--jobs", jobs, "--force", "--tag", "restart1"])
+        if rc != 0:
+            print(f"[{time.strftime('%H:%M:%S')}] автопилот: цикл баланса упал (код {rc}), перезапущусь", flush=True)
+            sys.exit(1)
+        os.remove(flag)
     while not os.path.exists(STOP):
         while os.path.exists(PAUSE) and not os.path.exists(STOP):
             time.sleep(2)
