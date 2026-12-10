@@ -19,8 +19,10 @@ POLICY = os.path.join(HERE, "policy.json")
 STYLES = ["melee", "ranged", "aura", "structure"]
 META = json.load(open(os.path.join(HERE, "meta.json")))
 HEROES = META["heroes"]
-TRAIN_HEROES = [h for h in ("hobo", "squid", "janitor", "uncle_vitya", "granny", "punk", "guard", "student", "plumber", "dacha", "cat", "pigeon") if h in HEROES]
-TRAIN_CONDS = [(h, i % 6) for i, h in enumerate(TRAIN_HEROES)]
+TRAIN_CONDS = [(h, d, f) for h, d, f in (
+    ("hobo", 0, ""), ("squid", 1, ""), ("janitor", 2, "stink_lamp"), ("uncle_vitya", 3, ""),
+    ("punk", 3, ""), ("granny", 4, ""), ("guard", 4, ""), ("student", 5, ""),
+    ("plumber", 3, ""), ("dacha", 4, "turret"), ("cat", 5, ""), ("pigeon", 5, "")) if h in HEROES]
 BENCH_CONDS = [(h, i % 6) for i, h in enumerate(HEROES)]
 SEED_TRAIN = 730000
 SEED_BENCH = 760000
@@ -209,10 +211,11 @@ def main():
                 out = []
                 for i in cands:
                     for j in idxs:
-                        hero, danger = TRAIN_CONDS[j]
+                        hero, danger, give = TRAIN_CONDS[j]
                         seed = cond_seed(SEED_TRAIN, j)
                         if not done_file(dirs[i], seed):
-                            out.append((godot_cmd("pro", seed, 1, dirs[i], hero, os.path.join(dirs[i], "brain.json"), str(danger), os.path.join(dirs[i], "policy.json"), a.explore, balance),
+                            extra = (f"--give={give}",) if give else ()
+                            out.append((godot_cmd("pro", seed, 1, dirs[i], hero, os.path.join(dirs[i], "brain.json"), str(danger), os.path.join(dirs[i], "policy.json"), a.explore, balance, extra),
                                         os.path.join(dirs[i], f"log_{seed}.log"), f"c{i}"))
                 return out
             return make

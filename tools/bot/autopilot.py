@@ -52,12 +52,12 @@ def keep_dashboard():
 
 
 def cleanup_stopped_bots():
-    """Убирает ботов, оставшихся стоять на паузе от прошлого запуска: они держат память и не считаются."""
+    """Убирает ботов от прошлого запуска (в том числе брошенных при перезапуске): они держат память и место в очереди."""
     out = subprocess.run(["ps", "-axo", "pid=,stat=,command="], capture_output=True, text=True).stdout
     killed = 0
     for line in out.splitlines():
         parts = line.split(None, 2)
-        if len(parts) < 3 or "bot_runner.tscn" not in parts[2] or "T" not in parts[1]:
+        if len(parts) < 3 or "bot_runner.tscn" not in parts[2]:
             continue
         try:
             os.kill(int(parts[0]), signal.SIGCONT)

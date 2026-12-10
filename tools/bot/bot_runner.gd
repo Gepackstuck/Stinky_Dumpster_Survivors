@@ -57,6 +57,8 @@ var _dealt_mark: Dictionary = {}
 var _stall_game_mark: float = 0.0
 var _stall_real_mark: int = 0
 var _balance_tag: String = ""
+var _force_style: String = ""
+var _give: String = ""
 var _orbit_sign: float = 1.0
 var _orbit_left: float = 0.0
 var _surround_max: float = 0.0   # макс. окружённость за волну (0..1), для отчёта
@@ -130,6 +132,8 @@ func _parse_args() -> void:
 		_dangers.append(int(d))
 	_ab = String(args.get("ab", ""))
 	_probe = String(args.get("probe", ""))
+	_force_style = String(args.get("force_style", ""))
+	_give = String(args.get("give", ""))
 	if args.has("react"):
 		_skill = _skill.duplicate()
 		_skill["react"] = float(args["react"])
@@ -259,6 +263,8 @@ func _next_run() -> void:
 			GameState.add_weapon(StringName(parts[1]), 1)
 		else:
 			GameState.add_item(StringName(parts[1]))
+	if _give != "":
+		GameState.add_weapon(StringName(_give), 1)
 
 
 func _on_enemy_died(enemy_id: StringName, _pos: Vector2) -> void:
@@ -919,6 +925,20 @@ func _safety_demand() -> float:
 
 
 ## Из чего собран билд: доли силы по стилям оружия (0..1, без нормировки на единицу - нужны именно веса).
+func _offer_style(id: StringName) -> String:
+	# К какому стилю относится оружие: те же правила, что в _build_profile, но для одного предмета.
+	var data: Dictionary = Balance.WEAPONS.get(id, {})
+	if data.get("structure", false):
+		return "structure"
+	if data.has("radius") and not data.has("reach"):
+		return "aura"
+	if data.has("reach") and not (data.has("projectile") or data.has("pellets")):
+		return "melee"
+	if data.has("projectile") or data.has("pellets") or data.has("pierce") or data.has("proj_life"):
+		return "ranged"
+	return "melee"
+
+
 func _build_profile() -> Dictionary:
 	var p: Dictionary = {"melee": 0.0, "ranged": 0.0, "aura": 0.0, "structure": 0.0, "fire": 0.0, "pellet": 0.0, "chain": 0.0, "total": 0.0}
 	for w: Dictionary in GameState.weapons:
@@ -1045,6 +1065,8 @@ func _hand_offer_score(offer: Dictionary) -> float:
 		var merge: float = _pol.p("wp_merge") if GameState.find_weapon(offer["id"], tier) >= 0 else 0.0
 		var power: float = _weapon_power(offer["id"], tier)
 		var synergy: float = _set_bonus_score(offer["id"]) + _weapon_fit_bonus(offer["id"]) + _pol.weapon_bias(offer["id"])
+		if _force_style != "" and _offer_style(offer["id"]) == _force_style:
+			synergy += 30.0   # условие «играем этим стилем»: так обучаются наборы манёвров построек и ауры
 		if GameState.weapons.size() < Balance.WEAPON_SLOTS:
 			if merge == 0.0 and GameState.weapons.size() >= 3 and power < _avg_power() * _pol.p("wp_weak_skip") and synergy < 6.0:
 				return -50.0

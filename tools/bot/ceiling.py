@@ -60,7 +60,7 @@ def report(run_dir):
     return lines, pop_rates[len(pop_rates) - tail:] if tags else []
 
 
-def converged(run_dir, min_gens=6, window=3, eps=0.03):
+def converged(run_dir, min_gens=8, window=4, eps=0.015):
     """Обучение сошлось: достаточно поколений и средний винрейт популяции за последние window поколений вырос меньше eps."""
     _, rates = report(run_dir)
     if len(rates) < min_gens:
