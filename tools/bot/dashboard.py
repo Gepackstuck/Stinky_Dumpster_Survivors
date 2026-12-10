@@ -143,7 +143,16 @@ def training(runs, bench_runs):
             probes = json.load(open(pp))[-12:]
         except Exception:
             pass
-    return {"dir": latest, "series": series, "cands": cands, "gen": last + 1, "bench": bench, "history": hist, "probes": probes}
+    bench_heroes = []
+    if bench:
+        sub = f"bench_g{bench[-1]['gen'] - 1:02d}"
+        rs = [r for r in bench_runs if r["src"]["dir"] == latest and r["src"]["sub"] == sub]
+        byh = {}
+        for r in rs:
+            byh.setdefault(r["hero"], []).append(r)
+        bench_heroes = [{"hero": h, "n": len(v), "win": pct(sum(x["result"] == "win" for x in v), len(v)), "wave": round(statistics.mean(x["wave"] for x in v), 1)}
+                        for h, v in sorted(byh.items())]
+    return {"dir": latest, "series": series, "cands": cands, "gen": last + 1, "bench": bench, "bench_heroes": bench_heroes, "history": hist, "probes": probes}
 
 
 def heroes(runs):
@@ -470,6 +479,17 @@ def trainings_list(everything):
     return out
 
 
+def latest_brain_ab():
+    """Итог парного A/B двух мозгов: новый против старого на одинаковых сидах."""
+    files = glob.glob(os.path.join(RUNS, "brain_ab_*", "AB.json"))
+    if not files:
+        return {}
+    p = max(files, key=os.path.getmtime)
+    d = read_json(p, {})
+    d["file"] = os.path.basename(os.path.dirname(p))
+    return d
+
+
 def learning(everything, name):
     d = os.path.join(RUNS, name) if name else None
     if not d or not os.path.isdir(d):
@@ -477,6 +497,15 @@ def learning(everything, name):
     st = read_json(os.path.join(d, "cma_state.json"), {})
     tr = [r for r in everything if r["src"]["dir"] == name and r["src"]["kind"] == "train"]
     bench = bench_series([r for r in everything if r["src"]["dir"] == name and r["src"]["kind"] == "bench"])
+    bench_heroes = []
+    if bench:
+        sub = f"bench_g{bench[-1]['gen'] - 1:02d}"
+        rs = [r for r in everything if r["src"]["dir"] == name and r["src"]["kind"] == "bench" and r["src"]["sub"] == sub]
+        byh = {}
+        for r in rs:
+            byh.setdefault(r["hero"], []).append(r)
+        bench_heroes = [{"hero": h, "n": len(v), "win": pct(sum(x["result"] == "win" for x in v), len(v)), "wave": round(statistics.mean(x["wave"] for x in v), 1)}
+                        for h, v in sorted(byh.items())]
     gens, series = gen_series(tr)
     cur_gen = st.get("gen", 0)
     conv = converged_cached(d, len(tr))
@@ -508,7 +537,7 @@ def learning(everything, name):
             if r["killer"]:
                 killers[r["killer"]] = killers.get(r["killer"], 0) + 1
             deaths[r["wave"]] = deaths.get(r["wave"], 0) + 1
-    return {"started": True, "dir": name, "gen": cur_gen + 1, "cur_n": len(gens.get(cur_gen, [])), "gen_total": GEN_TOTAL, "sigma": round(st.get("sigma", 0), 4), "series": series, "bench": bench,
+    return {"started": True, "dir": name, "gen": cur_gen + 1, "cur_n": len(gens.get(cur_gen, [])), "gen_total": GEN_TOTAL, "sigma": round(st.get("sigma", 0), 4), "series": series, "bench": bench, "bench_heroes": bench_heroes,
             "converged": conv[0], "why": conv[1], "styles": styles, "learned": kinds, "killers": sorted(killers.items(), key=lambda kv: -kv[1])[:8], "death_waves": deaths,
             "by_danger": {k: pct(sum(x["result"] == "win" for x in tr if x["danger"] == k), sum(1 for x in tr if x["danger"] == k)) for k in range(6)}, "n": len(tr),
             "wins": sum(r["result"] == "win" for r in tr), "mtime": os.path.getmtime(d)}
@@ -525,7 +554,7 @@ def build(scope="train"):
         pass
     elif sel:
         runs = [r for r in runs if r["src"]["dir"] == sel and r["src"]["kind"] == "train"]
-    base = {"targets": TARGET_WIN, "trainings": trainings, "sel": sel, "learning": learning(everything, sel), "status": status(), "now": now_phase()}
+    base = {"targets": TARGET_WIN, "trainings": trainings, "sel": sel, "learning": learning(everything, sel), "status": status(), "now": now_phase(), "brain_ab": latest_brain_ab()}
     if not runs:
         return dict(base, total=0, wins=0, by_danger={}, recent=[], partial=True) if trainings else {"empty": True}
     zscore(runs)

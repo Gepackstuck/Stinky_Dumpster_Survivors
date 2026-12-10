@@ -71,6 +71,11 @@ def main():
                      f"| {statistics.mean(x['wave'] for x, y in rows):.1f} | {statistics.mean(y['wave'] for x, y in rows):.1f} |")
     report = "\n".join(lines) + "\n"
     open(os.path.join(out, "AB.md"), "w").write(report)
+    json.dump({"a": os.path.basename(a.a), "b": os.path.basename(a.b), "n": n, "win_a": wa, "win_b": wb,
+               "only_a": only_a, "only_b": only_b, "p": round(p, 4),
+               "dwave": round(statistics.mean(dwave), 2), "dwave_err": round(1.96 * se_wave, 2),
+               "dfz": round(statistics.mean(dfz), 2), "dfz_err": round(1.96 * se_fz, 2),
+               "at": time.strftime("%Y-%m-%d %H:%M")}, open(os.path.join(out, "AB.json"), "w"), ensure_ascii=False, indent=1)
     print(report)
 
 
