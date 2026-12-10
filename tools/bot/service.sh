@@ -25,7 +25,7 @@ plist() {  # $1 label, $2 keepalive(true|failed), $3 лог, дальше - пр
   <key>Label</key><string>$label</string>
   <key>ProgramArguments</key><array>$args</array>
   <key>WorkingDirectory</key><string>$ROOT</string>
-  <key>EnvironmentVariables</key><dict><key>PYTHONUNBUFFERED</key><string>1</string><key>BOT_JOBS</key><string>${BOT_JOBS:-24}</string></dict>
+  <key>EnvironmentVariables</key><dict><key>PYTHONUNBUFFERED</key><string>1</string><key>BOT_JOBS</key><string>${BOT_JOBS:-28}</string></dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key>$kalive
   <key>ThrottleInterval</key><integer>30</integer>
