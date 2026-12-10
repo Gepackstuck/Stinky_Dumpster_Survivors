@@ -17,6 +17,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BRAIN = os.path.join(HERE, "brain.json")
 POLICY = os.path.join(HERE, "policy.json")
 STYLES = ["melee", "ranged", "aura", "structure"]
+META = json.load(open(os.path.join(HERE, "meta.json")))
+HEROES = META["heroes"]
+TRAIN_HEROES = [h for h in ("hobo", "squid", "janitor", "uncle_vitya", "granny", "punk", "guard", "student", "plumber", "dacha", "cat", "pigeon") if h in HEROES]
+TRAIN_CONDS = [(h, i % 6) for i, h in enumerate(TRAIN_HEROES)]
+BENCH_CONDS = [(h, i % 6) for i, h in enumerate(HEROES)]
+SEED_TRAIN = 730000
+SEED_BENCH = 760000
+
+
+def cond_seed(base, idx):
+    """Сид условия: один и тот же в каждом поколении, чтобы поколения были сравнимы."""
+    return base + idx * 17
 NET_N = 20 * 8 + 8 * 2 + 1
 NET_RANGE = (-3.0, 3.0)
 KEYS = [("brain", f"{k}@{st}", lo, hi) for st in STYLES for k, (lo, hi) in BRAIN_RANGES.items()] + [("params", k, lo, hi) for k, (lo, hi) in PRANGES.items()] + [("net", i, NET_RANGE[0], NET_RANGE[1]) for i in range(NET_N)]
@@ -144,7 +156,7 @@ def main():
     ap.add_argument("--sigma", type=float, default=0.12); ap.add_argument("--tag", default="")
     ap.add_argument("--resume_dir", default=None); ap.add_argument("--balance_file", default=None)
     ap.add_argument("--until_converged", action="store_true"); ap.add_argument("--min_run_gens", type=int, default=0)
-    ap.add_argument("--bench_every", type=int, default=4); ap.add_argument("--probe_every", type=int, default=8)
+    ap.add_argument("--bench_every", type=int, default=1); ap.add_argument("--probe_every", type=int, default=8)
     a = ap.parse_args()
     rng = random.Random(a.seed + int(time.time()) % 100000)
     stop_file = os.path.join(HERE, "STOP")
@@ -190,14 +202,15 @@ def main():
                 write_genome(g, os.path.join(d, "brain.json"), os.path.join(d, "policy.json"))
             dirs.append(d)
 
-        def jobs_for(cands, ks):
+        def jobs_for(cands, idxs):
             def make():
                 out = []
                 for i in cands:
-                    for k in ks:
-                        seed = 1000 * gen + k + 1
+                    for j in idxs:
+                        hero, danger = TRAIN_CONDS[j]
+                        seed = cond_seed(SEED_TRAIN, j)
                         if not done_file(dirs[i], seed):
-                            out.append((godot_cmd("pro", seed, 1, dirs[i], "all", os.path.join(dirs[i], "brain.json"), a.dangers, os.path.join(dirs[i], "policy.json"), a.explore, balance),
+                            out.append((godot_cmd("pro", seed, 1, dirs[i], hero, os.path.join(dirs[i], "brain.json"), str(danger), os.path.join(dirs[i], "policy.json"), a.explore, balance),
                                         os.path.join(dirs[i], f"log_{seed}.log"), f"c{i}"))
                 return out
             return make
@@ -236,9 +249,9 @@ def main():
             bench_dir = os.path.join(run_dir, f"bench_g{gen:02d}")
             os.makedirs(bench_dir, exist_ok=True)
             write_genome(best, os.path.join(bench_dir, "brain.json"), os.path.join(bench_dir, "policy.json"))
-            bench_jobs = lambda: [(godot_cmd("pro", s, 1, bench_dir, "all", os.path.join(bench_dir, "brain.json"), a.dangers, os.path.join(bench_dir, "policy.json"), 0.0, balance),
-                                   os.path.join(bench_dir, f"log_{s}.log"), "bench") for s in range(90001, 90037) if not done_file(bench_dir, s)]
-            run_pool(f"Контрольный набор после поколения {gen + 1}", bench_jobs, a.jobs, status)
+            bench_jobs = lambda: [(godot_cmd("pro", cond_seed(SEED_BENCH, j), 1, bench_dir, h, os.path.join(bench_dir, "brain.json"), str(d), os.path.join(bench_dir, "policy.json"), 0.0, balance),
+                                   os.path.join(bench_dir, f"log_{cond_seed(SEED_BENCH, j)}.log"), "bench") for j, (h, d) in enumerate(BENCH_CONDS) if not done_file(bench_dir, cond_seed(SEED_BENCH, j))]
+            run_pool(f"Контрольный набор (все {len(BENCH_CONDS)} героев) после поколения {gen + 1}", bench_jobs, a.jobs, status)
             subprocess.run([sys.executable, "-u", os.path.join(HERE, "ab_rotate.py"), "--jobs", str(a.jobs)], cwd=ROOT)
         if a.probe_every and (gen + 1) % a.probe_every == 0:
             subprocess.run([sys.executable, "-u", os.path.join(HERE, "probe.py"), "--jobs", str(a.jobs)], cwd=ROOT)
