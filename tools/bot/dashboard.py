@@ -298,6 +298,90 @@ def status():
     return {"status": rd(os.path.join(RUNS, "STATUS.md")), "live_tail": ""}
 
 
+def parse_etime(text):
+    """Секунды из формата ps etime ([[дд-]чч:]мм:сс)."""
+    try:
+        days = 0
+        if "-" in text:
+            d, text = text.split("-", 1)
+            days = int(d)
+        parts = [int(p) for p in text.split(":")]
+        while len(parts) < 3:
+            parts.insert(0, 0)
+        return days * 86400 + parts[0] * 3600 + parts[1] * 60 + parts[2]
+    except Exception:
+        return 0
+
+
+def bot_procs():
+    """Какие шаги конвейера сейчас работают: по именам скриптов из tools/bot."""
+    try:
+        out = subprocess.run(["ps", "-axo", "pid=,etime=,command="], capture_output=True, text=True, timeout=10).stdout
+    except Exception:
+        return []
+    found = []
+    for line in out.splitlines():
+        parts = line.split(None, 2)
+        if len(parts) < 3:
+            continue
+        pid, etime, cmd = parts
+        for name in ("train3.py", "surrogate.py", "balance_loop.py", "ab_rotate.py", "probe.py", "farm.py"):
+            if "tools/bot/" + name in cmd:
+                found.append({"pid": int(pid), "sec": parse_etime(etime), "name": name})
+    return found
+
+
+def new_autopilot_log():
+    logs = glob.glob(os.path.join(RUNS, "autopilot*.log"))
+    return max(logs, key=os.path.getmtime) if logs else ""
+
+
+def now_phase():
+    """Человеческим языком: что за шаг идёт, сколько сделано и что будет дальше."""
+    procs = bot_procs()
+    names = [p["name"] for p in procs]
+    if not names:
+        return {"title": "Ничего не запущено", "detail": "Автопилот простаивает или остановлен", "next": "", "eta": ""}
+    etime = {p["name"]: p["sec"] for p in procs}
+    if "surrogate.py" in names:
+        point, runs = 0, 0
+        try:
+            text = open(new_autopilot_log(), errors="ignore").read()
+            m = re.findall(r"точка (\d+)/16: забегов (\d+)", text)
+            if m:
+                point, runs = int(m[-1][0]), int(m[-1][1])
+        except Exception:
+            pass
+        eta = ""
+        if point > 1 and etime.get("surrogate.py"):
+            left = etime["surrogate.py"] / point * (16 - point)
+            eta = f"~{left / 3600:.1f} ч" if left > 3600 else f"~{max(1, int(left / 60))} мин"
+        return {"title": "Готовим правку баланса: считаем «суррогат» - как числа баланса влияют на винрейт",
+                "detail": f"Точка {point} из 16" + (f", прогонов {runs}" if runs else "") + " (на каждой точке ферма играет ~57 забегов)",
+                "eta": eta, "next": "цикл правки баланса: сравним кандидатов правок и примем/откатим, затем начнётся новая эпоха обучения"}
+    if "balance_loop.py" in names:
+        detail = ""
+        try:
+            text = open(os.path.join(HERE, "balance_loop_log.md"), errors="ignore").read()
+            m = re.findall(r"## Цикл (\d+): кандидат ([^\s,]+), шаг x([\d.]+)", text)
+            if m:
+                detail = f"Цикл {m[-1][0]}: проверяем кандидата {m[-1][1]}, шаг x{m[-1][2]}"
+        except Exception:
+            pass
+        return {"title": "Правим баланс: проверяем кандидата правок", "detail": detail or "Идёт цикл правки баланса",
+                "eta": "", "next": "если винрейт стал ближе к целям - правка принимается, иначе откат; затем новая эпоха обучения"}
+    if "train3.py" in names:
+        return {"title": "Учим бота: идёт поколение", "detail": "Прогоны кандидатов поколения идут по кругу",
+                "eta": "", "next": "лучший кандидат становится новым мозгом, затем контрольный набор и следующее поколение"}
+    if "ab_rotate.py" in names:
+        return {"title": "Проверяем силу предметов и оружия (A/B)", "detail": "Парные забеги с предметом и без на одних и тех же условиях",
+                "eta": "", "next": "результат идёт в правки баланса"}
+    if "probe.py" in names:
+        return {"title": "Ищем эксплойты бота", "detail": "Пробы: бот стоит на месте / без рывка - проверяем, не сломано ли поведение",
+                "eta": "", "next": "отчёт по пробам в панели"}
+    return {"title": "Ферма забегов", "detail": "Прогоны по героям и сложностям", "eta": "", "next": ""}
+
+
 def control_state():
     """Что сейчас с обучением: стоит ли пауза по кнопке, жив ли автопилот, сколько заняла локальная модель."""
     pidfile = os.path.join(RUNS, "autopilot.pid")
@@ -441,7 +525,7 @@ def build(scope="train"):
         pass
     elif sel:
         runs = [r for r in runs if r["src"]["dir"] == sel and r["src"]["kind"] == "train"]
-    base = {"targets": TARGET_WIN, "trainings": trainings, "sel": sel, "learning": learning(everything, sel), "status": status()}
+    base = {"targets": TARGET_WIN, "trainings": trainings, "sel": sel, "learning": learning(everything, sel), "status": status(), "now": now_phase()}
     if not runs:
         return dict(base, total=0, wins=0, by_danger={}, recent=[], partial=True) if trainings else {"empty": True}
     zscore(runs)
