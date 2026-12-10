@@ -73,7 +73,6 @@ func try_dash(move_dir: Vector2, facing: Vector2) -> bool:
 	_try_parry()
 	if _p.get("old", false) and randf() < float(_p.get("fart", 0.0)):
 		_fart()
-		return true
 	_dir = (move_dir if move_dir != Vector2.ZERO else facing).normalized()
 	var fx: StringName = _p["fx"]
 	var iframe: float = float(_p["sec"]) + float(_p["iframe_extra"])
@@ -175,7 +174,7 @@ func _nearest_enemy(at: Vector2) -> Node2D:
 	return best
 
 
-## Старик надорвался: вместо рывка - пердёж. Бьёт и расталкивает всех вокруг, перезарядка дольше.
+## Старик надорвался: пердёж вдобавок к рывку. Бьёт и расталкивает всех вокруг, перезарядка дольше.
 func _fart() -> void:
 	var at: Vector2 = body.global_position
 	_recharge = float(_p["cd"]) * Balance.DASH_FART_CD_MULT
@@ -186,7 +185,6 @@ func _fart() -> void:
 	HitFx.burst(get_tree(), at + Vector2(0.0, 6.0), Color(0.6, 0.45, 0.15), 10, 60.0, 3.0, 0.6, true)
 	HitFx.chatter(get_tree(), at + Vector2(0.0, -14.0), ["ПРРР!", "ПФФФ!", "ОЙ...", "ЭХ, ГОДЫ..."][randi() % 4], Color(0.6, 1.0, 0.2), 12.0, 0.8)
 	AudioManager.play_sfx(&"fart", 0.1)
-	EventBus.dash_used.emit(at)
 
 
 ## Сантехник: ныряет в трубу, вылезает из другой дальше (ни во что не упирается, всё время неуязвим).
@@ -251,6 +249,8 @@ func _blocked(at: Vector2, dir: Vector2) -> bool:
 		var enemy: EnemyBase = node as EnemyBase
 		if enemy == null or not enemy.is_alive():
 			continue
+		if not String(enemy.enemy_id).begins_with("boss_"):
+			continue   # обычных врагов рывок расталкивает, обрывается только об боссов и элиту
 		var off: Vector2 = enemy.global_position - at
 		var reach: float = float(Balance.ENEMIES.get(enemy.enemy_id, {}).get("radius", 8.0)) + Balance.DASH_BLOCK_PAD
 		if off.length() <= reach and off.normalized().dot(dir) >= Balance.DASH_BLOCK_DOT:
