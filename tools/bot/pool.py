@@ -122,7 +122,7 @@ class Pool:
 
     def _write_status(self, done, total, running, paused, idle, note=""):
         el = time.time() - self.t0
-        eta = (el / done * (total - done)) if done else 0
+        eta = self._eta(done, total)
         lines = [f"# {self.title}", "",
                  f"- обновлено: {time.strftime('%H:%M:%S')}",
                  f"- пачек готово: {done}/{total} ({100 * done // max(total, 1)}%)",
@@ -137,11 +137,21 @@ class Pool:
         os.makedirs(os.path.dirname(STATUS), exist_ok=True)
         open(STATUS, "w").write("\n".join(lines) + "\n")
 
+    def _eta(self, done, total):
+        """Остаток по последним завершённым пачкам: после пауз и перезапусков общий счёт врёт."""
+        marks = self._marks
+        if len(marks) >= 2:
+            per = (marks[-1] - marks[0]) / (len(marks) - 1)
+            return per * (total - done)
+        el = time.time() - self.t0
+        return (el / done * (total - done)) if done else 0
+
     def run(self, jobs):
         queue = list(jobs)
         total = len(queue)
         running = []   # [proc, label, paused, started, cmd, log]
         done = 0
+        self._marks = []
         last_print = 0
         idle = cpu_idle()
         while queue or running:
@@ -155,6 +165,9 @@ class Pool:
                     item[0].kill(); item[0].wait()
                 if item[0].poll() is not None:
                     running.remove(item); done += 1
+                    self._marks.append(time.time())
+                    if len(self._marks) > 12:
+                        del self._marks[0]
             if halted:
                 # Пауза освобождает память: недоделанные пачки снимаются и вернутся в очередь, прогресс готовых сохраняется.
                 for item in running[:]:
