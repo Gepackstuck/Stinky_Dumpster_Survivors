@@ -185,6 +185,8 @@ def main():
         if a.gens and gens_run >= a.gens:
             break
         wait_pause(stop_file)
+        if os.path.exists(stop_file):
+            break
         balance = a.balance_file if a.balance_file and os.path.exists(a.balance_file) and json.load(open(a.balance_file)) else None
         if st["pending"] and st["pending"]["gen"] == gen:
             xs = st["pending"]["xs"]
