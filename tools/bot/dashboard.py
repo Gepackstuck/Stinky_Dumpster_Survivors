@@ -303,9 +303,13 @@ def run_card(r, details=False):
            "candidate": match[2] if match else None, "weapons": [f'{w["id"]}:{w["tier"]}' for w in r["weapons"]],
            "metrics": r.get("metrics", {})}
     if details:
+        received = {}
+        for wave in r["waves"]:
+            for source, damage in (wave.get("src") or {}).items():
+                received[source] = received.get(source, 0) + damage
         out.update(items=r["items"], cards=[{"wave": c[0], "level": c[1], "id": c[2], "tier": c[3]} for c in r["cards"] if len(c) >= 4],
-                   build=r["build"], fit=r["fit"], dealt=r["dealt"], seed=r.get("seed"), run=r.get("run"),
-                   waves=[{k: w.get(k) for k in ("w", "hp", "kills", "level", "earned", "dmg", "sec")} for w in r["waves"]])
+                   build=r["build"], fit=r["fit"], dealt=r["dealt"], received=received, seed=r.get("seed"), run=r.get("run"),
+                   waves=[{k: w.get(k) for k in ("w", "hp", "kills", "level", "earned", "dmg", "sec", "src")} for w in r["waves"]])
     return out
 
 
@@ -343,6 +347,14 @@ def victory_stats(runs):
             "weapons": [{"id": k, "n": v, "share": pct(v, len(wins))} for k, v in sorted(weapons.items(), key=lambda x: (-x[1], x[0]))],
             "items": [{"id": k, **v, "share": pct(v["n"], len(wins))} for k, v in sorted(items.items(), key=lambda x: (-x[1]["n"], x[0]))],
             "recent": [run_card(r, details=True) for r in sorted(wins, key=lambda r: -r["src"]["mtime"])[:25]]}
+
+
+def defeat_stats(runs):
+    losses = [r for r in runs if r["result"] in ("death", "timeout", "stuck")]
+    return {"n": len(losses), "total": len(runs), "rate": pct(len(losses), len(runs)) if runs else None,
+            "mean_wave": round(statistics.mean(r["wave"] for r in losses), 1) if losses else None,
+            "results": {key: sum(r["result"] == key for r in losses) for key in ("death", "timeout", "stuck")},
+            "recent": [run_card(r, details=True) for r in sorted(losses, key=lambda r: -r["src"]["mtime"])[:25]]}
 
 
 def balance():
@@ -673,13 +685,13 @@ def build(scope="train"):
                            detail=phase["title"], eta="",
                            next="Следующий шаг цикла показан в плане ниже; после проверок начнётся новое поколение")
     if not runs:
-        return dict(base, total=0, wins=0, by_danger={}, recent=[], victories=victory_stats([]), partial=True) if trainings else {"empty": True}
+        return dict(base, total=0, wins=0, by_danger={}, recent=[], victories=victory_stats([]), defeats=defeat_stats([]), partial=True) if trainings else {"empty": True}
     zscore(runs)
     ds = {d: pct(sum(r["result"] == "win" for r in runs if r["danger"] == d), sum(1 for r in runs if r["danger"] == d)) for d in range(6)}
     recent = sorted(runs, key=lambda r: -r["src"]["mtime"])[:25]
     return dict(base, t=time.time(), scope=scope, total=len(runs), wins=sum(r["result"] == "win" for r in runs), by_danger=ds, training=training(runs, bench_runs),
                 heroes=heroes(runs), weapons=objects(runs, "weapon"), items=objects(runs, "item"), levelups=levelups(runs), enemies=enemies(runs), waves=waves(runs),
-                builds=builds(runs), balance=balance(), victories=victory_stats(runs), recent=[run_card(r) for r in recent])
+                builds=builds(runs), balance=balance(), victories=victory_stats(runs), defeats=defeat_stats(runs), recent=[run_card(r) for r in recent])
 
 
 def refresher():

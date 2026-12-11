@@ -1,6 +1,6 @@
 import unittest
 
-from dashboard import compact, run_card, victory_stats
+from dashboard import compact, defeat_stats, run_card, victory_stats
 
 
 def make_run(index, result="win", hero="hobo", danger=0, **extra):
@@ -71,6 +71,37 @@ class VictoryStatsTests(unittest.TestCase):
         self.assertIsNone(partial["metrics"]["taken"])
         self.assertIsNone(partial["metrics"]["earned"])
         self.assertIsNone(victory_stats([partial])["averages"]["level"])
+
+
+class DefeatStatsTests(unittest.TestCase):
+    def test_defeats_exclude_wins_and_intentional_probe_runs(self):
+        runs = [make_run(1), make_run(2, "death", wave=5), make_run(3, "timeout", wave=8),
+                make_run(4, "stuck", wave=2), make_run(5, "probe", wave=3)]
+        stats = defeat_stats(runs)
+        self.assertEqual((stats["n"], stats["total"], stats["rate"], stats["mean_wave"]), (3, 5, 60, 5))
+        self.assertEqual(stats["results"], {"death": 1, "timeout": 1, "stuck": 1})
+        self.assertEqual([r["t"] for r in stats["recent"]], [4, 3, 2])
+        self.assertEqual(defeat_stats([])["recent"], [])
+        self.assertIsNone(defeat_stats([])["mean_wave"])
+
+    def test_details_keep_last_killer_separate_from_total_received_damage(self):
+        run = make_run(6, "death", killer="charger", waves=[
+            {"w": 3, "min_hp_ratio": .5, "src": {"chaser": 20, "charger": 2}},
+            {"w": 4, "min_hp_ratio": 0, "src": {"chaser": 10, "charger": 3}}])
+        card = defeat_stats([run])["recent"][0]
+        self.assertEqual(card["killer"], "charger")
+        self.assertEqual(card["received"], {"chaser": 30, "charger": 5})
+        self.assertEqual(card["waves"][-1]["src"], {"chaser": 10, "charger": 3})
+        missing = defeat_stats([make_run(7, "death")])["recent"][0]
+        self.assertEqual(missing["killer"], "")
+        self.assertEqual(missing["received"], {})
+
+    def test_recent_limit_does_not_limit_total_defeats(self):
+        stats = defeat_stats([make_run(i, "death", wave=2) for i in range(30)])
+        self.assertEqual(stats["n"], 30)
+        self.assertEqual(len(stats["recent"]), 25)
+        self.assertEqual([r["t"] for r in stats["recent"]], list(range(29, 4, -1)))
+        self.assertEqual(stats["results"]["death"], 30)
 
 
 if __name__ == "__main__":
