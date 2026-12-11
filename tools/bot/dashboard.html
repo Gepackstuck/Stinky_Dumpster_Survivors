@@ -385,6 +385,7 @@ table[data-tid="home-losing-runs"]{min-width:1050px}table[data-tid="home-losing-
 </div>
 </div>
 <div id="tip" role="tooltip" aria-hidden="true"></div>
+<script src="/dashboard_activity.js"></script>
 <script src="/movement.js"></script>
 <script>
 let N={heroes:{},items:{},weapons:{},perks:{},enemies:{},stats:{},danger:[]};
@@ -955,6 +956,7 @@ function mountTables(){
  $$('table[data-tid]').forEach(t=>paintTable(t));
 }
 function paintCharts(){
+ if(document.hidden)return;
  CHARTS.forEach(pair=>{
   const box=document.getElementById(pair[0]);
   if(!box||!box.getClientRects().length)return;
@@ -1095,15 +1097,16 @@ function analystView(){
  return card('Наблюдения Gemma',body,'Одна локальная модель, факты кодом, объяснения — гипотезы.',{id:'gemma-analysis'});
 }
 async function refreshAnalyst(){
- try{const response=await fetch('/api/analysis',{cache:'no-store'});if(!response.ok)throw Error('Очередь недоступна');analystState=await response.json();analystError=''}catch(e){analystError=String(e)}
+ if(document.hidden)return;
+ try{const state=await dashboardActivity.json('/api/analysis',{cache:'no-store'});if(document.hidden)return;analystState=state;analystError=''}catch(e){if(e.name!=='AbortError'&&!document.hidden)analystError=String(e)}
 }
 document.addEventListener('change',e=>{if(e.target.id==='analysis-select'){analystSelected=e.target.value;ui.det.add('gemma-report');render(false,true)}});
 document.addEventListener('click',async e=>{
  const button=e.target.closest('[data-analyse]');if(!button)return;
  button.disabled=true;
- try{const response=await fetch('/api/analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run_path:button.dataset.analyse,retry:button.dataset.retry==='true'})});if(!response.ok)throw Error('Не удалось поставить разбор: '+response.status);await refreshAnalyst();ui.det.add('gemma-report');go('home','gemma-analysis')}catch(error){analystError=String(error);render(false,true)}finally{button.disabled=false}
+ try{await dashboardActivity.json('/api/analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run_path:button.dataset.analyse,retry:button.dataset.retry==='true'})});await refreshAnalyst();ui.det.add('gemma-report');go('home','gemma-analysis')}catch(error){if(error.name!=='AbortError'){analystError=String(error);render(false,true)}}finally{if(!document.hidden)button.disabled=false}
 });
-refreshAnalyst();setInterval(async()=>{await refreshAnalyst();if(D)render(false)},10000);
+dashboardActivity.poll(async immediate=>{await refreshAnalyst();if(D)render(false,immediate)},10000);
 function runDetailHTML(r){
  if(!r)return '<div class="empty">Пока нет забега для разбора.</div>';
  const m=r.metrics||{},items=Object.entries(r.items||{}).filter(([,n])=>n>0),dealt=Object.entries(r.dealt||{}).sort((a,b)=>b[1]-a[1]);
@@ -1563,7 +1566,7 @@ function balanceView(){
  </div>`,after:mountAll}
 }
 const VIEWS={home:homeView,training:()=>compose(trainingView(),learnedView(),epochsView()),roster:rosterView,arsenal:arsenalView,threats:threatsView,balance:balanceView};
-let loadedScope=null,refreshTimer=null,resizeTimer=null;
+let loadedScope=null,resizeTimer=null;
 function requestedScope(){return section==='home'?'train':scope}
 function fillScope(){
  const field=$('#scope'),selection=scope;
@@ -1603,13 +1606,14 @@ function restoreLayout(saved){
  window.scrollTo({left:saved.x,top:saved.y,behavior:'instant'});
 }
 function notifyError(message,isNetwork){
+ if(document.hidden)return;
  errState=message;
  $('#notice').className='notice on '+(isNetwork?'warn':'');
  $('#noticetext').textContent=message;
  if(lastOk){$('#upd').textContent='данные устарели · '+timeOf(lastOk/1000);$('#upd').classList.add('stale')}
 }
 function render(force,interactive=false){
- if(!D)return;
+ if(document.hidden||!D)return;
  if(loadedScope!==requestedScope()){
   if(force)$('#main').innerHTML=headHTML()+'<div class="skeleton"></div>';
   load(true);return;
@@ -1637,21 +1641,20 @@ function render(force,interactive=false){
   notifyError('Не удалось построить раздел: '+error.message,false);
  }
 }
-async function load(force){
+async function load(force,interactive=false){
+ if(document.hidden)return;
  if(activeCtrl&&!force)return;
  if(activeCtrl)activeCtrl.abort();
  const controller=new AbortController();activeCtrl=controller;
  const seq=++reqSeq,wanted=requestedScope();
  try{
-  const response=await fetch('/api/data?scope='+encodeURIComponent(wanted)+'&_='+Date.now(),{signal:controller.signal,cache:'no-store'});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  const data=await response.json();
+  const data=await dashboardActivity.json('/api/data?scope='+encodeURIComponent(wanted)+'&_='+Date.now(),{signal:controller.signal,cache:'no-store'});
   if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Некорректный формат данных');
   if(data.error)throw new Error(String(data.error));
-  if(seq!==reqSeq||wanted!==requestedScope())return;
+  if(document.hidden||seq!==reqSeq||wanted!==requestedScope())return;
   if(data.loading){$('#upd').textContent='сервер готовит данные…';$('#notice').className='notice';if(!D)$('#main').innerHTML=card('Загружаем результаты','<div class="skeleton"></div><p class="hint mt10">Сервер читает журналы. Панель заполнится автоматически.</p>');return}
   D=data;loadedScope=wanted;lastOk=Date.now();errState=null;
-  $('#notice').className='notice';syncHeader();render(!!force);
+  $('#notice').className='notice';syncHeader();render(!!force,interactive);
  }catch(error){
   if(error.name==='AbortError'||seq!==reqSeq)return;
   notifyError('Нет свежих данных: '+error.message+'. Повторим запрос автоматически.',true);
@@ -1660,14 +1663,13 @@ async function load(force){
 async function ctl(cmd){
  const button=$('#pausebtn');button.disabled=true;
  try{
-  const response=await fetch('/api/control?cmd='+encodeURIComponent(cmd),{method:'POST'});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  const result=await response.json();
+  const result=await dashboardActivity.json('/api/control?cmd='+encodeURIComponent(cmd),{method:'POST'});
+  if(document.hidden)return;
   if(!result.ok)throw new Error('Сервер отклонил команду');
   if(D)D.state=result.state||{};
   await load(true);
- }catch(error){notifyError('Не удалось изменить состояние конвейера: '+error.message,false)}
- finally{if(D)syncHeader()}
+ }catch(error){if(error.name!=='AbortError')notifyError('Не удалось изменить состояние конвейера: '+error.message,false)}
+ finally{if(D&&!document.hidden)syncHeader()}
 }
 document.addEventListener('click',e=>{
  const route=e.target.closest('a[data-route]');
@@ -1709,12 +1711,21 @@ window.addEventListener('popstate',applyRoute);
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>render(false),180)});
 const initialRoute=parseRoute();section=initialRoute.sec;anchor=initialRoute.anc;
 history.replaceState(null,'',routeURL(section,anchor));routeKey=location.href;
-paintNav();load(true);
-Promise.all([
- fetch('/api/names').then(r=>{if(!r.ok)throw new Error('names');return r.json()}).catch(()=>({})),
- fetch('/a/hd/manifest.json').then(r=>{if(!r.ok)throw new Error('art');return r.json()}).catch(()=>({}))
-]).then(([names,art])=>{N=Object.assign(N,names);ART=art;namesLoaded=true;if(D)render(false)});
-refreshTimer=setInterval(()=>load(false),5000);
+paintNav();
+async function ensureNames(){
+ if(namesLoaded||document.hidden)return;
+ try{
+  const [names,art]=await Promise.all([dashboardActivity.json('/api/names'),dashboardActivity.json('/a/hd/manifest.json')]);
+  if(document.hidden)return;
+  N=Object.assign(N,names);ART=art;namesLoaded=true;if(D)render(false);
+ }catch(error){if(error.name!=='AbortError')console.error('names',error)}
+}
+dashboardActivity.onVisibility(visible=>{
+ if(!visible){activeCtrl?.abort();activeCtrl=null;reqSeq++;pointerPressed=false;pointerInChart=false;clearTimeout(resizeTimer)}
+});
+dashboardActivity.poll(immediate=>load(!D,immediate),5000);
+dashboardActivity.poll(ensureNames,60000);
+dashboardActivity.start();
 
 </script>
 </body></html>

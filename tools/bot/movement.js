@@ -1,12 +1,21 @@
 let behaviorData=null;
-// Playback is opt-in on every page load. Disabled means no coordinate requests.
-let movementEnabled=false,movementGeneration=0,movementAnimationFrame=null,movementController=null,movementDetailController=null;
-let movementGallerySpeed=16;
+const MOVEMENT_PREFS_KEY='pomoyka.replay.preferences.v1';
+function loadMovementPreferences(){
+ try{const value=JSON.parse(localStorage.getItem(MOVEMENT_PREFS_KEY));return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch{return {}}
+}
+const movementPreferences=loadMovementPreferences();
+let movementEnabled=typeof movementPreferences.enabled==='boolean'?movementPreferences.enabled:true;
+let movementGeneration=0,movementAnimationFrame=null,movementController=null,movementDetailController=null;
+let movementGallerySpeed=[4,8,16,32].includes(movementPreferences.gallerySpeed)?movementPreferences.gallerySpeed:8;
 const movementReplays=new Map();
 let movementGalleryPlaying=true,movementFrameAt=0,movementRefreshing=false;
 const MOVEMENT_FPS=20;
-/* Diagnostic slices, not video or a deterministic replay. */
-let movementData=null,movementIndex=null,movementError='',movementTime=0,movementPlaying=false,movementSpeed=16,movementLast=0,movementRequest=false;
+let movementData=null,movementIndex=null,movementError='',movementTime=0,movementPlaying=false;
+let movementSpeed=[.5,1,2,4,8,16,32].includes(movementPreferences.detailSpeed)?movementPreferences.detailSpeed:8;
+let movementLast=0,movementRequest=false;
+function saveMovementPreferences(){
+ try{localStorage.setItem(MOVEMENT_PREFS_KEY,JSON.stringify({enabled:movementEnabled,gallerySpeed:movementGallerySpeed,detailSpeed:movementSpeed}))}catch{}
+}
 function movementView(){
  const control=`<label class="replay-switch"><input id="movement-enabled" type="checkbox" role="switch"${movementEnabled?' checked':''}><span>Показывать повторы</span></label>`;
  if(!movementEnabled)return card('Повторы завершённых забегов',control+'<p class="hint mt10">Выключены. Включите, чтобы загрузить последние доступные записи. Координаты не загружаются, анимация остановлена.</p>',null,{id:'movement'});
@@ -71,18 +80,17 @@ async function movementRefresh(interactive=false){
  movementRefreshing=true;
  const generation=movementGeneration,controller=new AbortController();movementController=controller;
  try{
-  const response=await fetch('/api/movement/index',{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Телеметрия недоступна');
-  const index=await response.json();if(!movementEnabled||generation!==movementGeneration)return;movementIndex=index;
+  const index=await dashboardActivity.json('/api/movement/index',{cache:'no-store',signal:controller.signal});if(document.hidden||!movementEnabled||generation!==movementGeneration)return;movementIndex=index;
   const limit=Math.max(1,Math.min(16,(typeof D!=='undefined'&&D?.progress?.workers?.length)||10));
   const entries=(movementIndex.runs||[]).slice(0,limit),keep=new Set(entries.map(e=>e.id));
   for(const id of movementReplays.keys())if(!keep.has(id))movementReplays.delete(id);
   await Promise.all(entries.map(async entry=>{
    const version=String(entry.modified_at??entry.bytes);
    if(movementReplays.get(entry.id)?.version===version)return;
-   try{const response=await fetch('/api/movement?arm='+encodeURIComponent(entry.id),{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Запись недоступна');const data=await response.json();if(!movementEnabled||generation!==movementGeneration)return;if(!Array.isArray(data.samples)||!data.samples.length)throw Error('Нет координатных срезов');movementReplays.set(entry.id,{data,time:data.samples[0].t,version})}catch(e){if(e.name!=='AbortError'&&generation===movementGeneration)entry.load_error=String(e)}
+   try{const data=await dashboardActivity.json('/api/movement?arm='+encodeURIComponent(entry.id),{cache:'no-store',signal:controller.signal});if(document.hidden||!movementEnabled||generation!==movementGeneration)return;if(!Array.isArray(data.samples)||!data.samples.length)throw Error('Нет координатных срезов');movementReplays.set(entry.id,{data,time:data.samples[0].t,version})}catch(e){if(e.name!=='AbortError'&&!document.hidden&&generation===movementGeneration)entry.load_error=String(e)}
   }));
-  if(!movementEnabled||generation!==movementGeneration)return;movementError='';if(typeof D!=='undefined'&&D)render(false,interactive||document.activeElement?.id==='movement-enabled');
- }catch(e){if(e.name!=='AbortError'&&generation===movementGeneration)movementError=String(e)}finally{if(generation===movementGeneration){movementRefreshing=false;movementController=null}}
+  if(document.hidden||!movementEnabled||generation!==movementGeneration)return;movementError='';if(typeof D!=='undefined'&&D)render(false,interactive||document.activeElement?.id==='movement-enabled');
+ }catch(e){if(e.name!=='AbortError'&&!document.hidden&&generation===movementGeneration)movementError=String(e)}finally{if(generation===movementGeneration){movementRefreshing=false;movementController=null}}
 }
 function movementSampleIndex(rows,time){
  let lo=0,hi=rows.length-1;
@@ -90,7 +98,7 @@ function movementSampleIndex(rows,time){
  return lo;
 }
 function movementDraw(data=movementData,time=movementTime,canvasId='movement-canvas',compact=false){
- const canvas=document.getElementById(canvasId);if(!movementEnabled||!canvas||!data?.samples?.length)return;
+ const canvas=document.getElementById(canvasId);if(document.hidden||!movementEnabled||!canvas||!data?.samples?.length)return;
  const rows=data.samples;
  const i=movementSampleIndex(rows,time);
  const a=rows[i],b=rows[Math.min(i+1,rows.length-1)],f=b.t>a.t?Math.max(0,Math.min(1,(time-a.t)/(b.t-a.t))):0;
@@ -118,7 +126,7 @@ function movementVisible(element){
 }
 function movementAnimate(now){
  movementAnimationFrame=null;
- if(!movementEnabled)return;
+ if(document.hidden||!movementEnabled)return;
  movementAnimationFrame=requestAnimationFrame(movementAnimate);
  if(now-movementFrameAt<1000/MOVEMENT_FPS)return;
  const delta=movementLast?Math.min(.2,(now-movementLast)/1000):0;movementLast=now;movementFrameAt=now;
@@ -137,27 +145,39 @@ document.addEventListener('click',async e=>{
  if(e.target.id==='movement-load'){
   const arm=document.getElementById('movement-select')?.value;if(!arm||movementRequest)return;movementRequest=true;
   const generation=movementGeneration,controller=new AbortController();movementDetailController=controller;
-  try{const response=await fetch('/api/movement?arm='+encodeURIComponent(arm),{signal:controller.signal});if(!response.ok)throw Error('Нет готовой ограниченной телеметрии');const data=await response.json();if(!movementEnabled||generation!==movementGeneration)return;movementData=data;movementTime=0;movementPlaying=false;movementError='';ui.det.add('movement-detail');render(false,true)}catch(error){if(error.name!=='AbortError'&&generation===movementGeneration){movementError=String(error);ui.det.add('movement-detail');render(false,true)}}finally{if(generation===movementGeneration){movementRequest=false;movementDetailController=null}}
+  try{const data=await dashboardActivity.json('/api/movement?arm='+encodeURIComponent(arm),{signal:controller.signal});if(document.hidden||!movementEnabled||generation!==movementGeneration)return;movementData=data;movementTime=0;movementPlaying=false;movementError='';ui.det.add('movement-detail');render(false,true)}catch(error){if(error.name!=='AbortError'&&!document.hidden&&generation===movementGeneration){movementError=String(error);ui.det.add('movement-detail');render(false,true)}}finally{if(generation===movementGeneration){movementRequest=false;movementDetailController=null}}
  }
  if(e.target.id==='movement-play'){movementPlaying=!movementPlaying;e.target.textContent=movementPlaying?'Пауза':'Играть'}
  const button=e.target.closest('[data-movement-event]');if(button&&movementData){const event=movementData.events.find(x=>x.ev===button.dataset.movementEvent&&x.t>movementTime+.05)||movementData.events.find(x=>x.ev===button.dataset.movementEvent);if(event){movementTime=event.t;movementDraw()}else{const label=document.getElementById('movement-label');if(label)label.textContent='Такое событие в записи отсутствует'}}
 });
 document.addEventListener('input',e=>{if(e.target.id==='movement-time'){movementTime=Number(e.target.value);movementDraw()}});
-function setMovementEnabled(enabled){
- movementEnabled=enabled;movementGeneration++;
+function stopMovementActivity(){
+ movementGeneration++;
  movementController?.abort();movementDetailController?.abort();movementController=null;movementDetailController=null;
  movementRefreshing=false;movementRequest=false;movementLast=0;
  if(movementAnimationFrame!==null)cancelAnimationFrame(movementAnimationFrame);movementAnimationFrame=null;
+}
+function startMovementAnimation(){
+ if(!document.hidden&&movementEnabled&&movementAnimationFrame===null){movementLast=0;movementAnimationFrame=requestAnimationFrame(movementAnimate)}
+}
+function setMovementEnabled(enabled){
+ movementEnabled=enabled;saveMovementPreferences();stopMovementActivity();
  if(!enabled){movementReplays.clear();movementData=null;movementIndex=null;movementError='';movementPlaying=false}
  render(false,true);
- if(enabled){movementGalleryPlaying=true;movementRefresh(true);movementAnimationFrame=requestAnimationFrame(movementAnimate)}
+ if(enabled&&!document.hidden){movementGalleryPlaying=true;movementRefresh(true);startMovementAnimation()}
 }
 document.addEventListener('change',e=>{
  if(e.target.id==='movement-enabled'){setMovementEnabled(e.target.checked);return}
- if(e.target.id==='movement-speed')movementSpeed=Number(e.target.value);
- if(e.target.id==='movement-gallery-speed'&&[4,8,16,32].includes(Number(e.target.value))){movementGallerySpeed=Number(e.target.value);render(false,true)}
+ if(e.target.id==='movement-speed'&&[.5,1,2,4,8,16,32].includes(Number(e.target.value))){movementSpeed=Number(e.target.value);saveMovementPreferences()}
+ if(e.target.id==='movement-gallery-speed'&&[4,8,16,32].includes(Number(e.target.value))){movementGallerySpeed=Number(e.target.value);saveMovementPreferences();render(false,true)}
 });
-setInterval(movementRefresh,15000);
+dashboardActivity.poll(movementRefresh,15000);
+dashboardActivity.onVisibility(visible=>{if(visible)startMovementAnimation();else stopMovementActivity()});
+async function refreshBehavior(){
+ if(document.hidden)return;
+ try{const data=await dashboardActivity.json('/api/behavior');if(!document.hidden)behaviorData=data}catch(error){if(error.name!=='AbortError')console.error('behavior',error)}
+}
+dashboardActivity.poll(refreshBehavior,60000);
 
 function behaviorView(){
  if(!behaviorData?.by_role_outcome)return '';
@@ -165,4 +185,3 @@ function behaviorView(){
  const table=rows.map(r=>{const m=r.medians||{};return `<tr><td>${esc(r.result)}</td><td>${num(r.n)}</td><td>${fmt(m.damage_hp_samples)}</td><td>${fmt(m.damage_per_recorded_min)}</td><td>${fmt(m.kills_per_recorded_min)}</td><td>${fmt(m.net_earned_per_recorded_min)}</td><td>${num(r.first_wave_missing)}</td></tr>`}).join('');
  return card('Диагностика урона и бегства',`<p class="hint">Сохранённый снимок ${esc(behaviorData.epoch)} · ${timeOf(behaviorData.created)}. Только тренировочные кандидаты, исходы раздельно; это смесь ${num(behaviorData.train_policy_count)} политик, героев и сложностей, а не контроль одной политики. Показаны медианы по записанным волнам.</p><div class="scrollbox"><table><thead><tr><th>Исход</th><th>N</th><th>HP-урон</th><th>Урон/мин</th><th>Убийства/мин</th><th>Чистый доход/мин</th><th>Без волны 1</th></tr></thead><tbody>${table}</tbody></table></div><p class="callout warn">Низкий урон не доказывает чрезмерное бегство. Аудит выявил потерю первой волны при инициализации и отсутствие финального HP-среза при смерти. dmg считает падения HP (включая плату за проклятья), src — события входящих атак до списания здоровья. Лечение и защита полностью не записаны.</p><p class="hint">${(behaviorData.training_timeouts||[]).length?'Timeout: '+behaviorData.training_timeouts.map(r=>esc(r.hero)+' d'+esc(r.danger)+' · '+fmt(r.game_sec)+' игровых с · боссовые волны '+fmt(r.boss_recorded_sec)+' с').join('; ')+'. Это повод проверить затяжной бой, а не менять баланс.':'Тренировочных timeout в этом снимке нет.'} В двух ранних диагностических играх 21–31% покрытых срезов вне дальности WeaponBase — это частичный proxy без melee/aura/построек, не доля бесполезного бегства. Баланс и фитнес сохранены.</p>`, 'Сначала достоверность измерений, затем вывод о поведении.',{id:'behavior'});
 }
-fetch('/api/behavior').then(r=>r.ok?r.json():null).then(d=>behaviorData=d).catch(()=>{});

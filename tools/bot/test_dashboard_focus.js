@@ -13,7 +13,7 @@ const sandbox={D:{},loadedScope:'train',section:'home',anchor:'',pointerInChart:
  VIEWS:{home:()=>({h:'updated'})},$:()=>main,notifyError:message=>{throw Error(message)},console};
 vm.createContext(sandbox);
 vm.runInContext(html.slice(html.indexOf('function busy(){'),html.indexOf('function captureLayout(){')),sandbox);
-vm.runInContext(html.slice(html.indexOf('function render('),html.indexOf('async function load(force)')),sandbox);
+vm.runInContext(html.slice(html.indexOf('function render('),html.indexOf('async function load(')),sandbox);
 vm.runInContext('render(false)',sandbox);
 assert.equal(main.innerHTML,'old');
 assert.equal(sandbox.pendingRender,true);
@@ -56,6 +56,7 @@ async function checkMap(){
  const mapHandlers={};let mapRender;
  const mapSandbox={document:{hidden:false,activeElement:{id:'movement-load'},getElementById:()=>({value:'arm1_on'}),addEventListener:(name,fn)=>mapHandlers[name]=fn},
  AbortController,fetch:()=>new Promise(()=>{}),setInterval(){},requestAnimationFrame(){},ui:{det:new Set()},render:(...args)=>mapRender=args};
+ mapSandbox.dashboardActivity={poll(){},onVisibility(){},json:async(...args)=>(await mapSandbox.fetch(...args)).json()};
  vm.createContext(mapSandbox);
  vm.runInContext(fs.readFileSync(__dirname+'/movement.js','utf8'),mapSandbox);
  vm.runInContext('movementEnabled=true',mapSandbox);

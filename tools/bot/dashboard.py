@@ -754,8 +754,8 @@ class H(BaseHTTPRequestHandler):
                 self.send_error(404)
                 return
             ct = "application/json; charset=utf-8"
-        elif self.path == "/movement.js":
-            body = Path(HERE, "movement.js").read_bytes()
+        elif self.path in ("/movement.js", "/dashboard_activity.js"):
+            body = Path(HERE, self.path[1:]).read_bytes()
             ct = "text/javascript; charset=utf-8"
         elif self.path.startswith("/api/analysis"):
             body = json.dumps(local_analyst.snapshot(), ensure_ascii=False).encode()
