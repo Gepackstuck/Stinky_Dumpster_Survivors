@@ -9,6 +9,7 @@ from train import RANGES as BRAIN_RANGES, DEFAULT as BRAIN_DEFAULT
 from advise import HP_TARGET
 from pool import mem_free_mb
 import ceiling
+from dashboard_progress import build_progress
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -34,7 +35,7 @@ def compact(r, src):
             "ab": r.get("ab", ""), "arm": r.get("ab_arm", ""), "explore": r.get("explore", 0), "seed": r.get("seed"), "run": r.get("run"), "sets": r.get("sets", {}),
             "hp_end": r.get("hp_end_ratio", 0), "rerolls": r.get("rerolls", 0), "styles": r.get("styles", {}), "balance_tag": r.get("balance_tag", ""), "policy_tag": r.get("policy_tag", ""),
             "metrics": {"level": r.get("level"), "hp_pct": 100 * r["hp_end_ratio"] if r.get("hp_end_ratio") is not None else None,
-                        "max_hp": r.get("max_hp_end"), "duration": r.get("game_sec"), "kills": r.get("kills"),
+                        "max_hp": r.get("max_hp_end"), "duration": r.get("game_sec"), "wall_duration": r.get("real_sec"), "kills": r.get("kills"),
                         "damage": sum(r["dealt"].values()) if isinstance(r.get("dealt"), dict) else None,
                         "taken": sum(w["dmg"] for w in r["waves"]) if r.get("waves") and all(isinstance(w.get("dmg"), (int, float)) for w in r["waves"]) else None,
                         "earned": sum(w["earned"] for w in r["waves"]) if r.get("waves") and all(isinstance(w.get("earned"), (int, float)) for w in r["waves"]) else None,
@@ -665,6 +666,12 @@ def build(scope="train"):
         runs = [r for r in runs if r["src"]["dir"] == sel and r["src"]["kind"] == "train"]
     base = {"targets": TARGET_WIN, "trainings": trainings, "sel": sel, "learning": learning(everything, sel), "status": status(), "now": now_phase(), "brain_ab": latest_brain_ab(),
             "farm": status_brief(), "procs": bot_procs(), "mem_mb": mem_free_mb()}
+    base["progress"] = build_progress(ROOT, RUNS, everything, base["learning"])
+    phase, generation = base["progress"]["phase"], base["progress"]["generation"]
+    if phase["kind"] in ("train1", "train2", "bench", "ab", "probe", "transition"):
+        base["now"].update(title=phase["label"] + (f' · поколение {generation["number"]}' if phase["kind"] != "transition" else ""),
+                           detail=phase["title"], eta="",
+                           next="Следующий шаг цикла показан в плане ниже; после проверок начнётся новое поколение")
     if not runs:
         return dict(base, total=0, wins=0, by_danger={}, recent=[], victories=victory_stats([]), partial=True) if trainings else {"empty": True}
     zscore(runs)
@@ -704,6 +711,8 @@ class H(BaseHTTPRequestHandler):
                 data = hit[1]
             else:
                 data = SNAP["data"].get(scope, {})
+            if not data:
+                data = {"loading": True}
             data = dict(data)
             data["state"] = control_state()
             body = json.dumps(data, ensure_ascii=False).encode()

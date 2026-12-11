@@ -323,6 +323,28 @@ table[data-tid="home-recent-runs"] .tag,table[data-tid="home-winning-runs"] .tag
 table[data-tid="home-recent-runs"] .lab,table[data-tid="home-winning-runs"] .lab{white-space:nowrap}
 @media(max-width:1150px){.victory-averages,.victory-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 0}.victory-average:nth-child(3){border:0}.victory-metrics{gap:12px}}
 @media(max-width:600px){.victory-averages,.victory-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.victory-average:nth-child(3){border-right:1px solid var(--line)}.victory-average:nth-child(2n){border:0}.victory-section-head h2{font-size:19px}.victory-waves{gap:3px;padding:10px 4px 5px}.wave-cell>b{font-size:8px}.victory-inspector{padding:12px!important}.run-tags .tag .lab .ic{width:16px;height:16px}}
+.timing-section{margin:20px 0 24px}
+.timing-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.timing-head h2{font-size:21px;margin-top:3px;letter-spacing:-.02em}
+.timing-overview{padding:0;overflow:hidden;border-color:#82c9ff33}
+.timing-counters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.timing-counters>div{padding:18px;border-right:1px solid var(--line);min-width:0}.timing-counters>div:last-child{border:0;background:#82c9ff06}
+.timing-counters .eyebrow{font-size:9.5px;letter-spacing:.06em}.timing-counters b{display:block;font-size:26px;line-height:1.2;letter-spacing:-.03em;margin:8px 0;font-variant-numeric:tabular-nums}.timing-counters b>small{font-size:15px;color:var(--mut);font-weight:500;letter-spacing:0}
+.timing-counters .hint{font-size:10.5px;margin:9px 0 0}.timing-counters .mini{font-size:10.5px;display:block}.timing-counters .progress{margin-top:13px;height:7px}
+.timing-splits{display:flex;gap:8px;flex-wrap:wrap;font-size:10px;color:var(--mut)}.status-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--lime);vertical-align:1px;margin-right:4px}
+.timing-note{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 18px;font-size:10.5px;color:var(--mut);border-top:1px solid var(--line);background:#080b1244}
+.timing-resource-note{padding:0 18px 10px;color:var(--mut);font-size:10px;background:#080b1244}.cycle-plan{margin-top:14px}.cycle-plan .cardhead{justify-content:space-between}.cycle-plan .cardhead .pill{font-size:10px}
+.cycle-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:18px}
+.cycle-step{min-width:0;position:relative;padding:14px 12px 12px;border:1px solid var(--line);border-radius:11px;background:#0a101933;color:var(--mut)}
+.cycle-node{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--line2);border-radius:50%;font:11px ui-monospace,monospace;margin-bottom:10px}
+.cycle-step>b{display:block;font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:7px}.cycle-step>span:not(.cycle-node){font-size:15px;color:var(--tx2);font-variant-numeric:tabular-nums}.cycle-step small{font-size:10px;color:var(--dim)}.cycle-step>small{display:block;margin:4px 0 10px}.cycle-step .progress{height:5px}
+.cycle-step.active{border-color:#b9f44d66;background:#b9f44d09;box-shadow:0 0 28px -17px #b9f44d40}.cycle-step.active .cycle-node{color:var(--lime);border-color:#b9f44d66;background:#b9f44d14}.cycle-step.active>b{color:var(--lime)}.cycle-step.done .cycle-node{border-color:#82c9ff44;color:var(--blue)}.cycle-step.done .progress i{background:var(--blue);box-shadow:none}.cycle-step.next{opacity:.7}
+.cycle-total{display:flex;align-items:center;gap:14px;margin:17px 0 2px;padding:12px 0;border-top:1px solid var(--line);font-size:11px;color:var(--mut)}.cycle-total b{color:var(--tx2);font-variant-numeric:tabular-nums}.cycle-total>.progress{flex:1;height:6px;max-width:440px}
+.generation-footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:13px;margin-top:6px}.generation-footer>div{min-width:0}.generation-footer span{display:block;color:var(--dim);font-size:10px}.generation-footer b{display:block;font-size:15px;letter-spacing:-.01em;margin:5px 0;font-variant-numeric:tabular-nums;color:var(--tx2)}.generation-footer small{display:block;font-size:10.5px;color:var(--mut);font-weight:400}.generation-footer b>small{display:inline}
+.timing-boundary{font-size:11px;line-height:1.6;color:var(--mut);padding:12px 0;border-bottom:1px solid var(--line);margin-top:3px}.timing-boundary>span{color:var(--tx2)}
+table[data-tid="progress-workers"]{min-width:600px}
+@media(max-width:1200px){.timing-counters{grid-template-columns:repeat(2,minmax(0,1fr))}.timing-counters>div:nth-child(2){border-right:0}.timing-counters>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:900px){.generation-footer{grid-template-columns:1fr;gap:12px}.generation-footer>div+div{padding-top:12px;border-top:1px solid var(--line)}.cycle-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.timing-head h2{font-size:19px}.timing-counters>div{padding:12px}.timing-counters .eyebrow{font-size:8.5px}.timing-counters b{font-size:23px}.timing-counters .eta-cell b{font-size:20px}.timing-counters .hint{font-size:10px}.timing-splits{gap:4px}.timing-note{padding:9px 12px}.cycle-step{padding:12px 10px}.cycle-step>b{font-size:11px}.cycle-total{flex-wrap:wrap;gap:8px}.cycle-total>.progress{min-width:120px}.cycle-total>div:first-child{width:100%}.cycle-total>div:first-child span{font-size:10px}}
 </style></head><body>
 <div class="app">
 <aside class="side">
@@ -912,7 +934,7 @@ function mountAll(){
  mountTables();
 }
 const TOC={
- home:[['summary','Сейчас'],['recent-runs','Последние забеги'],['progress','Прогресс'],['victories','Победы'],['live','Причины неудач']],
+ home:[['summary','Сейчас'],['timing','Прогресс и время'],['recent-runs','Последние забеги'],['progress','Прогресс'],['victories','Победы'],['live','Причины неудач']],
  training:[['trend','Динамика'],['epochs','Эпохи']],
  roster:[['heroes','Герои'],['builds','Сборки']],
  arsenal:[['weapons','Оружие'],['items','Предметы'],['levels','Прокачка']],
@@ -969,7 +991,7 @@ function recentRunsView(){
   {k:'duration',label:'Игровое время',num:true,get:r=>(r.metrics||{}).duration,cell:r=>gameTime((r.metrics||{}).duration)},
   {k:'weapons',label:'Оружие на финише',sortable:false,cell:equipmentPreview}
  ],empty:'Первые завершённые забеги скоро появятся здесь.'});
- return `<div id="recent-runs" class="block mt14">${card('Последние забеги',content,`${rows.length} последних готовых прогонов текущей эпохи · ${wins} побед в этой ленте. Время — момент записи результата; длительность — игровая. Нажмите «Победа», чтобы разобрать сборку.`)}</div>`;
+ return `<div id="recent-runs" class="block mt14">${card('Последние забеги',content,`${rows.length} последних готовых тренировочных прогонов эпохи · ${wins} побед в этой ленте. Время — момент записи результата; длительность — игровая. Нажмите «Победа», чтобы разобрать сборку.`)}</div>`;
 }
 function damageName(id){return ({dash:'Рывок',items:'Предметы',parry:'Парирование',pets:'Спутники',structures:'Постройки',thorns:'Шипы',ult:'Ульта'})[id]||nm('weapon',id)}
 function buildName(id){return ({army:'Спутники',crit:'Критические удары',fire:'Огонь',free:'Свободная сборка',guns:'Стрельба',household:'Бытовое оружие',kitchen:'Кухонное оружие',runner:'Скорость',tank:'Защита'})[id]||id||'Сборка не записана'}
@@ -1025,6 +1047,64 @@ function inspectVictory(id){
  if(details&&content){content.innerHTML=victoryRunHTML(r);details.open=true;hideTip();details.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'})}
 }
 
+function spanTime(seconds,approx){
+ if(seconds==null||!isFinite(seconds))return '—';
+ let n=Math.max(0,Math.round(seconds));
+ if(approx)n=Math.ceil(n/60)*60;
+ const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;
+ return h?`${h} ч ${m} мин`:m?`${m} мин${approx?'':' '+s+' с'}`:approx&&n>0?'меньше минуты':`${s} с`;
+}
+function progressRatio(done,total){return done!=null&&total>0?Math.max(0,Math.min(100,100*done/total)):0}
+function progressHeader(L,epoch,state,now){
+ const P=D.progress||{},p=P.phase||{},g=P.generation||{};
+ const status=p.manual_pause||state.paused?['warn','На паузе']:p.stale?['warn','Ждём свежий статус']:state.active?['good','В работе']:['warn','Конвейер не запущен'];
+ const ratio=progressRatio(p.done,p.total);
+ const step=(g.steps||[]).find(x=>x.state==='active'),index=(g.steps||[]).indexOf(step),next=(g.steps||[])[index+1];
+ return `<section class="card pulse" id="summary"><div><div class="row"><span class="pill ${status[0]}"><span class="dot"></span>${status[1]}</span><span class="tag">ЭПОХА ${epoch.epoch!=null?esc(epoch.epoch):'—'}</span>${p.attempt?`<span class="tag">ПОВТОР ${p.attempt}</span>`:''}${g.linked?`<span class="tag">ЦИКЛ ПОКОЛЕНИЯ ${g.number}</span>`:''}</div>
+ <h2>${esc(p.label||now.title||'Ожидаем данные')}</h2><div class="sub">${step?esc(step.explanation):esc(p.title||now.detail||'')}</div><div class="epoch-label">${esc((L.dir||'').replace('train2_',''))} · начато ${esc(epoch.started||'—')}</div></div>
+ <div class="prog"><div class="progline"><span>Пачки текущего шага</span><b>${p.total?fmt(ratio,0)+'%':'—'}</b></div><div class="progress" role="progressbar" aria-label="Пачки текущего шага" aria-valuenow="${Math.round(ratio)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${ratio}%"></i></div>
+ <div class="mini">${p.done!=null?num(p.done):'—'} / ${p.total!=null?num(p.total):'—'} пачек${p.runs_per_batch?` · ${p.runs_per_batch} забег${p.runs_per_batch===1?'':'а'} в пачке`:''}</div><div class="mini">${g.linked?(next?'Далее: '+esc(next.label):g.next?g.trained>=g.min_gens?'Далее: оценка результатов цикла':'Далее: поколение '+g.next:''):esc(now.next||'')}</div></div></section>`;
+}
+function timingProgressView(){
+ const P=D.progress;if(!P)return '';
+ const p=P.phase||{},g=P.generation||{},steps=g.steps||[],eta=p.eta||{},workers=P.workers||[];
+ const queue=p.total!=null&&p.done!=null?Math.max(0,p.total-p.done-(p.running||0)-(p.paused||0)):null;
+ const total=steps.every(x=>x.total!=null)?steps.reduce((n,x)=>n+x.total,0):null;
+ const done=steps.reduce((n,x)=>n+(x.done||0),0),fraction=progressRatio(done,total);
+ const stageCount=(steps.findIndex(x=>x.state==='active')+1)||null;
+ const plan=steps.map((s,i)=>`<div class="cycle-step ${s.state}" tabindex="0" data-tip="${attr(s.explanation+'\n'+(s.done==null?'Результаты этого шага ещё не определены':s.done+' готовых результатов')+(s.total==null?'':' из '+s.total)+(s.typical_sec!=null?'\nРанее: ~'+spanTime(s.typical_sec,true)+' · замеров '+s.samples:''))}"><span class="cycle-node">${s.state==='done'?'✓':i+1}</span><b>${esc(s.label)}</b><span>${s.done==null?'—':num(s.done)} / ${s.total==null?'—':num(s.total)} <small>забегов</small></span><small>${s.state==='active'?'в работе':s.state==='done'?'шаг пройден':'впереди'}</small><div class="progress"><i style="width:${progressRatio(s.done,s.total)}%"></i></div></div>`).join('');
+ const warning=p.manual_pause?'Пауза по кнопке. Остаток времени будет рассчитан после продолжения.':p.stale?'Статус фермы не обновлялся больше 45 секунд. Счётчики сохранены; прогноз времени приостановлен.':p.paused>0&&p.running===0?'Все запущенные пачки временно приостановлены. Проверьте ресурсы компьютера.':p.incomplete_results?'Пачки завершены, но не все результаты записаны. Ожидаем результаты или повтор недостающих забегов.':'';
+ const etaText=p.manual_pause?'После продолжения':p.stale?'Ждём свежий статус':eta.seconds==null?'Пока считаем':eta.seconds===0?'Пачки завершены':'≈ '+spanTime(eta.seconds,true);
+ const basis=eta.seconds==null?eta.reason||'Нужны завершённые пачки':eta.reason||'По наблюдаемой скорости';
+ const clock=p.finish_at&&eta.seconds>0?`<span class="mini">Ориентир окончания: ${timeOf(p.finish_at)}${new Date(p.finish_at*1000).toDateString()!==new Date(P.as_of*1000).toDateString()?' · '+esc(new Date(p.finish_at*1000).toLocaleDateString('ru-RU')):''}</span>`:'';
+ const counters=`<div class="timing-counters">
+  <div><span class="eyebrow">ПАЧКИ ТЕКУЩЕГО ШАГА</span><b>${p.done==null?'—':num(p.done)}<small> / ${p.total==null?'—':num(p.total)}</small></b><div class="timing-splits"><span><i class="status-dot"></i>${p.running||0} работают</span><span>${p.paused||0} на паузе</span><span>${queue==null?'—':num(queue)} в очереди</span></div><p class="hint">Пачка — один процесс фермы. В A/B он последовательно играет пару «с предметом / без».</p></div>
+  <div><span class="eyebrow">ГОТОВЫЕ ЗАБЕГИ ЭТОГО ШАГА</span><b>${p.runs_done==null?'—':num(p.runs_done)}<small> / ${p.runs_total==null?'—':num(p.runs_total)}</small></b><div class="progress"><i style="width:${progressRatio(p.runs_done,p.runs_total)}%"></i></div><p class="hint">По сохранённым результатам. В работающей пачке часть забегов уже может быть готова.</p></div>
+  <div><span class="eyebrow">ПРОШЛО С НАЧАЛА ШАГА</span><b>${spanTime(p.elapsed_sec)}</b><span class="mini">${p.started_at?'Старт: '+timeOf(p.started_at):'Начало шага пока не определено'}</span><p class="hint">Реальное время на компьютере, включая ожидание и паузы.</p></div>
+  <div class="eta-cell"><span class="eyebrow">ОСТАЛОСЬ ДО КОНЦА ШАГА</span><b>${etaText}</b>${clock}<p class="hint">${esc(basis)}</p></div>
+ </div>`;
+ const genFooter=`<div class="generation-footer"><div><span>Полный цикл поколения ${g.number||'—'}</span><b>${g.elapsed_sec!=null?spanTime(g.elapsed_sec,true):'—'} прошло</b><small>${g.training_done!=null?num(g.training_done):'—'} / ${g.training_total!=null?num(g.training_total):'—'} тренировочных забегов завершены; проверки считаются отдельно.</small></div>
+ <div><span>Остаток полного цикла</span><b>${g.next_eta_sec!=null?'≈ '+spanTime(g.next_eta_sec,true):'Пока нет полного прогноза'}</b><small>${g.next_eta_sec!=null?'Текущий остаток + прежняя длительность следующих шагов. Далее — новое поколение или переход к балансу по проверке сходимости.':g.missing_estimates&&g.missing_estimates.length?'Ещё нет замера: '+esc(g.missing_estimates.join(', '))+'.':'Сначала накопим данные о текущем шаге.'}</small></div>
+ <div><span>Обучено поколений за эпоху</span><b>${g.trained==null?'—':num(g.trained)} <small>/ минимум ${g.min_gens||'—'} для проверки</small></b><small>Проверки текущего цикла могут ещё идти. Минимум — порог первой оценки сходимости, а не конец обучения.</small></div></div>`;
+ const planned=`<section class="card cycle-plan"><div class="cardhead"><h2>План цикла поколения ${g.number||'—'}</h2><span class="pill">${stageCount?'шаг '+stageCount+' из '+steps.length:'ожидаем шаг'}</span></div><p class="hint">Поколение — отбор вариантов мозга, обучение выживших и запланированные проверки. Их время и забеги входят в цикл.</p><div class="cycle-steps">${plan}</div>
+ <div class="cycle-total"><div><b>${num(done)}${total!=null?' / '+num(total):''}</b> <span>готовых результатов за цикл${total==null?' · полный объём уточняется':''}</span></div><div class="progress"><i style="width:${fraction}%"></i></div>${total!=null?`<b>${fmt(fraction,0)}%</b>`:''}</div>${genFooter}</section>`;
+ const workerTable=table({id:'progress-workers',label:'Работающие пачки',rows:workers,sort:{k:'elapsed_sec',dir:'desc'},cols:[
+  {k:'target',label:'Пачка',sortable:false,cell:r=>{const [kind,id]=(r.target||'').split(':');return `${id?lab(kind==='weapon'?'weapon':'item',id,'sm'):r.candidate?'<b>'+esc(r.candidate.replace(/g(\d+)_c/,(_,n)=>'пок. '+(Number(n)+1)+' · кандидат '))+'</b>':r.hero&&r.hero!=='all'?lab('hero',r.hero,'sm'):'<b>Все герои</b>'}<div class="mini">условие / seed ${esc(r.seed||'—')}</div>`}},
+  {k:'done',label:'Забеги',num:true,cell:r=>`<b>${r.done}</b> / ${r.total}`},
+  {k:'elapsed_sec',label:'С момента старта',num:true,cell:r=>spanTime(r.elapsed_sec)},
+  {k:'paused',label:'Состояние',cell:r=>`<span class="tag ${r.paused?'bad':'ok'}">${r.paused?'Пауза':r.done<r.total?'Забег '+(r.done+1)+' из '+r.total:'Завершает пачку'}</span>`}
+ ],empty:p.manual_pause?'Пачки сняты на время паузы; готовые результаты сохранены.':'Сейчас нет запущенных пачек: переход между шагами или ожидание ресурсов.'});
+ const samples=P.series||[],first=samples[0];
+ const curve=chart('timing-step-curve',box=>line(box,[{name:'завершено пачек',c:COL[0],pts:samples.map(x=>[(x.at-(p.started_at||first&&first.at||P.as_of))/60,x.done])}],{key:'timing.step.'+p.title+'@'+p.started_at,min:0,max:p.total||1,dec:0,ylabel:'готово пачек',xlabel:'минут с начала шага',h:210,title:'Прогресс текущего шага',xfmt:x=>fmt(x,0),tipLabel:x=>'От начала: '+spanTime(x*60)+' · '+timeOf((p.started_at||P.as_of)+x*60)}));
+ const history=P.history||[];
+ const historyChart=chart('timing-history',box=>hBars(box,history.slice(-6).map(r=>({label:r.title.replace('Обучение v3: ','').replace('Контрольный набор (все '+(D.progress.generation.steps.find(x=>x.kind==='bench')||{}).total+' героев) после поколения ','Контроль, поколение '),value:r.elapsed_sec,display:spanTime(r.elapsed_sec,true),tip:r.title+'\nОт '+new Date(r.started_at*1000).toLocaleString('ru-RU')+' до '+new Date(r.ended_at*1000).toLocaleString('ru-RU')+'\nДлительность: '+spanTime(r.elapsed_sec)+'\nПоследняя отметка счётчика: '+r.done+'/'+r.total+' пачек\nОкончание — переход к следующему шагу; последний счётчик может быть неполным.'})),{label:'Длительность завершённых шагов',labelW:190,valW:98,rowH:31}));
+ const speed=eta.rate!=null?`${fmt(eta.rate,1)} пачек/ч`:'скорость ещё измеряется';
+ return `<div id="timing" class="block timing-section"><div class="timing-head"><div><span class="eyebrow">ПРОГРЕСС И ВРЕМЯ</span><h2>Что готово и сколько ждать</h2></div><span class="pill">снимок ${timeOf(P.as_of)}</span></div>${warning?`<div class="callout warn">${esc(warning)}</div>`:''}<section class="card timing-overview">${counters}<div class="timing-note"><span>${esc(speed)}${p.limit!=null?' · ресурсный лимит '+p.limit+' пачек':''}</span><span>${p.last_result_at?'Последний результат: '+timeOf(p.last_result_at)+' · '+spanTime(Math.max(0,P.as_of-p.last_result_at))+' назад':'На этом шаге ещё нет записанных результатов'}</span></div>${p.note?`<div class="timing-resource-note">${p.cpu_idle!=null?'Свободно ЦП: '+p.cpu_idle+'% · ':''}${esc(p.note)}</div>`:''}</section>${g.linked?planned:''}
+ <div class="grid g2 mt14">${card('Как продвигается текущий шаг',curve,'Каждая точка — отметка журнала. Горизонтальные участки означают, что новые пачки ещё не завершились.')}${card('Сколько занимали предыдущие шаги',historyChart,'Реальное время по переходам в журнале, с паузами; точность до интервала записи. Наведите строку для времени начала и конца.')}</div>
+ <details class="det" data-det="timing-workers"${detOpen('timing-workers')}><summary>Посмотреть работающие пачки: ${workers.length}${p.median_run_sec!=null?' · медиана готового забега на этом шаге '+spanTime(p.median_run_sec,true):''}</summary><div class="mt14">${workerTable}</div><p class="hint mt10">Время пачки включает ожидание и остановки. Здесь видны только законченные забеги; текущую волну процесс не передаёт в журнал.</p></details>
+ <div class="timing-boundary"><span>${g.median_run_sec!=null?'Медиана тренировочного забега: '+spanTime(g.median_run_sec,true)+' реального времени. ':''}${g.epoch_elapsed_sec!=null?'Эпоха идёт '+spanTime(g.epoch_elapsed_sec,true)+'. ':''}</span>Время до конца всей эпохи заранее неизвестно: обучение продолжается до сходимости. ETA шага и следующего поколения — приблизительные оценки, они изменятся при смене нагрузки.</div></div>`;
+}
+
 function homeView(){
  const L=D.learning||{},st=D.state||{},now=D.now||{},farm=D.farm||{};
  if(!L.started)return {h:card('Пока нет обучения','<div class="empty">После первых забегов здесь появятся прогресс и диагностика.</div>'),after:mountAll};
@@ -1045,17 +1125,7 @@ function homeView(){
  const issue=earlyKnown&&early>=10?`Ранний обрыв: ${fmt(early)}%` : worst?`Главное отставание: d${worst.d}`:'Пока мало диагностики';
  const issueBody=earlyKnown&&early>=10?`${L.early_deaths} из ${L.ctrl_n} забегов c0 закончились на волнах 1–2. Сначала стоит разобраться со стартом.`:worst?`${fmt(worst.win)}% побед при ориентире ${fmt(worst.target,0)}%. Отставание ${fmt(Math.max(0,worst.target-worst.win))} п.п.; ${num(worst.n)} забегов. Разный состав условий влияет на результат.`:'Причины станут видны по мере накопления забегов.';
  const steps=(now.steps||[]).map((x,i)=>`<div class="pipeline-step ${x.state}"><span class="step-dot">${x.state==='done'?'✓':i+1}</span><div><b>${esc(x.name)}</b><small>${x.state==='active'?'сейчас':x.state==='done'?'готово':'дальше'}</small></div></div>`).join('');
- const pulse=`<section class="card pulse" id="summary"><div>
-  <div class="row"><span class="pill ${status[0]}"><span class="dot"></span>${status[1]}</span><span class="tag">ПОСЛЕДНЯЯ ЭПОХА ${epoch.epoch!=null?esc(epoch.epoch):''}</span></div>
-  <h2>${esc(now.title||'Ожидаем следующий этап')}</h2>
-  <div class="sub">${esc(now.detail||'')}${now.eta?' · ориентировочно '+esc(now.eta):''}</div>
-  <div class="epoch-label">${esc((L.dir||'').replace('train2_',''))} · с ${esc(epoch.started||'—')}</div>
- </div><div class="prog">
-  <div class="progline"><span>${farmProgress?'Текущая ферма':'Поколение'} ${L.gen||'—'}</span><b>${fmt(progress,0)}%</b></div>
-  <div class="progress" role="progressbar" aria-label="${farmProgress?'Пачки текущей фермы':'Примерный прогресс поколения'}" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${progress}%"></i></div>
-  <div class="mini">${farmProgress?`${num(farm.done)} / ${num(farm.total)} пачек готово`:`${num(L.cur_n||0)} / ~${num(gt)} прогонов · объём ориентировочный`}</div>
-  ${farm.total?`<div class="mini">${num(L.cur_n||0)} забегов поколения${farm.left?' · ~'+farm.left+' мин до конца фермы':''}</div>`:''}
- </div><div class="pipeline">${steps}</div></section>`;
+ const pulse=progressHeader(L,epoch,st,now);
  const insights=`<div class="grid g3 insight-grid">
   <div class="insight"><span class="eyebrow">01 / ДИНАМИКА</span><h2>${trendTitle}</h2><p>${esc(trendBody)}</p>${overviewLink('training','Кривые обучения','trend')}</div>
   <div class="insight"><span class="eyebrow">02 / НА ЧТО СМОТРЕТЬ</span><h2>${esc(issue)}</h2><p>${esc(issueBody)}</p>${overviewLink('threats','Разбор смертей','enemies')}</div>
@@ -1084,7 +1154,7 @@ function homeView(){
  const styleCards=(L.styles||[]).map(x=>card(esc(STYLE_RU[x.style]||x.style),`<div class="big" style="color:${STYLE_C[x.style]}">${x.n?fmt(x.win)+'%':'—'}</div><div class="mini">${num(x.n)} забегов · волна ${fmt(x.wave)}</div>${spark((x.by_gen||[]).map(g=>g.win),160,36,STYLE_C[x.style])}<div class="dash"></div>${(x.drift||[]).slice(0,3).map(d=>`<div class="hrow mini"><span class="grow">${esc(BP[d.k]||d.k)}</span><span>${fmt(d.start)} → ${fmt(d.now)}</span></div>`).join('')}`,null,{cls:'stylecard',info:'styles'})).join('');
  const extras=`<details class="det overview-details" data-det="home-details"${detOpen('home-details')}><summary>Заглянуть глубже: стили мозга и состояние фермы</summary><div id="styles" class="grid g4 mt14">${styleCards}</div><div class="mt14">${card('Состояние фермы',health,'Служебные показатели конвейера')}</div></details>`;
  const links=`<div class="explore-grid">${[['training','Динамика и эпохи','Кривые, кандидаты и контрольные замеры'],['roster','Герои и сборки','Кто выживает и с каким оружием'],['arsenal','Предпочтения бота','Оружие, предметы и карточки'],['balance','Баланс и A/B','Парные проверки и принятые правки']].map(([sec,title,sub])=>`<a href="${routeURL(sec)}" data-route="${sec}|"><span>${svgIcon(sectionDef(sec).icon)}</span><div><b>${title}</b><small>${sub}</small></div><span class="mut">↗</span></a>`).join('')}</div>`;
- return {h:pulse+insights+kpis+recentRunsView()+graphs+victoriesView()+risks+extras+links,after:mountAll};
+ return {h:pulse+timingProgressView()+insights+kpis+recentRunsView()+graphs+victoriesView()+risks+extras+links,after:mountAll};
 }
 function targetBars(box,rows){
  const W=Math.max(300,box.clientWidth),H=270,pad=30,labelW=48,plotW=W-80;
@@ -1455,6 +1525,7 @@ async function load(force){
   if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Некорректный формат данных');
   if(data.error)throw new Error(String(data.error));
   if(seq!==reqSeq||wanted!==requestedScope())return;
+  if(data.loading){$('#upd').textContent='сервер готовит данные…';$('#notice').className='notice';if(!D)$('#main').innerHTML=card('Загружаем результаты','<div class="skeleton"></div><p class="hint mt10">Сервер читает журналы. Панель заполнится автоматически.</p>');return}
   D=data;loadedScope=wanted;lastOk=Date.now();errState=null;
   $('#notice').className='notice';syncHeader();render(!!force);
  }catch(error){
