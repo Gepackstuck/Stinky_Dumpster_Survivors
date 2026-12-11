@@ -1,38 +1,44 @@
 let behaviorData=null;
+// Playback is opt-in on every page load. Disabled means no coordinate requests.
+let movementEnabled=false,movementGeneration=0,movementAnimationFrame=null,movementController=null,movementDetailController=null;
+let movementGallerySpeed=16;
 const movementReplays=new Map();
 let movementGalleryPlaying=true,movementFrameAt=0,movementRefreshing=false;
 const MOVEMENT_FPS=20;
 /* Diagnostic slices, not video or a deterministic replay. */
-let movementData=null,movementIndex=null,movementError='',movementTime=0,movementPlaying=false,movementSpeed=4,movementLast=0,movementRequest=false;
+let movementData=null,movementIndex=null,movementError='',movementTime=0,movementPlaying=false,movementSpeed=16,movementLast=0,movementRequest=false;
 function movementView(){
+ const control=`<label class="replay-switch"><input id="movement-enabled" type="checkbox" role="switch"${movementEnabled?' checked':''}><span>Показывать повторы</span></label>`;
+ if(!movementEnabled)return card('Повторы завершённых забегов',control+'<p class="hint mt10">Выключены. Включите, чтобы загрузить последние доступные записи. Координаты не загружаются, анимация остановлена.</p>',null,{id:'movement'});
  const recorded=!!movementIndex?.runs?.some(r=>r.run_path);
  const status=recorded?null:movementIndex?.measurement;
  const options=(movementIndex?.runs||[]).map(r=>`<option value="${attr(r.id)}"${movementData?.diagnostic_id===r.id?' selected':''}>${esc(r.id)} · ${num(Math.round(r.bytes/1024))} КБ gzip</option>`).join('');
- return card('Повторы завершённых забегов',`<p class="hint">${recorded?'Последние завершённые забеги с записанными координатами.':'Пока доступны только две диагностические записи hobo d0, волны 1–4; это не свежие забеги текущей фермы.'} Интерполированные срезы, не видео и не точный повтор столкновений.</p>${status?`<p class="callout ${status.budget_passed?'':'warn'}">Накладное wall time: ${fmt(status.wall_overhead_pct)}%. Траектории ${status.identical_trace?'совпали':'расходятся; влияние записи не установлено'}. В живое обучение запись не включена.</p>`:''}${movementError?'<p class="callout warn">'+esc(movementError)+'</p>':''}${movementGalleryHTML()}<details class="det" data-det="movement-detail"${detOpen('movement-detail')}><summary>Подробный просмотр одной записи</summary><label>Диагностика <select id="movement-select">${options||'<option>Ещё нет записей</option>'}</select></label> <button class="btn" id="movement-load">Открыть карту</button>
- ${movementData?`<p class="hint">Герой — белый, след — зелёный, враги — красные, боссы — жёлтые. Область наведения — синяя. Препятствия и снаряды не записаны, карта их не выдумывает. ID — наблюдаемые жизни между срезами; повторное использование объекта внутри интервала может быть неразличимо.</p><canvas id="movement-canvas" width="720" height="500" style="width:100%;max-width:760px;aspect-ratio:720/500;background:#090e17;border:1px solid var(--line);border-radius:12px" aria-label="Карта координат героя и врагов"></canvas><div class="row"><button class="btn" id="movement-play">${movementPlaying?'Пауза':'Играть'}</button><label>Скорость <select id="movement-speed">${[.5,1,2,4].map(v=>`<option${v===movementSpeed?' selected':''}>${v}</option>`).join('')}</select>×</label><span id="movement-label" class="mini"></span></div><input id="movement-time" type="range" min="0" max="${movementData.samples.at(-1)?.t||0}" step="0.05" value="${movementTime}" style="width:100%" aria-label="Время диагностического забега"><div class="row">${['hit','dash','ult','death'].map(ev=>`<button class="btn" data-movement-event="${ev}">${({hit:'К попаданию',dash:'К рывку',ult:'К ульте',death:'К смерти'})[ev]}</button>`).join('')}</div><p class="hint" id="movement-stats"></p>`:''}</details>`, 'Автопоказ ×4; текущая frozen1 не меняется.', {id:'movement'});
+ return card('Повторы завершённых забегов',`${control}<p class="hint">${recorded?'Последние завершённые забеги с записанными координатами.':'Пока доступны только две диагностические записи hobo d0, волны 1–4; это не свежие забеги текущей фермы.'} Интерполированные срезы, не видео и не точный повтор столкновений.</p>${status?`<p class="callout ${status.budget_passed?'':'warn'}">Накладное wall time: ${fmt(status.wall_overhead_pct)}%. Траектории ${status.identical_trace?'совпали':'расходятся; влияние записи не установлено'}. В живое обучение запись не включена.</p>`:''}${movementError?'<p class="callout warn">'+esc(movementError)+'</p>':''}${movementGalleryHTML()}<details class="det" data-det="movement-detail"${detOpen('movement-detail')}><summary>Подробный просмотр одной записи</summary><label>Диагностика <select id="movement-select">${options||'<option>Ещё нет записей</option>'}</select></label> <button class="btn" id="movement-load">Открыть карту</button>
+ ${movementData?`<p class="hint">Герой — белый, след — зелёный, враги — красные, боссы — жёлтые. Область наведения — синяя. Препятствия и снаряды не записаны, карта их не выдумывает. ID — наблюдаемые жизни между срезами; повторное использование объекта внутри интервала может быть неразличимо.</p><canvas id="movement-canvas" width="720" height="500" style="width:100%;max-width:760px;aspect-ratio:720/500;background:#090e17;border:1px solid var(--line);border-radius:12px" aria-label="Карта координат героя и врагов"></canvas><div class="row"><button class="btn" id="movement-play">${movementPlaying?'Пауза':'Играть'}</button><label>Скорость <select id="movement-speed">${[.5,1,2,4,8,16,32].map(v=>`<option${v===movementSpeed?' selected':''}>${v}</option>`).join('')}</select>×</label><span id="movement-label" class="mini"></span></div><input id="movement-time" type="range" min="0" max="${movementData.samples.at(-1)?.t||0}" step="0.05" value="${movementTime}" style="width:100%" aria-label="Время диагностического забега"><div class="row">${['hit','dash','ult','death'].map(ev=>`<button class="btn" data-movement-event="${ev}">${({hit:'К попаданию',dash:'К рывку',ult:'К ульте',death:'К смерти'})[ev]}</button>`).join('')}</div><p class="hint" id="movement-stats"></p>`:''}</details>`, 'Повторы по запросу; текущая frozen1 не меняется.', {id:'movement'});
 }
 function movementGalleryHTML(){
  const workers=D?.progress?.workers||[];
  const limit=Math.max(1,Math.min(16,workers.length||10));
  const entries=(movementIndex?.runs||[]).slice(0,limit);
- return `<p class="hint">Автоповторы завершённых записей · ×4 · до ${limit} карт (по числу активных процессов, если они есть). Новые записи автоматически заменяют старые. Записей с координатами сейчас ${entries.length}; обычные логи frozen1 координат не содержат. Белый — герой, красные — враги, жёлтые — боссы, зелёный — след. Препятствия/снаряды не записаны.</p><button class="btn" id="movement-gallery-play">${movementGalleryPlaying?'Пауза повторов':'Продолжить ×4'}</button><div id="movement-gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin:12px 0">${entries.map(entry=>`<div style="padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0"><b>${esc(entry.hero||entry.id)}${entry.danger!=null?' · d'+esc(entry.danger):''}</b><p class="mini">${esc(entry.source_label||'Диагностическая запись')} · ${esc(entry.result||'завершена')} · ×4</p>${movementReplays.has(entry.id)?`<canvas id="replay-${attr(entry.id)}" width="360" height="270" style="width:100%;aspect-ratio:4/3;background:#090e17" aria-label="Повтор ${attr(entry.id)}"></canvas><p class="mini" id="replay-${attr(entry.id)}-label"></p>`:'<p class="mini">'+esc(entry.load_error||'Загружаем координаты…')+'</p>'}</div>`).join('')||'<p class="hint">Ожидаем завершённые записи с координатами.</p>'}</div>`;
+ return `<p class="hint">Автоповторы завершённых записей · ×${movementGallerySpeed} · до ${limit} карт (по числу активных процессов, если они есть). Новые записи автоматически заменяют старые. Записей с координатами сейчас ${entries.length}; обычные логи frozen1 координат не содержат. Белый — герой, красные — враги, жёлтые — боссы, зелёный — след. Препятствия/снаряды не записаны.</p><button class="btn" id="movement-gallery-play">${movementGalleryPlaying?'Пауза повторов':'Продолжить ×'+movementGallerySpeed}</button> <label>Скорость <select id="movement-gallery-speed">${[4,8,16,32].map(speed=>`<option value="${speed}"${speed===movementGallerySpeed?' selected':''}>×${speed}</option>`).join('')}</select></label><div id="movement-gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin:12px 0">${entries.map(entry=>`<div style="padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0"><b>${esc(entry.hero||entry.id)}${entry.danger!=null?' · d'+esc(entry.danger):''}</b><p class="mini">${esc(entry.source_label||'Диагностическая запись')} · ${esc(entry.result||'завершена')} · ×${movementGallerySpeed}</p>${movementReplays.get(entry.id)?.data.limited?'<p class="mini">Запись ограничена: показаны только сохранённые срезы.</p>':''}${movementReplays.has(entry.id)?`<canvas id="replay-${attr(entry.id)}" width="360" height="270" style="width:100%;aspect-ratio:4/3;background:#090e17" aria-label="Повтор ${attr(entry.id)}"></canvas><p class="mini" id="replay-${attr(entry.id)}-label"></p>`:'<p class="mini">'+esc(entry.load_error||'Загружаем координаты…')+'</p>'}</div>`).join('')||'<p class="hint">Ожидаем завершённые записи с координатами.</p>'}</div>`;
 }
-async function movementRefresh(){
- if(movementRefreshing||document.hidden||(typeof section!=='undefined'&&section!=='home'))return;
+async function movementRefresh(interactive=false){
+ if(!movementEnabled||movementRefreshing||document.hidden||(typeof section!=='undefined'&&section!=='home'))return;
  movementRefreshing=true;
+ const generation=movementGeneration,controller=new AbortController();movementController=controller;
  try{
-  const response=await fetch('/api/movement/index',{cache:'no-store'});if(!response.ok)throw Error('Телеметрия недоступна');
-  movementIndex=await response.json();
+  const response=await fetch('/api/movement/index',{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Телеметрия недоступна');
+  const index=await response.json();if(!movementEnabled||generation!==movementGeneration)return;movementIndex=index;
   const limit=Math.max(1,Math.min(16,(typeof D!=='undefined'&&D?.progress?.workers?.length)||10));
   const entries=(movementIndex.runs||[]).slice(0,limit),keep=new Set(entries.map(e=>e.id));
   for(const id of movementReplays.keys())if(!keep.has(id))movementReplays.delete(id);
   await Promise.all(entries.map(async entry=>{
    const version=String(entry.modified_at??entry.bytes);
    if(movementReplays.get(entry.id)?.version===version)return;
-   try{const response=await fetch('/api/movement?arm='+encodeURIComponent(entry.id),{cache:'no-store'});if(!response.ok)throw Error('Запись недоступна');const data=await response.json();if(!Array.isArray(data.samples)||!data.samples.length)throw Error('Нет координатных срезов');movementReplays.set(entry.id,{data,time:data.samples[0].t,version})}catch(e){entry.load_error=String(e)}
+   try{const response=await fetch('/api/movement?arm='+encodeURIComponent(entry.id),{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Запись недоступна');const data=await response.json();if(!movementEnabled||generation!==movementGeneration)return;if(!Array.isArray(data.samples)||!data.samples.length)throw Error('Нет координатных срезов');movementReplays.set(entry.id,{data,time:data.samples[0].t,version})}catch(e){if(e.name!=='AbortError'&&generation===movementGeneration)entry.load_error=String(e)}
   }));
-  movementError='';if(typeof D!=='undefined'&&D)render(false);
- }catch(e){movementError=String(e)}finally{movementRefreshing=false}
+  if(!movementEnabled||generation!==movementGeneration)return;movementError='';if(typeof D!=='undefined'&&D)render(false,interactive||document.activeElement?.id==='movement-enabled');
+ }catch(e){if(e.name!=='AbortError'&&generation===movementGeneration)movementError=String(e)}finally{if(generation===movementGeneration){movementRefreshing=false;movementController=null}}
 }
 function movementSampleIndex(rows,time){
  let lo=0,hi=rows.length-1;
@@ -40,7 +46,7 @@ function movementSampleIndex(rows,time){
  return lo;
 }
 function movementDraw(data=movementData,time=movementTime,canvasId='movement-canvas',compact=false){
- const canvas=document.getElementById(canvasId);if(!canvas||!data?.samples?.length)return;
+ const canvas=document.getElementById(canvasId);if(!movementEnabled||!canvas||!data?.samples?.length)return;
  const rows=data.samples;
  const i=movementSampleIndex(rows,time);
  const a=rows[i],b=rows[Math.min(i+1,rows.length-1)],f=b.t>a.t?Math.max(0,Math.min(1,(time-a.t)/(b.t-a.t))):0;
@@ -65,7 +71,9 @@ function movementVisible(element){
  const box=element.getBoundingClientRect();return box.width>0&&box.height>0&&box.bottom>0&&box.top<window.innerHeight;
 }
 function movementAnimate(now){
- requestAnimationFrame(movementAnimate);
+ movementAnimationFrame=null;
+ if(!movementEnabled)return;
+ movementAnimationFrame=requestAnimationFrame(movementAnimate);
  if(now-movementFrameAt<1000/MOVEMENT_FPS)return;
  const delta=movementLast?Math.min(.2,(now-movementLast)/1000):0;movementLast=now;movementFrameAt=now;
  if(document.hidden)return;
@@ -73,22 +81,37 @@ function movementAnimate(now){
  for(const [id,replay] of movementReplays){
   const canvas=document.getElementById('replay-'+id);if(!movementVisible(canvas))continue;
   if(!movementGalleryPlaying&&replay.canvas===canvas)continue;replay.canvas=canvas;
-  if(movementGalleryPlaying){const first=replay.data.samples[0].t,last=replay.data.samples.at(-1).t,duration=last-first;replay.time=duration>0?first+(replay.time-first+delta*4)%duration:first}
+  if(movementGalleryPlaying){const first=replay.data.samples[0].t,last=replay.data.samples.at(-1).t,duration=last-first;replay.time=duration>0?first+(replay.time-first+delta*movementGallerySpeed)%duration:first}
   movementDraw(replay.data,replay.time,'replay-'+id,true);
  }
 }
 document.addEventListener('click',async e=>{
- if(e.target.id==='movement-gallery-play'){movementGalleryPlaying=!movementGalleryPlaying;e.target.textContent=movementGalleryPlaying?'Пауза повторов':'Продолжить ×4'}
+ if(e.target.id==='movement-gallery-play'){movementGalleryPlaying=!movementGalleryPlaying;e.target.textContent=movementGalleryPlaying?'Пауза повторов':'Продолжить ×'+movementGallerySpeed}
+ if(!movementEnabled)return;
  if(e.target.id==='movement-load'){
   const arm=document.getElementById('movement-select')?.value;if(!arm||movementRequest)return;movementRequest=true;
-  try{const response=await fetch('/api/movement?arm='+encodeURIComponent(arm));if(!response.ok)throw Error('Нет готовой ограниченной телеметрии');movementData=await response.json();movementTime=0;movementPlaying=false;movementError='';ui.det.add('movement-detail');render(false,true)}catch(error){movementError=String(error);ui.det.add('movement-detail');render(false,true)}finally{movementRequest=false}
+  const generation=movementGeneration,controller=new AbortController();movementDetailController=controller;
+  try{const response=await fetch('/api/movement?arm='+encodeURIComponent(arm),{signal:controller.signal});if(!response.ok)throw Error('Нет готовой ограниченной телеметрии');const data=await response.json();if(!movementEnabled||generation!==movementGeneration)return;movementData=data;movementTime=0;movementPlaying=false;movementError='';ui.det.add('movement-detail');render(false,true)}catch(error){if(error.name!=='AbortError'&&generation===movementGeneration){movementError=String(error);ui.det.add('movement-detail');render(false,true)}}finally{if(generation===movementGeneration){movementRequest=false;movementDetailController=null}}
  }
  if(e.target.id==='movement-play'){movementPlaying=!movementPlaying;e.target.textContent=movementPlaying?'Пауза':'Играть'}
  const button=e.target.closest('[data-movement-event]');if(button&&movementData){const event=movementData.events.find(x=>x.ev===button.dataset.movementEvent&&x.t>movementTime+.05)||movementData.events.find(x=>x.ev===button.dataset.movementEvent);if(event){movementTime=event.t;movementDraw()}else{const label=document.getElementById('movement-label');if(label)label.textContent='Такое событие в записи отсутствует'}}
 });
 document.addEventListener('input',e=>{if(e.target.id==='movement-time'){movementTime=Number(e.target.value);movementDraw()}});
-document.addEventListener('change',e=>{if(e.target.id==='movement-speed')movementSpeed=Number(e.target.value)});
-movementRefresh();setInterval(movementRefresh,15000);requestAnimationFrame(movementAnimate);
+function setMovementEnabled(enabled){
+ movementEnabled=enabled;movementGeneration++;
+ movementController?.abort();movementDetailController?.abort();movementController=null;movementDetailController=null;
+ movementRefreshing=false;movementRequest=false;movementLast=0;
+ if(movementAnimationFrame!==null)cancelAnimationFrame(movementAnimationFrame);movementAnimationFrame=null;
+ if(!enabled){movementReplays.clear();movementData=null;movementIndex=null;movementError='';movementPlaying=false}
+ render(false,true);
+ if(enabled){movementGalleryPlaying=true;movementRefresh(true);movementAnimationFrame=requestAnimationFrame(movementAnimate)}
+}
+document.addEventListener('change',e=>{
+ if(e.target.id==='movement-enabled'){setMovementEnabled(e.target.checked);return}
+ if(e.target.id==='movement-speed')movementSpeed=Number(e.target.value);
+ if(e.target.id==='movement-gallery-speed'&&[4,8,16,32].includes(Number(e.target.value))){movementGallerySpeed=Number(e.target.value);render(false,true)}
+});
+setInterval(movementRefresh,15000);
 
 function behaviorView(){
  if(!behaviorData?.by_role_outcome)return '';

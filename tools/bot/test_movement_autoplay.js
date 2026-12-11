@@ -2,16 +2,19 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const sandbox={document:{hidden:false,addEventListener(){},getElementById(){return null}},window:{innerHeight:900},fetch:()=>new Promise(()=>{}),setInterval(){},requestAnimationFrame(){},D:{progress:{workers:Array(10).fill({})}},esc:String,attr:String,num:String,fmt:String,card:(title,body)=>body};
+const sandbox={document:{hidden:false,addEventListener(){},getElementById(){return null}},window:{innerHeight:900},fetch:()=>new Promise(()=>{}),setInterval(){},requestAnimationFrame(){return 1},cancelAnimationFrame(){},AbortController,render(){},detOpen:()=>'',D:{progress:{workers:Array(10).fill({})}},esc:String,attr:String,num:String,fmt:String,card:(title,body)=>body};
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(__dirname+'/movement.js','utf8'),sandbox);
 vm.runInContext(`
  const rows=[{t:0},{t:1},{t:2}];
  if(movementSampleIndex(rows,-1)!==0||movementSampleIndex(rows,1.5)!==1||movementSampleIndex(rows,99)!==2)throw Error('timeline');
- if(movementSpeed!==4)throw Error('default speed');
+ if(movementEnabled!==false)throw Error('must start disabled');
+ if(movementSpeed!==16||movementGallerySpeed!==16)throw Error('default speed');
+ const off=movementView();if(off.includes('<canvas')||!off.includes('Показывать повторы')||off.includes(' checked'))throw Error('off view');
+ movementEnabled=true;
  movementIndex={runs:[{id:'one',source_label:'Диагностическая запись'}]};
  const html=movementGalleryHTML();
- if(!html.includes('до 10 карт')||!html.includes('×4')||html.includes('replay-one'))throw Error('do not invent missing data');
+ if(!html.includes('до 10 карт')||!html.includes('×16')||html.includes('replay-one'))throw Error('do not invent missing data');
  movementReplays.set('one',{data:{samples:[{t:0},{t:1}]},time:0});
  if(!movementGalleryHTML().includes('replay-one'))throw Error('auto canvas');
 `,sandbox);
@@ -26,6 +29,7 @@ const context=new Proxy({}, {get:(target,key)=>target[key]??noop});
 const canvas={width:360,height:270,getContext:()=>context,getBoundingClientRect:()=>({width:360,height:270,top:0,bottom:270})};
 sandbox.document.getElementById=id=>id==='replay-sample'?canvas:null;
 vm.runInContext(`
+ movementGallerySpeed=4;
  movementReplays.clear();movementReplays.set('sample',{time:0,data:{arena_size:1400,samples:[
  {t:0,pos:[1,2],enemies:[],hp:10,max_hp:10,w:1},
  {t:10,pos:[2,3],enemies:[],hp:10,max_hp:10,w:1}]}});
@@ -36,3 +40,41 @@ vm.runInContext(`
  if(Math.abs(movementReplays.get('sample').time-4)>0.001)throw Error('pause changes time');
 `,sandbox);
 console.log('movement x4 clock and pause: OK');
+
+vm.runInContext(`
+ movementGalleryPlaying=true;movementGallerySpeed=32;
+ movementReplays.get('sample').time=0;movementLast=0;movementFrameAt=0;
+ for(let tick=1;tick<=21;tick++)movementAnimate(tick*50);
+ if(Math.abs(movementReplays.get('sample').time-2)>0.001)throw Error('x32 or looping broken');
+ setMovementEnabled(false);
+ if(movementReplays.size||movementData!==null||movementIndex!==null||movementAnimationFrame!==null)throw Error('disable must clear buffers and stop frames');
+`,sandbox);
+console.log('movement x32 looping and disabled cleanup: OK');
+async function checkOptInRequests(){
+ let calls=[],resolveIndex,firstSignal;
+ sandbox.fetch=(route,options)=>{
+  calls.push(route);firstSignal=options.signal;
+  return new Promise(resolve=>{resolveIndex=resolve});
+ };
+ await vm.runInContext('movementRefresh()',sandbox);
+ assert.equal(calls.length,0,'disabled refresh must not request the index');
+ vm.runInContext('setMovementEnabled(true)',sandbox);
+ assert.deepEqual(calls,['/api/movement/index']);
+ vm.runInContext('setMovementEnabled(false)',sandbox);
+ assert.equal(firstSignal.aborted,true);
+ resolveIndex({ok:true,json:async()=>({runs:[{id:'late'}]})});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(calls.length,1,'an index finishing after switch-off must not fetch coordinates');
+ assert.equal(vm.runInContext('movementReplays.size',sandbox),0);
+ assert.equal(vm.runInContext('movementIndex',sandbox),null);
+ sandbox.fetch=async route=>{
+  calls.push(route);
+  return {ok:true,json:async()=>route==='/api/movement/index'?{runs:[{id:'new',bytes:10}]}:{samples:[{t:0,pos:[1,2]}]}};
+ };
+ vm.runInContext('setMovementEnabled(true)',sandbox);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(vm.runInContext("movementReplays.has('new')",sandbox),true,'enable loads the latest recordings');
+ vm.runInContext('setMovementEnabled(false)',sandbox);
+ console.log('movement opt-in requests, cancellation and stale response protection: OK');
+}
+checkOptInRequests().catch(error=>{console.error(error);process.exitCode=1});

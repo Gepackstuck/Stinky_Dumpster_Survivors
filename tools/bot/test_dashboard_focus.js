@@ -55,9 +55,10 @@ assert.equal(selectSandbox.ui.det.has('gemma-report'),true);
 async function checkMap(){
  const mapHandlers={};let mapRender;
  const mapSandbox={document:{hidden:false,activeElement:{id:'movement-load'},getElementById:()=>({value:'arm1_on'}),addEventListener:(name,fn)=>mapHandlers[name]=fn},
- fetch:()=>new Promise(()=>{}),setInterval(){},requestAnimationFrame(){},ui:{det:new Set()},render:(...args)=>mapRender=args};
+ AbortController,fetch:()=>new Promise(()=>{}),setInterval(){},requestAnimationFrame(){},ui:{det:new Set()},render:(...args)=>mapRender=args};
  vm.createContext(mapSandbox);
  vm.runInContext(fs.readFileSync(__dirname+'/movement.js','utf8'),mapSandbox);
+ vm.runInContext('movementEnabled=true',mapSandbox);
  mapSandbox.fetch=async()=>({ok:true,json:async()=>({samples:[{t:0,pos:[1,2]}]})});
  await mapHandlers.click({target:{id:'movement-load',closest:()=>null}});
  assert.deepEqual(mapRender,[false,true]);
