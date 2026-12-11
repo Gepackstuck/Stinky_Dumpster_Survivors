@@ -442,7 +442,7 @@ function dn(d){return `${d} · ${esc(N.danger[d]||'')}`}
 function trunc(s,n){s=String(s==null?'':s);return s.length>n?s.slice(0,Math.max(1,n-1))+'…':s}
 let D=null,scope=localStorage.getItem('scope')||'train',section='home',anchor='',reqSeq=0,activeCtrl=null,lastOk=0,lastTotal=null,errState=null,namesLoaded=false;
 let ui={sort:{},search:{},hidden:{},det:new Set(),pinDeath:null};
-let CHARTS=[],SPECS={},mounted=false,pendingRender=false,pointerInChart=false,routeKey='';
+let CHARTS=[],SPECS={},mounted=false,pendingRender=false,pointerInChart=false,pointerPressed=false,routeKey='';
 const store=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
 function sectionDef(id){return SECTIONS.find(x=>x.id===id)||SECTIONS[0]}
 function scopeLabel(){if(scope==='train')return 'последнее обучение';if(scope==='all')return 'все прогоны';if(scope.indexOf('dir:')===0)return scope.slice(4);return scope}
@@ -520,9 +520,26 @@ document.addEventListener('focusout',e=>{
  if(el)hideTip();
  if(e.target.closest('.chart'))pointerInChart=false;
 });
+// Do not replace a control between pointerdown/focusout and its click.
+document.addEventListener('pointerdown',()=>{pointerPressed=true},true);
+function finishPointerInteraction(){
+ pointerPressed=false;
+ if(pendingRender)setTimeout(()=>render(false),0);
+}
+document.addEventListener('pointerup',finishPointerInteraction,true);
+document.addEventListener('pointercancel',finishPointerInteraction,true);
+window.addEventListener('blur',finishPointerInteraction);
+// Save the intent before native <details> toggles: a queued refresh may run
+// before the asynchronous toggle event, e.g. after leaving a focused select.
+document.addEventListener('click',e=>{
+ const summary=e.target.closest('summary'),detail=summary?.parentElement;
+ if(detail?.matches('details[data-det]')){
+  if(detail.open)ui.det.delete(detail.dataset.det);else ui.det.add(detail.dataset.det);
+ }
+});
 document.addEventListener('toggle',e=>{
  const d=e.target.closest('details[data-det]');
- if(d){const k=d.dataset.det;if(d.open){ui.det.add(k);requestAnimationFrame(()=>paintCharts())}else ui.det.delete(k)}
+ if(d&&d.isConnected){const k=d.dataset.det;if(d.open){ui.det.add(k);requestAnimationFrame(()=>paintCharts())}else ui.det.delete(k)}
 },true);
 function detOpen(k){return ui.det.has(k)?' open':''}
 function chart(id,fn){CHARTS.push([id,fn]);return `<div class="chartbox chart" id="${id}"></div>`}
@@ -1070,11 +1087,11 @@ function analystView(){
 async function refreshAnalyst(){
  try{const response=await fetch('/api/analysis',{cache:'no-store'});if(!response.ok)throw Error('Очередь недоступна');analystState=await response.json();analystError=''}catch(e){analystError=String(e)}
 }
-document.addEventListener('change',e=>{if(e.target.id==='analysis-select'){analystSelected=e.target.value;ui.det.add('gemma-report');render(false)}});
+document.addEventListener('change',e=>{if(e.target.id==='analysis-select'){analystSelected=e.target.value;ui.det.add('gemma-report');render(false,true)}});
 document.addEventListener('click',async e=>{
  const button=e.target.closest('[data-analyse]');if(!button)return;
  button.disabled=true;
- try{const response=await fetch('/api/analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run_path:button.dataset.analyse,retry:button.dataset.retry==='true'})});if(!response.ok)throw Error('Не удалось поставить разбор: '+response.status);await refreshAnalyst();ui.det.add('gemma-report');go('home','gemma-analysis')}catch(error){analystError=String(error);render(false)}finally{button.disabled=false}
+ try{const response=await fetch('/api/analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run_path:button.dataset.analyse,retry:button.dataset.retry==='true'})});if(!response.ok)throw Error('Не удалось поставить разбор: '+response.status);await refreshAnalyst();ui.det.add('gemma-report');go('home','gemma-analysis')}catch(error){analystError=String(error);render(false,true)}finally{button.disabled=false}
 });
 refreshAnalyst();setInterval(async()=>{await refreshAnalyst();if(D)render(false)},10000);
 function runDetailHTML(r){
@@ -1564,7 +1581,7 @@ function syncHeader(){
 }
 function busy(){
  const focused=document.activeElement,selected=window.getSelection();
- return pointerInChart||!!(selected&&!selected.isCollapsed&&selected.toString().trim())||!!(focused&&focused!==document.body&&focused.closest('#main')&&!focused.matches('summary'));
+ return pointerPressed||pointerInChart||!!(selected&&!selected.isCollapsed&&selected.toString().trim())||!!(focused&&focused!==document.body&&focused.closest('#main')&&!focused.matches('summary'));
 }
 function captureLayout(){
  const scroll={};
@@ -1581,13 +1598,15 @@ function notifyError(message,isNetwork){
  $('#noticetext').textContent=message;
  if(lastOk){$('#upd').textContent='данные устарели · '+timeOf(lastOk/1000);$('#upd').classList.add('stale')}
 }
-function render(force){
+function render(force,interactive=false){
  if(!D)return;
  if(loadedScope!==requestedScope()){
   if(force)$('#main').innerHTML=headHTML()+'<div class="skeleton"></div>';
   load(true);return;
  }
- if(!force&&busy()){pendingRender=true;return}
+ // Explicit actions must render even while their select/button has focus.
+ if(!force&&!interactive&&busy()){pendingRender=true;return}
+ const focusId=interactive?document.activeElement?.id:null;
  const saved=force?null:captureLayout();
  hideTip();pointerInChart=false;pendingRender=false;
  const previous=$('#main').innerHTML;
@@ -1601,6 +1620,7 @@ function render(force){
   if(saved)restoreLayout(saved);
   else if(anchor){const target=document.getElementById(anchor);if(target)target.scrollIntoView({behavior:'instant',block:'start'})}
   else window.scrollTo({top:0,behavior:'instant'});
+  if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});
  }catch(error){
   console.error('render',error);
   $('#main').innerHTML=previous;
