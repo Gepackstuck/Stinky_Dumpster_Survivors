@@ -35,8 +35,26 @@ static func _late(wave: int) -> float:
 	return float(maxi(wave - Balance.WAVE_LATE_START, 0))
 
 
+## Сила текущей сборки: враги подтягиваются к игроку, а не остаются мясом.
+## Множитель ограничен, чтобы слабая сборка не получала непроходимую стену.
+static func player_power() -> float:
+	var tier_sum: int = 0
+	for w: Dictionary in GameState.weapons:
+		tier_sum += maxi(int(w.get("tier", 1)) - 1, 0)
+	var total_items: int = 0
+	for key: Variant in GameState.items:
+		total_items += int(GameState.items[key])
+	var level_part: float = 0.03 * maxf(GameState.level - 1, 0)
+	var tier_part: float = 0.05 * float(tier_sum)
+	var damage_part: float = 0.45 * maxf(GameState.damage_mult - 1.0, 0.0)
+	var speed_part: float = 0.35 * maxf(GameState.attack_speed_mult - 1.0, 0.0)
+	var shots_part: float = 0.18 * float(GameState.extra_projectiles)
+	var item_part: float = 0.008 * float(total_items)
+	return clampf(1.0 + level_part + tier_part + damage_part + speed_part + shots_part + item_part, 1.0, 4.5)
+
+
 static func hp_mult(wave: int) -> float:
-	return _hp_curve(wave, Balance.ENEMY_HP_MULT, Balance.WAVE_HP_GROWTH, Balance.WAVE_HP_QUAD) * early_hp(wave)
+	return _hp_curve(wave, Balance.ENEMY_HP_MULT, Balance.WAVE_HP_GROWTH, Balance.WAVE_HP_QUAD) * early_hp(wave) * player_power()
 
 
 static func early_count(wave: int) -> float:
@@ -67,7 +85,7 @@ static func _hp_curve(wave: int, base: float, growth: float, quad: float) -> flo
 
 static func damage_mult(wave: int) -> float:
 	var n: float = float(maxi(wave, 1) - 1)
-	return early_damage(wave) * (1.0 + n * Balance.WAVE_DAMAGE_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_DAMAGE_QUAD) * (1.0 + GameState.chain_value(3) * 0.5) * Balance.ENEMY_DAMAGE_MULT * mod_f("enemy_damage", 1.0) * danger_f("dmg") * season_f("enemy_damage")
+	return early_damage(wave) * (1.0 + n * Balance.WAVE_DAMAGE_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_DAMAGE_QUAD) * (1.0 + GameState.chain_value(3) * 0.5) * Balance.ENEMY_DAMAGE_MULT * mod_f("enemy_damage", 1.0) * danger_f("dmg") * season_f("enemy_damage") * (1.0 + (player_power() - 1.0) * 0.35)
 
 
 ## Множитель погоды забега (Balance.SEASONS); нет ключа - 1.0.
@@ -87,7 +105,7 @@ static func roll_season(wave: int, kind: StringName) -> StringName:
 
 static func speed_mult(wave: int, growth_max: float = Balance.WAVE_SPEED_MAX_MULT) -> float:
 	var mult: float = minf(1.0 + (maxi(wave, 1) - 1) * Balance.WAVE_SPEED_GROWTH, growth_max)
-	return mult * (1.0 + Balance.WAVE_INTRA_SPEED * GameState.wave_progress) * (1.0 + GameState.chain_value(3) * 0.5) * season_f("enemy_speed") * mod_f("enemy_speed", 1.0) * (1.0 + GameState.enemy_haste / 100.0) * danger_f("speed")
+	return mult * (1.0 + Balance.WAVE_INTRA_SPEED * GameState.wave_progress) * (1.0 + GameState.chain_value(3) * 0.5) * season_f("enemy_speed") * mod_f("enemy_speed", 1.0) * (1.0 + GameState.enemy_haste / 100.0) * danger_f("speed") * clampf(1.0 + (player_power() - 1.0) * 0.15, 1.0, 1.35)
 
 
 ## Модификатор волны: только на обычных волнах с WAVE_MOD_FROM. Берётся из «мешка» (Profile.mod_bag):

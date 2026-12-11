@@ -68,6 +68,7 @@ const MILESTONES: Array[int] = [10, 25, 50, 100]
 
 var _blink_clock: float = 0.0
 var _beat_clock: float = 0.0
+var _draw_left: float = 0.0
 var _heart: Texture2D = null
 var _flash_left: float = 0.0
 var _broken_left: float = 0.0
@@ -97,8 +98,11 @@ func _process(delta: float) -> void:
 	_beat_clock = fmod(_beat_clock + delta, HEART_BEAT_SEC)
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	_broken_left = maxf(_broken_left - delta, 0.0)
-	_update_labels()
-	queue_redraw()
+	_draw_left -= delta
+	if _draw_left <= 0.0:
+		_draw_left = 1.0 / 30.0
+		_update_labels()
+		queue_redraw()
 
 
 func _draw() -> void:

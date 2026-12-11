@@ -39,6 +39,7 @@ var endless: bool = false            # бесконечный режим пос�
 var daily: bool = false              # ежедневный забег (один сид на всех в этот день)
 var daily_seed: int = 0
 var seed_word: String = ""
+var light_rig: String = ""             # выбранная схема света забега: не должна меняться при продолжении
 var mode: StringName = &""
 var duel_scores: Array = []                  # Н31: итоги раундов битвы героев [{hero, kills, wave, alive}]                   # режим из меню РЕЖИМЫ: endless (Н32), closed (Н33), "" - обычный
 var death_position: Vector2 = Vector2.ZERO   # Н30: где сдох герой (граффити ставится на это место)
@@ -215,6 +216,8 @@ func reset_run() -> void:
 	elif seed_word != "":
 		seed(seed_word.hash())
 	season = &""
+	if resume_data.is_empty():
+		light_rig = ""
 	damage_by_source = {}
 	damage_this_wave = {}
 	hp_history.clear()
@@ -767,7 +770,7 @@ func closed_gift() -> String:
 
 const SAVE_PATH: String = "user://run_save.json"
 const _SAVE_FIELDS: Array[String] = ["wave", "coins", "xp", "xp_to_next", "level", "hp", "max_hp", "kills", "time", "run_coins_earned", "run_spent", "card_spent",
-		"card_stamps", "card_ready", "free_rerolls", "piles_this_run", "clean_waves", "endless", "daily", "daily_seed", "seed_word", "danger"]
+		"card_stamps", "card_ready", "free_rerolls", "piles_this_run", "clean_waves", "endless", "daily", "daily_seed", "seed_word", "light_rig", "danger"]
 
 
 func has_saved_run() -> bool:
@@ -822,6 +825,7 @@ func begin_resume() -> bool:
 	daily = bool(parsed.get("daily", false))
 	daily_seed = int(parsed.get("daily_seed", 0))
 	seed_word = String(parsed.get("seed_word", ""))
+	light_rig = String(parsed.get("light_rig", ""))
 	danger = int(parsed.get("danger", 0))
 	return true
 

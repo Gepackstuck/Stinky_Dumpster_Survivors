@@ -24,6 +24,7 @@ var _camp_warned: bool = false
 var _last_mod: StringName = &""
 var _boss_cleanup: bool = false
 var _heat_timer: float = 0.0
+var _pursuit_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -75,6 +76,7 @@ func _process(delta: float) -> void:
 		spawner.spawn_single(&"thief", WaveRules.hp_mult(GameState.wave))
 	_spawn_special_units()
 	_camp_raid(delta)
+	_pursuit(delta)
 	if GameState.wave_kind != &"boss" and GameState.wave_time_left <= 0.0:
 		_end_wave()
 	elif GameState.wave_kind == &"boss" and GameState.wave_time_left <= 0.0 and not _boss_cleanup:
@@ -118,6 +120,27 @@ func _camp_raid(delta: float) -> void:
 		var wave: int = GameState.wave
 		var enemy_id: StringName = _pick_limited(wave)
 		spawner.spawn_group_near(enemy_id, _limited_size(enemy_id, wave, 2), WaveRules.hp_mult(wave), player2.global_position)
+
+
+## Группа по ходу бега: прямой кайт перестаёт быть бесплатным, но крест виден заранее.
+func _pursuit(delta: float) -> void:
+	if GameState.wave < Balance.PURSUIT_FROM_WAVE or GameState.wave_kind != &"normal":
+		_pursuit_timer = 0.0
+		return
+	var mover: CharacterBody2D = get_tree().get_first_node_in_group(&"player") as CharacterBody2D
+	if mover == null or GameState.still_sec > 1.0 or mover.velocity.length() < 20.0:
+		_pursuit_timer = 0.0
+		return
+	if spawner.pressure() >= int(float(Balance.MAX_ALIVE_ENEMIES) * Balance.PURSUIT_PRESSURE_SHARE):
+		_pursuit_timer = 0.0
+		return
+	_pursuit_timer += delta
+	if _pursuit_timer < Balance.PURSUIT_GROUP_SEC:
+		return
+	_pursuit_timer = 0.0
+	var ahead: Vector2 = mover.global_position + mover.velocity.normalized() * Balance.PURSUIT_DISTANCE
+	var enemy_id: StringName = _pick_limited(GameState.wave)
+	spawner.spawn_group_near(enemy_id, _limited_size(enemy_id, GameState.wave, 2), WaveRules.hp_mult(GameState.wave), ahead)
 
 
 func _start_wave(wave: int) -> void:

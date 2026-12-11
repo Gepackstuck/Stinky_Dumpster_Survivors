@@ -33,6 +33,10 @@ var _shake_max: float = 0.0
 var _errors: Array[Dictionary] = []
 var _err_mutex: Mutex = Mutex.new()
 var _logger: _ErrLogger = null
+var _perf_left: float = 0.0
+var _draws: int = 0
+var _vram_mb: int = 0
+var _perf_detail: bool = OS.get_environment("DIAG_PERF") == "1"
 
 
 class _ErrLogger extends Logger:
@@ -129,7 +133,13 @@ func _process(delta: float) -> void:
 	if delta > SPIKE_SEC and _spike_gap <= 0.0:
 		_spike_gap = 1.0
 		event("spike", {"frame_ms": roundi(delta * 1000.0), "alive": _alive_total(), "nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
-			"draws": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))})
+			"draws": _draws})
+	_perf_left -= delta
+	if _perf_left <= 0.0:
+		_perf_left = 10.0
+		if _perf_detail:
+			_draws = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+			_vram_mb = roundi(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)
 	_tick_left -= delta
 	if _tick_left <= 0.0:
 		_tick_left = TICK_SEC
@@ -159,8 +169,8 @@ func _tick() -> void:
 		"alive": alive, "alive_n": _alive_total(), "pickups": get_tree().get_nodes_in_group(&"pickups").size(),
 		"fps": Engine.get_frames_per_second(), "frame_max_ms": roundi(_frame_max * 1000.0), "proc_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1),
 		"phys_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1),
-		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), "draws": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
-		"mem_mb": roundi(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0), "vram_mb": roundi(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
+		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), "draws": _draws,
+		"mem_mb": roundi(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0), "vram_mb": _vram_mb,
 		"dealt": dealt, "killed": _killed.duplicate(), "taken": _hit_taken.duplicate(), "fired": _fired.duplicate(),
 		"xp_got": _xp_got, "coin_got": _coin_got, "hurts": _hurts, "crits": _crits, "tele": _telegraphs, "shake": snappedf(_shake_max, 0.1),
 		"sfx": AudioManager.take_stats(), "dash": GameState.trick_left > 0.0, "still": snappedf(GameState.still_sec, 0.1)}
@@ -198,7 +208,7 @@ func _on_enemy_died(id: StringName, at: Vector2) -> void:
 
 
 func _on_wave_started(wave: int) -> void:
-	event("wave_start", {"wave": wave, "kind": GameState.wave_kind, "mod": GameState.wave_mod, "season": GameState.season, "time_total": snappedf(GameState.wave_time_left, 0.1),
+	event("wave_start", {"wave": wave, "kind": GameState.wave_kind, "mod": GameState.wave_mod, "season": GameState.season, "light": GameState.light_rig, "time_total": snappedf(GameState.wave_time_left, 0.1),
 		"hp_x": snappedf(WaveRules.hp_mult(wave), 0.01), "dmg_x": snappedf(WaveRules.damage_mult(wave), 0.01), "groups": WaveRules.group_count(wave, GameState.wave_kind),
 		"hp": snappedf(GameState.hp, 0.1), "coins": GameState.coins, "level": GameState.level})
 

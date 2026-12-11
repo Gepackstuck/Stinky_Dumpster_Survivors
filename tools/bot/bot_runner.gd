@@ -63,6 +63,7 @@ var _experiment_code: String = ""
 var _force_style: String = ""
 var _give: String = ""
 var _max_wave: int = 0
+var _god: bool = false
 var _orbit_sign: float = 1.0
 var _orbit_left: float = 0.0
 var _surround_max: float = 0.0   # макс. окружённость за волну (0..1), для отчёта
@@ -139,6 +140,7 @@ func _parse_args() -> void:
 	_force_style = String(args.get("force_style", ""))
 	_give = String(args.get("give", ""))
 	_max_wave = int(args.get("max_wave", "0"))
+	_god = String(args.get("god", "0")) == "1"
 	if args.has("react"):
 		_skill = _skill.duplicate()
 		_skill["react"] = float(args["react"])
@@ -384,6 +386,9 @@ func _physics_process(delta: float) -> void:
 	if get_tree().paused:
 		_release_keys()
 		return
+	if _god:
+		GameState.max_hp = 1000000.0
+		GameState.hp = GameState.max_hp
 	_game_time += delta
 	if _max_wave > 0 and GameState.wave > _max_wave:
 		_end_run("probe")

@@ -21,7 +21,13 @@ func setup(lights: TiltLights, moon: DirectionalLight3D, signs: Array[Dictionary
 	var seed_value: int = hash(GameState.seed_word) if GameState.seed_word != "" else randi()
 	_rng.seed = seed_value
 	var forced: String = OS.get_environment("LIGHT")
-	setup_id = forced if forced in Balance.TILT_RIGS else Balance.TILT_RIGS[absi(seed_value) % Balance.TILT_RIGS.size()]
+	if forced in Balance.TILT_RIGS:
+		setup_id = forced
+	elif GameState.light_rig in Balance.TILT_RIGS:
+		setup_id = GameState.light_rig
+	else:
+		setup_id = Balance.TILT_RIGS[absi(seed_value) % Balance.TILT_RIGS.size()]
+		GameState.light_rig = setup_id
 	match setup_id:
 		"lamps":
 			_build_lamps()

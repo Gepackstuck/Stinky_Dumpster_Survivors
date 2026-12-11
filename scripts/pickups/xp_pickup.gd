@@ -16,6 +16,7 @@ var _k: float = 1.0   # масштаб текселя (детальный сти
 var _arc_side: Vector2 = Vector2.ZERO
 var _arc_left: float = 0.0
 var _age: float = 0.0
+var _anim_left: float = 0.0
 var _delayed: bool = false
 var _rush: bool = false
 @onready var _sprite: Sprite2D = $Sprite2D
@@ -36,7 +37,11 @@ func _ready() -> void:
 		get_node(^"FrameAnimator").set_process(false)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_anim_left -= delta
+	if _anim_left > 0.0:
+		return
+	_anim_left = 1.0 / 20.0
 	var t: float = Time.get_ticks_msec() * 0.001 * 4.0 + _phase
 	_sprite.position.y = roundf(sin(t) * 1.5)
 	if _sprite.hframes <= PIXEL_FRAMES:

@@ -55,6 +55,12 @@ var bare: bool = false
 var extra_velocity: Vector2 = Vector2.ZERO
 var forced_velocity: Vector2 = Vector2.ZERO
 var forced_sec: float = 0.0
+var _flank_sign: float = 1.0
+var _flank_phase: float = 0.0
+var _can_lunge: bool = false
+var _lunge_cd: float = 0.0
+var _lunge_windup: float = 0.0
+var _lunge_dir: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -190,8 +196,14 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 	# летающие проходят сквозь наземных (и наоборот): тело на своём слое, сталкивается только со стеной
 	collision_layer = Balance.FLYER_BODY_LAYER if stats.get("flying", false) else Balance.GROUND_BODY_LAYER
 	collision_mask = Balance.FLYER_BODY_MASK if stats.get("flying", false) else Balance.GROUND_BODY_MASK
-	_speed = stats["speed"] * WaveRules.speed_mult(GameState.wave, stats.get("speed_growth_max", Balance.WAVE_SPEED_MAX_MULT)) * Balance.ENEMY_SPEED_GLOBAL
+	_speed = stats["speed"] * (Balance.ELITE_SPEED_MULT if stats.has("anim_rows") else 1.0) * WaveRules.speed_mult(GameState.wave, stats.get("speed_growth_max", Balance.WAVE_SPEED_MAX_MULT)) * Balance.ENEMY_SPEED_GLOBAL
 	speed_mult = 1.0
+	_flank_sign = 1.0 if randf() < 0.5 else -1.0
+	_flank_phase = randf() * TAU
+	_can_lunge = GameState.wave >= Balance.ENEMY_LUNGE_FROM_WAVE and enemy_id in Balance.ENEMY_LUNGE and bool(stats.get("contact", true))
+	_lunge_cd = randf_range(0.6, 1.8)
+	_lunge_windup = 0.0
+	_lunge_dir = Vector2.ZERO
 	_burn_left = 0.0
 	_slow_left = 0.0
 	extra_velocity = Vector2.ZERO
@@ -208,6 +220,8 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 		_brain = (load(stats["brain"]) as GDScript).new() as BossBrain
 		add_child(_brain)
 		_brain.setup(self, target)
+	if _brain != null:
+		_can_lunge = false
 	_dead = false
 	_knockback = Vector2.ZERO
 	_pending_push = Vector2.ZERO
@@ -225,11 +239,13 @@ func _physics_process(delta: float) -> void:
 	_tick_status(delta)
 	if _dead:
 		return
+	_tick_lunge(delta)
 	if forced_sec > 0.0:
 		forced_sec -= delta
 		velocity = forced_velocity
 	else:
-		velocity = global_position.direction_to(_target.global_position) * _speed * speed_mult * (_slow_factor if _slow_left > 0.0 else 1.0) + extra_velocity
+		var aim: Vector2 = _smart_target() if _brain == null else _target.global_position
+		velocity = global_position.direction_to(aim) * _speed * speed_mult * (_slow_factor if _slow_left > 0.0 else 1.0) + extra_velocity
 	_knockback = _knockback.move_toward(Vector2.ZERO, Balance.KNOCKBACK_DECAY * delta)
 	if (Engine.get_physics_frames() + _sep_turn) % Balance.SEPARATION_EVERY == 0:
 		_push = _separation()
@@ -243,6 +259,53 @@ func _physics_process(delta: float) -> void:
 		_sprite.position.y = -absf(sin(_bounce_t)) * 4.0
 	elif _sprite.position.y != 0.0:
 		_sprite.position.y = 0.0
+
+
+func _target_velocity() -> Vector2:
+	if _target is CharacterBody2D:
+		return (_target as CharacterBody2D).velocity
+	return Vector2.ZERO
+
+
+## Цель не «в игрока», а на перехват и сбоку: толпа окружает, а не stack'ается в точку.
+func _smart_target() -> Vector2:
+	var aim: Vector2 = _target.global_position + _target_velocity() * Balance.ENEMY_LEAD_SEC
+	var offset: Vector2 = aim - global_position
+	var dist: float = offset.length()
+	if dist > Balance.ENEMY_FLANK_DIST:
+		var side: Vector2 = offset.normalized().orthogonal() * _flank_sign
+		aim += side * Balance.ENEMY_FLANK_DIST * clampf(dist / 220.0, 0.25, 1.0)
+	return aim
+
+
+## Короткий выпад с телеграфом: рядовой враг не просто идёт, а угрожает окном атаки.
+func _tick_lunge(delta: float) -> void:
+	if _lunge_windup > 0.0:
+		_lunge_windup -= delta
+		speed_mult = 0.0
+		if _lunge_windup <= 0.0:
+			forced_velocity = _lunge_dir * _speed * Balance.ENEMY_LUNGE_SPEED_MULT
+			forced_sec = Balance.ENEMY_LUNGE_DASH_SEC
+			speed_mult = 1.0
+			if _hd_rows.has("attack"):
+				play_hd(&"attack")
+		return
+	if not _can_lunge or _brain != null:
+		return
+	_lunge_cd -= delta
+	if forced_sec > 0.0 or _lunge_cd > 0.0:
+		return
+	var dist: float = global_position.distance_to(_target.global_position)
+	if dist < 34.0 or dist > 110.0:
+		return
+	_lunge_cd = Balance.ENEMY_LUNGE_COOLDOWN_SEC * randf_range(0.85, 1.25)
+	_lunge_windup = Balance.ENEMY_LUNGE_WINDUP_SEC
+	var aim_at: Vector2 = _target.global_position + _target_velocity() * Balance.ENEMY_LEAD_SEC - global_position
+	_lunge_dir = aim_at.normalized() if aim_at.length_squared() > 0.01 else global_position.direction_to(_target.global_position)
+	flash(Color(1.0, 0.12, 0.08))
+	if _hd_rows.has("attack"):
+		play_hd(&"attack")
+	Telegraph.line(get_tree(), global_position, _lunge_dir, 64.0, 3.0, Balance.ENEMY_LUNGE_WINDUP_SEC, self)
 
 
 func _advance(delta: float) -> void:

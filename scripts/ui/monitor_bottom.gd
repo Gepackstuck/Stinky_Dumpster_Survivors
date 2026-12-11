@@ -63,6 +63,7 @@ var _mode: int = 0
 var _clock: float = 0.0
 var _glitch_t: float = 0.0
 var _refresh_t: float = 0.0
+var _draw_left: float = 0.0
 
 
 func _ready() -> void:
@@ -94,7 +95,10 @@ func _process(delta: float) -> void:
 		_refresh_t = 0.0
 		_sync()
 	_apply_visibility()
-	queue_redraw()
+	_draw_left -= delta
+	if _draw_left <= 0.0:
+		_draw_left = 1.0 / 30.0
+		queue_redraw()
 
 
 func _draw() -> void:

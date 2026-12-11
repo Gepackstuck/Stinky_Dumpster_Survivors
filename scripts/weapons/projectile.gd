@@ -23,6 +23,7 @@ var pierce: int = 0   # сколько врагов пробивает наск�
 var trail_kind: StringName = &"tracer"   # tracer — светящийся росчерк, flame — огненный шлейф
 var trail_color: Color = Color(1.0, 0.92, 0.25)
 var _age: float = 0.0
+var _redraw_left: float = 0.0
 
 
 func _ready() -> void:
@@ -41,7 +42,7 @@ func _wear(texture: Texture2D, size: float) -> void:
 	sprite.texture = texture
 	sprite.scale = Vector2.ONE * size
 	sprite.rotation = _direction.angle() if _bullet else 0.0
-	if ArtStyle.is_hd():
+	if ArtStyle.is_hd() and not _bullet:
 		ArtStyle.add_halo(sprite, Balance.SHOT_OWN_HALO, Balance.SHOT_OWN_HALO_SIZE)
 
 
@@ -59,7 +60,8 @@ func launch(from: Vector2, direction: Vector2, damage: float, speed: float, life
 	trail_color = Color(1.0, 0.92, 0.25)
 	_bullet = true
 	_wear(CAPSULE, 1.0)
-	queue_redraw()
+	if not _bullet:
+		queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -68,7 +70,11 @@ func _physics_process(delta: float) -> void:
 	global_position += _direction * _speed * delta
 	_age += delta
 	_life_left -= delta
-	queue_redraw()
+	if trail_kind == &"flame" or not _bullet:
+		_redraw_left -= delta
+		if _redraw_left <= 0.0:
+			_redraw_left = 1.0 / 30.0
+			queue_redraw()
 	if _life_left <= 0.0:
 		_deactivate()
 
@@ -129,14 +135,14 @@ func _draw() -> void:
 		return
 	var back: Vector2 = -_direction
 	if trail_kind == &"flame":
-		for i: int in 7:
-			var t: float = float(i) / 6.0
+		for i: int in 4:
+			var t: float = float(i) / 3.0
 			var wob: Vector2 = _direction.orthogonal() * sin(_age * 40.0 + float(i) * 1.7) * (1.0 + t * 2.5)
 			var pos: Vector2 = back * (1.0 + t * 7.0) + wob * 0.5
 			var radius: float = 1.3 + t * 1.2
 			draw_circle(pos, radius + 0.8, Color(0.1, 0.0, 0.0, 0.7 - t * 0.5))   # тёмный ореол, чтобы пламя не терялось на коричневом
-		for i: int in 7:
-			var t2: float = float(i) / 6.0
+		for i: int in 4:
+			var t2: float = float(i) / 3.0
 			var wob2: Vector2 = _direction.orthogonal() * sin(_age * 40.0 + float(i) * 1.7) * (1.0 + t2 * 2.5)
 			var pos2: Vector2 = back * (1.0 + t2 * 7.0) + wob2 * 0.5
 			var col: Color = Color(1.0, 0.97, 0.4).lerp(Color(1.0, 0.2, 0.0), t2)

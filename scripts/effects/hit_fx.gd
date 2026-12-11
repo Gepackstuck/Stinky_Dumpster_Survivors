@@ -14,6 +14,16 @@ static func impact_level() -> int:
 ## Общий бюджет частиц: больше PARTICLE_LIMIT живых частиц на экране не бывает.
 static var _particles_alive: int = 0
 static var _burst_nodes: int = 0
+static var _shapes_alive: int = 0
+
+
+static func _shape_allowed() -> bool:
+	return _shapes_alive < Balance.SHAPE_FX_LIMIT
+
+
+static func _shape_added(node: Node) -> void:
+	_shapes_alive += 1
+	node.tree_exited.connect(func() -> void: _shapes_alive = maxi(_shapes_alive - 1, 0))
 
 
 static func _particle_budget(want: int) -> int:
@@ -75,7 +85,7 @@ static func dust(tree: SceneTree, at: Vector2, count: int = 5, big: bool = false
 
 ## Крит: золотое кольцо + короткие лучи. Кольцо - главный признак «попал по-крупному».
 static func crit_ring(tree: SceneTree, at: Vector2, color: Color = Color(1.0, 0.86, 0.1)) -> void:
-	if Settings.impact <= 0:
+	if Settings.impact <= 0 or not _shape_allowed():
 		return
 	var ring: Node2D = SHAPE.new()
 	ring.set(&"mode", &"crit")
@@ -84,6 +94,7 @@ static func crit_ring(tree: SceneTree, at: Vector2, color: Color = Color(1.0, 0.
 	ring.set(&"life", 0.24)
 	ring.z_index = 21
 	tree.current_scene.add_child(ring)
+	_shape_added(ring)
 	ring.global_position = at
 	burst(tree, at, Color(1.0, 0.96, 0.55), 6 if Settings.impact == 1 else 10, 92.0, 2.0, 0.28, true, true)
 
@@ -130,7 +141,7 @@ const SHAPE: GDScript = preload("res://scripts/effects/shape_fx.gd")
 
 ## Взрыв: кольцо, огненные пиксели, дым.
 static func explosion(tree: SceneTree, at: Vector2, radius: float, color: Color = Color(1.0, 0.55, 0.0)) -> void:
-	if Settings.impact <= 0:
+	if Settings.impact <= 0 or not _shape_allowed():
 		return
 	var ring: Node2D = SHAPE.new()
 	ring.set(&"mode", &"ring")
@@ -139,6 +150,7 @@ static func explosion(tree: SceneTree, at: Vector2, radius: float, color: Color 
 	ring.set(&"life", 0.4)
 	ring.z_index = 19
 	tree.current_scene.add_child(ring)
+	_shape_added(ring)
 	ring.global_position = at
 	burst(tree, at, Color(1.0, 0.85, 0.2), 10, radius * 2.4, 3.0, 0.45)
 	burst(tree, at, Color(1.0, 0.3, 0.0), 12, radius * 1.8, 3.0, 0.55)
@@ -150,7 +162,7 @@ static func explosion(tree: SceneTree, at: Vector2, radius: float, color: Color 
 ## Удар в точке попадания. kind подбирается под оружие: пуля - треск, болт - прокол,
 ## швабра - дуга, огонь - вспышка пламени. Одна звезда на всё («сюрикен») больше не используется.
 static func impact(tree: SceneTree, at: Vector2, direction: Vector2, big: bool = false, color: Color = Color(1.0, 0.95, 0.35), kind: StringName = &"bullet") -> void:
-	if Settings.impact <= 0:
+	if Settings.impact <= 0 or not _shape_allowed():
 		return
 	if Settings.impact == 1:
 		big = false
@@ -167,6 +179,7 @@ static func impact(tree: SceneTree, at: Vector2, direction: Vector2, big: bool =
 	star.rotation = randf_range(-0.25, 0.25)
 	star.z_index = 22
 	tree.current_scene.add_child(star)
+	_shape_added(star)
 	star.global_position = at
 	match mode:
 		&"bullet":
@@ -216,7 +229,7 @@ static func hitstop(tree: SceneTree, sec: float) -> void:
 
 ## Вспышка выстрела на конце ствола. kind: gun (порох), fire (огонь), mech (рогатка/арбалет), needle (шприц).
 static func muzzle(tree: SceneTree, at: Vector2, direction: Vector2, color: Color = Color(1.0, 0.9, 0.2), length: float = 11.0, kind: StringName = &"gun") -> void:
-	if Settings.impact <= 0 or kind == &"none":
+	if Settings.impact <= 0 or kind == &"none" or not _shape_allowed():
 		return
 	if kind == &"mech":
 		dust(tree, at, 2)
@@ -236,6 +249,7 @@ static func muzzle(tree: SceneTree, at: Vector2, direction: Vector2, color: Colo
 	flash.set(&"dir", direction)
 	flash.z_index = 21
 	tree.current_scene.add_child(flash)
+	_shape_added(flash)
 	flash.global_position = at
 	if randf() < 0.35:
 		burst(tree, at + direction * 4.0, color, 2, 60.0, 2.0, 0.18)
@@ -249,7 +263,7 @@ static func sparks(tree: SceneTree, at: Vector2, color: Color = Color(1.0, 0.9, 
 
 ## Удар по герою: красное кольцо, брызги и пыль из-под ног. Само здоровье и цифры считает игрок.
 static func player_hit(tree: SceneTree, at: Vector2) -> void:
-	if Settings.impact <= 0:
+	if Settings.impact <= 0 or not _shape_allowed():
 		return
 	var ring: Node2D = SHAPE.new()
 	ring.set(&"mode", &"shock")
@@ -258,6 +272,7 @@ static func player_hit(tree: SceneTree, at: Vector2) -> void:
 	ring.set(&"life", 0.3)
 	ring.z_index = 21
 	tree.current_scene.add_child(ring)
+	_shape_added(ring)
 	ring.global_position = at
 	burst(tree, at, Color(0.85, 0.03, 0.05), 10, 90.0, 3.0, 0.5, true, true)
 	dust(tree, at + Vector2(0.0, 6.0), 7, true)
@@ -320,7 +335,7 @@ static func fireworks(tree: SceneTree, at: Vector2) -> void:
 
 
 static func _firework_burst(tree: SceneTree, at: Vector2, color: Color) -> void:
-	if Settings.impact <= 0 or not is_instance_valid(tree.current_scene):
+	if Settings.impact <= 0 or not is_instance_valid(tree.current_scene) or not _shape_allowed():
 		return
 	burst(tree, at, color, 22, 165.0, 3.0, 0.8, true, true)
 	burst(tree, at, color.lightened(0.4), 10, 95.0, 2.0, 0.55, false, true)
@@ -331,6 +346,7 @@ static func _firework_burst(tree: SceneTree, at: Vector2, color: Color) -> void:
 	ring.set(&"life", 0.28)
 	ring.z_index = 21
 	tree.current_scene.add_child(ring)
+	_shape_added(ring)
 	ring.global_position = at
 
 

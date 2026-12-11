@@ -46,7 +46,7 @@ const WAVE_DURATION_STEP_SEC: float = 5.0
 const WAVE_DURATION_MAX_SEC: float = 60.0
 const WAVE_DURATION_FINAL_SEC: float = 90.0       # последняя волна (боссы)
 var WAVE_ENEMIES_BASE: int = 36   # врагов за 1-ю волну (баланс по Brotato: старт спокойный)
-var WAVE_ENEMIES_PER_WAVE: int = 29   # + столько за каждую следующую (толпа плотнее в 1.4 раза)
+var WAVE_ENEMIES_PER_WAVE: int = 32   # + столько за каждую следующую (толпа плотнее в 1.4 раза)
 const SPAWN_PER_FRAME: int = 3                          # сколько врагов за кадр выходит из-под красных крестов (пачка в 25 штук тормозила кадр)
 const SPAWN_POOL_WARM: int = 80                          # врагов создаётся заранее по одному за кадр в начале забега
 const PREWARM_WAVES_AHEAD: int = 2
@@ -78,22 +78,36 @@ const WAVE_END_BONUS_XP_BASE: int = 6          # «копание в помой�
 const WAVE_END_BONUS_XP_PER_WAVE: int = 2
 const WAVE_END_COLLECT_SEC: float = 0.9           # время на авто-сбор материалов после волны
 var WAVE_EARLY_HP: Array[float] = [0.5, 0.45, 0.42, 0.42, 0.48, 0.56, 0.86, 1.08, 1.2, 1.25, 1.3, 1.35, 1.38, 1.42, 1.35]
-var ENEMY_HP_MULT: float = 0.32                 # общий множитель HP врагов (под Brotato: на 1-й волне 1-2 удара; было 0.8 - на 5-й волне кальмар 120 ХП против зажигалки 9)
+var ENEMY_HP_MULT: float = 0.42                 # общий множитель HP врагов (под Brotato: на 1-й волне 1-2 удара; было 0.8 - на 5-й волне кальмар 120 ХП против зажигалки 9)
 # Поздние волны растут быстрее (как в Brotato: к 10-й волне экран уже забит, к 15-й это настоящая орда).
 const WAVE_LATE_START: int = 7
-var WAVE_ENEMIES_LATE: float = 3.6        # + это * (волна - LATE_START)^2 врагов за волну
-var WAVE_HP_QUAD: float = 0.12           # + это * (волна-1)^2 к множителю HP
-var WAVE_DAMAGE_QUAD: float = 0.05       # + это * (волна-1)^2 к множителю урона
+var WAVE_ENEMIES_LATE: float = 4.2        # + это * (волна - LATE_START)^2 врагов за волну
+var WAVE_HP_QUAD: float = 0.15           # + это * (волна-1)^2 к множителю HP
+var WAVE_DAMAGE_QUAD: float = 0.065       # + это * (волна-1)^2 к множителю урона
 var BOSS_CURVE_BASE: float = 0.45
 var BOSS_CURVE_GROWTH: float = 0.85
 var BOSS_CURVE_QUAD: float = 0.65
-var BOSS_HP_MULT: float = 3.6
+var BOSS_HP_MULT: float = 4.4
 var BOSS_SOLO_HP_MULT: float = 1.7
-var ELITE_HP_MULT: float = 1.65
-const ELITE_HP_BY_WAVE: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.05, 1.2, 1.7, 2.3, 2.1, 1.7, 1.5, 1.4, 1.4]
-var ENEMY_SPEED_GLOBAL: float = 1.38
+var ELITE_HP_MULT: float = 2.6
+const ELITE_HP_BY_WAVE: Array[float] = [1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.3, 1.6, 2.2, 3.0, 2.7, 2.2, 1.95, 1.8, 1.8]
+var ENEMY_SPEED_GLOBAL: float = 1.5
+# --- Умное давление рядовых врагов (не только цифры) ---
+const ENEMY_LEAD_SEC: float = 0.18              # перехват: целятся туда, куда игрок бежит
+const ENEMY_FLANK_DIST: float = 46.0            # обход сбоку, чтобы не лезть в одну точку
+const ENEMY_LUNGE: Array[StringName] = [&"chaser", &"squid_gopnik", &"cockroach", &"npc_bot", &"bruiser"]
+const ENEMY_LUNGE_FROM_WAVE: int = 3
+const ENEMY_LUNGE_WINDUP_SEC: float = 0.28      # короткий, но читаемый замах
+const ENEMY_LUNGE_DASH_SEC: float = 0.22
+const ENEMY_LUNGE_SPEED_MULT: float = 2.8
+const ENEMY_LUNGE_COOLDOWN_SEC: float = 2.2
+const ELITE_SPEED_MULT: float = 1.45            # элиты не должны плестись за игроком
+const PURSUIT_FROM_WAVE: int = 4
+const PURSUIT_GROUP_SEC: float = 8.0            # группа по ходу бега, чтобы прямой кайт не был бесплатным
+const PURSUIT_DISTANCE: float = 110.0
+const PURSUIT_PRESSURE_SHARE: float = 0.8
 const REGEN_OFFER_SKIP: float = 0.6               # шанс выкинуть «заживление» из предложений (раньше падало слишком часто)
-var WAVE_HP_GROWTH: float = 0.5  # рост HP врагов за волну (было 0.55: плейтест 13.11 - на 9-й волне урона в 2.5 раза больше, чем нужно, враги не доходят)
+var WAVE_HP_GROWTH: float = 0.55  # рост HP врагов за волну
 const PLAYER_MAX_HIT_FRACTION: float = 0.22   # один удар не снимает больше этой доли максимума HP (нет быстрых убийств тремя ударами)
 const HP_PER_LEVEL: float = 1.0
 const HEAVY_HIT_FRACTION: float = 0.15
@@ -110,26 +124,26 @@ const COIN_LATE_DECAY: float = 0.075
 const COIN_LATE_MIN: float = 0.35
 var WAVE_EARLY_DAMAGE: Array[float] = [1.15, 1.2, 0.9, 1.0, 1.15, 1.0, 1.4, 1.45, 1.5, 1.5, 1.55, 1.55, 1.5, 1.6, 1.45]
 var WAVE_EARLY_COUNT: Array[float] = [1.2, 1.2, 1.0, 1.0, 1.15, 1.0, 1.15]
-var WAVE_DAMAGE_GROWTH: float = 0.3  # рост урона врагов за волну
-const WAVE_SPEED_GROWTH: float = 0.045       # +4.5% скорости за волну (было 3%: почти все враги медленнее героя, от них уходили пешком)
-const WAVE_SPEED_MAX_MULT: float = 1.55
+var WAVE_DAMAGE_GROWTH: float = 0.36  # рост урона врагов за волну
+const WAVE_SPEED_GROWTH: float = 0.055       # +5.5% скорости за волну: враги должны догонять бегущего героя
+const WAVE_SPEED_MAX_MULT: float = 1.7
 const GROUND_BODY_LAYER: int = 2                 # тела наземных врагов толкаются друг с другом и со стеной
 const PROP_BODY_LAYER: int = 128                       # слой 8: твёрдые декорации арены (новая рисовка), стоят на пути героя и наземных врагов
 const GROUND_BODY_MASK: int = 160   # только стена: друг друга враги мягко расталкивают (жёсткие тела вставали пробкой)
 const FLYER_BODY_LAYER: int = 64                 # летающие: свой слой, сталкиваются только со стеной (бит 6)
 const FLYER_BODY_MASK: int = 32
-var ENEMY_DAMAGE_MULT: float = 1.25   # общий множитель урона врагов по игроку
+var ENEMY_DAMAGE_MULT: float = 1.45   # общий множитель урона врагов по игроку
 const WAVE_ENEMY_UNLOCK: Dictionary = {     # с какой волны тип может выпасть (15 волн)
-	&"squid_gopnik": 1, &"chaser": 3, &"microbe": 3, &"charger": 4, &"npc_bot": 3, &"spitter": 3,
-	&"looter": 4, &"cockroach": 5, &"bruiser": 5, &"wifi_ghost": 6,
-	&"healer": 5, &"glutton": 6, &"egg": 8, &"mamka": 9,
-	&"blinker": 7, &"shield_bearer": 8, &"mirror": 10,
+	&"squid_gopnik": 1, &"chaser": 2, &"microbe": 2, &"charger": 3, &"npc_bot": 3, &"spitter": 3,
+	&"looter": 4, &"cockroach": 4, &"bruiser": 5, &"wifi_ghost": 5,
+	&"healer": 4, &"glutton": 5, &"egg": 6, &"mamka": 8,
+	&"blinker": 6, &"shield_bearer": 7, &"mirror": 8,
 }
 const WAVE_ENEMY_WEIGHTS: Dictionary = {    # вес в взвешенном рандоме
-	&"squid_gopnik": 14, &"chaser": 10, &"microbe": 7, &"charger": 10, &"npc_bot": 6, &"spitter": 7,   # ближников больше (плейтест)
-	&"looter": 1, &"cockroach": 4, &"bruiser": 4, &"wifi_ghost": 3,
-	&"healer": 3, &"glutton": 3, &"egg": 2, &"mamka": 2,
-	&"blinker": 3, &"shield_bearer": 3, &"mirror": 2,
+	&"squid_gopnik": 12, &"chaser": 12, &"microbe": 6, &"charger": 12, &"npc_bot": 5, &"spitter": 9,
+	&"looter": 1, &"cockroach": 5, &"bruiser": 6, &"wifi_ghost": 4,
+	&"healer": 4, &"glutton": 4, &"egg": 3, &"mamka": 3,
+	&"blinker": 5, &"shield_bearer": 5, &"mirror": 4,
 }
 const ENEMY_ALIVE_CAPS: Dictionary = {
 	&"charger": {"from_wave": 4, "from": 3, "to_wave": 11, "to": 6},
@@ -154,7 +168,7 @@ const BOSS_NAMES: Dictionary = {
 	&"boss_uk": "УПРАВЛЯЮЩАЯ КОМПАНИЯ",
 }
 # --- Таракан-качок (элита) ---
-const ROACH_KING_ATTACK_INTERVAL_SEC: float = 2.4
+const ROACH_KING_ATTACK_INTERVAL_SEC: float = 2.0
 const ROACH_KING_CAST_SEC: float = 0.55
 const ROACH_KING_DASHES: int = 3
 const ROACH_KING_DASH_WINDUP: float = 0.45
@@ -203,7 +217,7 @@ const PIGEON_PAPA_FEATHERS: int = 9
 const PIGEON_PAPA_FEATHER_SPEED: float = 130.0
 const PIGEON_PAPA_FEATHER_DAMAGE: float = 7.0
 # --- Королева крыс (элита) ---
-const RAT_QUEEN_ATTACK_INTERVAL_SEC: float = 2.4
+const RAT_QUEEN_ATTACK_INTERVAL_SEC: float = 2.0
 const RAT_QUEEN_CAST_SEC: float = 0.5
 const RAT_QUEEN_SUMMON: int = 5
 const RAT_QUEEN_CHARGE_SPEED: float = 260.0
@@ -495,20 +509,22 @@ const HERO_ULT: Dictionary = {
 }
 
 # --- Телеграфы атак (замах виден заранее: зона + наползающая заливка) ---
-const CHARGER_WINDUP_SEC: float = 0.6       # тележка стоит и показывает путь рывка
-const CHARGER_DASH_SEC: float = 0.95
-const CHARGER_DASH_SPEED: float = 300.0
-const SPITTER_WINDUP_SEC: float = 0.4       # плевун надувается и показывает линию плевка
+const CHARGER_WINDUP_SEC: float = 0.65       # тележка стоит и показывает путь рывка
+const CHARGER_DASH_SEC: float = 1.05
+const CHARGER_DASH_SPEED: float = 340.0
+const SPITTER_WINDUP_SEC: float = 0.45       # плевун надувается и показывает линию плевка
 const SPITTER_AIM_LENGTH: float = 60.0
-const SPITTER_INTERVAL_SEC: float = 1.0
-const SPITTER_SHOT_SPEED: float = 150.0
+const SPITTER_INTERVAL_SEC: float = 0.9
+const SPITTER_SHOT_SPEED: float = 175.0
 const SPITTER_FAN: Array[Vector2i] = [Vector2i(11, 5), Vector2i(6, 3)]
 const SPITTER_FAN_STEP_DEG: float = 14.0
 const ENEMY_SHOT_BOUNCES: int = 3
 const ENEMY_SHOT_MAX: int = 140
 const ENEMY_SHOT_BOUNCE_SPARKS: int = 4
 const ENEMY_SHOT_BOUNCE_COLOR: Color = Color(1.0, 0.3, 0.3)
-const SPITTER_DAMAGE: float = 0.9           # плевок больнее касания: от него можно увернуться (скилл решает)
+const SPITTER_DAMAGE: float = 1.15           # плевок больнее касания: от него можно увернуться (скилл решает)
+const SPITTER_LEAD_SEC: float = 0.22         # ведёт цель по движению: стоять на месте нельзя
+const SPITTER_STRAFE_SPEED: float = 42.0     # смещается вбок, чтобы его не зажали в углу
 const SPITTER_LATE_WEIGHT_PER_WAVE: float = 0.05  # с 6-й волны плевунов всё больше: +10% веса за волну
 const HAMSTER_SLAM_TELE_RADIUS: float = 60.0
 const MINION_WHIRL_TELE_RADIUS: float = 60.0
@@ -551,6 +567,7 @@ const HITSTOP_BIG_KILL_SEC: float = 0.12    # убил элиту или бос�
 const HITSTOP_HEAVY_FORCE: float = 1.5      # от такой силы оружия стоп-кадр даже без крита
 const FIRE_FX_LIMIT: int = 14              # одновременно горящих врагов с рисованным огнём
 const BURST_NODE_LIMIT: int = 70           # живых узлов-разлётов частиц (кроме бюджета самих частиц)
+const SHAPE_FX_LIMIT: int = 80             # короткие вспышки/звёзды удара: не больше одновременно
 const HITSTOP_GAP_SEC: float = 0.22          # стоп-кадры не чаще (иначе игра «заикается»)
 const HITSTOP_TIME_SCALE: float = 0.05
 const SHAKE_RECOIL_HEAVY: float = 1.1
@@ -762,7 +779,7 @@ var ITEMS: Dictionary = {
 const MAX_ENEMIES_ON_SCREEN: int = 500  # CONVENTIONS.md
 
 # --- XP / уровни ---
-const XP_LEVEL_FACTOR: float = 1.0      # XP до следующего уровня = FACTOR * (уровень + 3)^2 (как в Brotato, масштаб под наши дропы)
+const XP_LEVEL_FACTOR: float = 1.3      # XP до следующего уровня = FACTOR * (уровень + 3)^2 (как в Brotato, масштаб под наши дропы)
 const OUTLINE_ALPHA: float = 0.45                 # прозрачность обводки персонажей (тоньше на вид)
 const OUTLINE_LOW_HP_COLOR: Color = Color(1.0, 0.93, 0.0)   # мало ХП — моча
 const OUTLINE_FULL_HP_COLOR: Color = Color(1.0, 0.0, 0.2)   # полное ХП — красный
@@ -803,7 +820,7 @@ const WEAPON_UNLOCK: Dictionary = {
 	&"extension_cord": {"kind": &"kills", "need": 3000},
 }
 const WEAPON_SLOTS: int = 6
-const WEAPON_TIER_DAMAGE: Array[float] = [1.0, 1.5, 2.0, 2.7, 3.6]      # множитель урона по тирам I-IV, 5 = ЭВОЛЮЦИЯ
+const WEAPON_TIER_DAMAGE: Array[float] = [1.0, 1.35, 1.7, 2.15, 2.7]      # множитель урона по тирам I-IV, 5 = ЭВОЛЮЦИЯ
 const WEAPON_TIER_COOLDOWN: Array[float] = [1.0, 0.92, 0.85, 0.75, 0.65]  # множитель паузы между атаками
 # Эволюции: оружие IV тира + предмет в рюкзаке = эволюция (тир 5, золото, своё имя, прибавки к свойствам поверх IV).
 const WEAPON_EVOLUTIONS: Dictionary = {
@@ -1162,7 +1179,7 @@ const MIRROR_SHARD_GAP_SEC: float = 0.3      # не чаще осколка за
 # --- Боссы (GDD) ---
 const BOSS_MEGA_HAMSTER_SPAWN_SEC: float = 300.0
 const BOSS_MEGA_HAMSTER_SPLIT_COUNT: int = 8  # микробов при смерти
-const HAMSTER_ATTACK_INTERVAL_SEC: float = 2.6   # пауза между атаками (в ярости ×0.65 — на <50% HP)
+const HAMSTER_ATTACK_INTERVAL_SEC: float = 2.2   # пауза между атаками (в ярости ×0.65 — на <50% HP)
 const HAMSTER_CAST_SEC: float = 0.5              # замах = один цикл анимации (4 кадра по 8 fps)
 const HAMSTER_SEED_DAMAGE: float = 7.5
 const HAMSTER_SEED_SPEED: float = 130.0
@@ -1263,7 +1280,7 @@ const PERK_SECOND_WIND_CHANCE: float = 0.2
 const PERK_SECOND_WIND_DAMAGE: float = 15.0
 const PERK_SECOND_WIND_RADIUS: float = 100.0
 const PERK_DOUBLE_SHOT_EXTRA_PROJECTILES: int = 1
-const PERK_DOUBLE_SHOT_DAMAGE_MULT: float = 0.85
+const PERK_DOUBLE_SHOT_DAMAGE_MULT: float = 0.72
 const PERK_SPEED_BONUS: float = 0.1
 const PERK_SPEED_MAX_STACKS: int = 5
 const PERK_REGEN_HP: float = 1.0
