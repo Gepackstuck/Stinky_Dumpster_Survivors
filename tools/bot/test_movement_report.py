@@ -33,6 +33,41 @@ class MovementTests(unittest.TestCase):
             path.write_bytes(gzip.compress(b' ' * 16_000_001))
             with self.assertRaises(ValueError): m.read('arm1_on')
 
+    def test_publish_requires_completed_run_and_binds_coordinates(self):
+        import hashlib
+        import os
+        import time
+        import local_analyst
+        with tempfile.TemporaryDirectory() as folder:
+            runs = Path(folder).resolve()
+            run_path = runs/'train2_test/g00_c0/pro_s1_r0.json'
+            run_path.parent.mkdir(parents=True)
+            raw = json.dumps({'hero':'hobo','danger':0,'result':'win','wave':1,'waves':[]}).encode()
+            run_path.write_bytes(raw)
+            os.utime(run_path,(time.time()-10,time.time()-10))
+            recording = runs/'coords.json'
+            data = {'schema':'movement-v1','run_sha256':hashlib.sha256(raw).hexdigest(),
+                    'arena_size':1400,'samples':[{'t':0,'pos':[1,2],'enemies':[]}], 'events':[]}
+            recording.write_text(json.dumps(data))
+            with patch.object(local_analyst,'RUNS',runs), patch.object(m,'REPLAYS',runs/'cache'), patch.object(m,'BASE',runs/'none'):
+                row=m.publish(str(run_path.relative_to(runs)),recording)
+                self.assertEqual(len(m.index()['runs']),1)
+                self.assertEqual(m.read(row['id'])['samples'][0]['pos'],[1,2])
+                self.assertEqual(m.publish(str(run_path.relative_to(runs)),recording)['id'],row['id'])
+                data['run_sha256']='incorrect'
+                recording.write_text(json.dumps(data))
+                with self.assertRaises(ValueError): m.publish(str(run_path.relative_to(runs)),recording)
+                run_path.write_text(json.dumps({'hero':'hobo','result':'running','wave':1,'waves':[]}))
+                os.utime(run_path,(time.time()-10,time.time()-10))
+                with self.assertRaises(ValueError): m.publish(str(run_path.relative_to(runs)),recording)
+
+    def test_unpublished_partial_recording_is_invisible(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(m,'REPLAYS',Path(folder)), patch.object(m,'BASE',Path(folder)/'none'):
+            identity='a'*64
+            (Path(folder)/(identity+'.json.gz')).write_bytes(gzip.compress(b'{}'))
+            self.assertEqual(m.index()['runs'],[])
+            with self.assertRaises(ValueError):m.read(identity)
+
     def test_prepare_cannot_touch_live_epoch(self):
         with self.assertRaises(ValueError): d.prepare(d.RUN)
         with self.assertRaises(ValueError): d.prepare(Path('/tmp/unapproved-diagnostic'))
