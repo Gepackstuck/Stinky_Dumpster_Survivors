@@ -1,0 +1,12 @@
+extends RefCounted
+## Laboratory only: one bounded enemy stat intervention per experiment.
+static func apply(overrides: Dictionary) -> void:
+	var changes: Dictionary = overrides.get("_lab_enemy", {})
+	for id: String in changes:
+		if not Balance.ENEMIES.has(StringName(id)):
+			continue
+		var entry: Dictionary = Balance.ENEMIES[StringName(id)]
+		var factors: Dictionary = changes[id]
+		for stat: String in factors:
+			if stat in ["hp", "damage", "speed"] and entry.has(stat):
+				entry[stat] = float(entry[stat]) * clampf(float(factors[stat]), 0.95, 1.05)

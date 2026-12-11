@@ -65,7 +65,9 @@ def is_launcher(row: dict) -> bool:
     args=command.split()
     if not args or not re.fullmatch(r'python(?:[0-9]+(?:\.[0-9]+)*)?',Path(args[0]).name.lower()):
         return False
-    return any(str(ROOT/'tools/bot'/name) in args[1:] for name in ('autopilot.py','train3.py','train2.py'))
+    scripts=[ROOT/'tools/bot'/name for name in ('autopilot.py','train3.py','train2.py')]
+    scripts.append(ROOT/'tools/_bot_runs/balance_lab/project/tools/bot/train3.py')
+    return any(str(path) in args[1:] for path in scripts)
 
 
 def state() -> dict:

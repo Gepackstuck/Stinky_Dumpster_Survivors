@@ -123,5 +123,31 @@ class ProgressTests(unittest.TestCase):
             self.assertFalse(value["generation"]["linked"])
 
 
-if __name__ == "__main__":
-    unittest.main()
+
+
+class FrozenGateProgressTests(unittest.TestCase):
+    def test_gate_counts_only_current_control_not_whole_epoch(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);runs=root/'tools/_bot_runs';epoch=runs/'train2_test'
+            (epoch/'frozen').mkdir(parents=True);(epoch/'frozen/manifest.json').write_text('{}')
+            (epoch/'gate_g0001').mkdir()
+            (epoch/'gate_g0001/plan.json').write_text(json.dumps({'conditions':[[1,'hobo',0],[2,'cat',5]]}))
+            (epoch/'meta.json').write_text(json.dumps({'pop':16,'started':'2026-12-11 12:00:00'}))
+            (epoch/'cma_state.json').write_text(json.dumps({'gen':1}))
+            now=datetime.datetime(2026,12,11,12,20).timestamp()
+            records=[]
+            for i,sub in enumerate(['g00_c00','gate_g0000','gate_g0001','gate_g0001']):
+                r=make_run(i);r['src'].update(dir='train2_test',sub=sub,path=f'train2_test/{sub}/A/pro_s{i}_r0.json');records.append(r)
+            worker_out=epoch/'gate_g0001/A'
+            processes=[{'pid':10,'parent':1,'name':'train3.py','command':f'train3.py --resume_dir {epoch}','elapsed_sec':500,'paused':False},
+                       {'pid':20,'parent':10,'name':'worker','command':f'Godot --path {root} --out={worker_out} --seed=2 --runs=1','elapsed_sec':100,'paused':False}]
+            status=STATUS.replace('A/B: 12 объектов x 6 пар','Допуск чемпиона: поколение 2, 2 пары').replace('1/72','2/4')
+            value=build_progress(str(root),str(runs),records,{'dir':'train2_test'},now=now,processes=processes,status_text=status,status_mtime=now-1,segments=[])
+            phase=value['phase']
+            self.assertEqual(phase['kind'],'gate');self.assertEqual((phase['runs_done'],phase['runs_total']),(2,4))
+            self.assertTrue(value['generation']['linked'])
+            self.assertEqual([x['kind'] for x in value['generation']['steps']],['train1','train2','gate','bench'])
+            self.assertEqual(value['workers'][0]['done'],1)
+
+
+if __name__ == "__main__":unittest.main()

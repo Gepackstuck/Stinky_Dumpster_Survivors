@@ -15,7 +15,7 @@ from train3 import BENCH_CONDS, SEED_TRAIN, TRAIN_CONDS, cond_seed
 
 LABELS = {"train1": "Отбор кандидатов", "train2": "Проверка выживших", "bench": "Контроль чемпиона",
           "ab": "A/B предметов и оружия", "probe": "Проверка эксплойтов", "surrogate": "Замер вариантов баланса",
-          "balance": "Проверка правки баланса", "farm": "Ферма забегов", "transition": "Подготовка следующего шага"}
+          "gate": "Допуск чемпиона", "balance": "Проверка правки баланса", "farm": "Ферма забегов", "transition": "Подготовка следующего шага"}
 _CACHE = {}
 
 
@@ -99,6 +99,8 @@ def process_snapshot(root):
 
 def phase_kind(title):
     value = title.lower()
+    if "допуск чемпиона" in value:
+        return "gate"
     if "a/b" in value:
         return "ab"
     if "контрольный набор" in value:
@@ -221,12 +223,22 @@ def generation_plan(root, records, name, state, meta, phase, command, ab_command
     pairs = int(option(ab_command, "--pairs", ab_defaults.get("--pairs", 6)))
     steps = [{"kind": "train1", "label": LABELS["train1"], "done": n1, "total": expected1, "explanation": f"{pop} кандидатов × {len(cond1)} условий"},
              {"kind": "train2", "label": LABELS["train2"], "done": n2, "total": expected2, "explanation": f"{keep} выживших × {len(cond2)} дополнительных условий"}]
+    frozen = os.path.isfile(os.path.join(root, "tools", "_bot_runs", name, "frozen", "manifest.json"))
+    gate_plan = read_json(os.path.join(root, "tools", "_bot_runs", name, f"gate_g{number-1:04d}", "plan.json"), {})
+    if frozen or phase["kind"] == "gate":
+        gate_sub = f"gate_g{number-1:04d}"
+        gate_n = sum(r["src"]["dir"] == name and r["src"].get("sub") == gate_sub for r in records)
+        gate_total = 2 * len(gate_plan["conditions"]) if gate_plan.get("conditions") else 2 * len(BENCH_CONDS) * 6
+        steps.append({"kind":"gate", "label":LABELS["gate"], "done":gate_n, "total":gate_total,
+                      "explanation":"Сохранённый чемпион и претендент, все герои и сложности на контрольных сидах"})
     if bench_total:
         steps += [{"kind": "bench", "label": LABELS["bench"], "done": bench_n, "total": bench_total, "explanation": "По одному забегу на героя"},
                   {"kind": "ab", "label": LABELS["ab"], "done": phase["runs_done"] if phase["kind"] == "ab" else None,
                    "total": phase["runs_total"] if phase["kind"] == "ab" else objects * pairs * 2,
                    "explanation": f"{objects} объектов × {pairs} пар × 2 забега"}]
-    if probe_every and number % probe_every == 0:
+    if frozen:
+        steps = [step for step in steps if step["kind"] != "ab"]
+    if not frozen and probe_every and number % probe_every == 0:
         steps.append({"kind": "probe", "label": LABELS["probe"], "done": None, "total": None, "explanation": "Дополнительная проверка по расписанию"})
     active_idx = next((i for i, step in enumerate(steps) if step["kind"] == phase["kind"]), -1)
     for i, step in enumerate(steps):
@@ -312,8 +324,8 @@ def build_progress(root, runs_dir, records, learning, now=None, processes=None, 
             active_root = min(candidates)[1]
     ab_proc = next((p for p in processes if p["name"] == "ab_rotate.py"), None)
     generation = generation_plan(root, records, name, state, meta, phase, train_proc["command"] if train_proc else "", ab_proc["command"] if ab_proc else "")
-    generation["linked"] = bool(train_proc and kind in ("train1", "train2", "bench", "ab", "probe"))
-    if kind in ("train1", "train2", "bench"):
+    generation["linked"] = bool(train_proc and kind in ("train1", "train2", "gate", "bench", "ab", "probe"))
+    if kind in ("train1", "train2", "gate", "bench"):
         step = next(s for s in generation["steps"] if s["kind"] == kind)
         phase.update(runs_done=step["done"], runs_total=step["total"], runs_per_batch=1)
     elif active_root:
@@ -333,7 +345,7 @@ def build_progress(root, runs_dir, records, learning, now=None, processes=None, 
     for p in workers:
         command = p["command"]
         output, seed = option(command, "--out", ""), option(command, "--seed")
-        matching = [r for r in records if os.path.join(runs_dir, r["src"]["dir"], r["src"].get("sub", "")) == output and str(r.get("seed")) == seed]
+        matching = [r for r in records if (os.path.dirname(os.path.join(runs_dir, r["src"]["path"])) if r["src"].get("path") else os.path.join(runs_dir, r["src"]["dir"], r["src"].get("sub", ""))) == output and str(r.get("seed")) == seed]
         count = int(option(command, "--runs", 1))
         worker_rows.append({"id": p["pid"], "seed": seed, "target": option(command, "--ab"), "hero": option(command, "--heroes"),
                             "candidate": os.path.basename(output) if re.fullmatch(r"g\d+_c\d+", os.path.basename(output)) else None,

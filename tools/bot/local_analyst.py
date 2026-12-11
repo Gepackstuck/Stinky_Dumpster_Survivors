@@ -21,6 +21,7 @@ import sys
 import time
 
 import analyst_evidence as evidence
+import lab_metrics
 import analysis_resources as resources
 import benchmark_local_models as ollama
 from pool import mem_free_mb
@@ -30,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / 'tools/_bot_runs'
 STORE = RUNS / 'local_analysis'
 MODEL = 'gemma4:12b-it-q4_K_M'
-VERSION = 'gemma-live-v2'
+VERSION = 'gemma-live-v3'
 MAX_QUEUE = 8
 HOURLY_QUOTA = 6
 ANALYSIS_INTERVAL_SEC = 600
@@ -44,6 +45,7 @@ paths — только точные пути в journal, нумерация с �
 Не придумывай позиции, доступность рывка/ульты, дальность, лечение или события.
 Отсутствующее значение неизвестно; ноль остаётся нулём. Win/timeout/stuck не являются death.
 Не повторяй facts/metrics. Используй лишь переданный ограниченный справочник.
+laboratory_feedback — отдельные контрольные выборки, не причины этого забега. Не предлагай уже выполненные одинаковые проверки как новые. Непринятое изменение не является успешным.
 До 3 гипотез, до 3 ограничений и до 2 конкретных проверяемых экспериментов.'''
 TEXT = {'type': 'string', 'maxLength': 900}
 SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['hypotheses', 'limitations', 'experiments'], 'properties': {
@@ -305,13 +307,21 @@ def make_context(path: Path, run: dict) -> dict:
     context = {'journal': run, 'calculated_facts': calculated(run), 'mechanics': glossary}
     if len(json.dumps(context, ensure_ascii=False).encode()) > 26000:
         raise ValueError('Контекст превышает бюджет; нужен отдельный краткий формат')
+    feedback_note=None
+    feedback=lab_metrics.analyst_feedback(RUNS/'balance_lab',run)
+    if feedback:
+        context['laboratory_feedback']=feedback
+        if len(json.dumps(context,ensure_ascii=False).encode())>26000:
+            context.pop('laboratory_feedback')
+            feedback_note='Optional laboratory feedback omitted; complete journal preserved within context budget'
+        else:hashes['laboratory_snapshot']=feedback['snapshot_sha256']
     schema = json.loads(json.dumps(SCHEMA))
     paths = sorted(run)
     paths += [f'waves[{i}]' for i in range(len(run['waves']))]
     paths += [f'waves[{i}].{key}' for i, wave in enumerate(run['waves']) for key in wave if re.fullmatch(r'[A-Za-z_]\w*', key)]
     paths += [f'bought_log[{i}]' for i in range(len(run.get('bought_log', [])))]
     schema['properties']['hypotheses']['items']['properties']['paths']['items'] = {'type': 'string', 'enum': paths}
-    return {'context': context, 'source_sha256': hashes, 'prompt_version': VERSION, 'schema': schema, 'options': {**ollama.OPTIONS, 'num_ctx': 16384, 'num_predict': 1400}}
+    return {'context': context, 'feedback_note':feedback_note, 'source_sha256': hashes, 'prompt_version': VERSION, 'schema': schema, 'options': {**ollama.OPTIONS, 'num_ctx': 16384, 'num_predict': 1400}}
 
 
 def run_one(row: dict) -> None:
@@ -392,6 +402,9 @@ def work(limit: int = 1) -> None:
             # A lock held for the whole call means every previous running row is interrupted.
             with locked('queue.lock'):
                 for row in reports():
+                    if row['status']=='queued' and row.get('version')!=VERSION:
+                        row.update(status='invalid',error='Версия запроса устарела; добавьте забег с текущей версией',finished=time.time())
+                        atomic_json(STORE / (row['id'] + '.json'),row)
                     if row['status'] == 'running':
                         row.update(status='failed', error='Прерванный процесс; повтор только вручную', finished=time.time())
                         atomic_json(STORE / (row['id'] + '.json'), row)

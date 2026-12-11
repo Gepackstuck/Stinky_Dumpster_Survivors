@@ -387,6 +387,7 @@ table[data-tid="home-losing-runs"]{min-width:1050px}table[data-tid="home-losing-
 <div id="tip" role="tooltip" aria-hidden="true"></div>
 <script src="/dashboard_activity.js"></script>
 <script src="/movement.js"></script>
+<script src="/balance_lab.js"></script>
 <script>
 let N={heroes:{},items:{},weapons:{},perks:{},enemies:{},stats:{},danger:[]};
 let ART={};
@@ -971,7 +972,7 @@ function mountAll(){
  movementDraw();
 }
 const TOC={
- home:[['summary','Сейчас'],['timing','Прогресс и время'],['gemma-analysis','Gemma'],['movement','Карта'],['behavior','Диагностика'],['recent-runs','Последние забеги'],['progress','Прогресс'],['victories','Победы'],['defeats','Поражения'],['live','Причины неудач']],
+ home:[['summary','Сейчас'],['timing','Прогресс и время'],['balance-lab','Контроль баланса'],['gemma-analysis','Gemma'],['movement','Карта'],['behavior','Диагностика'],['recent-runs','Последние забеги'],['progress','Прогресс'],['victories','Победы'],['defeats','Поражения'],['live','Причины неудач']],
  training:[['trend','Динамика'],['epochs','Эпохи']],
  roster:[['heroes','Герои'],['builds','Сборки']],
  arsenal:[['weapons','Оружие'],['items','Предметы'],['levels','Прокачка']],
@@ -1200,7 +1201,7 @@ function timingProgressView(){
   <div class="eta-cell"><span class="eyebrow">ОСТАЛОСЬ ДО КОНЦА ШАГА</span><b>${etaText}</b>${clock}<p class="hint">${esc(basis)}</p></div>
  </div>`;
  const genFooter=`<div class="generation-footer"><div><span>Полный цикл поколения ${g.number||'—'}</span><b>${g.elapsed_sec!=null?spanTime(g.elapsed_sec,true):'—'} прошло</b><small>${g.training_done!=null?num(g.training_done):'—'} / ${g.training_total!=null?num(g.training_total):'—'} тренировочных забегов завершены; проверки считаются отдельно.</small></div>
- <div><span>Остаток полного цикла</span><b>${g.next_eta_sec!=null?'≈ '+spanTime(g.next_eta_sec,true):'Пока нет полного прогноза'}</b><small>${g.next_eta_sec!=null?'Текущий остаток + прежняя длительность следующих шагов. Далее — новое поколение или переход к балансу по проверке сходимости.':g.missing_estimates&&g.missing_estimates.length?'Ещё нет замера: '+esc(g.missing_estimates.join(', '))+'.':'Сначала накопим данные о текущем шаге.'}</small></div>
+ <div><span>Остаток полного цикла</span><b>${g.next_eta_sec!=null?'≈ '+spanTime(g.next_eta_sec,true):'Пока нет полного прогноза'}</b><small>${g.next_eta_sec!=null?'Текущий остаток + прежняя длительность следующих шагов. Далее — новое поколение на том же балансе. Диагностическая лаборатория работает отдельно.':g.missing_estimates&&g.missing_estimates.length?'Ещё нет замера: '+esc(g.missing_estimates.join(', '))+'.':'Сначала накопим данные о текущем шаге.'}</small></div>
  <div><span>Обучено поколений за эпоху</span><b>${g.trained==null?'—':num(g.trained)} <small>/ минимум ${g.min_gens||'—'} для проверки</small></b><small>Проверки текущего цикла могут ещё идти. Минимум — порог первой оценки сходимости, а не конец обучения.</small></div></div>`;
  const planned=`<section class="card cycle-plan"><div class="cardhead"><h2>План цикла поколения ${g.number||'—'}</h2><span class="pill">${stageCount?'шаг '+stageCount+' из '+steps.length:'ожидаем шаг'}</span></div><p class="hint">Поколение — отбор вариантов мозга, обучение выживших и запланированные проверки. Их время и забеги входят в цикл.</p><div class="cycle-steps">${plan}</div>
  <div class="cycle-total"><div><b>${num(done)}${total!=null?' / '+num(total):''}</b> <span>готовых результатов за цикл${total==null?' · полный объём уточняется':''}</span></div><div class="progress"><i style="width:${fraction}%"></i></div>${total!=null?`<b>${fmt(fraction,0)}%</b>`:''}</div>${genFooter}</section>`;
@@ -1278,7 +1279,7 @@ function homeView(){
  const styleCards=(L.styles||[]).map(x=>card(esc(STYLE_RU[x.style]||x.style),`<div class="big" style="color:${STYLE_C[x.style]}">${x.n?fmt(x.win)+'%':'—'}</div><div class="mini">${num(x.n)} забегов · волна ${fmt(x.wave)}</div>${spark((x.by_gen||[]).map(g=>g.win),160,36,STYLE_C[x.style])}<div class="dash"></div>${(x.drift||[]).slice(0,3).map(d=>`<div class="hrow mini"><span class="grow">${esc(BP[d.k]||d.k)}</span><span>${fmt(d.start)} → ${fmt(d.now)}</span></div>`).join('')}`,null,{cls:'stylecard',info:'styles'})).join('');
  const extras=`<details class="det overview-details" data-det="home-details"${detOpen('home-details')}><summary>Заглянуть глубже: стили мозга и состояние фермы</summary><div id="styles" class="grid g4 mt14">${styleCards}</div><div class="mt14">${card('Состояние фермы',health,'Служебные показатели конвейера')}</div></details>`;
  const links=`<div class="explore-grid">${[['training','Динамика и эпохи','Кривые, кандидаты и контрольные замеры'],['roster','Герои и сборки','Кто выживает и с каким оружием'],['arsenal','Предпочтения бота','Оружие, предметы и карточки'],['balance','Баланс и A/B','Парные проверки и принятые правки']].map(([sec,title,sub])=>`<a href="${routeURL(sec)}" data-route="${sec}|"><span>${svgIcon(sectionDef(sec).icon)}</span><div><b>${title}</b><small>${sub}</small></div><span class="mut">↗</span></a>`).join('')}</div>`;
- return {h:pulse+reliabilityView()+timingProgressView()+analystView()+movementView()+behaviorView()+insights+kpis+recentRunsView()+graphs+victoriesView()+defeatsView()+risks+extras+links,after:mountAll};
+ return {h:pulse+reliabilityView()+timingProgressView()+balanceLabView()+analystView()+movementView()+behaviorView()+insights+kpis+recentRunsView()+graphs+victoriesView()+defeatsView()+risks+extras+links,after:mountAll};
 }
 function targetBars(box,rows){
  const W=Math.max(300,box.clientWidth),H=270,pad=30,labelW=48,plotW=W-80;

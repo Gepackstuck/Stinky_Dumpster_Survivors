@@ -1,0 +1,30 @@
+"""Admission for copied Python training pool; live project's pool is untouched."""
+import json
+import os
+from pathlib import Path
+import time
+
+HOST = Path(os.environ['BALANCE_LAB_HOST'])
+BASE = HOST/'tools/_bot_runs/balance_lab'
+
+
+def load(path):
+    try:return json.loads(path.read_text())
+    except (OSError,ValueError):return {}
+
+
+def allowed(idle,mem):
+    cfg=load(BASE/'config.json')
+    if not cfg.get('enabled') or mem<cfg.get('min_free_mb',5000) or idle<cfg.get('min_idle',20):return False
+    if any((HOST/'tools/bot'/name).exists() for name in ('PAUSE','STOP')):return False
+    if load(HOST/'tools/_bot_runs/local_analysis/memory_window.json').get('active'):return False
+    if time.time()<load(BASE/'training_budget.json').get('next_slot_at',0):return False
+    return True
+
+
+def completed(started):
+    # Single sandbox job only. Atomic replacement; state is advisory resource pacing.
+    cfg=load(BASE/'config.json');fraction=min(.50,max(.01,cfg.get('duty_fraction',.20)))
+    out=BASE/'training_budget.json';tmp=out.with_suffix('.tmp')
+    tmp.write_text(json.dumps({'next_slot_at':time.time()+(time.time()-started)*(1/fraction-1)}))
+    os.replace(tmp,out)

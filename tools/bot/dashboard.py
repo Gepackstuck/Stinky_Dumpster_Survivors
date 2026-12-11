@@ -11,8 +11,10 @@ from pool import mem_free_mb
 import ceiling
 from dashboard_progress import build_progress
 from pathlib import Path
+from itertools import chain
 import local_analyst
 import movement_report
+import balance_lab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -48,7 +50,10 @@ def compact(r, src):
 
 def load_all():
     seen = set()
-    for p in glob.glob(os.path.join(RUNS, "**", "*_s*_r*.json"), recursive=True):
+    folders = [p for p in Path(RUNS).iterdir() if p.is_dir() and p.name != "balance_lab"] if Path(RUNS).is_dir() else []
+    paths = chain(glob.glob(os.path.join(RUNS, "*_s*_r*.json")),
+                  (p for folder in folders for p in glob.glob(str(folder / "**" / "*_s*_r*.json"), recursive=True)))
+    for p in paths:
         if "/b_t" in p or "/b_test" in p:
             continue
         seen.add(p)
@@ -740,7 +745,10 @@ class H(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path == "/api/behavior":
+        if self.path == "/api/lab":
+            body = json.dumps(balance_lab.snapshot(), ensure_ascii=False).encode()
+            ct = "application/json; charset=utf-8"
+        elif self.path == "/api/behavior":
             path = Path(RUNS, "behavior_diagnostic/snapshot.json")
             data = read_json(str(path), {})
             body = json.dumps({k: data.get(k) for k in ("created", "epoch", "by_role_outcome", "movement", "limits", "train_policy_count", "training_timeouts")}, ensure_ascii=False).encode()
@@ -754,7 +762,7 @@ class H(BaseHTTPRequestHandler):
                 self.send_error(404)
                 return
             ct = "application/json; charset=utf-8"
-        elif self.path in ("/movement.js", "/dashboard_activity.js"):
+        elif self.path in ("/movement.js", "/dashboard_activity.js", "/balance_lab.js"):
             body = Path(HERE, self.path[1:]).read_bytes()
             ct = "text/javascript; charset=utf-8"
         elif self.path.startswith("/api/analysis"):
@@ -845,6 +853,7 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     threading.Thread(target=local_analyst.queue_loop, daemon=True).start()
+    threading.Thread(target=balance_lab.queue_loop, daemon=True).start()
     threading.Thread(target=refresher, daemon=True).start()
     print(f"панель: http://127.0.0.1:{PORT}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
