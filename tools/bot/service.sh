@@ -69,14 +69,14 @@ PL
     echo "службы установлены: панель http://127.0.0.1:8765, обучение $RUN_DIR"
     ;;
   remove)
-    for l in com.pomoyka.botpanel com.pomoyka.bottrain com.pomoyka.botlive com.pomoyka.botwatch com.pomoyka.botawake; do
+    for l in com.pomoyka.botpanel com.pomoyka.bottrain com.pomoyka.botcombat com.pomoyka.bottactics com.pomoyka.botlive com.pomoyka.botwatch com.pomoyka.botawake; do
       launchctl bootout "gui/$UID_N/$l" > /dev/null 2>&1 || launchctl unload -w "$LA/$l.plist" > /dev/null 2>&1
       rm -f "$LA/$l.plist"
     done
     echo "службы удалены"
     ;;
   *)
-    for l in com.pomoyka.botpanel com.pomoyka.bottrain com.pomoyka.botlive com.pomoyka.botwatch com.pomoyka.botawake; do
+    for l in com.pomoyka.botpanel com.pomoyka.bottrain com.pomoyka.botcombat com.pomoyka.bottactics com.pomoyka.botlive com.pomoyka.botwatch com.pomoyka.botawake; do
       echo "== $l"
       launchctl print "gui/$UID_N/$l" 2>/dev/null | grep -E "state|pid" | head -3 || echo "   не установлена"
     done

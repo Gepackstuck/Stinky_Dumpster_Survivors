@@ -111,6 +111,10 @@ var _ults: int = 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Profile.sandbox = true
+	# Sandbox experiments must not inherit the human player's saved habits.
+	Profile.enemy_dodge = 0.0
+	Profile.enemy_kite = 0.0
+	Profile.enemy_stand = 0.0
 	Settings.tilt_view = OS.get_environment("TILT_BOT") != ""
 	_parse_args()
 	seed(_seed)
@@ -326,6 +330,7 @@ func _close_wave() -> void:
 	_wave["dealt"] = dealt
 	_wave["weapons"] = GameState.weapons.map(func(w: Dictionary) -> String: return "%s:%d" % [w["id"], w["tier"]])
 	_wave["items_n"] = GameState.items.size()
+	_wave["director"] = EnemyDirector.snapshot()
 	_waves.append(_wave)
 	_wave = {}
 

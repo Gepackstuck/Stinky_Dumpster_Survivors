@@ -3,6 +3,7 @@ let balanceLabState = {}, balanceLabError = '', balanceLabGroup = 'heroes';
 const LAB_GROUPS = {heroes:'Герои',weapons:'Оружие',items:'Предметы',enemies:'Враги'};
 function balanceLabView(){
  const s=balanceLabState, c=s.coverage||{}, state=s.state||{};
+ if(s.enabled===false)return card('Архив проверки баланса',`<p class="hint">Лаборатория ${esc(s.source_epoch||'прежней версии')} выключена после изменения боя. Её результаты сохранены; текущий поиск тактик показан в блоке «Бот и враги». Архив не участвует в новой тренировке.</p>`, 'Старая версия игры — отдельные данные.',{id:'balance-lab'});
  const progress=Object.entries(LAB_GROUPS).map(([group,label])=>{
   const rows=Object.values(c[group]||{}),seen=rows.filter(x=>x.n>0).length;
   return `<span class="tag">${label}: ${seen}/${rows.length} встречены · ${rows.filter(x=>x.n>=20).length} с ≥20 забегами</span>`;

@@ -31,10 +31,10 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / 'tools/_bot_runs'
 STORE = RUNS / 'local_analysis'
 MODEL = 'gemma4:12b-it-q4_K_M'
-VERSION = 'gemma-live-v3'
+VERSION = 'gemma-live-v5-tactics'
 MAX_QUEUE = 8
-HOURLY_QUOTA = 6
-ANALYSIS_INTERVAL_SEC = 600
+HOURLY_QUOTA = 9
+ANALYSIS_INTERVAL_SEC = 420
 SCHEDULER_POLL_SEC = 30
 MIN_FREE_MB = 14500
 SYSTEM = '''Ты анализируешь журнал игры. Ответ на русском. Факты уже рассчитаны кодом.
@@ -47,6 +47,22 @@ paths — только точные пути в journal, нумерация с �
 Не повторяй facts/metrics. Используй лишь переданный ограниченный справочник.
 laboratory_feedback — отдельные контрольные выборки, не причины этого забега. Не предлагай уже выполненные одинаковые проверки как новые. Непринятое изменение не является успешным.
 До 3 гипотез, до 3 ограничений и до 2 конкретных проверяемых экспериментов.'''
+SYSTEM += '''\nПри наличии tactical_research анализируй и ошибки бота, и разнообразие врагов.
+Предлагай проверку одного поведения с парным контролем, а не повышение HP/урона/скорости.
+В эксперименте укажи подходящий разрешённый ключ lead, flank, cooldown, mix или recovery.
+Не называй подбор параметров изобретением нового кода. Новые механики опиши как задачу для гейм-дизайнера.
+human_observations — отдельные человеческие забеги; их нельзя смешивать с результатом бота.
+Оценки score — эвристики; интерес и читаемость требуют ручной игры.'''
+SYSTEM += '''\nДля ошибок бота в эксперименте можно указать один существующий ключ:
+danger_pad, proj_w, crowd_w, boss_w, early_pad, dash_save, dash_low_hp,
+dash_melee_dist, dash_proj_dist, low_hp_pad. Это предложение области поиска,
+не готовые веса и не доказательство ошибки. Параметры, которых нет в списке, не выдумывай.'''
+SYSTEM += '''\nlead/flank/cooldown/mix/recovery управляют ВРАГАМИ, не ботом-игроком.
+Не объясняй ими ошибки движения бота. lead — упреждение врагом движения игрока;
+flank — боковое смещение врага; recovery — неподвижное окно врага после выпада.
+dodge — шанс избежать попадания, а не скорость или манёвренность. Статистика
+попаданий завершённых выпадов не включает обычные контакты и не измеряет все атаки.
+Начинай эксперимент с «Враги:» или «Бот:», затем разрешённый ключ и проверяемый исход.'''
 TEXT = {'type': 'string', 'maxLength': 900}
 SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['hypotheses', 'limitations', 'experiments'], 'properties': {
     'hypotheses': {'type': 'array', 'maxItems': 3, 'items': {'type': 'object', 'additionalProperties': False,
@@ -94,7 +110,9 @@ def read_run(relative: str) -> tuple[Path, bytes, dict]:
 
 def kind_for(relative: str) -> str:
     parts = Path(relative).parts
-    if parts[0].startswith('train2_') and len(parts) > 2:
+    if parts[0] == 'enemy_learning':
+        return 'enemy_research'
+    if parts[0].startswith(('train2_', 'train3_')) and len(parts) > 2:
         return 'gate' if parts[1].startswith('gate_') else 'bench' if parts[1].startswith('bench_') else 'train'
     return 'ab' if parts[0].startswith('ab_') else 'diagnostic'
 
@@ -104,6 +122,15 @@ def provenance(path: Path, run: dict) -> dict:
     if all((path.parent / name).is_file() for name in ('brain.json', 'policy.json')):
         if policy_tag(path.parent) == run.get('policy_tag'):
             pair = {name: digest(path.parent / name) for name in ('brain.json', 'policy.json')}
+    research = RUNS/'enemy_learning'
+    if path.is_relative_to(research/'experiments') and (research/'manifest.json').exists():
+        from training_guard import policy_tag
+        manifest = json.loads((research/'manifest.json').read_text())
+        if run.get('policy_tag') != policy_tag(research):
+            raise ValueError('Несогласованный противник лаборатории')
+        pair = {name: digest(research/name) for name in ('brain.json', 'policy.json')}
+        if pair != {name:manifest['inputs'][name] for name in pair}:
+            raise ValueError('Входы лаборатории изменены')
     match = re.match(r'g(\d+)_(c\d+)', path.parent.name)
     return {'code_sha256': run.get('experiment_code'), 'balance_sha256': run.get('experiment_balance'),
             'policy_tag': run.get('policy_tag'), 'balance_tag': run.get('balance_tag'), 'pair_sha256': pair,
@@ -161,7 +188,7 @@ def recent_starts(rows: list[dict]) -> list[float]:
 def next_start_at(rows: list[dict]) -> float:
     starts = sorted(recent_starts(rows))
     due = starts[-1] + ANALYSIS_INTERVAL_SEC if starts else 0.0
-    # The 10-minute gap itself caps new calls at six/hour; do not retroactively
+    # The 7-minute gap itself caps new calls at nine/hour; do not retroactively
     # impose a 30-minute lockout for calls made under the old four-minute mode.
     return due
 
@@ -189,6 +216,28 @@ def resource_available() -> tuple[bool, str]:
 
 
 def select_automatic(rows: list[dict]) -> str | None:
+    # Alternate newest combat-bot observations with tactical experiments. Old
+    # frozen1 reports must not starve current-code enemy research.
+    import enemy_learning
+    research = RUNS / 'enemy_learning'
+    if (research / 'manifest.json').exists():
+        manifest = enemy_learning.check(research)
+        known = {(r['run_path'], r['run_sha256']) for r in rows}
+        combat = sorted(RUNS.glob('train2_*combat*/frozen/manifest.json'), key=lambda p:p.stat().st_mtime, reverse=True)
+        lab_paths = list((research/'experiments').rglob('pro_s*_r0.json'))
+        bot_paths = list(combat[0].parent.parent.rglob('pro_s*_r0.json')) if combat else []
+        prefer_bot = bool(rows and rows[0].get('kind') == 'enemy_research')
+        for paths in ((bot_paths, lab_paths) if prefer_bot else (lab_paths, bot_paths)):
+            for path in sorted(paths, key=lambda p:p.stat().st_mtime, reverse=True):
+                try:
+                    relative = path.relative_to(RUNS).as_posix()
+                    _, raw, run = read_run(relative)
+                    expected = manifest['code_sha256'] if path.is_relative_to(research) else manifest['source_code']
+                    if (relative, sha(raw)) not in known and run.get('experiment_code') == expected and run.get('experiment_balance') == manifest['inputs']['balance.json']:
+                        return relative
+                except (OSError, ValueError, KeyError):
+                    continue
+        return None
     # Only the newest frozen training epoch, never diagnostic/A/B directories.
     manifests = sorted(RUNS.glob('train2_*/frozen/manifest.json'), key=lambda p: p.stat().st_mtime, reverse=True)
     if not manifests:
@@ -214,7 +263,7 @@ def select_automatic(rows: list[dict]) -> str | None:
 
 
 def schedule_tick() -> None:
-    # Recover abandoned resource windows even during the ten-minute cooldown.
+    # Recover abandoned resource windows even during the seven-minute cooldown.
     resources.recover()
     # Separate scheduler lock protects selection across multiple panel processes.
     with locked('scheduler.lock', blocking=False):
@@ -234,7 +283,7 @@ def schedule_tick() -> None:
                 defer('Нет новых завершённых забегов для анализа')
                 return
             enqueue(relative, trigger='automatic')
-        defer('Готов к разбору; интервал между запросами 10 минут')
+        defer('Готов к разбору; интервал между запросами 7 минут')
         start_worker()
 
 
@@ -245,7 +294,7 @@ def snapshot() -> dict:
             row['stale'] = row['version'] != VERSION or sha((RUNS / row['run_path']).read_bytes()) != row['run_sha256']
         except OSError:
             row['stale'] = True
-    return {'model': MODEL, 'mode': 'Автоматически: один раз в 10 минут; перед разбором освобождаем память; после выгрузки возобновляем запуски',
+    return {'model': MODEL, 'mode': 'Автоматически: один раз в 7 минут; перед разбором освобождаем память; после выгрузки возобновляем запуски',
             'resource_note': 'Новые пачки временно не запускаются; текущие игры продолжаются. Ждём свободную память до 5 минут, затем Gemma и выгрузка. PAUSE не используем. Задержка обучения указана в разборе.',
             'counts': {state: sum(row['status'] == state for row in rows) for state in ('queued', 'running', 'ready', 'invalid', 'failed')},
             'quota_available_at': None, 'next_analysis_at': max(time.time(), next_start_at(rows)),
@@ -292,6 +341,30 @@ def validate(answer: dict, run: dict) -> dict:
 
 
 def make_context(path: Path, run: dict) -> dict:
+    import enemy_learning
+    base = RUNS / 'enemy_learning'
+    if (base/'manifest.json').exists():
+        manifest = enemy_learning.check(base)
+        research = path.is_relative_to(base/'experiments')
+        expected = manifest['code_sha256'] if research else manifest['source_code']
+        if run.get('experiment_code') == expected and run.get('experiment_balance') == manifest['inputs']['balance.json']:
+            project = base/'project' if research else ROOT
+            from training_guard import code_hash
+            if code_hash(project) != expected:
+                raise ValueError('Combat source code changed')
+            glossary = evidence.glossary_for(run, run, root=project, override_path=base/'balance.json')
+            context = {'journal': run, 'calculated_facts': calculated(run), 'mechanics': glossary,
+                       'tactical_research': {'bounds': enemy_learning.BOUNDS, 'objective': 'Diverse, avoidable pressure; not player kill maximization',
+                                             'profile': run['waves'][-1].get('director', {}).get('profile'),
+                                             'metrics': enemy_learning.metrics([run])},
+                       'human_observations': read_human_context(base)}
+            lab = enemy_learning.snapshot(base)
+            context['tactical_feedback'] = [{'id':c['id'], 'profile':c['profile'],
+                'screen':c['screen'], 'confirm':c['confirm']} for c in lab['candidates']][-6:]
+            if len(json.dumps(context, ensure_ascii=False).encode()) > 26000:
+                raise ValueError('Контекст боевой лаборатории превышает бюджет')
+            return {'context': context, 'source_sha256': {'code': expected, 'balance': manifest['inputs']['balance.json']},
+                    'prompt_version': VERSION, 'schema': journal_schema(run), 'options': {**ollama.OPTIONS, 'num_ctx': 16384, 'num_predict': 1400}}
     # No draft: identifiers come only from the actual journal.
     glossary = evidence.glossary_for(run, {'items': run.get('items'), 'bought_log': run.get('bought_log'), 'waves': run.get('waves')})
     hashes = evidence.source_hashes()
@@ -315,13 +388,24 @@ def make_context(path: Path, run: dict) -> dict:
             context.pop('laboratory_feedback')
             feedback_note='Optional laboratory feedback omitted; complete journal preserved within context budget'
         else:hashes['laboratory_snapshot']=feedback['snapshot_sha256']
+    schema = journal_schema(run)
+    return {'context': context, 'feedback_note':feedback_note, 'source_sha256': hashes, 'prompt_version': VERSION, 'schema': schema, 'options': {**ollama.OPTIONS, 'num_ctx': 16384, 'num_predict': 1400}}
+
+
+def journal_schema(run: dict) -> dict:
     schema = json.loads(json.dumps(SCHEMA))
     paths = sorted(run)
     paths += [f'waves[{i}]' for i in range(len(run['waves']))]
     paths += [f'waves[{i}].{key}' for i, wave in enumerate(run['waves']) for key in wave if re.fullmatch(r'[A-Za-z_]\w*', key)]
     paths += [f'bought_log[{i}]' for i in range(len(run.get('bought_log', [])))]
     schema['properties']['hypotheses']['items']['properties']['paths']['items'] = {'type': 'string', 'enum': paths}
-    return {'context': context, 'feedback_note':feedback_note, 'source_sha256': hashes, 'prompt_version': VERSION, 'schema': schema, 'options': {**ollama.OPTIONS, 'num_ctx': 16384, 'num_predict': 1400}}
+    return schema
+
+
+def read_human_context(base: Path) -> dict:
+    data = json.loads((base/'human.json').read_text())
+    return {'created': data['created'], 'limits': data['limits'], 'runs': [
+        {k:r.get(k) for k in ('hero','danger','wave','killer','kills','max_hp','last_hits')} for r in data['runs']]}
 
 
 def run_one(row: dict) -> None:

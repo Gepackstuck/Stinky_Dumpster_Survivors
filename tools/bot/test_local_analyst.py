@@ -133,7 +133,7 @@ class LocalAnalystTests(unittest.TestCase):
     def test_spacing_survives_restart_and_manual_retry(self):
         now = time.time()
         rows = [{'started': now-100, 'attempt_history': [{'started': now-200}]}]
-        self.assertAlmostEqual(a.next_start_at(rows), now+500)
+        self.assertAlmostEqual(a.next_start_at(rows), now+a.ANALYSIS_INTERVAL_SEC-100)
         row = self.enqueue()
         row.update(status='failed', started=now-100)
         atomic_json(self.store / (row['id']+'.json'), row)
@@ -178,8 +178,8 @@ class LocalAnalystTests(unittest.TestCase):
     def test_old_four_minute_history_does_not_lock_out_new_cadence(self):
         now=time.time()
         rows=[{'started':now-100-240*i} for i in range(10)]
-        self.assertAlmostEqual(a.next_start_at(rows),now+500)
-        self.assertAlmostEqual(a.next_start_at([{'started':now-1000,'inference_started':now-50}]),now+550)
+        self.assertAlmostEqual(a.next_start_at(rows),now+a.ANALYSIS_INTERVAL_SEC-100)
+        self.assertAlmostEqual(a.next_start_at([{'started':now-1000,'inference_started':now-50}]),now+a.ANALYSIS_INTERVAL_SEC-50)
 
     def test_memory_wait_stays_queued_and_does_not_call_model(self):
         row=self.enqueue()

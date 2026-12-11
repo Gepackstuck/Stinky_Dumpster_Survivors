@@ -78,12 +78,12 @@ def facts_for(run: dict) -> dict:
             "largest_outgoing": max(run.get("dealt", {}), key=run["dealt"].get) if run.get("dealt") else None}
 
 
-def glossary_for(run: dict, draft: dict, *, root: Path = ROOT) -> dict:
+def glossary_for(run: dict, draft: dict, *, root: Path = ROOT, override_path: Path | None = None) -> dict:
     text = (root / BALANCE).read_text()
     items = literal_table(text, "ITEMS")
     weapons = literal_table(text, "WEAPONS")
     ults = literal_table(text, "HERO_ULT")
-    overrides = json.loads((root / FROZEN).read_text())
+    overrides = json.loads((override_path or root / FROZEN).read_text())
     mentioned = set(re.findall(r"[a-z][a-z0-9_]*", json.dumps(draft, ensure_ascii=False)))
     mentioned.update(w["id"] for w in run.get("weapons", []))
     mentioned.add("dash_shoes")

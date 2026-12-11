@@ -152,7 +152,7 @@ def parse_segments(text, anchor):
 
 
 def read_segments(runs_dir):
-    paths = glob.glob(os.path.join(runs_dir, "autopilot*.log"))
+    paths = glob.glob(os.path.join(runs_dir, "autopilot*.log")) + glob.glob(os.path.join(runs_dir, "botcombat.log"))
     if not paths:
         return []
     path = max(paths, key=os.path.getmtime)

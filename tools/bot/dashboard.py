@@ -15,6 +15,7 @@ from itertools import chain
 import local_analyst
 import movement_report
 import balance_lab
+import enemy_learning
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -50,7 +51,7 @@ def compact(r, src):
 
 def load_all():
     seen = set()
-    folders = [p for p in Path(RUNS).iterdir() if p.is_dir() and p.name != "balance_lab"] if Path(RUNS).is_dir() else []
+    folders = [p for p in Path(RUNS).iterdir() if p.is_dir() and p.name != "balance_lab" and not p.name.startswith("enemy_learning")] if Path(RUNS).is_dir() else []
     paths = chain(glob.glob(os.path.join(RUNS, "*_s*_r*.json")),
                   (p for folder in folders for p in glob.glob(str(folder / "**" / "*_s*_r*.json"), recursive=True)))
     for p in paths:
@@ -70,7 +71,7 @@ def load_all():
             continue
         rel = os.path.relpath(p, RUNS).split(os.sep)
         sub = rel[1] if len(rel) > 2 else ""
-        if rel[0].startswith("train2_"):
+        if rel[0].startswith(("train2_", "train3_")):
             kind = "gate" if sub.startswith("gate_g") else "bench" if sub.startswith("bench_g") else "train"
         elif rel[0].startswith("ab_"):
             kind = "ab"
@@ -423,7 +424,7 @@ def bot_procs():
 
 
 def new_autopilot_log():
-    logs = glob.glob(os.path.join(RUNS, "autopilot*.log"))
+    logs = glob.glob(os.path.join(RUNS, "autopilot*.log")) + glob.glob(os.path.join(RUNS, "botcombat.log"))
     return max(logs, key=os.path.getmtime) if logs else ""
 
 
@@ -534,6 +535,7 @@ def control_state():
     try:
         ps = subprocess.run(["ps", "-axo", "rss=,command="], capture_output=True, text=True, timeout=10).stdout
         model_mb = sum(int(line.split(None, 1)[0]) for line in ps.splitlines() if "llama-server" in line) // 1024
+        training = training or any(str(Path(ROOT)/'tools/bot/train3.py') in line and '--resume_dir' in line for line in ps.splitlines())
     except Exception:
         model_mb = 0
     active = training or bool(bot_procs())
@@ -745,7 +747,13 @@ class H(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path == "/api/lab":
+        if self.path == "/api/enemy-learning":
+            try:
+                body = json.dumps(enemy_learning.snapshot(), ensure_ascii=False).encode()
+            except Exception as error:
+                body = json.dumps({'prepared': True, 'error': str(error)}, ensure_ascii=False).encode()
+            ct = "application/json; charset=utf-8"
+        elif self.path == "/api/lab":
             body = json.dumps(balance_lab.snapshot(), ensure_ascii=False).encode()
             ct = "application/json; charset=utf-8"
         elif self.path == "/api/behavior":
@@ -762,7 +770,7 @@ class H(BaseHTTPRequestHandler):
                 self.send_error(404)
                 return
             ct = "application/json; charset=utf-8"
-        elif self.path in ("/movement.js", "/dashboard_activity.js", "/balance_lab.js"):
+        elif self.path in ("/movement.js", "/dashboard_activity.js", "/balance_lab.js", "/enemy_learning.js"):
             body = Path(HERE, self.path[1:]).read_bytes()
             ct = "text/javascript; charset=utf-8"
         elif self.path.startswith("/api/analysis"):

@@ -164,6 +164,7 @@ def main():
     ap.add_argument("--resume_dir", default=None); ap.add_argument("--balance_file", default=None)
     ap.add_argument("--until_converged", action="store_true"); ap.add_argument("--min_run_gens", type=int, default=0)
     ap.add_argument("--bench_every", type=int, default=1); ap.add_argument("--probe_every", type=int, default=8)
+    ap.add_argument("--analyst_guided", action="store_true", help="Use validated local reports to focus at most two exploratory candidates")
     a = ap.parse_args()
     rng = random.Random(a.seed + int(time.time()) % 100000)
     stop_file = os.path.join(HERE, "STOP")
@@ -214,6 +215,11 @@ def main():
             xs = st["pending"]["xs"]
         else:
             xs = cma.sample(a.pop - 1)
+            if a.analyst_guided:
+                import local_analyst
+                from analyst_guidance import guide
+                xs, guidance = guide(xs, cma.m, KEYS, rng, local_analyst.reports(), frozen['code_sha256'], frozen['balance_sha256'])
+                atomic_json(Path(run_dir) / f"analyst_focus_g{gen:04d}.json", guidance)
             st["pending"] = {"gen": gen, "xs": xs}
             atomic_json(state_path, st)
         vecs = [list(cma.m)] + xs

@@ -440,7 +440,10 @@ def update_snapshot(base=BASE):
 
 
 def snapshot():
-    try:return read(BASE/'snapshot.json')
+    try:
+        result = read(BASE/'snapshot.json')
+        result['enabled'] = read(BASE/'config.json').get('enabled', False)
+        return result
     except (OSError,ValueError):return {'protocol':PROTOCOL,'state':{'note':'Лаборатория ещё не подготовлена'},'experiments':[]}
 
 
