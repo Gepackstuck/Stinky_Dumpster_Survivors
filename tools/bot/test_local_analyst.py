@@ -26,6 +26,15 @@ class LocalAnalystTests(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
+        # Unit tests never signal the live training processes.
+        from contextlib import nullcontext
+        patcher = patch.object(a.resources, 'memory_window', return_value=nullcontext({}))
+        patcher.start();self.addCleanup(patcher.stop)
+        patcher = patch.object(a.resources, 'state', return_value={})
+        patcher.start();self.addCleanup(patcher.stop)
+        patcher = patch.object(a.resources, 'manually_stopped', return_value=False)
+        patcher.start();self.addCleanup(patcher.stop)
+
     def write_run(self, value):
         import os
         self.path.write_text(json.dumps(value))
@@ -124,7 +133,7 @@ class LocalAnalystTests(unittest.TestCase):
     def test_spacing_survives_restart_and_manual_retry(self):
         now = time.time()
         rows = [{'started': now-100, 'attempt_history': [{'started': now-200}]}]
-        self.assertAlmostEqual(a.next_start_at(rows), now+140)
+        self.assertAlmostEqual(a.next_start_at(rows), now+500)
         row = self.enqueue()
         row.update(status='failed', started=now-100)
         atomic_json(self.store / (row['id']+'.json'), row)
@@ -165,6 +174,36 @@ class LocalAnalystTests(unittest.TestCase):
         self.assertEqual(a.reports()[0]['trigger'], 'automatic')
         self.assertEqual(select.call_count, 1)
         self.assertEqual(start.call_count, 2)
+
+    def test_old_four_minute_history_does_not_lock_out_new_cadence(self):
+        now=time.time()
+        rows=[{'started':now-100-240*i} for i in range(10)]
+        self.assertAlmostEqual(a.next_start_at(rows),now+500)
+        self.assertAlmostEqual(a.next_start_at([{'started':now-1000,'inference_started':now-50}]),now+550)
+
+    def test_memory_wait_stays_queued_and_does_not_call_model(self):
+        row=self.enqueue()
+        protocol={'context':{},'source_sha256':{},'schema':a.SCHEMA,'options':{}}
+        def request(route,data=None,**kwargs):
+            if route=='/api/ps':return {'models':[]}
+            if route=='/api/tags':return {'models':[{'name':a.MODEL,'digest':'build'}]}
+            return {}
+        with patch.object(a,'make_context',return_value=protocol),patch.object(a.ollama,'request',side_effect=request) as call,patch.object(a.resources,'memory_window',side_effect=a.resources.MemoryPending('wait for RAM')):
+            a.run_one(row)
+        result=a.reports()[0]
+        self.assertEqual(result['status'],'queued')
+        self.assertEqual(result['wait_reason'],'wait for RAM')
+        self.assertNotIn('error',result)
+        self.assertFalse(any(c.args[0]=='/api/chat' for c in call.call_args_list))
+
+    def test_explicit_retry_precedes_older_automatic_queue(self):
+        automatic=self.enqueue();automatic.update(trigger='automatic',created=time.time()-100)
+        atomic_json(self.store/(automatic['id']+'.json'),automatic)
+        self.path=self.path.with_name('pro_s2_r0.json');self.write_run(self.run)
+        manual=self.enqueue()
+        with patch.object(a,'resource_available',return_value=(True,'')),patch.object(a,'run_one') as call:
+            a.work()
+        self.assertEqual(call.call_args.args[0]['id'],manual['id'])
 
     def test_queue_cap_and_kind_split(self):
         for n in range(a.MAX_QUEUE):

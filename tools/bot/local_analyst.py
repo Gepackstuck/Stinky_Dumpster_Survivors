@@ -1,13 +1,13 @@
 """Periodic, local-only Gemma queue. No training mutations and no model calls in HTTP.
 
 Usage: local_analyst.py --enqueue <path relative to tools/_bot_runs>
-       local_analyst.py --work --limit 2
+       local_analyst.py --work --limit 1
 Queued work survives restarts; interrupted inference fails without automatic retry.
 """
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 import fcntl
 import hashlib
 import json
@@ -21,6 +21,7 @@ import sys
 import time
 
 import analyst_evidence as evidence
+import analysis_resources as resources
 import benchmark_local_models as ollama
 from pool import mem_free_mb
 from training_guard import atomic_json, digest, policy_tag
@@ -31,8 +32,8 @@ STORE = RUNS / 'local_analysis'
 MODEL = 'gemma4:12b-it-q4_K_M'
 VERSION = 'gemma-live-v2'
 MAX_QUEUE = 8
-HOURLY_QUOTA = 15
-ANALYSIS_INTERVAL_SEC = 240
+HOURLY_QUOTA = 6
+ANALYSIS_INTERVAL_SEC = 600
 SCHEDULER_POLL_SEC = 30
 MIN_FREE_MB = 14500
 SYSTEM = '''Ты анализируешь журнал игры. Ответ на русском. Факты уже рассчитаны кодом.
@@ -134,7 +135,7 @@ def enqueue(relative: str, *, retry: bool = False, trigger: str = 'manual') -> d
                'model': MODEL, 'status': 'queued', 'created': time.time(), 'kind': kind_for(relative), 'trigger': trigger,
                'provenance': provenance(path, run), 'facts': calculated(run)}
         if previous is not None:
-            row['attempt_history'] = previous.get('attempt_history', []) + [{key: previous.get(key) for key in ('status', 'error', 'started', 'finished', 'duration_sec')}]
+            row['attempt_history'] = previous.get('attempt_history', []) + [{key: previous.get(key) for key in ('status', 'error', 'started', 'inference_started', 'finished', 'duration_sec')}]
         atomic_json(target, row)
         return row
 
@@ -152,14 +153,14 @@ def reports() -> list[dict]:
 
 
 def recent_starts(rows: list[dict]) -> list[float]:
-    return [stamp for row in rows for stamp in [row.get('started', 0), *[old.get('started', 0) for old in row.get('attempt_history', [])]] if stamp and stamp > time.time()-3600]
+    return [stamp for row in rows for stamp in [row.get('inference_started') or row.get('started', 0), *[old.get('inference_started') or old.get('started', 0) for old in row.get('attempt_history', [])]] if stamp and stamp > time.time()-3600]
 
 
 def next_start_at(rows: list[dict]) -> float:
     starts = sorted(recent_starts(rows))
     due = starts[-1] + ANALYSIS_INTERVAL_SEC if starts else 0.0
-    if len(starts) >= HOURLY_QUOTA:
-        due = max(due, starts[-HOURLY_QUOTA] + 3600)
+    # The 10-minute gap itself caps new calls at six/hour; do not retroactively
+    # impose a 30-minute lockout for calls made under the old four-minute mode.
     return due
 
 
@@ -175,8 +176,8 @@ def defer(reason: str) -> None:
 
 
 def resource_available() -> tuple[bool, str]:
-    if mem_free_mb() < MIN_FREE_MB:
-        return False, f'Ждём память: нужно {MIN_FREE_MB} МБ доступной памяти'
+    if resources.manually_stopped():
+        return False, 'Ручная пауза/STOP: ожидаем возобновления фермы'
     try:
         if ollama.request('/api/ps', timeout=5).get('models'):
             return False, 'Ждём выгрузки занятой модели'
@@ -211,6 +212,8 @@ def select_automatic(rows: list[dict]) -> str | None:
 
 
 def schedule_tick() -> None:
+    # Recover abandoned resource windows even during the ten-minute cooldown.
+    resources.recover()
     # Separate scheduler lock protects selection across multiple panel processes.
     with locked('scheduler.lock', blocking=False):
         rows = reports()
@@ -229,7 +232,7 @@ def schedule_tick() -> None:
                 defer('Нет новых завершённых забегов для анализа')
                 return
             enqueue(relative, trigger='automatic')
-        defer('Готов к разбору; интервал между стартами 4 минуты')
+        defer('Готов к разбору; интервал между запросами 10 минут')
         start_worker()
 
 
@@ -240,11 +243,11 @@ def snapshot() -> dict:
             row['stale'] = row['version'] != VERSION or sha((RUNS / row['run_path']).read_bytes()) != row['run_sha256']
         except OSError:
             row['stale'] = True
-    return {'model': MODEL, 'mode': 'Автоматически: один забег раз в 4 минуты; без PAUSE; выгрузка после ответа',
-            'resource_note': 'Совместная работа конкурирует за память/ЦП; стоимость показана у разбора. Изменение скорости фермы требует сопоставимого контроля.',
+    return {'model': MODEL, 'mode': 'Автоматически: один раз в 10 минут; перед разбором освобождаем память; после выгрузки возобновляем запуски',
+            'resource_note': 'Новые пачки временно не запускаются; текущие игры продолжаются. Ждём свободную память до 5 минут, затем Gemma и выгрузка. PAUSE не используем. Задержка обучения указана в разборе.',
             'counts': {state: sum(row['status'] == state for row in rows) for state in ('queued', 'running', 'ready', 'invalid', 'failed')},
             'quota_available_at': None, 'next_analysis_at': max(time.time(), next_start_at(rows)),
-            'scheduler': scheduler_state(), 'interval_sec': ANALYSIS_INTERVAL_SEC,
+            'scheduler': scheduler_state(), 'interval_sec': ANALYSIS_INTERVAL_SEC, 'memory_window': resources.state(),
             'reports': rows[:40]}
 
 
@@ -315,6 +318,8 @@ def run_one(row: dict) -> None:
     target = STORE / (row['id'] + '.json')
     started = time.monotonic()
     called = False
+    stack=ExitStack()
+    reservation=None
     try:
         path, raw, run = read_run(row['run_path'])
         if sha(raw) != row['run_sha256']:
@@ -324,23 +329,30 @@ def run_one(row: dict) -> None:
         row['protocol']['system_sha256'] = sha(SYSTEM.encode())
         row['protocol']['context_sha256'] = sha(json.dumps(protocol['context'], sort_keys=True).encode())
         if ollama.request('/api/ps').get('models'):
-            raise RuntimeError('Другая модель уже загружена; она оставлена без изменений')
-        if mem_free_mb() < MIN_FREE_MB:
-            raise RuntimeError(f'Недостаточно свободной памяти: требуется {MIN_FREE_MB} МБ')
+            raise resources.MemoryPending('Другая модель уже загружена; ожидаем её выгрузки')
         tags = ollama.request('/api/tags')['models']
         row['model_build'] = next(m['digest'] for m in tags if m['name'] == MODEL)
         row['ollama_version'] = ollama.request('/api/version')
+        reservation=stack.enter_context(resources.memory_window(MIN_FREE_MB))
+        row['memory_before_mb']=mem_free_mb()
+        if row['memory_before_mb'] < MIN_FREE_MB:
+            raise resources.MemoryPending(f'Память изменилась: доступно {row["memory_before_mb"]} МБ; ожидаем следующего окна')
         row['baseline'] = ollama.process_sample()
+        row['inference_started']=time.time()
+        row['resource_protocol']='memory_window_v1'
+        row.pop('wait_reason',None)
+        atomic_json(target,row)
+        inference_clock=time.monotonic()
         called = True
         with ollama.MemorySampler() as sampler:
             response = ollama.request('/api/chat', {'model': MODEL, 'stream': False, 'think': False,
                 'keep_alive': 0, 'format': protocol['schema'], 'options': protocol['options'],
                 'messages': [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': json.dumps(protocol['context'], ensure_ascii=False, separators=(',', ':'))}]}, timeout=180)
-        row['measurement'] = {'wall_sec': round(time.monotonic() - started, 2),
+        row['measurement'] = {'wall_sec': round(time.monotonic() - inference_clock, 2),
             'peak_ollama_rss_bytes': max((s.get('ollama_rss_bytes', 0) for s in sampler.samples), default=0),
             'bot_counts': sorted(set(s.get('bot_count', 0) for s in sampler.samples)),
             'farm_pause_sec': 0, 'farm_slowdown_pct': None,
-            'note': 'Без PAUSE. RSS и длительность измерены; процент замедления обучения не установлен.'}
+            'note': 'Новые пачки ожидали освобождения памяти/выгрузки Gemma. Текущие игры не прерывались. Процент замедления обучения не установлен.'}
         row['response_counts'] = {k: response.get(k) for k in ('prompt_eval_count', 'eval_count', 'done_reason')}
         if response.get('done_reason') == 'length' or response.get('prompt_eval_count', 0) + protocol['options']['num_predict'] > protocol['options']['num_ctx']:
             raise ValueError('Ответ обрезан или переполнен контекст')
@@ -349,6 +361,10 @@ def run_one(row: dict) -> None:
         if sha(path.read_bytes()) != row['run_sha256']:
             raise ValueError('Журнал изменился во время анализа')
         row['status'] = 'ready'
+    except resources.MemoryPending as error:
+        row.pop('error',None)
+        row.update(status='queued',wait_reason=str(error),last_resource_wait_at=time.time())
+        defer(str(error))
     except (ValueError, KeyError, IndexError, TypeError) as error:
         row.update(status='invalid', error=str(error))
     except Exception as error:
@@ -359,14 +375,20 @@ def run_one(row: dict) -> None:
                 ollama.request('/api/generate', {'model': MODEL, 'keep_alive': 0}, timeout=30)
             except Exception as error:
                 row['unload_error'] = str(error)
+        stack.close()
+        window=resources.state()
+        if window.get('owner',{}).get('pid')==os.getpid():
+            row['memory_window']={key:window.get(key) for key in ('initial_free_mb','ready_free_mb','wait_sec','started_at','released_at','release_errors')}
+            row['memory_window']['launch_block_sec']=round(window.get('released_at',time.time())-window.get('started_at',time.time()),2)
         row['finished'] = time.time()
         row['duration_sec'] = round(time.monotonic() - started, 2)
         atomic_json(target, row)
 
 
-def work(limit: int = 2) -> None:
+def work(limit: int = 1) -> None:
     try:
         with locked('worker.lock', blocking=False):
+            resources.recover()
             # A lock held for the whole call means every previous running row is interrupted.
             with locked('queue.lock'):
                 for row in reports():
@@ -378,7 +400,8 @@ def work(limit: int = 2) -> None:
                     rows = reports()
                     if time.time() < next_start_at(rows):
                         break
-                    row = next((r for r in reversed(rows) if r['status'] == 'queued'), None)
+                    pending=sorted((r for r in rows if r['status']=='queued'),key=lambda r:(r.get('trigger')=='automatic',r['created']))
+                    row=pending[0] if pending else None
                     if row is None:
                         break
                     available, reason = resource_available()
@@ -415,7 +438,7 @@ def main() -> None:
     parser.add_argument('--enqueue')
     parser.add_argument('--work', action='store_true')
     parser.add_argument('--retry', action='store_true', help='Explicitly retry failed/invalid cached analysis; quota still applies')
-    parser.add_argument('--limit', type=int, default=2)
+    parser.add_argument('--limit', type=int, default=1)
     args = parser.parse_args()
     if args.enqueue:
         print(json.dumps(enqueue(args.enqueue, retry=args.retry), ensure_ascii=False))
