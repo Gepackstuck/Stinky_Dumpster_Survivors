@@ -302,6 +302,27 @@ input[type=search]{width:100%}
 @media(max-width:900px){.insight{padding:12px 0;border-right:0;border-bottom:1px solid var(--line)}.insight:first-child{padding-top:0}.insight-grid{padding-bottom:6px}.insight:last-child{border:0}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.srcbadge{max-width:100%;white-space:normal}.side{position:relative;height:auto}.brand small{display:none}.brand .mark{width:29px;height:29px}.side{padding:10px 14px;gap:10px}.block{scroll-margin-top:135px}}
 @media(max-width:600px){.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi .v{font-size:26px}.kpi .l{font-size:9px}.kpi .s{font-size:10.5px}.kpi{padding:13px 10px 12px 13px}.explore-grid{grid-template-columns:1fr}.pulse h2{font-size:20px}.pipeline-step{min-width:125px}.topbar #runst{max-width:100%;white-space:normal}.secmeta{max-width:100%}.sectext{min-width:180px}.notice{flex-wrap:wrap}.card .chart{min-width:0}}
 
+.victory-section-head{display:flex;align-items:flex-start;gap:12px;padding:20px 0 8px;border-top:1px solid var(--line);margin-top:20px}
+.victory-section-head h2{font-size:21px;margin:0 0 5px}
+.victory-kpis{margin-top:6px}
+.victory-averages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);background:var(--surf);border-radius:11px;padding:14px 0;margin-top:12px}
+.victory-average{min-width:0;padding:0 14px;border-right:1px solid var(--line)}
+.victory-average:last-child{border:0}.victory-average>span{display:block;color:var(--mut);font-size:10px}.victory-average>b{display:block;font-size:18px;margin:3px 0;font-variant-numeric:tabular-nums}.victory-average>small{font-size:10px;color:var(--dim)}
+.victory-inspector{border:1px solid #b9f44d33!important;border-radius:12px;padding:15px!important;background:linear-gradient(145deg,#17211b44,var(--surf) 35%)}
+.victory-inspector>summary{color:var(--lime)!important;font-size:13px!important}
+.victory-run-heading{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:20px 0 12px}.victory-run-heading>div:first-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.victory-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;background:#090d1644;border:1px solid var(--line);padding:14px;border-radius:10px}
+.victory-metrics span{display:block;color:var(--mut);font-size:10px}.victory-metrics b{display:block;font-size:17px;font-variant-numeric:tabular-nums;margin-top:3px}
+.run-subhead{font-size:12px;letter-spacing:.025em;margin:15px 0 8px;color:var(--tx2)}
+.run-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.run-tags .tag{padding:4px 7px;max-width:100%}.run-tags .lab{font-size:11.5px}.run-tags .tag .lab .ic{display:inline-block;width:20px;height:20px}
+.victory-damage{max-height:220px;padding-right:6px}.damage-row{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:11px;border-bottom:1px solid var(--line)}.damage-row>span{width:37%;min-width:0;overflow-wrap:anywhere}.damage-row .bar{flex:1;min-width:15px}.damage-row>b{width:70px;text-align:right;font-size:10.5px;font-variant-numeric:tabular-nums}
+.victory-waves{display:flex;align-items:flex-end;gap:7px;min-height:100px;border:1px solid var(--line);padding:12px 10px 6px;border-radius:10px;background:#080e1544}
+.wave-cell{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:7px;cursor:help}.wave-bar{width:70%;border-radius:3px 3px 0 0;opacity:.8}.wave-cell:hover .wave-bar,.wave-cell:focus-visible .wave-bar{opacity:1;box-shadow:0 0 16px #b9f44d22}.wave-cell>b{font:10px ui-monospace,monospace;color:var(--mut)}
+table[data-tid="home-recent-runs"],table[data-tid="home-winning-runs"]{min-width:1050px}
+table[data-tid="home-recent-runs"] .tag,table[data-tid="home-winning-runs"] .tag{white-space:nowrap}
+table[data-tid="home-recent-runs"] .lab,table[data-tid="home-winning-runs"] .lab{white-space:nowrap}
+@media(max-width:1150px){.victory-averages,.victory-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 0}.victory-average:nth-child(3){border:0}.victory-metrics{gap:12px}}
+@media(max-width:600px){.victory-averages,.victory-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.victory-average:nth-child(3){border-right:1px solid var(--line)}.victory-average:nth-child(2n){border:0}.victory-section-head h2{font-size:19px}.victory-waves{gap:3px;padding:10px 4px 5px}.wave-cell>b{font-size:8px}.victory-inspector{padding:12px!important}.run-tags .tag .lab .ic{width:16px;height:16px}}
 </style></head><body>
 <div class="app">
 <aside class="side">
@@ -891,7 +912,7 @@ function mountAll(){
  mountTables();
 }
 const TOC={
- home:[['summary','Сейчас'],['progress','Прогресс'],['live','Причины неудач']],
+ home:[['summary','Сейчас'],['recent-runs','Последние забеги'],['progress','Прогресс'],['victories','Победы'],['live','Причины неудач']],
  training:[['trend','Динамика'],['epochs','Эпохи']],
  roster:[['heroes','Герои'],['builds','Сборки']],
  arsenal:[['weapons','Оружие'],['items','Предметы'],['levels','Прокачка']],
@@ -925,6 +946,85 @@ function interval(w,n){
  return `${fmt(100*Math.max(0,mid-half),0)}–${fmt(100*Math.min(1,mid+half),0)}%`;
 }
 function overviewLink(sec,label,anc){return `<a class="detail-link" href="${routeURL(sec,anc)}" data-route="${sec}|${anc||''}">${label} <span aria-hidden="true">↗</span></a>`}
+function gameTime(sec){
+ if(sec==null||!isFinite(sec))return '—';
+ const value=Math.max(0,Math.round(sec));
+ return Math.floor(value/60)+':'+String(value%60).padStart(2,'0');
+}
+function runStamp(r){return `<span class="mono" data-tip="${attr(new Date(r.t*1000).toLocaleString('ru-RU'))}">${timeOf(r.t)}</span><div class="mini">${r.generation!=null?'пок. '+r.generation:''}${r.candidate?' · '+esc(r.candidate):''}</div>`}
+function equipmentPreview(r){
+ const list=r.weapons||[],all=list.map(w=>{const [id,tier]=w.split(':');return nm('weapon',id)+(tier?' T'+tier:'')}).join(', ');
+ return list.slice(0,3).map(w=>`<span class="tag">${wl(w,'sm')}</span>`).join('')+(list.length>3?`<button type="button" class="btn mini" data-tip="${attr(all)}" aria-label="Всё оружие">+${list.length-3}</button>`:'');
+}
+function recentRunsView(){
+ const rows=D.recent||[],wins=rows.reduce((n,r)=>n+(r.result==='win'?1:0),0);
+ const content=table({id:'home-recent-runs',label:'Последние забеги',rows,sort:{k:'t',dir:'desc'},cols:[
+  {k:'t',label:'Готово',cell:runStamp},
+  {k:'hero',label:'Герой',get:r=>nm('hero',r.hero),cell:r=>lab('hero',r.hero)},
+  {k:'danger',label:'Сложность',num:true,cell:r=>`<span class="tag">d${r.danger}</span>`},
+  {k:'result',label:'Результат',cell:r=>r.result==='win'?`<button type="button" class="btn mini on" data-inspect-win="${attr(r.id||'')}">Победа ↗</button>`:`<span class="badc">Смерть</span><div class="mini">${esc(r.killer?nm('enemy',r.killer):'причина не записана')}</div>`},
+  {k:'wave',label:'Волна',num:true,cell:r=>`<b>${r.wave}</b> <span class="mut">/ 15</span>`},
+  {k:'level',label:'Ур.',num:true,cell:r=>num(r.level)},
+  {k:'hp',label:'ХП в конце',num:true,get:r=>(r.metrics||{}).hp_pct,cell:r=>r.metrics&&r.metrics.hp_pct!=null?fmt(r.metrics.hp_pct,0)+'%':'—'},
+  {k:'duration',label:'Игровое время',num:true,get:r=>(r.metrics||{}).duration,cell:r=>gameTime((r.metrics||{}).duration)},
+  {k:'weapons',label:'Оружие на финише',sortable:false,cell:equipmentPreview}
+ ],empty:'Первые завершённые забеги скоро появятся здесь.'});
+ return `<div id="recent-runs" class="block mt14">${card('Последние забеги',content,`${rows.length} последних готовых прогонов текущей эпохи · ${wins} побед в этой ленте. Время — момент записи результата; длительность — игровая. Нажмите «Победа», чтобы разобрать сборку.`)}</div>`;
+}
+function damageName(id){return ({dash:'Рывок',items:'Предметы',parry:'Парирование',pets:'Спутники',structures:'Постройки',thorns:'Шипы',ult:'Ульта'})[id]||nm('weapon',id)}
+function buildName(id){return ({army:'Спутники',crit:'Критические удары',fire:'Огонь',free:'Свободная сборка',guns:'Стрельба',household:'Бытовое оружие',kitchen:'Кухонное оружие',runner:'Скорость',tank:'Защита'})[id]||id||'Сборка не записана'}
+function victoryRunHTML(r){
+ if(!r)return '<div class="empty">Пока нет победного забега для разбора.</div>';
+ const m=r.metrics||{},items=Object.entries(r.items||{}).filter(([,n])=>n>0),dealt=Object.entries(r.dealt||{}).sort((a,b)=>b[1]-a[1]);
+ const cardGroups={};
+ (r.cards||[]).forEach(c=>{const key=c.id+':'+c.tier;cardGroups[key]=(cardGroups[key]||0)+1});
+ const metric=(label,value)=>`<div><span>${label}</span><b>${value}</b></div>`;
+ const stats=metric('Уровень',num(r.level))+metric('ХП на финише',m.hp_pct!=null?fmt(m.hp_pct)+'%':'—')+metric('Максимум ХП',num(m.max_hp))+metric('Игровое время',gameTime(m.duration))+metric('Убито врагов',num(m.kills))+metric('Нанесено урона',num(m.damage!=null?Math.round(m.damage):null))+metric('Получено урона',fmt(m.taken,0))+metric('Заработано за волны',num(m.earned))+metric('Рывков',num(m.dashes))+metric('Ульт',num(m.ults))+metric('Волн без урона',num(m.clean_waves))+metric('Рероллов',num(m.rerolls));
+ const waves=(r.waves||[]).map(w=>`<div class="wave-cell" tabindex="0" data-tip="${attr(`Волна ${w.w}\nМинимум ХП: ${w.hp!=null?fmt(100*w.hp)+'%':'не записан'}\nУбито: ${num(w.kills)}\nПолучено урона: ${fmt(w.dmg,1)}\nЗаработано: ${num(w.earned)}\nУровень: ${num(w.level)}\nДлительность: ${gameTime(w.sec)}`)}"><span class="wave-bar" style="height:${w.hp!=null?Math.max(1,Math.min(1,w.hp)*66):1}px;background:${w.hp!=null&&w.hp<.3?'var(--red)':w.hp!=null&&w.hp<.6?'var(--orange)':'var(--lime)'}"></span><b>${w.w}</b></div>`).join('');
+ const dmgRows=dealt.map(([id,value])=>`<div class="damage-row"><span>${esc(damageName(id))}</span><div class="bar"><i style="width:${100*value/Math.max(1,...dealt.map(([,v])=>v))}%"></i></div><b>${num(Math.round(value))}</b></div>`).join('');
+ return `<div class="victory-run-heading"><div>${lab('hero',r.hero)} <span class="tag">d${r.danger} · ${esc(N.danger[r.danger]||'')}</span><span class="tag">${esc(buildName(r.build))}</span></div><div class="mini">${esc(new Date(r.t*1000).toLocaleString('ru-RU'))}${r.generation!=null?' · поколение '+r.generation:''}${r.candidate?' · '+esc(r.candidate):''} · seed ${esc(r.seed==null?'—':r.seed)}</div></div>
+ <div class="victory-metrics">${stats}</div>
+ <div class="grid g2 mt14"><div><h3 class="run-subhead">Оружие на финише</h3><div class="run-tags">${(r.weapons||[]).map(w=>`<span class="tag">${wl(w)}</span>`).join('')||'<span class="mini">не записано</span>'}</div><h3 class="run-subhead">Предметы на финише · ${items.reduce((a,[,n])=>a+n,0)} шт.</h3><div class="run-tags">${items.map(([id,n])=>`<span class="tag">${lab('item',id,'sm')} ×${n}</span>`).join('')||'<span class="mini">не записаны</span>'}</div></div>
+ <div><h3 class="run-subhead">Урон за весь забег</h3><p class="hint">Включает проданное оружие и прочие источники. Список на финише может отличаться.</p><div class="scrollbox victory-damage">${dmgRows||'<span class="mini">не записан</span>'}</div><h3 class="run-subhead">Выбранные карточки</h3><div class="run-tags">${Object.entries(cardGroups).map(([key,n])=>{const [id,tier]=key.split(':');return `<span class="tag" data-tip="${attr(nm('card',id)+' · тир '+tier+' · выбрано '+n+' раз')}">${lab('card',id,'sm')} T${tier} ×${n}</span>`}).join('')||'<span class="mini">не записаны</span>'}</div></div></div>
+ <h3 class="run-subhead">Как прошёл забег: минимум ХП по волнам</h3><p class="hint">Высота — оставшаяся доля ХП в самый опасный момент волны. Показаны записанные в журнале волны. Наведите столбец для урона, убийств, заработка и уровня.</p><div class="victory-waves">${waves||'<span class="mini">волны не записаны</span>'}</div>`;
+}
+function victoriesView(){
+ const V=D.victories;
+ if(!V)return `<div id="victories" class="block mt14">${card('Победные забеги','<div class="empty">Статистика побед готовится сервером…</div>')}</div>`;
+ if(!V.n)return `<div id="victories" class="block mt14">${card('Победные забеги','<div class="empty">В текущей эпохе пока нет побед. После первого выигранного забега здесь появятся сборки и подробная статистика.</div>')}</div>`;
+ const A=V.averages||{},counts=V.metric_n||{};
+ const mean=(key,label,value)=>`<div class="victory-average" data-tip="${attr(label+' · среднее только по победам · записано в '+(counts[key]||0)+' из '+V.n+' забегов')}"><span>${label}</span><b>${value}</b><small>${counts[key]||0} из ${V.n} записей</small></div>`;
+ const kpis=`<div class="grid g4 victory-kpis">${kpi('Побед в эпохе',num(V.n),`${num(V.total)} забегов · ${fmt(V.rate)}% побед`)}${kpi('ХП в конце победы',A.hp_pct!=null?fmt(A.hp_pct)+'%':'—',`среднее · ${counts.hp_pct||0} записей`,'teal')}${kpi('Уровень победителя',fmt(A.level,1),`среднее · ${counts.level||0} записей`,'violet')}${kpi('Убийств за победу',A.kills!=null?num(Math.round(A.kills)):'—',`среднее · ${counts.kills||0} записей`,'orange')}</div>`;
+ const averages=mean('duration','Игровое время',gameTime(A.duration))+mean('damage','Нанесено урона',num(A.damage!=null?Math.round(A.damage):null))+mean('taken','Урон за записанные волны',fmt(A.taken,0))+mean('earned','Заработано за волны',num(A.earned!=null?Math.round(A.earned):null))+mean('dashes','Рывков',fmt(A.dashes,1))+mean('clean_waves','Волн без урона',fmt(A.clean_waves,1));
+ const heroes=chart('home-victory-heroes',box=>hBars(box,(V.heroes||[]).filter(r=>r.wins>0).slice(0,8).map(r=>({label:nm('hero',r.id),value:r.wins,display:r.wins+' / '+r.n,n:r.n,color:COL[0],tip:`${nm('hero',r.id)}\n${r.wins} побед из ${r.n} забегов · ${fmt(r.rate)}%\nДоля всех побед эпохи: ${fmt(100*r.wins/V.n)}%`})),{label:'Победы по героям',rowH:29,valW:75}));
+ const danger=chart('home-victory-danger',box=>hBars(box,(V.danger||[]).map(r=>({label:'d'+r.id+' · '+(N.danger[r.id]||''),value:r.wins,display:r.wins+' / '+r.n,n:r.n,color:DCOL[r.id],tip:`d${r.id}: ${r.wins} побед из ${r.n} забегов\nВинрейт: ${r.rate==null?'нет данных':fmt(r.rate)+'%'}`})),{label:'Победы по сложности',rowH:29,valW:75}));
+ const gear=['weapons','items'].map((key,i)=>chart('home-victory-'+key,box=>hBars(box,(V[key]||[]).slice(0,8).map(r=>({label:nm(i?'item':'weapon',r.id),value:r.n,display:r.n+' · '+fmt(r.share,0)+'%',n:V.n,color:i?COL[2]:COL[1],tip:`${nm(i?'item':'weapon',r.id)}\nВ ${r.n} из ${V.n} побед на финише · ${fmt(r.share)}%${r.copies!=null?'\nВсего экземпляров: '+r.copies:''}`})),{label:i?'Предметы в победах':'Оружие в победах',rowH:28,valW:90})));
+ const rows=V.recent||[],selected=rows.find(r=>r.id===ui.winRun)||rows[0];
+ const tableHtml=table({id:'home-winning-runs',label:'Последние победы',rows,sort:{k:'t',dir:'desc'},cols:[
+  {k:'t',label:'Готово',cell:runStamp},
+  {k:'hero',label:'Герой',get:r=>nm('hero',r.hero),cell:r=>lab('hero',r.hero)},
+  {k:'danger',label:'Сложность',num:true,cell:r=>'d'+r.danger},
+  {k:'level',label:'Ур.',num:true,cell:r=>num(r.level)},
+  {k:'hp',label:'ХП на финише',num:true,get:r=>(r.metrics||{}).hp_pct,cell:r=>r.metrics.hp_pct!=null?fmt(r.metrics.hp_pct)+'%':'—'},
+  {k:'kills',label:'Убийств',num:true,get:r=>(r.metrics||{}).kills,cell:r=>num(r.metrics.kills)},
+  {k:'duration',label:'Игровое время',num:true,get:r=>(r.metrics||{}).duration,cell:r=>gameTime(r.metrics.duration)},
+  {k:'weapons',label:'Оружие',sortable:false,cell:equipmentPreview},
+  {k:'open',label:'',sortable:false,cell:r=>`<button type="button" class="btn small" data-inspect-win="${attr(r.id)}">Разобрать ↗</button>`}
+ ],empty:'Нет побед для показа.'});
+ return `<div id="victories" class="block mt14"><div class="victory-section-head"><span class="secnum">WIN</span><div><h2>Победные забеги</h2><p class="hint">Все ${V.n} побед текущей эпохи, все кандидаты. Урон и заработок за волны — по журналу. Частые предметы и герои среди победителей не доказывают их силу.</p></div></div>${kpis}<div class="victory-averages">${averages}</div>
+ <div class="grid g2 mt14">${card('Кто приносит победы',heroes,'До восьми героев с наибольшим числом побед. Справа: побед / всех попыток героя. В подсказке — винрейт и выборка.')}${card('На какой сложности побеждают',danger,'Победы / все попытки на этой сложности. В подсказке — точный винрейт.')}</div>
+ <details class="det" data-det="winning-gear"${detOpen('winning-gear')}><summary>Частое оружие и предметы в победных сборках</summary><div class="grid g2 mt14">${card('Оружие на финише',gear[0],'Доля побед, где есть это оружие. Несколько экземпляров считаются одним присутствием.')}${card('Предметы на финише',gear[1],'Доля побед, где есть предмет; количество копий — в подсказке.')}</div></details>
+ <div class="mt14">${card('Последние победы',tableHtml,`Последние ${rows.length} побед из ${V.n}; сводка выше рассчитана по всем. Нажмите «Разобрать», чтобы увидеть полный состав и показатели по волнам.`)}</div>
+ <details class="det victory-inspector" data-det="winning-detail" id="winning-detail"${detOpen('winning-detail')}><summary>Подробный разбор выбранной победы</summary><div id="winning-run-detail">${victoryRunHTML(selected)}</div></details></div>`;
+}
+function inspectVictory(id){
+ const r=((D.victories||{}).recent||[]).find(x=>x.id===id);
+ if(!r)return;
+ ui.winRun=id;ui.det.add('winning-detail');
+ const details=document.getElementById('winning-detail'),content=document.getElementById('winning-run-detail');
+ if(details&&content){content.innerHTML=victoryRunHTML(r);details.open=true;hideTip();details.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'})}
+}
+
 function homeView(){
  const L=D.learning||{},st=D.state||{},now=D.now||{},farm=D.farm||{};
  if(!L.started)return {h:card('Пока нет обучения','<div class="empty">После первых забегов здесь появятся прогресс и диагностика.</div>'),after:mountAll};
@@ -980,12 +1080,11 @@ function homeView(){
  const rate=L.n?100*L.wins/L.n:0;
  const outcome=`<div class="outcome"><svg viewBox="0 0 120 120" role="img" aria-label="${L.wins} побед из ${L.n} забегов"><circle cx="60" cy="60" r="48" fill="none" stroke="#283044" stroke-width="10"/><circle cx="60" cy="60" r="48" fill="none" stroke="var(--lime)" stroke-width="10" pathLength="100" stroke-dasharray="${rate} ${100-rate}" transform="rotate(-90 60 60)" stroke-linecap="round"/><text x="60" y="58" text-anchor="middle" fill="var(--tx)" font-size="22" font-weight="700">${fmt(rate)}%</text><text x="60" y="76" text-anchor="middle" fill="var(--mut)" font-size="10">ПОБЕД</text></svg><div><b>${num(L.n)} забегов</b><p><i class="out-dot"></i>${num(L.wins)} побед<br><i class="out-dot red"></i>${num(L.n-L.wins)} поражений</p><span class="mini">За всю эпоху, все кандидаты</span></div></div>`;
  const risks=`<div class="grid g2 mt14 block" id="live">${card('Где обрываются забеги',deaths,`Первый кандидат c0 · ${num(L.ctrl_n)} забегов за эпоху. Число смертей, а не вероятность умереть на волне.`)}${card('Результат эпохи',outcome+killers,'Победы всей популяции; ниже — частые убийцы c0.')}</div>`;
- const feed=(D.recent||[]).slice(0,8).map(r=>`<div class="feedrow"><span class="t">${timeOf(r.t).slice(0,5)}</span><span class="who">${lab('hero',r.hero,'sm')}</span><span class="tag">d${r.danger}</span><span class="tag">в.${r.wave}</span><span class="res ${r.result==='win'?'good':'badc'}">${r.result==='win'?'победа':esc(r.killer?nm('enemy',r.killer):'смерть')}</span></div>`).join('')||'<div class="empty">Нет недавних забегов</div>';
  const health=`<div class="health"><div><div class="h">Свободно памяти</div><div class="v">${fmt(D.mem_mb,0)} МБ</div></div><div><div class="h">Своп</div><div class="v">${fmt(st.swap_pct,0)}%</div></div><div><div class="h">Процессы</div><div class="v">${esc((D.procs||[]).map(x=>x.name.replace('.py','')).join(', ')||'нет')}</div></div><div><div class="h">Локальная модель</div><div class="v">${st.model_mb?fmt(st.model_mb/1024)+' ГБ':'нет'}</div></div></div><details class="det" data-det="farm-log"${detOpen('farm-log')}><summary>Журнал фермы</summary><pre>${esc((D.status||{}).status||'пока пусто')}</pre></details>`;
  const styleCards=(L.styles||[]).map(x=>card(esc(STYLE_RU[x.style]||x.style),`<div class="big" style="color:${STYLE_C[x.style]}">${x.n?fmt(x.win)+'%':'—'}</div><div class="mini">${num(x.n)} забегов · волна ${fmt(x.wave)}</div>${spark((x.by_gen||[]).map(g=>g.win),160,36,STYLE_C[x.style])}<div class="dash"></div>${(x.drift||[]).slice(0,3).map(d=>`<div class="hrow mini"><span class="grow">${esc(BP[d.k]||d.k)}</span><span>${fmt(d.start)} → ${fmt(d.now)}</span></div>`).join('')}`,null,{cls:'stylecard',info:'styles'})).join('');
- const extras=`<details class="det overview-details" data-det="home-details"${detOpen('home-details')}><summary>Заглянуть глубже: стили мозга, лента и состояние фермы</summary><div id="styles" class="grid g4 mt14">${styleCards}</div><div class="grid g2 mt14">${card('Последние забеги',feed,'Текущая эпоха · готовые прогоны')}${card('Состояние фермы',health,'Служебные показатели конвейера')}</div></details>`;
+ const extras=`<details class="det overview-details" data-det="home-details"${detOpen('home-details')}><summary>Заглянуть глубже: стили мозга и состояние фермы</summary><div id="styles" class="grid g4 mt14">${styleCards}</div><div class="mt14">${card('Состояние фермы',health,'Служебные показатели конвейера')}</div></details>`;
  const links=`<div class="explore-grid">${[['training','Динамика и эпохи','Кривые, кандидаты и контрольные замеры'],['roster','Герои и сборки','Кто выживает и с каким оружием'],['arsenal','Предпочтения бота','Оружие, предметы и карточки'],['balance','Баланс и A/B','Парные проверки и принятые правки']].map(([sec,title,sub])=>`<a href="${routeURL(sec)}" data-route="${sec}|"><span>${svgIcon(sectionDef(sec).icon)}</span><div><b>${title}</b><small>${sub}</small></div><span class="mut">↗</span></a>`).join('')}</div>`;
- return {h:pulse+insights+kpis+graphs+risks+extras+links,after:mountAll};
+ return {h:pulse+insights+kpis+recentRunsView()+graphs+victoriesView()+risks+extras+links,after:mountAll};
 }
 function targetBars(box,rows){
  const W=Math.max(300,box.clientWidth),H=270,pad=30,labelW=48,plotW=W-80;
@@ -1383,6 +1482,8 @@ document.addEventListener('click',e=>{
   const table=sort.closest('table'),th=sort.closest('th'),id=table.dataset.tid,k=th.dataset.k,prior=ui.sort[id];
   ui.sort[id]={k,dir:prior&&prior.k===k&&prior.dir==='desc'?'asc':'desc'};paintTable(table);return;
  }
+ const winning=e.target.closest('[data-inspect-win]');
+ if(winning){inspectVictory(winning.dataset.inspectWin);return}
  const open=e.target.closest('[data-open-dir]');
  if(open){scope='dir:'+open.dataset.openDir;store('scope',scope);go('training','trend');return}
  const dataScope=e.target.closest('[data-scope]');

@@ -32,7 +32,14 @@ def compact(r, src):
             "build": r.get("build", ""), "weapons": r.get("weapons", []), "items": r.get("items", {}), "bought_log": r.get("bought_log", []), "cards": r.get("cards", []),
             "kills_by": r.get("kills_by", {}), "dealt": r.get("dealt", {}), "waves": waves, "src": src, "fit": run_fitness(r), "game_sec": r.get("game_sec", 0),
             "ab": r.get("ab", ""), "arm": r.get("ab_arm", ""), "explore": r.get("explore", 0), "seed": r.get("seed"), "run": r.get("run"), "sets": r.get("sets", {}),
-            "hp_end": r.get("hp_end_ratio", 0), "rerolls": r.get("rerolls", 0), "styles": r.get("styles", {}), "balance_tag": r.get("balance_tag", ""), "policy_tag": r.get("policy_tag", "")}
+            "hp_end": r.get("hp_end_ratio", 0), "rerolls": r.get("rerolls", 0), "styles": r.get("styles", {}), "balance_tag": r.get("balance_tag", ""), "policy_tag": r.get("policy_tag", ""),
+            "metrics": {"level": r.get("level"), "hp_pct": 100 * r["hp_end_ratio"] if r.get("hp_end_ratio") is not None else None,
+                        "max_hp": r.get("max_hp_end"), "duration": r.get("game_sec"), "kills": r.get("kills"),
+                        "damage": sum(r["dealt"].values()) if isinstance(r.get("dealt"), dict) else None,
+                        "taken": sum(w["dmg"] for w in r["waves"]) if r.get("waves") and all(isinstance(w.get("dmg"), (int, float)) for w in r["waves"]) else None,
+                        "earned": sum(w["earned"] for w in r["waves"]) if r.get("waves") and all(isinstance(w.get("earned"), (int, float)) for w in r["waves"]) else None,
+                        "dashes": r.get("dashes"), "ults": r.get("ults"), "rerolls": r.get("rerolls"),
+                        "clean_waves": r.get("clean_waves"), "shop_visits": r.get("shop_visits")}}
 
 
 def load_all():
@@ -284,6 +291,57 @@ def builds(runs):
         if cell not in cells or r["fit"] > cells[cell]["fit"]:
             cells[cell] = {"main": main, "build": r["build"], "fit": round(r["fit"], 1), "hero": r["hero"], "danger": r["danger"], "wave": r["wave"], "weapons": [f'{w["id"]}:{w["tier"]}' for w in r["weapons"]]}
     return {"top": top, "archive": sorted(cells.values(), key=lambda c: -c["fit"])[:40]}
+
+
+def run_card(r, details=False):
+    src = r["src"]
+    match = re.match(r"g(\d+)_(c\d+)", src.get("sub", ""))
+    out = {"id": ":".join(str(x) for x in (src.get("dir", ""), src.get("sub", ""), r["hero"], r["danger"], r.get("seed"), r.get("run"))),
+           "hero": r["hero"], "danger": r["danger"], "wave": r["wave"], "result": r["result"], "killer": r["killer"],
+           "t": src["mtime"], "level": r.get("metrics", {}).get("level", r["level"]), "generation": int(match[1]) + 1 if match else None,
+           "candidate": match[2] if match else None, "weapons": [f'{w["id"]}:{w["tier"]}' for w in r["weapons"]],
+           "metrics": r.get("metrics", {})}
+    if details:
+        out.update(items=r["items"], cards=[{"wave": c[0], "level": c[1], "id": c[2], "tier": c[3]} for c in r["cards"] if len(c) >= 4],
+                   build=r["build"], fit=r["fit"], dealt=r["dealt"], seed=r.get("seed"), run=r.get("run"),
+                   waves=[{k: w.get(k) for k in ("w", "hp", "kills", "level", "earned", "dmg", "sec")} for w in r["waves"]])
+    return out
+
+
+def victory_stats(runs):
+    wins = [r for r in runs if r["result"] == "win"]
+    keys = ("hp_pct", "max_hp", "duration", "kills", "damage", "taken", "earned", "dashes", "ults", "rerolls", "clean_waves", "shop_visits")
+    averages, metric_n = {}, {}
+    for key in ("level",) + keys:
+        vals = [r.get("metrics", {}).get(key) for r in wins]
+        vals = [v for v in vals if isinstance(v, (int, float))]
+        averages[key] = round(statistics.mean(vals), 2) if vals else None
+        metric_n[key] = len(vals)
+    hero_rows = []
+    for hero in sorted({r["hero"] for r in runs}):
+        group = [r for r in runs if r["hero"] == hero]
+        count = sum(r["result"] == "win" for r in group)
+        hero_rows.append({"id": hero, "n": len(group), "wins": count, "rate": pct(count, len(group))})
+    danger_rows = []
+    for danger in range(6):
+        group = [r for r in runs if r["danger"] == danger]
+        count = sum(r["result"] == "win" for r in group)
+        danger_rows.append({"id": danger, "n": len(group), "wins": count, "rate": pct(count, len(group)) if group else None})
+    weapons, items = {}, {}
+    for r in wins:
+        for wid in {w["id"] for w in r["weapons"]}:
+            weapons[wid] = weapons.get(wid, 0) + 1
+        for iid, copies in r["items"].items():
+            if copies > 0:
+                row = items.setdefault(iid, {"n": 0, "copies": 0})
+                row["n"] += 1
+                row["copies"] += copies
+    return {"n": len(wins), "total": len(runs), "rate": pct(len(wins), len(runs)) if runs else None,
+            "averages": averages, "metric_n": metric_n,
+            "heroes": sorted(hero_rows, key=lambda x: (-x["wins"], x["id"])), "danger": danger_rows,
+            "weapons": [{"id": k, "n": v, "share": pct(v, len(wins))} for k, v in sorted(weapons.items(), key=lambda x: (-x[1], x[0]))],
+            "items": [{"id": k, **v, "share": pct(v["n"], len(wins))} for k, v in sorted(items.items(), key=lambda x: (-x[1]["n"], x[0]))],
+            "recent": [run_card(r, details=True) for r in sorted(wins, key=lambda r: -r["src"]["mtime"])[:25]]}
 
 
 def balance():
@@ -608,15 +666,13 @@ def build(scope="train"):
     base = {"targets": TARGET_WIN, "trainings": trainings, "sel": sel, "learning": learning(everything, sel), "status": status(), "now": now_phase(), "brain_ab": latest_brain_ab(),
             "farm": status_brief(), "procs": bot_procs(), "mem_mb": mem_free_mb()}
     if not runs:
-        return dict(base, total=0, wins=0, by_danger={}, recent=[], partial=True) if trainings else {"empty": True}
+        return dict(base, total=0, wins=0, by_danger={}, recent=[], victories=victory_stats([]), partial=True) if trainings else {"empty": True}
     zscore(runs)
     ds = {d: pct(sum(r["result"] == "win" for r in runs if r["danger"] == d), sum(1 for r in runs if r["danger"] == d)) for d in range(6)}
     recent = sorted(runs, key=lambda r: -r["src"]["mtime"])[:25]
     return dict(base, t=time.time(), scope=scope, total=len(runs), wins=sum(r["result"] == "win" for r in runs), by_danger=ds, training=training(runs, bench_runs),
                 heroes=heroes(runs), weapons=objects(runs, "weapon"), items=objects(runs, "item"), levelups=levelups(runs), enemies=enemies(runs), waves=waves(runs),
-                builds=builds(runs), balance=balance(),
-                recent=[{"hero": r["hero"], "danger": r["danger"], "wave": r["wave"], "result": r["result"], "killer": r["killer"], "t": r["src"]["mtime"], "level": r["level"],
-                         "weapons": [f'{w["id"]}:{w["tier"]}' for w in r["weapons"]]} for r in recent])
+                builds=builds(runs), balance=balance(), victories=victory_stats(runs), recent=[run_card(r) for r in recent])
 
 
 def refresher():
