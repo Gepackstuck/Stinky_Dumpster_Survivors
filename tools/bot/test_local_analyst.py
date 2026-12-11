@@ -111,6 +111,16 @@ class LocalAnalystTests(unittest.TestCase):
         self.assertTrue(any(c.args[0]=='/api/generate' and c.args[1]['keep_alive']==0 for c in call.call_args_list))
         self.assertEqual(json.loads(self.path.read_text()), self.run)
 
+    def test_manual_retry_keeps_quota_history(self):
+        row = self.enqueue()
+        row.update(status='failed', started=time.time(), finished=time.time(), error='offline')
+        atomic_json(self.store / (row['id']+'.json'), row)
+        self.assertEqual(self.enqueue()['status'], 'failed')
+        retried = a.enqueue(str(self.path.relative_to(self.runs)), retry=True)
+        self.assertEqual(retried['status'], 'queued')
+        self.assertEqual(retried['attempt_history'][0]['error'], 'offline')
+        self.assertEqual(len(a.recent_starts(a.reports())), 1)
+
     def test_queue_cap_and_kind_split(self):
         for n in range(a.MAX_QUEUE):
             self.run['seed'] = n

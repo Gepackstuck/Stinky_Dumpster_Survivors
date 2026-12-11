@@ -740,7 +740,12 @@ class H(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path.startswith("/api/movement"):
+        if self.path == "/api/behavior":
+            path = Path(RUNS, "behavior_diagnostic/snapshot.json")
+            data = read_json(str(path), {})
+            body = json.dumps({k: data.get(k) for k in ("created", "epoch", "by_role_outcome", "movement", "limits", "train_policy_count", "training_timeouts")}, ensure_ascii=False).encode()
+            ct = "application/json; charset=utf-8"
+        elif self.path.startswith("/api/movement"):
             try:
                 params = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
                 data = movement_report.index() if self.path.startswith("/api/movement/index") else movement_report.read(params.get("arm", [""])[0])
@@ -807,7 +812,7 @@ class H(BaseHTTPRequestHandler):
                 if not 0 < size <= 2048 or self.headers.get("Content-Type") != "application/json":
                     raise ValueError("Invalid request")
                 request = json.loads(self.rfile.read(size))
-                row = local_analyst.enqueue(request["run_path"])
+                row = local_analyst.enqueue(request["run_path"], retry=request.get("retry") is True)
                 local_analyst.start_worker()
                 body = json.dumps({"ok": True, "id": row["id"], "status": row["status"]}).encode()
             except (ValueError, KeyError, TypeError, OSError) as error:

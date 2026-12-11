@@ -942,7 +942,7 @@ function mountAll(){
  movementDraw();
 }
 const TOC={
- home:[['summary','Сейчас'],['timing','Прогресс и время'],['recent-runs','Последние забеги'],['progress','Прогресс'],['victories','Победы'],['defeats','Поражения'],['live','Причины неудач']],
+ home:[['summary','Сейчас'],['timing','Прогресс и время'],['gemma-analysis','Gemma'],['movement','Карта'],['behavior','Диагностика'],['recent-runs','Последние забеги'],['progress','Прогресс'],['victories','Победы'],['defeats','Поражения'],['live','Причины неудач']],
  training:[['trend','Динамика'],['epochs','Эпохи']],
  roster:[['heroes','Герои'],['builds','Сборки']],
  arsenal:[['weapons','Оружие'],['items','Предметы'],['levels','Прокачка']],
@@ -1059,22 +1059,22 @@ function analystReportHTML(row){
 function analysisForRun(r){
  if(!r.run_path)return '';
  const row=(analystState.reports||[]).find(x=>x.run_path===r.run_path);
- return `<div class="mt14"><h3 class="run-subhead">Локальный анализ Gemma</h3>${row?analystReportHTML(row):'<p class="hint">По запросу; до 2 разборов в час. Нужны 14.5 ГБ доступной памяти. Возможна конкуренция с фермой.</p>'}<button type="button" class="btn" data-analyse="${attr(r.run_path)}">${row?'Проверить очередь':'Разобрать Gemma'}</button></div>`;
+ return `<div class="mt14"><h3 class="run-subhead">Локальный анализ Gemma</h3>${row?analystReportHTML(row):'<p class="hint">По запросу; до 2 разборов в час. Нужны 14.5 ГБ доступной памяти. Возможна конкуренция с фермой.</p>'}<button type="button" class="btn" data-analyse="${attr(r.run_path)}" data-retry="${row&&['failed','invalid'].includes(row.status)?'true':'false'}">${row&&['failed','invalid'].includes(row.status)?'Повторить разбор':row?'Проверить очередь':'Разобрать Gemma'}</button></div>`;
 }
 function analystView(){
  const c=analystState.counts||{},rows=analystState.reports||[];
  const selected=rows.find(x=>x.id===analystSelected)||rows[0];
- const body=`<p class="hint">CMA создаёт кандидатов → забеги → оценка и контроль → допуск чемпиона. Gemma отдельно объясняет наблюдения; веса не обучает.</p><div class="row">${Object.entries(ANALYST_STATUS).map(([key,label])=>`<span class="tag">${label}: ${c[key]||0}</span>`).join('')}</div><p class="hint">${esc(analystState.mode||'Ручной локальный анализ')}<br>${esc(analystState.resource_note||'')}${analystState.quota_available_at?'<br>Лимит часа исчерпан; продолжение очереди после '+timeOf(analystState.quota_available_at):''}</p>${analystError?'<p class="callout warn">'+esc(analystError)+'</p>':''}${rows.length?`<label class="mini">Забег <select id="analysis-select">${rows.map(r=>`<option value="${attr(r.id)}"${selected?.id===r.id?' selected':''}>${esc((r.provenance||{}).hero)} · ${esc(r.kind)} · ${esc(ANALYST_STATUS[r.status])} · ${esc(r.run_path)}</option>`).join('')}</select></label><div class="mt14">${analystReportHTML(selected)}</div>`:'<p class="hint">Откройте подробный разбор победы или поражения и нажмите «Разобрать Gemma».</p>'}`;
+ const body=`<p class="hint">CMA создаёт кандидатов → забеги → оценка и контроль → допуск чемпиона. Gemma отдельно объясняет наблюдения; веса не обучает.</p><div class="row">${Object.entries(ANALYST_STATUS).map(([key,label])=>`<span class="tag">${label}: ${c[key]||0}</span>`).join('')}</div><p class="hint">${esc(analystState.mode||'Ручной локальный анализ')}<br>${esc(analystState.resource_note||'')}${analystState.quota_available_at?'<br>Лимит часа исчерпан; продолжение очереди после '+timeOf(analystState.quota_available_at):''}</p>${analystError?'<p class="callout warn">'+esc(analystError)+'</p>':''}${rows.length?`<label class="mini">Забег <select id="analysis-select">${rows.map(r=>`<option value="${attr(r.id)}"${selected?.id===r.id?' selected':''}>${esc((r.provenance||{}).hero)} · ${esc(r.kind)} · ${esc(ANALYST_STATUS[r.status])} · ${esc(r.run_path)}</option>`).join('')}</select></label><details class="det" data-det="gemma-report"${detOpen('gemma-report')}><summary>Читать разбор: ${esc(ANALYST_STATUS[selected.status])} · ${esc((selected.provenance||{}).hero)} · ${selected.duration_sec==null?'ожидание':fmt(selected.duration_sec)+' с'}</summary><div class="mt14">${analystReportHTML(selected)}</div></details>`:'<p class="hint">Откройте подробный разбор победы или поражения и нажмите «Разобрать Gemma».</p>'}`;
  return card('Наблюдения Gemma',body,'Одна локальная модель, факты кодом, объяснения — гипотезы.',{id:'gemma-analysis'});
 }
 async function refreshAnalyst(){
  try{const response=await fetch('/api/analysis',{cache:'no-store'});if(!response.ok)throw Error('Очередь недоступна');analystState=await response.json();analystError=''}catch(e){analystError=String(e)}
 }
-document.addEventListener('change',e=>{if(e.target.id==='analysis-select'){analystSelected=e.target.value;render(false)}});
+document.addEventListener('change',e=>{if(e.target.id==='analysis-select'){analystSelected=e.target.value;ui.det.add('gemma-report');render(false)}});
 document.addEventListener('click',async e=>{
  const button=e.target.closest('[data-analyse]');if(!button)return;
  button.disabled=true;
- try{const response=await fetch('/api/analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run_path:button.dataset.analyse})});if(!response.ok)throw Error('Не удалось поставить разбор: '+response.status);await refreshAnalyst();go('home','gemma-analysis')}catch(error){analystError=String(error);render(false)}finally{button.disabled=false}
+ try{const response=await fetch('/api/analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run_path:button.dataset.analyse,retry:button.dataset.retry==='true'})});if(!response.ok)throw Error('Не удалось поставить разбор: '+response.status);await refreshAnalyst();ui.det.add('gemma-report');go('home','gemma-analysis')}catch(error){analystError=String(error);render(false)}finally{button.disabled=false}
 });
 refreshAnalyst();setInterval(async()=>{await refreshAnalyst();if(D)render(false)},10000);
 function runDetailHTML(r){
@@ -1248,7 +1248,7 @@ function homeView(){
  const styleCards=(L.styles||[]).map(x=>card(esc(STYLE_RU[x.style]||x.style),`<div class="big" style="color:${STYLE_C[x.style]}">${x.n?fmt(x.win)+'%':'—'}</div><div class="mini">${num(x.n)} забегов · волна ${fmt(x.wave)}</div>${spark((x.by_gen||[]).map(g=>g.win),160,36,STYLE_C[x.style])}<div class="dash"></div>${(x.drift||[]).slice(0,3).map(d=>`<div class="hrow mini"><span class="grow">${esc(BP[d.k]||d.k)}</span><span>${fmt(d.start)} → ${fmt(d.now)}</span></div>`).join('')}`,null,{cls:'stylecard',info:'styles'})).join('');
  const extras=`<details class="det overview-details" data-det="home-details"${detOpen('home-details')}><summary>Заглянуть глубже: стили мозга и состояние фермы</summary><div id="styles" class="grid g4 mt14">${styleCards}</div><div class="mt14">${card('Состояние фермы',health,'Служебные показатели конвейера')}</div></details>`;
  const links=`<div class="explore-grid">${[['training','Динамика и эпохи','Кривые, кандидаты и контрольные замеры'],['roster','Герои и сборки','Кто выживает и с каким оружием'],['arsenal','Предпочтения бота','Оружие, предметы и карточки'],['balance','Баланс и A/B','Парные проверки и принятые правки']].map(([sec,title,sub])=>`<a href="${routeURL(sec)}" data-route="${sec}|"><span>${svgIcon(sectionDef(sec).icon)}</span><div><b>${title}</b><small>${sub}</small></div><span class="mut">↗</span></a>`).join('')}</div>`;
- return {h:pulse+reliabilityView()+timingProgressView()+analystView()+movementView()+insights+kpis+recentRunsView()+graphs+victoriesView()+defeatsView()+risks+extras+links,after:mountAll};
+ return {h:pulse+reliabilityView()+timingProgressView()+analystView()+movementView()+behaviorView()+insights+kpis+recentRunsView()+graphs+victoriesView()+defeatsView()+risks+extras+links,after:mountAll};
 }
 function targetBars(box,rows){
  const W=Math.max(300,box.clientWidth),H=270,pad=30,labelW=48,plotW=W-80;

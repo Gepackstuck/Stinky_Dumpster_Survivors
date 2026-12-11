@@ -116,20 +116,23 @@ def calculated(run: dict) -> dict:
     return facts
 
 
-def enqueue(relative: str) -> dict:
+def enqueue(relative: str, *, retry: bool = False) -> dict:
     path, raw, run = read_run(relative)
     relative = path.relative_to(RUNS.resolve()).as_posix()
     identity = sha((relative + '\0' + sha(raw) + '\0' + VERSION).encode())
     with locked('queue.lock'):
         target = STORE / (identity + '.json')
-        if target.exists():
-            return json.loads(target.read_text())
+        previous = json.loads(target.read_text()) if target.exists() else None
+        if previous is not None and (not retry or previous['status'] not in ('failed', 'invalid')):
+            return previous
         rows = reports()
         if sum(r['status'] in ('queued', 'running') for r in rows) >= MAX_QUEUE:
             raise ValueError('Очередь заполнена (8)')
         row = {'id': identity, 'run_path': relative, 'run_sha256': sha(raw), 'version': VERSION,
                'model': MODEL, 'status': 'queued', 'created': time.time(), 'kind': kind_for(relative),
                'provenance': provenance(path, run), 'facts': calculated(run)}
+        if previous is not None:
+            row['attempt_history'] = previous.get('attempt_history', []) + [{key: previous.get(key) for key in ('status', 'error', 'started', 'finished', 'duration_sec')}]
         atomic_json(target, row)
         return row
 
@@ -146,6 +149,10 @@ def reports() -> list[dict]:
     return sorted(result, key=lambda row: row['created'], reverse=True)
 
 
+def recent_starts(rows: list[dict]) -> list[float]:
+    return [stamp for row in rows for stamp in [row.get('started', 0), *[old.get('started', 0) for old in row.get('attempt_history', [])]] if stamp and stamp > time.time()-3600]
+
+
 def snapshot() -> dict:
     rows = reports()
     for row in rows:
@@ -156,7 +163,7 @@ def snapshot() -> dict:
     return {'model': MODEL, 'mode': 'Вручную, без PAUSE; один запрос, максимум 2/час; выгрузка после ответа',
             'resource_note': 'Совместная работа конкурирует за память/ЦП; стоимость показана у разбора. Изменение скорости фермы требует сопоставимого контроля.',
             'counts': {state: sum(row['status'] == state for row in rows) for state in ('queued', 'running', 'ready', 'invalid', 'failed')},
-            'quota_available_at': min((r.get('started', 0) + 3600 for r in rows if r.get('started', 0) > time.time()-3600), default=None) if sum(r.get('started', 0) > time.time()-3600 for r in rows) >= HOURLY_QUOTA else None,
+            'quota_available_at': min(recent_starts(rows)) + 3600 if len(recent_starts(rows)) >= HOURLY_QUOTA else None,
             'reports': rows[:40]}
 
 
@@ -202,6 +209,8 @@ def make_context(path: Path, run: dict) -> dict:
     # No draft: identifiers come only from the actual journal.
     glossary = evidence.glossary_for(run, {'items': run.get('items'), 'bought_log': run.get('bought_log'), 'waves': run.get('waves')})
     hashes = evidence.source_hashes()
+    if not run.get('experiment_code'):
+        raise ValueError('Неизвестна версия кода забега; справочник нельзя привязать')
     if run.get('experiment_code'):
         from training_guard import code_hash
         if code_hash() != run['experiment_code']:
@@ -281,12 +290,12 @@ def work(limit: int = 2) -> None:
             with locked('queue.lock'):
                 for row in reports():
                     if row['status'] == 'running':
-                        row.update(status='failed', error='Прерванный процесс; повтор только вручную с новой версией', finished=time.time())
+                        row.update(status='failed', error='Прерванный процесс; повтор только вручную', finished=time.time())
                         atomic_json(STORE / (row['id'] + '.json'), row)
             for _ in range(min(limit, HOURLY_QUOTA)):
                 with locked('queue.lock'):
                     rows = reports()
-                    if sum(r.get('started', 0) > time.time() - 3600 for r in rows) >= HOURLY_QUOTA:
+                    if len(recent_starts(rows)) >= HOURLY_QUOTA:
                         break
                     row = next((r for r in reversed(rows) if r['status'] == 'queued'), None)
                     if row is None:
@@ -312,7 +321,7 @@ def queue_loop() -> None:
     while True:
         try:
             rows = reports()
-            eligible = sum(r.get('started', 0) > time.time()-3600 for r in rows) < HOURLY_QUOTA
+            eligible = len(recent_starts(rows)) < HOURLY_QUOTA
             if (first and any(r['status'] == 'running' for r in rows)) or (eligible and any(r['status'] == 'queued' for r in rows)):
                 start_worker()
         except Exception:
@@ -325,10 +334,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--enqueue')
     parser.add_argument('--work', action='store_true')
+    parser.add_argument('--retry', action='store_true', help='Explicitly retry failed/invalid cached analysis; quota still applies')
     parser.add_argument('--limit', type=int, default=2)
     args = parser.parse_args()
     if args.enqueue:
-        print(json.dumps(enqueue(args.enqueue), ensure_ascii=False))
+        print(json.dumps(enqueue(args.enqueue, retry=args.retry), ensure_ascii=False))
     if args.work:
         work(args.limit)
 

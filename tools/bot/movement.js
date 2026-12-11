@@ -1,3 +1,4 @@
+let behaviorData=null;
 /* Diagnostic slices, not video or a deterministic replay. */
 let movementData=null,movementIndex=null,movementError='',movementTime=0,movementPlaying=false,movementSpeed=1,movementLast=0,movementRequest=false;
 function movementView(){
@@ -44,3 +45,11 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{if(e.target.id==='movement-time'){movementTime=Number(e.target.value);movementDraw()}});
 document.addEventListener('change',e=>{if(e.target.id==='movement-speed')movementSpeed=Number(e.target.value)});
 movementRefresh();requestAnimationFrame(movementAnimate);
+
+function behaviorView(){
+ if(!behaviorData?.by_role_outcome)return '';
+ const rows=behaviorData.by_role_outcome.filter(r=>r.kind==='train');
+ const table=rows.map(r=>{const m=r.medians||{};return `<tr><td>${esc(r.result)}</td><td>${num(r.n)}</td><td>${fmt(m.damage_hp_samples)}</td><td>${fmt(m.damage_per_recorded_min)}</td><td>${fmt(m.kills_per_recorded_min)}</td><td>${fmt(m.net_earned_per_recorded_min)}</td><td>${num(r.first_wave_missing)}</td></tr>`}).join('');
+ return card('Диагностика урона и бегства',`<p class="hint">Сохранённый снимок ${esc(behaviorData.epoch)} · ${timeOf(behaviorData.created)}. Только тренировочные кандидаты, исходы раздельно; это смесь ${num(behaviorData.train_policy_count)} политик, героев и сложностей, а не контроль одной политики. Показаны медианы по записанным волнам.</p><div class="scrollbox"><table><thead><tr><th>Исход</th><th>N</th><th>HP-урон</th><th>Урон/мин</th><th>Убийства/мин</th><th>Чистый доход/мин</th><th>Без волны 1</th></tr></thead><tbody>${table}</tbody></table></div><p class="callout warn">Низкий урон не доказывает чрезмерное бегство. Аудит выявил потерю первой волны при инициализации и отсутствие финального HP-среза при смерти. dmg считает падения HP (включая плату за проклятья), src — события входящих атак до списания здоровья. Лечение и защита полностью не записаны.</p><p class="hint">${(behaviorData.training_timeouts||[]).length?'Timeout: '+behaviorData.training_timeouts.map(r=>esc(r.hero)+' d'+esc(r.danger)+' · '+fmt(r.game_sec)+' игровых с · боссовые волны '+fmt(r.boss_recorded_sec)+' с').join('; ')+'. Это повод проверить затяжной бой, а не менять баланс.':'Тренировочных timeout в этом снимке нет.'} В двух ранних диагностических играх 21–31% покрытых срезов вне дальности WeaponBase — это частичный proxy без melee/aura/построек, не доля бесполезного бегства. Баланс и фитнес сохранены.</p>`, 'Сначала достоверность измерений, затем вывод о поведении.',{id:'behavior'});
+}
+fetch('/api/behavior').then(r=>r.ok?r.json():null).then(d=>behaviorData=d).catch(()=>{});
