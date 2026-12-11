@@ -1,0 +1,80 @@
+{
+ "WAVE_EARLY_DAMAGE": {
+  "mul_list": [
+   0.5159,
+   0.6094,
+   1.147,
+   1.15,
+   1.1417,
+   1.15,
+   1.15,
+   1.15,
+   1.15,
+   1.15,
+   1.15,
+   1.15,
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ "WAVE_HP_GROWTH": {
+  "mul": 1.2044
+ },
+ "WAVE_DAMAGE_GROWTH": {
+  "mul": 1.1632
+ },
+ "BOSS_HP_MULT": {
+  "mul": 1.2499
+ },
+ "ENEMY_DAMAGE_MULT": {
+  "mul": 1.2499
+ },
+ "_hero_scale": {
+  "pigeon": 0.9104,
+  "skater": 0.9332,
+  "shawarma": 0.949,
+  "squid": 0.9505,
+  "clerk": 0.9515,
+  "courier": 0.9515,
+  "dacha": 1.0727,
+  "janitor": 1.1026,
+  "granny": 1.12,
+  "guard": 1.12
+ },
+ "_scale": {
+  "ITEMS": {
+   "bottle_silencer": 0.9728,
+   "crown": 0.9738,
+   "junk_backpack": 1.0305
+  },
+  "WEAPONS": {
+   "slipper": 0.9747,
+   "rolling_pin": 1.0254
+  }
+ },
+ "ENEMY_HP_MULT": {
+  "mul": 1.2499
+ },
+ "WAVE_HP_QUAD": {
+  "mul": 1.2499
+ },
+ "WAVE_DAMAGE_QUAD": {
+  "mul": 1.2499
+ },
+ "WAVE_ENEMIES_PER_WAVE": {
+  "mul": 1.2499
+ },
+ "WAVE_EARLY_HP": {
+  "mul_list": [
+   0.5,
+   0.6
+  ]
+ },
+ "WAVE_EARLY_COUNT": {
+  "mul_list": [
+   0.2,
+   0.35
+  ]
+ }
+}

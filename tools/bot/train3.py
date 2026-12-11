@@ -12,6 +12,9 @@ from train import RANGES as BRAIN_RANGES, DEFAULT as BRAIN_DEFAULT
 from train2 import PRANGES, POLICY_DEFAULTS, update_values
 from botlib import load_runs, normalize, mean_by_danger
 import ceiling
+from pathlib import Path
+from training_guard import ChampionStore, atomic_json, freeze, verify, policy_tag
+from champion_gate import review
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BRAIN = os.path.join(HERE, "brain.json")
@@ -58,9 +61,9 @@ def to_genome(x, items, weapons):
 
 
 def write_genome(g, d_brain, d_policy):
-    json.dump({k: round(v, 3) for k, v in g["brain"].items()}, open(d_brain, "w"), indent=1)
-    json.dump({"params": {k: round(v, 4) for k, v in g["params"].items()}, "items": {k: round(v, 3) for k, v in g["items"].items()},
-               "weapons": {k: round(v, 3) for k, v in g["weapons"].items()}, "net": [round(v, 4) for v in g["net"]]}, open(d_policy, "w"))
+    atomic_json(d_brain, {k: round(v, 3) for k, v in g["brain"].items()})
+    atomic_json(d_policy, {"params": {k: round(v, 4) for k, v in g["params"].items()}, "items": {k: round(v, 3) for k, v in g["items"].items()},
+               "weapons": {k: round(v, 3) for k, v in g["weapons"].items()}, "net": [round(v, 4) for v in g["net"]]})
 
 
 def read_genome_files(brain_path, policy_path):
@@ -144,6 +147,8 @@ def run_pool(title, jobs, n_jobs, status):
         if not todo:
             return
         Pool(title + (f" (повтор {attempt})" if attempt else ""), n_jobs, status).run(todo)
+    if jobs():
+        raise RuntimeError("Incomplete farm: refusing to update training state")
 
 
 def done_file(d, seed):
@@ -173,6 +178,15 @@ def main():
         accepted = json.load(open(a.balance_file)) if a.balance_file and os.path.exists(a.balance_file) else {}
         json.dump({"started": time.strftime("%Y-%m-%d %H:%M:%S"), "pop": a.pop, "dangers": a.dangers, "sigma": a.sigma, "balance_override": accepted}, open(meta_path, "w"), ensure_ascii=False, indent=1)
     base = read_genome_files(BRAIN, POLICY)
+    frozen = freeze(run_dir, a.balance_file)
+    balance = os.path.join(run_dir, "frozen", "balance.json")
+    store = ChampionStore(run_dir)
+    if not (store.root / "current.json").exists():
+        initial = Path(run_dir) / "initial"
+        initial.mkdir(exist_ok=True)
+        write_genome(base, str(initial / "brain.json"), str(initial / "policy.json"))
+        store.save(initial, frozen, {"status": "initial_baseline"}, initial=True)
+    store.current()  # Validate the committed pair before doing any work.
     sig_scale = [1.0] * NET_START + [0.15] * NET_N
     cma = SepCMA(to_vec(base), a.sigma, a.pop - 1, rng, sig_scale)
     state_path = os.path.join(run_dir, "cma_state.json")
@@ -183,19 +197,25 @@ def main():
     history = []
     gens_run = 0
     status = lambda: "Обучение v3 (sep-CMA-ES):\n" + "\n".join("- " + h for h in history[-10:])
+    if st.get("pending_review"):
+        pending = st["pending_review"]
+        review(run_dir, pending["candidate"], pending["gen"], HEROES, a.jobs, run_pool, status)
+        st["pending_review"] = None
+        atomic_json(state_path, st)
     for gen in itertools.count(st["gen"]):
         if a.gens and gens_run >= a.gens:
             break
         wait_pause(stop_file)
         if os.path.exists(stop_file):
             break
-        balance = a.balance_file if a.balance_file and os.path.exists(a.balance_file) and json.load(open(a.balance_file)) else None
+        verify(Path(run_dir) / "frozen/manifest.json")
+        generation_started = time.time()
         if st["pending"] and st["pending"]["gen"] == gen:
             xs = st["pending"]["xs"]
         else:
             xs = cma.sample(a.pop - 1)
             st["pending"] = {"gen": gen, "xs": xs}
-            json.dump(st, open(state_path, "w"))
+            atomic_json(state_path, st)
         vecs = [list(cma.m)] + xs
         genomes = [to_genome(v, shared["items"], shared["weapons"]) for v in vecs]
         dirs = []
@@ -222,11 +242,13 @@ def main():
 
         title = f"Обучение v3: поколение {gen + 1}"
         run_pool(title + " этап 1", jobs_for(range(len(dirs)), range(0, 6)), a.jobs, status)
+        stage1_sec = time.time() - generation_started
         runs1 = [load_runs(d) for d in dirs]
         normalize([r for rs in runs1 for r in rs])
         partial = [mean_by_danger(rs) if rs else -9.0 for rs in runs1]
         keep = {0} | set(sorted(range(1, len(dirs)), key=lambda i: -partial[i])[: max(2, (len(dirs) - 1) // 2)])
         run_pool(title + " этап 2", jobs_for(sorted(keep), range(6, 12)), a.jobs, status)
+        stage2_sec = time.time() - generation_started - stage1_sec
         runs = [load_runs(d) for d in dirs]
         normalize([r for rs in runs for r in rs])
         full = [mean_by_danger(rs) if rs else -9.0 for rs in runs]
@@ -246,9 +268,27 @@ def main():
         best = to_genome(cma.m, shared["items"], shared["weapons"])
         update_values(recent, best, a.lr, a.explore)
         shared = {"items": best["items"], "weapons": best["weapons"]}
-        write_genome(best, BRAIN, POLICY)
-        st.update({"gen": gen + 1, "cma": cma.state(), "pending": None, "shared": shared, "gen_total": gen + 1})
-        json.dump(st, open(state_path, "w"))
+        candidate = Path(run_dir) / f"candidate_g{gen:04d}"
+        candidate.mkdir(exist_ok=True)
+        write_genome(best, str(candidate / "brain.json"), str(candidate / "policy.json"))
+        # Only the six common conditions of all candidates enter the trend.
+        rates = {}
+        for j in range(6):
+            seed = cond_seed(SEED_TRAIN, j)
+            hero, danger, _ = TRAIN_CONDS[j]
+            rows = [r for rs in runs for r in rs if r["seed"] == seed and r["hero"] == hero and r["danger"] == danger
+                    and r.get("experiment_balance") == frozen["balance_sha256"] and r.get("experiment_code") == frozen["code_sha256"]]
+            if len(rows) != a.pop:
+                raise RuntimeError("Generation conditions do not match frozen protocol")
+            rates[f"{seed}:{hero}:{danger}"] = statistics.mean(r["result"] == "win" for r in rows)
+        atomic_json(Path(run_dir) / f"generation_{gen:04d}.json", {"gen": gen, **frozen, "protocol": f"common6-pop{a.pop}-explore{a.explore}",
+                    "condition_rates": rates, "stage1_sec": stage1_sec, "stage2_sec": stage2_sec, "training_sec": time.time() - generation_started})
+        st.update({"gen": gen + 1, "cma": cma.state(), "pending": None, "shared": shared, "gen_total": gen + 1,
+                   "pending_review": {"candidate": str(candidate), "gen": gen}})
+        atomic_json(state_path, st)
+        review(run_dir, candidate, gen, HEROES, a.jobs, run_pool, status)
+        st["pending_review"] = None
+        atomic_json(state_path, st)
         gens_run += 1
         if (gen + 1) % a.bench_every == 0:
             bench_dir = os.path.join(run_dir, f"bench_g{gen:02d}")
@@ -257,9 +297,8 @@ def main():
             bench_jobs = lambda: [(godot_cmd("pro", cond_seed(SEED_BENCH, j), 1, bench_dir, h, os.path.join(bench_dir, "brain.json"), str(d), os.path.join(bench_dir, "policy.json"), 0.0, balance),
                                    os.path.join(bench_dir, f"log_{cond_seed(SEED_BENCH, j)}.log"), "bench") for j, (h, d) in enumerate(BENCH_CONDS) if not done_file(bench_dir, cond_seed(SEED_BENCH, j))]
             run_pool(f"Контрольный набор (все {len(BENCH_CONDS)} героев) после поколения {gen + 1}", bench_jobs, a.jobs, status)
-            subprocess.run([sys.executable, "-u", os.path.join(HERE, "ab_rotate.py"), "--jobs", str(a.jobs)], cwd=ROOT)
-        if a.probe_every and (gen + 1) % a.probe_every == 0:
-            subprocess.run([sys.executable, "-u", os.path.join(HERE, "probe.py"), "--jobs", str(a.jobs)], cwd=ROOT)
+            # Item A/B and probes use mutable global files; keep them out of the
+            # frozen training pipeline until they accept an explicit champion.
         json.dump(history[-50:], open(os.path.join(run_dir, "history.json"), "w"), ensure_ascii=False)
         if os.path.exists(stop_file):
             print("найден tools/bot/STOP: останавливаюсь после этого поколения", flush=True)
@@ -268,7 +307,7 @@ def main():
             ok, why = ceiling.converged(run_dir)
             print(f"сходимость: {why}", flush=True)
             if ok:
-                print("обучение сошлось, выхожу для правки баланса", flush=True)
+                print("плато текущего поиска; баланс остаётся замороженным", flush=True)
                 sys.exit(10)
     print("готово", flush=True)
 

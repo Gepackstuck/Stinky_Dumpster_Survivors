@@ -80,14 +80,7 @@ def main():
     stem, epoch = (m0.group(1), int(m0.group(2))) if m0 else (base, 0)
     epochs = [int(m.group(1)) for d in glob.glob(stem + "_e*") for m in [re.fullmatch(r"_e(\d+)", os.path.basename(d)[len(os.path.basename(stem)):])] if m]
     epoch = max(epochs, default=epoch)
-    flag = os.path.join(HERE, "BALANCE_FIRST")
-    if os.path.exists(flag):
-        print(f"[{time.strftime('%H:%M:%S')}] автопилот: сначала чистый цикл баланса (флаг BALANCE_FIRST)", flush=True)
-        rc = run([os.path.join(HERE, "balance_loop.py"), "--cycles", "1", "--per_hero", "12", "--jobs", jobs, "--force", "--tag", "restart1"])
-        if rc != 0:
-            print(f"[{time.strftime('%H:%M:%S')}] автопилот: цикл баланса упал (код {rc}), перезапущусь", flush=True)
-            sys.exit(1)
-        os.remove(flag)
+    print("Баланс заморожен. BALANCE_FIRST и автоматический подбор отключены.", flush=True)
     while not os.path.exists(STOP):
         while os.path.exists(PAUSE) and not os.path.exists(STOP):
             time.sleep(2)
@@ -97,13 +90,8 @@ def main():
         if os.path.exists(STOP):
             break
         if rc == 10:
-            print(f"[{time.strftime('%H:%M:%S')}] автопилот: бот сошёлся, цикл баланса", flush=True)
-            sur = os.path.join(HERE, "surrogate_candidate.json")
-            if not os.path.exists(sur) or (os.path.exists(ACCEPTED) and os.path.getmtime(sur) < os.path.getmtime(ACCEPTED)):
-                print(f"[{time.strftime('%H:%M:%S')}] автопилот: строю суррогат баланса", flush=True)
-                run([os.path.join(HERE, "surrogate.py"), "--jobs", jobs])
-            run([os.path.join(HERE, "balance_loop.py"), "--cycles", "1", "--per_hero", "12", "--jobs", jobs])
-            epoch += 1
+            print("Плато текущего поиска. Продолжаю исследование на том же балансе; сила бота не доказана.", flush=True)
+            time.sleep(30)
         else:
             print(f"[{time.strftime('%H:%M:%S')}] автопилот: обучение завершилось с кодом {rc}, перезапуск через 30 с", flush=True)
             time.sleep(30)

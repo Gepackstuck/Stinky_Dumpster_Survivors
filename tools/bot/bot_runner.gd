@@ -58,6 +58,8 @@ var _dealt_mark: Dictionary = {}
 var _stall_game_mark: float = 0.0
 var _stall_real_mark: int = 0
 var _balance_tag: String = ""
+var _experiment_balance: String = ""
+var _experiment_code: String = ""
 var _force_style: String = ""
 var _give: String = ""
 var _max_wave: int = 0
@@ -146,6 +148,8 @@ func _parse_args() -> void:
 	if args.has("impact"):
 		Settings.impact = int(args["impact"])
 	_seed = int(args.get("seed", "1"))
+	_experiment_balance = String(args.get("experiment_balance", ""))
+	_experiment_code = String(args.get("experiment_code", ""))
 	var builds: String = args.get("builds", "all")
 	if builds == "all":
 		_builds.assign(BUILDS.ORDER)
@@ -357,6 +361,8 @@ func _end_run(result: String) -> void:
 		"styles": _style_shares(), "explore": _pol.explore, "policy_tag": _policy_tag, "balance_tag": _balance_tag, "ab": _ab, "ab_arm": _ab_arm, "probe": _probe, "noise": _pol.noise_report(),
 	}
 	var path: String = _out_dir.path_join("%s_s%d_r%d.json" % [_skill_id, _seed, _run_index])
+	record["experiment_balance"] = _experiment_balance
+	record["experiment_code"] = _experiment_code
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify(record))

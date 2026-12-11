@@ -1150,6 +1150,12 @@ function timingProgressView(){
  <div class="timing-boundary"><span>${g.median_run_sec!=null?'Медиана тренировочного забега: '+spanTime(g.median_run_sec,true)+' реального времени. ':''}${g.epoch_elapsed_sec!=null?'Эпоха идёт '+spanTime(g.epoch_elapsed_sec,true)+'. ':''}</span>Время до конца всей эпохи заранее неизвестно: обучение продолжается до сходимости. ETA шага и следующего поколения — приблизительные оценки, они изменятся при смене нагрузки.</div></div>`;
 }
 
+function reliabilityView(){
+ const R=(D.learning||{}).reliability||{},F=R.frozen||{},C=R.champion||{},G=R.review||{},T=R.trend||{};
+ const labels={insufficient_data:'Недостаточно данных',improvement:'Улучшение',regression:'Регрессия',plateau:'Плато',running:'Идёт контроль',inconclusive:'Улучшение не доказано',invalid_pairs:'Условия не совпали'};
+ const a=C.acceptance||{};
+ return card('Достоверность обучения',`<div class="grid g3"><div><b>${F.mode==='frozen'?'Баланс заморожен':'Старая эпоха без заморозки'}</b><p class="mini">Баланс: ${esc((F.balance_sha256||'нет снимка').slice(0,16))}<br>Игра: ${esc((F.code_sha256||'не зафиксирована').slice(0,16))}</p></div><div><b>${esc(labels[T.status]||'Недостаточно данных')}</b><p>${esc(T.why||'Нужны завершённые сопоставимые поколения.')}</p><small>${num(T.generations||0)} / ${num(T.minimum||8)} поколений до первой оценки. Срок окончания не задан.</small></div><div><b>Сохранённый чемпион</b><p>${esc(C.label||'Не сохранён')}</p><small>${esc(C.version||'—')}<br>${a.n?`${a.win_b} / ${a.n} побед · p=${fmt(a.p,4)}`:'Исходный эталон не доказывает улучшение.'}</small></div></div><div class="dash"></div><b>Допуск претендента: ${esc(labels[G.status]||'Ещё не начат')}</b><p>${G.status==='running'?`${num(G.done)} / ${num(2*G.expected)} контрольных забегов`:G.n?`${G.n} одинаковых пар · чемпион ${G.win_a} побед, кандидат ${G.win_b} · p=${fmt(G.p,4)} · порог ${fmt(G.alpha,5)}`:'Контроль отделён от тренировки; неоднозначный результат сохраняет чемпиона.'} ${G.elapsed_sec!=null?'Время контроля: '+spanTime(G.elapsed_sec,true):''}</p><div class="mini">${(R.timings||[]).slice(-5).map(x=>`Поколение ${x.gen}: отбор ${spanTime(x.stage1_sec,true)}, выжившие ${spanTime(x.stage2_sec,true)}, допуск ${x.gate_sec!=null?spanTime(x.gate_sec,true):'ещё идёт'}`).join('<br>')}</div>`,'Плато означает исчерпание текущего поиска. Автоподбор баланса отключён.');
+}
 function homeView(){
  const L=D.learning||{},st=D.state||{},now=D.now||{},farm=D.farm||{};
  if(!L.started)return {h:card('Пока нет обучения','<div class="empty">После первых забегов здесь появятся прогресс и диагностика.</div>'),after:mountAll};
@@ -1167,6 +1173,8 @@ function homeView(){
  let trendTitle='Набираем историю',trendBody=`Завершённых поколений: ${completed.length}. Для оценки тенденции нужно хотя бы четыре.`;
  if(slope!=null){trendTitle=slope>=1.5?'Есть рост на тренировке':slope<=-1.5?'Результат тренировки снизился':'Результат близок к плато';trendBody=`${slope>=0?'+':''}${fmt(slope)} п.п. за последние 4 завершённых поколения. Это наблюдение, а не проверка значимости.`}
  if(delta!=null)trendBody+=` Контроль: ${delta>=0?'+':''}${fmt(delta)} п.п. к прошлому замеру.`;
+ const reliableTrend=(L.reliability||{}).trend;
+ if(reliableTrend){trendTitle=({improvement:'Улучшение',regression:'Регрессия',plateau:'Плато текущего поиска',insufficient_data:'Недостаточно данных'})[reliableTrend.status];trendBody=reliableTrend.why;}
  const issue=earlyKnown&&early>=10?`Ранний обрыв: ${fmt(early)}%` : worst?`Главное отставание: d${worst.d}`:'Пока мало диагностики';
  const issueBody=earlyKnown&&early>=10?`${L.early_deaths} из ${L.ctrl_n} забегов c0 закончились на волнах 1–2. Сначала стоит разобраться со стартом.`:worst?`${fmt(worst.win)}% побед при ориентире ${fmt(worst.target,0)}%. Отставание ${fmt(Math.max(0,worst.target-worst.win))} п.п.; ${num(worst.n)} забегов. Разный состав условий влияет на результат.`:'Причины станут видны по мере накопления забегов.';
  const steps=(now.steps||[]).map((x,i)=>`<div class="pipeline-step ${x.state}"><span class="step-dot">${x.state==='done'?'✓':i+1}</span><div><b>${esc(x.name)}</b><small>${x.state==='active'?'сейчас':x.state==='done'?'готово':'дальше'}</small></div></div>`).join('');
@@ -1178,7 +1186,7 @@ function homeView(){
  </div>`;
  const kpis=`<div class="grid g4 mt14">
   ${kpi('Победы на тренировке '+info('train'),current.win!=null?fmt(current.win)+'%':'—',`поколение ${current.gen||'—'} · ${num(current.n)} забегов${current.gen>=L.gen?' · ещё идёт':''}`)}
-  ${kpi('Контроль чемпиона '+info('control'),control?fmt(control.win)+'%':'—',control?`${num(control.n)} забегов · поколение ${control.gen}`:'Первого замера пока нет','blue',delta!=null?`<span class="delta ${delta>=0?'good':'badc'}">${delta>=0?'+':''}${fmt(delta)} п.п. к прошлому</span>`:'')}
+  ${kpi('Диагностика среднего CMA '+info('control'),control?fmt(control.win)+'%':'—',control?`${num(control.n)} забегов · поколение ${control.gen}`:'Первого замера пока нет','blue',delta!=null?`<span class="delta ${delta>=0?'good':'badc'}">${delta>=0?'+':''}${fmt(delta)} п.п. к прошлому</span>`:'')}
   ${kpi('Средняя волна',current.wave!=null?fmt(current.wave):'—','На тренировке · финал на 15-й волне','violet')}
   ${kpi('Ранние смерти '+info('early'),earlyKnown?fmt(early)+'%':'—',earlyKnown?`${num(L.early_deaths)} / ${num(L.ctrl_n)} забегов c0 · волны 1–2`:'c0 ещё не отыграл',earlyKnown&&early>=10?'red':'teal',earlyKnown?`<span class="delta" data-tip="95% интервал Уилсона: возможный диапазон частоты при этой выборке. Это оценка, а не гарантия.">Диапазон оценки ${interval(L.early_deaths,L.ctrl_n)}</span>`:'')}
  </div>`;
@@ -1199,7 +1207,7 @@ function homeView(){
  const styleCards=(L.styles||[]).map(x=>card(esc(STYLE_RU[x.style]||x.style),`<div class="big" style="color:${STYLE_C[x.style]}">${x.n?fmt(x.win)+'%':'—'}</div><div class="mini">${num(x.n)} забегов · волна ${fmt(x.wave)}</div>${spark((x.by_gen||[]).map(g=>g.win),160,36,STYLE_C[x.style])}<div class="dash"></div>${(x.drift||[]).slice(0,3).map(d=>`<div class="hrow mini"><span class="grow">${esc(BP[d.k]||d.k)}</span><span>${fmt(d.start)} → ${fmt(d.now)}</span></div>`).join('')}`,null,{cls:'stylecard',info:'styles'})).join('');
  const extras=`<details class="det overview-details" data-det="home-details"${detOpen('home-details')}><summary>Заглянуть глубже: стили мозга и состояние фермы</summary><div id="styles" class="grid g4 mt14">${styleCards}</div><div class="mt14">${card('Состояние фермы',health,'Служебные показатели конвейера')}</div></details>`;
  const links=`<div class="explore-grid">${[['training','Динамика и эпохи','Кривые, кандидаты и контрольные замеры'],['roster','Герои и сборки','Кто выживает и с каким оружием'],['arsenal','Предпочтения бота','Оружие, предметы и карточки'],['balance','Баланс и A/B','Парные проверки и принятые правки']].map(([sec,title,sub])=>`<a href="${routeURL(sec)}" data-route="${sec}|"><span>${svgIcon(sectionDef(sec).icon)}</span><div><b>${title}</b><small>${sub}</small></div><span class="mut">↗</span></a>`).join('')}</div>`;
- return {h:pulse+timingProgressView()+insights+kpis+recentRunsView()+graphs+victoriesView()+defeatsView()+risks+extras+links,after:mountAll};
+ return {h:pulse+reliabilityView()+timingProgressView()+insights+kpis+recentRunsView()+graphs+victoriesView()+defeatsView()+risks+extras+links,after:mountAll};
 }
 function targetBars(box,rows){
  const W=Math.max(300,box.clientWidth),H=270,pad=30,labelW=48,plotW=W-80;

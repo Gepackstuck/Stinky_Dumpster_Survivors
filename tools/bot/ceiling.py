@@ -61,13 +61,21 @@ def report(run_dir):
 
 
 def converged(run_dir, min_gens=8, window=4, eps=0.015):
-    """Обучение сошлось: достаточно поколений и средний винрейт популяции за последние window поколений вырос меньше eps."""
-    _, rates = report(run_dir)
-    if len(rates) < min_gens:
-        return False, f"поколений {len(rates)} из {min_gens}"
-    recent = statistics.mean(rates[-window:])
-    before = statistics.mean(rates[-2 * window:-window]) if len(rates) >= 2 * window else statistics.mean(rates[:window])
-    return recent - before < eps, f"рост винрейта за {window} поколения: {(recent - before) * 100:+.1f} п.п. (порог {eps * 100:.0f})"
+    result = assessment(run_dir, min_gens, window, eps)
+    return result["status"] == "plateau", result["why"]
+
+
+def assessment(run_dir, min_gens=8, window=4, eps=0.015):
+    from training_guard import read, trend
+    samples, identity, last_gen = [], None, None
+    for path in sorted(glob.glob(os.path.join(run_dir, "generation_*.json"))):
+        record = read(path)
+        current = (record["balance_sha256"], record["code_sha256"], record["protocol"])
+        if current != identity or (last_gen is not None and record["gen"] != last_gen + 1):
+            samples = []
+        identity, last_gen = current, record["gen"]
+        samples.append(record["condition_rates"])
+    return trend(samples, min_gens, window, eps)
 
 
 def latest_run_dir():

@@ -1,0 +1,1298 @@
+{
+  "BOSS_CURVE_BASE": 0.45,
+  "BOSS_CURVE_GROWTH": 0.85,
+  "BOSS_CURVE_QUAD": 0.65,
+  "BOSS_HP_MULT": 4.49964,
+  "BOSS_SOLO_HP_MULT": 1.7,
+  "CHARACTERS": {
+    "blogger": {
+      "fx": {
+        "coin_bonus": 40.0,
+        "hype": 50.0
+      },
+      "hat": "gold_tooth",
+      "mods": {
+        "crit": 6.0,
+        "damage": -12.0
+      },
+      "need": 600,
+      "tint": "(0.8, 1.0, 0.8, 1.0)",
+      "unlock": "coins",
+      "weapon": "laser_pointer"
+    },
+    "cat": {
+      "ach": "deaths_50",
+      "fx": {
+        "nine_lives": 9.0
+      },
+      "hat": "old_milk",
+      "mods": {
+        "dodge": 4.0,
+        "pickup": 10.0,
+        "speed": 8.0
+      },
+      "need": 1,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "ach",
+      "weapon": "tin_bomb"
+    },
+    "clerk": {
+      "fx": {
+        "salary": 3.0
+      },
+      "hat": "dirty_glasses",
+      "mods": {
+        "attack_speed": 9.515,
+        "crit": 6.6605,
+        "max_hp": -3.0
+      },
+      "need": 0,
+      "tint": "(0.85, 0.85, 1.0, 1.0)",
+      "unlock": "open",
+      "weapon": "slingshot"
+    },
+    "courier": {
+      "fx": {
+        "coin_bonus": 15.0,
+        "rush": 40.0
+      },
+      "hat": "bottle_cap",
+      "mods": {
+        "attack_speed": 5.709,
+        "max_hp": -4.0,
+        "speed": 15.224
+      },
+      "need": 1000,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "coins",
+      "weapon": "spray_can"
+    },
+    "dacha": {
+      "fx": {
+        "turrets": 1.0
+      },
+      "hat": "plastic_bag",
+      "mods": {
+        "max_hp": 5.3635,
+        "pickup": 21.454,
+        "speed": -12.0
+      },
+      "need": 4000,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "coins",
+      "weapon": "rotten_cheese"
+    },
+    "gopnik_jock": {
+      "ach": "bump_100",
+      "fx": {
+        "bash": 20.0
+      },
+      "hat": "nail_knuckles",
+      "mods": {
+        "armor": 2.0,
+        "damage": 25.0,
+        "max_hp": 12.0
+      },
+      "need": 1,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "ach",
+      "weapon": "shiv"
+    },
+    "granny": {
+      "fx": {
+        "pies": 3.0,
+        "thorns": 3.0
+      },
+      "hat": "scarf",
+      "mods": {
+        "armor": 2.24,
+        "damage": 6.72,
+        "max_hp": 6.72
+      },
+      "need": 600,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "kills",
+      "weapon": "slipper"
+    },
+    "guard": {
+      "fx": {
+        "post": 25.0
+      },
+      "hat": "binoculars",
+      "mods": {
+        "armor": 1.12,
+        "crit": 6.72,
+        "speed": -10.0
+      },
+      "need": 2000,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "kills",
+      "weapon": "mosin"
+    },
+    "hobo": {
+      "fx": {
+        "stash": 30.0
+      },
+      "hat": "ushanka",
+      "mods": {
+        "max_hp": 4.0,
+        "pickup": 15.0
+      },
+      "need": 0,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "open",
+      "weapon": ""
+    },
+    "janitor": {
+      "fx": {
+        "clean_heal": 25.0
+      },
+      "hat": "helmet",
+      "mods": {
+        "armor": 3.3078,
+        "damage": 3.3078,
+        "max_hp": 6.6156,
+        "pickup": 22.052
+      },
+      "need": 300,
+      "tint": "(1.0, 0.85, 0.6, 1.0)",
+      "unlock": "kills",
+      "weapon": "sock"
+    },
+    "pigeon": {
+      "fx": {
+        "lifesteal": 3.0,
+        "pigeons": 1.0
+      },
+      "hat": "dried_fish",
+      "mods": {
+        "dodge": 9.104,
+        "max_hp": -5.0,
+        "speed": 9.104
+      },
+      "need": 5,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "deaths",
+      "weapon": "condensed_milk"
+    },
+    "plumber": {
+      "fx": {
+        "bash": 15.0
+      },
+      "hat": "pot",
+      "mods": {
+        "armor": 2.0,
+        "attack_speed": 8.0,
+        "damage": 16.0
+      },
+      "need": 3500,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "kills",
+      "weapon": "pipe_gun"
+    },
+    "punk": {
+      "fx": {
+        "pets": 1.0,
+        "steal": 4.0
+      },
+      "hat": "crowbar",
+      "mods": {
+        "armor": 1.0,
+        "damage": 16.0,
+        "max_hp": 6.0,
+        "speed": 6.0
+      },
+      "need": 1,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "wins",
+      "weapon": "frying_pan"
+    },
+    "shawarma": {
+      "fx": {
+        "coin_bonus": 15.0,
+        "regen_mult": 100.0
+      },
+      "hat": "shawarma",
+      "mods": {
+        "armor": 0.949,
+        "attack_speed": 5.694,
+        "damage": 9.49,
+        "max_hp": 9.49
+      },
+      "need": 2500,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "coins",
+      "weapon": "rolling_pin"
+    },
+    "skater": {
+      "fx": {
+        "trick": 25.0
+      },
+      "hat": "skateboard",
+      "mods": {
+        "dodge": 9.332,
+        "max_hp": -5.0,
+        "speed": 23.33
+      },
+      "need": 15,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "deaths",
+      "weapon": "crossbow"
+    },
+    "slime": {
+      "fx": {
+        "slime_touch": 40.0,
+        "thorns": 2.0
+      },
+      "hat": "rubber_boot",
+      "mods": {
+        "armor": 2.0,
+        "attack_speed": 8.0,
+        "damage": 14.0,
+        "max_hp": 20.0,
+        "pickup": 10.0,
+        "speed": 6.0
+      },
+      "need": 5000,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "kills",
+      "weapon": "plunger"
+    },
+    "squid": {
+      "fx": {
+        "ink": 12.0
+      },
+      "hat": "cigarette",
+      "mods": {
+        "damage": 14.2575,
+        "max_hp": -3.0,
+        "speed": 7.604
+      },
+      "need": 0,
+      "tint": "(0.65, 0.85, 1.0, 1.0)",
+      "unlock": "open",
+      "weapon": "mop"
+    },
+    "student": {
+      "fx": {
+        "xp_bonus": 8.0
+      },
+      "hat": "energy_can",
+      "mods": {
+        "attack_speed": 6.0,
+        "max_hp": -4.0,
+        "speed": 8.0
+      },
+      "need": 10,
+      "tint": "(1.0, 1.0, 1.0, 1.0)",
+      "unlock": "deaths",
+      "weapon": "bottle"
+    },
+    "uncle_vitya": {
+      "fx": {
+        "burn": 20.0,
+        "drunk": 25.0
+      },
+      "hat": "vodka",
+      "mods": {
+        "damage": -8.0,
+        "dodge": 9.0
+      },
+      "need": 1,
+      "tint": "(1.0, 0.7, 0.7, 1.0)",
+      "unlock": "deaths",
+      "weapon": "lighter"
+    }
+  },
+  "COIN_PER_XP": 0.5,
+  "ELITE_HP_MULT": 1.65,
+  "ENEMY_DAMAGE_MULT": 1.562375,
+  "ENEMY_HP_MULT": 0.399968,
+  "ENEMY_SPEED_GLOBAL": 1.38,
+  "ITEMS": {
+    "bandage": {
+      "fx": {
+        "still_regen": 1.0
+      },
+      "limit": 0,
+      "mods": {
+        "damage": -5.0,
+        "regen": 4.0
+      },
+      "price": 32,
+      "tier": 3
+    },
+    "barbed_wire": {
+      "fx": {
+        "thorns": 10.0
+      },
+      "limit": 0,
+      "mods": {
+        "armor": 1.0
+      },
+      "price": 30,
+      "tier": 3
+    },
+    "battery": {
+      "fx": {
+        "combo": 4.0
+      },
+      "limit": 0,
+      "mods": {
+        "armor": -2.0,
+        "attack_speed": 15.0
+      },
+      "price": 40,
+      "tier": 3
+    },
+    "binoculars": {
+      "limit": 0,
+      "mods": {
+        "crit": 9.0,
+        "speed": -3.0
+      },
+      "price": 24,
+      "tier": 2
+    },
+    "bloody_rag": {
+      "fx": {
+        "lifesteal": 9.0
+      },
+      "limit": 4,
+      "price": 52,
+      "tier": 4
+    },
+    "bomber_pigeon": {
+      "fx": {
+        "pigeons": 1.0
+      },
+      "limit": 3,
+      "price": 36,
+      "tier": 2
+    },
+    "bone_club": {
+      "limit": 0,
+      "mods": {
+        "attack_speed": 8.0,
+        "damage": 20.0,
+        "speed": -10.0
+      },
+      "price": 70,
+      "tier": 4
+    },
+    "bottle_cap": {
+      "limit": 0,
+      "mods": {
+        "armor": 1.0,
+        "dodge": -1.0
+      },
+      "price": 10,
+      "tier": 1
+    },
+    "bottle_mine": {
+      "fx": {
+        "mines": 2.0
+      },
+      "limit": 4,
+      "price": 20,
+      "tier": 1
+    },
+    "bottle_silencer": {
+      "fx": {
+        "set_guns": 0.9728
+      },
+      "limit": 2,
+      "mods": {
+        "crit": 2.9184
+      },
+      "price": 28,
+      "tier": 2
+    },
+    "bucket_turret": {
+      "fx": {
+        "turrets": 1.0
+      },
+      "limit": 3,
+      "price": 36,
+      "tier": 2
+    },
+    "cart_mortar": {
+      "fx": {
+        "mortars": 1.0
+      },
+      "limit": 2,
+      "price": 46,
+      "tier": 3
+    },
+    "chef_apron": {
+      "fx": {
+        "set_kitchen": 1.0
+      },
+      "limit": 2,
+      "mods": {
+        "max_hp": 3.0
+      },
+      "price": 28,
+      "tier": 2
+    },
+    "cigarette": {
+      "limit": 0,
+      "mods": {
+        "max_hp": -2.0,
+        "speed": 8.0
+      },
+      "price": 13,
+      "tier": 1
+    },
+    "combo_dacha_defense": {
+      "combo": true,
+      "fx": {
+        "mines": 2.0,
+        "turrets": 2.0
+      },
+      "limit": 1,
+      "price": 0,
+      "tier": 4
+    },
+    "combo_double_head": {
+      "combo": true,
+      "fx": {
+        "block": 2.0
+      },
+      "limit": 1,
+      "mods": {
+        "armor": 6.0
+      },
+      "price": 0,
+      "tier": 4
+    },
+    "combo_friendship": {
+      "combo": true,
+      "fx": {
+        "dogs": 1.0,
+        "pets": 2.0
+      },
+      "limit": 1,
+      "mods": {
+        "damage": 5.0
+      },
+      "price": 0,
+      "tier": 4
+    },
+    "combo_golden_poop": {
+      "combo": true,
+      "fx": {
+        "coin_bonus": 50.0,
+        "crit_coin": 40.0
+      },
+      "limit": 1,
+      "price": 0,
+      "tier": 4
+    },
+    "combo_rotten_lunch": {
+      "combo": true,
+      "fx": {
+        "explode": 10.0
+      },
+      "limit": 1,
+      "mods": {
+        "max_hp": 20.0,
+        "regen": 3.0
+      },
+      "price": 0,
+      "tier": 4
+    },
+    "combo_russian_winter": {
+      "combo": true,
+      "fx": {
+        "drunk": 20.0
+      },
+      "limit": 1,
+      "mods": {
+        "dodge": 10.0,
+        "max_hp": 10.0
+      },
+      "price": 0,
+      "tier": 4
+    },
+    "combo_smoke": {
+      "combo": true,
+      "fx": {
+        "burn": 25.0
+      },
+      "limit": 1,
+      "mods": {
+        "damage": 15.0,
+        "speed": 5.0
+      },
+      "price": 0,
+      "tier": 4
+    },
+    "combo_stink_set": {
+      "combo": true,
+      "fx": {
+        "repel": 35.0,
+        "thorns": 8.0
+      },
+      "limit": 1,
+      "price": 0,
+      "tier": 4
+    },
+    "coupon": {
+      "fx": {
+        "discount": 8.0
+      },
+      "limit": 5,
+      "price": 28,
+      "tier": 3
+    },
+    "crowbar": {
+      "fx": {
+        "bash": 12.0
+      },
+      "limit": 0,
+      "mods": {
+        "damage": 14.0,
+        "speed": -6.0
+      },
+      "price": 42,
+      "tier": 3
+    },
+    "crown": {
+      "fx": {
+        "crown": 14.607
+      },
+      "limit": 1,
+      "mods": {
+        "armor": 0.9738,
+        "damage": 7.7904,
+        "dodge": -4.869,
+        "max_hp": 11.6856
+      },
+      "price": 75,
+      "tier": 4
+    },
+    "cursed_chain": {
+      "cursed": true,
+      "limit": 1,
+      "mods": {
+        "armor": 8.0,
+        "speed": -25.0
+      },
+      "price": 30,
+      "tier": 2
+    },
+    "cursed_cigcase": {
+      "cursed": true,
+      "fx": {
+        "hp_drain": 1.0
+      },
+      "limit": 1,
+      "mods": {
+        "damage": 30.0
+      },
+      "price": 44,
+      "tier": 3
+    },
+    "cursed_mirror": {
+      "cursed": true,
+      "limit": 1,
+      "mods": {
+        "crit": 25.0,
+        "dodge": -15.0
+      },
+      "price": 36,
+      "tier": 3
+    },
+    "cursed_rat_crown": {
+      "cursed": true,
+      "fx": {
+        "pets": 3.0
+      },
+      "limit": 1,
+      "mods": {
+        "damage": -15.0,
+        "max_hp": -5.0
+      },
+      "price": 42,
+      "tier": 3
+    },
+    "cursed_shawarma": {
+      "cursed": true,
+      "fx": {
+        "no_regen": 1.0
+      },
+      "limit": 1,
+      "mods": {
+        "max_hp": 20.0
+      },
+      "price": 30,
+      "tier": 2
+    },
+    "cursed_teeth": {
+      "cursed": true,
+      "fx": {
+        "enemy_haste": 15.0
+      },
+      "limit": 1,
+      "mods": {
+        "attack_speed": 35.0
+      },
+      "price": 40,
+      "tier": 3
+    },
+    "cursed_voodoo": {
+      "cursed": true,
+      "fx": {
+        "dash_cost": 1.0,
+        "thorns": 22.0
+      },
+      "limit": 1,
+      "price": 28,
+      "tier": 3
+    },
+    "cursed_wallet": {
+      "cursed": true,
+      "fx": {
+        "coin_bonus": 45.0
+      },
+      "limit": 1,
+      "mods": {
+        "max_hp": -8.0
+      },
+      "price": 30,
+      "tier": 2
+    },
+    "dash_shoes": {
+      "fx": {
+        "dash": 1.0
+      },
+      "limit": 1,
+      "price": 16,
+      "tier": 1
+    },
+    "dead_rat": {
+      "fx": {
+        "pets": 1.0
+      },
+      "limit": 3,
+      "price": 28,
+      "tier": 1
+    },
+    "diarrhea": {
+      "fx": {
+        "explode": 24.0
+      },
+      "limit": 3,
+      "price": 50,
+      "tier": 4
+    },
+    "dirty_glasses": {
+      "limit": 0,
+      "mods": {
+        "armor": -1.0,
+        "crit": 9.0
+      },
+      "price": 24,
+      "tier": 2
+    },
+    "dog_house": {
+      "fx": {
+        "dogs": 2.0
+      },
+      "limit": 1,
+      "price": 60,
+      "tier": 3
+    },
+    "dried_fish": {
+      "limit": 0,
+      "mods": {
+        "attack_speed": 10.0,
+        "dodge": -2.0
+      },
+      "price": 22,
+      "tier": 2
+    },
+    "energy_can": {
+      "limit": 0,
+      "mods": {
+        "attack_speed": 10.0,
+        "max_hp": -4.0
+      },
+      "price": 16,
+      "tier": 1
+    },
+    "foil_hat": {
+      "limit": 0,
+      "mods": {
+        "attack_speed": -4.0,
+        "dodge": 14.0
+      },
+      "price": 32,
+      "tier": 3
+    },
+    "gas_can": {
+      "fx": {
+        "burn": 8.0,
+        "set_fire": 1.0
+      },
+      "limit": 2,
+      "price": 26,
+      "tier": 2
+    },
+    "ghost_drunk": {
+      "fx": {
+        "ghost_drunk": 1.0
+      },
+      "limit": 2,
+      "price": 34,
+      "tier": 2
+    },
+    "ghost_granny": {
+      "fx": {
+        "ghost_granny": 1.0
+      },
+      "limit": 2,
+      "price": 36,
+      "tier": 2
+    },
+    "gold_tooth": {
+      "fx": {
+        "crit_coin": 30.0
+      },
+      "limit": 0,
+      "mods": {
+        "crit": 10.0,
+        "max_hp": -5.0
+      },
+      "price": 40,
+      "tier": 3
+    },
+    "golden_toilet": {
+      "limit": 1,
+      "mods": {
+        "armor": 2.0,
+        "crit": 8.0,
+        "damage": 14.0,
+        "speed": -8.0
+      },
+      "price": 80,
+      "tier": 4
+    },
+    "gum": {
+      "limit": 0,
+      "mods": {
+        "pickup": 35.0,
+        "speed": -1.0
+      },
+      "price": 11,
+      "tier": 1
+    },
+    "helmet": {
+      "fx": {
+        "block": 1.0
+      },
+      "limit": 3,
+      "mods": {
+        "armor": 3.0,
+        "speed": -5.0
+      },
+      "price": 40,
+      "tier": 3
+    },
+    "holey_sock": {
+      "limit": 0,
+      "mods": {
+        "armor": -1.0,
+        "dodge": 8.0
+      },
+      "price": 13,
+      "tier": 1
+    },
+    "hot_dog": {
+      "limit": 0,
+      "mods": {
+        "attack_speed": -4.0,
+        "max_hp": 10.0
+      },
+      "price": 25,
+      "tier": 2
+    },
+    "junk_backpack": {
+      "fx": {
+        "stash": 30.915
+      },
+      "limit": 0,
+      "mods": {
+        "max_hp": 10.305,
+        "pickup": 61.83,
+        "speed": -6.183
+      },
+      "price": 72,
+      "tier": 4
+    },
+    "junk_magnet": {
+      "limit": 0,
+      "mods": {
+        "damage": -1.0,
+        "pickup": 60.0
+      },
+      "price": 18,
+      "tier": 2
+    },
+    "lighter": {
+      "fx": {
+        "burn": 15.0
+      },
+      "limit": 0,
+      "mods": {
+        "damage": 6.0,
+        "max_hp": -3.0
+      },
+      "price": 20,
+      "tier": 1
+    },
+    "lottery_ticket": {
+      "fx": {
+        "lottery": 1.0
+      },
+      "limit": 0,
+      "price": 5,
+      "tier": 1
+    },
+    "nail_knuckles": {
+      "limit": 0,
+      "mods": {
+        "damage": 10.0,
+        "dodge": -4.0
+      },
+      "price": 28,
+      "tier": 2
+    },
+    "old_milk": {
+      "limit": 0,
+      "mods": {
+        "damage": -3.0,
+        "regen": 4.0
+      },
+      "price": 24,
+      "tier": 2
+    },
+    "pigeon_loft": {
+      "fx": {
+        "pigeons": 2.0
+      },
+      "limit": 1,
+      "price": 60,
+      "tier": 3
+    },
+    "plastic_bag": {
+      "limit": 0,
+      "mods": {
+        "armor": -1.0,
+        "pickup": 30.0,
+        "speed": 3.0
+      },
+      "price": 12,
+      "tier": 1
+    },
+    "poop_wallet": {
+      "fx": {
+        "coin_bonus": 10.0
+      },
+      "limit": 0,
+      "price": 18,
+      "tier": 1
+    },
+    "pot": {
+      "limit": 0,
+      "mods": {
+        "armor": 2.0,
+        "speed": -3.0
+      },
+      "price": 16,
+      "tier": 1
+    },
+    "prison_tattoo": {
+      "fx": {
+        "lifesteal": 2.0,
+        "set_prison": 1.0
+      },
+      "limit": 2,
+      "price": 28,
+      "tier": 2
+    },
+    "rubber_boot": {
+      "limit": 0,
+      "mods": {
+        "dodge": -2.0,
+        "speed": 8.0
+      },
+      "price": 13,
+      "tier": 1
+    },
+    "sandwich": {
+      "limit": 0,
+      "mods": {
+        "dodge": -3.0,
+        "max_hp": 8.0
+      },
+      "price": 18,
+      "tier": 1
+    },
+    "scarf": {
+      "limit": 0,
+      "mods": {
+        "armor": 3.0,
+        "attack_speed": -4.0
+      },
+      "price": 26,
+      "tier": 2
+    },
+    "shawarma": {
+      "limit": 0,
+      "mods": {
+        "max_hp": 14.0,
+        "regen": 2.0,
+        "speed": -6.0
+      },
+      "price": 42,
+      "tier": 3
+    },
+    "skateboard": {
+      "fx": {
+        "slow_field": 1.0
+      },
+      "limit": 4,
+      "mods": {
+        "armor": -1.0,
+        "speed": 10.0
+      },
+      "price": 28,
+      "tier": 2
+    },
+    "stink_lamp": {
+      "fx": {
+        "lamps": 1.0
+      },
+      "limit": 2,
+      "price": 42,
+      "tier": 3
+    },
+    "stinky_pants": {
+      "fx": {
+        "repel": 15.0
+      },
+      "limit": 4,
+      "price": 30,
+      "tier": 2
+    },
+    "stray_dog": {
+      "fx": {
+        "dogs": 1.0
+      },
+      "limit": 3,
+      "price": 34,
+      "tier": 2
+    },
+    "ushanka": {
+      "limit": 0,
+      "mods": {
+        "max_hp": 6.0,
+        "speed": -3.0
+      },
+      "price": 15,
+      "tier": 1
+    },
+    "vodka": {
+      "fx": {
+        "drunk": 6.0
+      },
+      "limit": 0,
+      "mods": {
+        "damage": 9.0,
+        "dodge": -5.0
+      },
+      "price": 26,
+      "tier": 2
+    },
+    "week_socks": {
+      "fx": {
+        "repel": 6.0,
+        "set_stinky": 1.0
+      },
+      "limit": 2,
+      "price": 26,
+      "tier": 2
+    },
+    "work_gloves": {
+      "fx": {
+        "set_household": 1.0
+      },
+      "limit": 2,
+      "mods": {
+        "armor": 1.0
+      },
+      "price": 28,
+      "tier": 2
+    }
+  },
+  "WAVE_DAMAGE_GROWTH": 0.34896,
+  "WAVE_DAMAGE_QUAD": 0.062495,
+  "WAVE_EARLY_COUNT": [
+    0.24,
+    0.42,
+    1.0,
+    1.0,
+    1.15,
+    1.0,
+    1.15
+  ],
+  "WAVE_EARLY_DAMAGE": [
+    0.593285,
+    0.73128,
+    1.0323,
+    1.15,
+    1.312955,
+    1.15,
+    1.61,
+    1.6675,
+    1.725,
+    1.725,
+    1.7825,
+    1.7825,
+    1.725,
+    1.84,
+    1.6675
+  ],
+  "WAVE_EARLY_HP": [
+    0.25,
+    0.27,
+    0.42,
+    0.42,
+    0.48,
+    0.56,
+    0.86,
+    1.08,
+    1.2,
+    1.25,
+    1.3,
+    1.35,
+    1.38,
+    1.42,
+    1.35
+  ],
+  "WAVE_ENEMIES_BASE": 36,
+  "WAVE_ENEMIES_LATE": 3.6,
+  "WAVE_ENEMIES_PER_WAVE": 36,
+  "WAVE_HP_GROWTH": 0.6022,
+  "WAVE_HP_QUAD": 0.149988,
+  "WEAPONS": {
+    "blowtorch": {
+      "burn_dps": 3.0,
+      "burn_duration": 2.5,
+      "cooldown": 0.11,
+      "damage": 3.0,
+      "jitter_deg": 9.0,
+      "pierce": 2,
+      "proj_life": 0.3,
+      "proj_speed": 300.0,
+      "projectile": "res://assets/sprites/proj_flame.png",
+      "range": 95.0,
+      "tag": "ПОДЖИГАЕТ"
+    },
+    "bottle": {
+      "cooldown": 0.8,
+      "damage": 18.0,
+      "projectile": "res://assets/sprites/proj_bottle.png",
+      "ricochet_range": 140.0,
+      "ricochets": 4,
+      "tag": "ОТСКОКИ"
+    },
+    "cart_mortar": {
+      "aoe_radius": 42.0,
+      "cooldown": 2.4,
+      "damage": 24.0,
+      "flight_sec": 0.6,
+      "projectile": "res://assets/sprites/proj_tin_bomb.png",
+      "range": 230.0,
+      "structure": true,
+      "tag": "МИНОМЁТ"
+    },
+    "condensed_milk": {
+      "cooldown": 0.45,
+      "damage": 14.0,
+      "pierce": 2,
+      "projectile": "res://assets/sprites/proj_milk.png",
+      "slow_duration": 2.0,
+      "slow_factor": 0.5,
+      "tag": "ЗАМЕДЛЯЕТ"
+    },
+    "crossbow": {
+      "cooldown": 1.0,
+      "damage": 26.0,
+      "pierce": 4,
+      "proj_speed": 300.0,
+      "projectile": "res://assets/sprites/proj_bolt.png",
+      "tag": "ПРОБИВАЕТ"
+    },
+    "extension_cord": {
+      "chain_falloff": 0.85,
+      "chain_jumps": 4,
+      "chain_range": 80.0,
+      "cooldown": 0.8,
+      "damage": 18.0,
+      "tag": "ЦЕПНАЯ МОЛНИЯ"
+    },
+    "frying_pan": {
+      "arc_deg": 100.0,
+      "cooldown": 0.95,
+      "damage": 32.0,
+      "knockback": 420.0,
+      "reach": 68.0,
+      "tag": "ОТБРОС"
+    },
+    "laser_pointer": {
+      "beam_half_width": 5.0,
+      "cooldown": 0.2,
+      "damage": 3.8,
+      "tag": "ПРОБИВАЕТ"
+    },
+    "lighter": {
+      "burn_dps": 2.0,
+      "burn_duration": 3.0,
+      "cooldown": 0.35,
+      "damage": 12.0,
+      "pierce": 1,
+      "projectile": "res://assets/sprites/proj_spark.png",
+      "tag": "ПОДЖИГАЕТ"
+    },
+    "mop": {
+      "arc_deg": 140.0,
+      "cooldown": 0.8,
+      "damage": 15.0,
+      "knockback": 240.0,
+      "reach": 100.0,
+      "tag": "ОТБРОС"
+    },
+    "mosin": {
+      "cooldown": 1.9,
+      "damage": 62.0,
+      "pierce": 2,
+      "proj_life": 1.2,
+      "proj_speed": 520.0,
+      "projectile": "res://assets/sprites/proj_slug.png",
+      "tag": "СНАЙПЕР"
+    },
+    "pipe_gun": {
+      "cooldown": 1.0,
+      "damage": 8.0,
+      "pellets": 5,
+      "pierce": 1,
+      "proj_life": 0.45,
+      "projectile": "res://assets/sprites/proj_pellet.png",
+      "spread_deg": 9.0,
+      "tag": "ДРОБЬ"
+    },
+    "plunger": {
+      "arc_deg": 90.0,
+      "cooldown": 0.8,
+      "damage": 23.0,
+      "knockback": 340.0,
+      "reach": 80.0,
+      "tag": "ОТБРОС"
+    },
+    "rolling_pin": {
+      "arc_deg": 90.0,
+      "cooldown": 0.3,
+      "damage": 7.38288,
+      "knockback": 90.0,
+      "reach": 72.0,
+      "tag": "БЫСТРАЯ"
+    },
+    "rotten_cheese": {
+      "cooldown": 0.5,
+      "damage": 3.8,
+      "radius": 85.0,
+      "tag": "ВОНЬ ВОКРУГ"
+    },
+    "shiv": {
+      "arc_deg": 70.0,
+      "cooldown": 0.2,
+      "damage": 6.3,
+      "knockback": 40.0,
+      "reach": 54.0,
+      "tag": "ОЧЕНЬ БЫСТРАЯ"
+    },
+    "shovel": {
+      "arc_deg": 120.0,
+      "cooldown": 1.35,
+      "damage": 30.0,
+      "knockback": 220.0,
+      "reach": 86.0,
+      "tag": "ТЯЖЁЛАЯ"
+    },
+    "slingshot": {
+      "cooldown": 0.55,
+      "damage": 14.0,
+      "ricochet_range": 110.0,
+      "ricochets": 2,
+      "tag": "ОТСКОКИ"
+    },
+    "slipper": {
+      "aoe_radius": 40.0,
+      "cooldown": 2.5,
+      "damage": 26.3169,
+      "flight_sec": 0.5,
+      "tag": "ВЗРЫВ"
+    },
+    "sock": {
+      "cooldown": 1.0,
+      "damage": 9.0,
+      "radius": 66.0,
+      "tag": "ВОНЬ ВОКРУГ"
+    },
+    "spray_can": {
+      "burn_dps": 3.0,
+      "burn_duration": 2.0,
+      "cooldown": 0.1,
+      "damage": 3.5,
+      "jitter_deg": 12.0,
+      "pierce": 1,
+      "proj_life": 0.32,
+      "projectile": "res://assets/sprites/proj_paint.png",
+      "tag": "ПОДЖИГАЕТ"
+    },
+    "stink_lamp": {
+      "cooldown": 0.5,
+      "damage": 4.0,
+      "radius": 70.0,
+      "structure": true,
+      "tag": "ЛАМПА"
+    },
+    "syringe": {
+      "burn_dps": 6.0,
+      "burn_duration": 4.0,
+      "cooldown": 0.5,
+      "damage": 11.0,
+      "pierce": 2,
+      "proj_speed": 380.0,
+      "projectile": "res://assets/sprites/proj_poison.png",
+      "tag": "ЯД"
+    },
+    "tin_bomb": {
+      "aoe_radius": 46.0,
+      "cooldown": 2.3,
+      "damage": 26.0,
+      "flight_sec": 0.55,
+      "projectile": "res://assets/sprites/proj_tin_bomb.png",
+      "tag": "ВЗРЫВ"
+    },
+    "turret": {
+      "cooldown": 0.9,
+      "damage": 7.0,
+      "structure": true,
+      "tag": "ТУРЕЛЬ"
+    }
+  }
+}

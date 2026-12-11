@@ -63,7 +63,7 @@ def load_all():
         rel = os.path.relpath(p, RUNS).split(os.sep)
         sub = rel[1] if len(rel) > 2 else ""
         if rel[0].startswith("train2_"):
-            kind = "bench" if sub.startswith("bench_g") else "train"
+            kind = "gate" if sub.startswith("gate_g") else "bench" if sub.startswith("bench_g") else "train"
         elif rel[0].startswith("ab_"):
             kind = "ab"
         elif rel[0].startswith("probe_"):
@@ -448,7 +448,7 @@ def swap_pct():
 
 def steps_state(active, done=()):
     """Полоса этапов: что уже пройдено, что идёт сейчас, что впереди."""
-    names = ["обучение", "суррогат баланса", "правка баланса", "новая эпоха"]
+    names = ["обучение", "допуск чемпиона", "диагностика", "следующее поколение"]
     return [{"name": n, "state": "active" if n == active else ("done" if n in done else "next")} for n in names]
 
 
@@ -496,9 +496,14 @@ def now_phase():
                 "next": "кандидат принимается, только если винрейт стал ближе к целям, иначе откат; затем новая эпоха обучения",
                 "steps": steps_state("правка баланса", ("обучение", "суррогат баланса"))}
     if "train3.py" in names:
+        if sb.get("title", "").startswith("Допуск чемпиона"):
+            return {"title": "Сравниваем претендента с чемпионом", "detail": farm_txt,
+                    "eta": f"{sb['left']} мин" if sb.get("left") else "",
+                    "next": "Заменить чемпиона только при подтверждённом улучшении; баланс остаётся замороженным",
+                    "steps": steps_state("допуск чемпиона", ("обучение",))}
         return {"title": "Учим бота: идёт поколение", "detail": "Прогоны кандидатов поколения идут по кругу" + (f". {farm_txt}" if farm_txt else ""),
                 "eta": f"{sb['left']} мин" if sb.get("left") else "",
-                "next": "лучший кандидат становится новым мозгом, затем контрольный набор и следующее поколение",
+                "next": "Претендент проходит отдельное парное сравнение с сохранённым чемпионом; баланс заморожен",
                 "steps": steps_state("обучение")}
     if "ab_rotate.py" in names:
         return {"title": "Проверяем силу предметов и оружия (A/B)", "detail": "Парные забеги с предметом и без на одних и тех же условиях",
@@ -659,10 +664,31 @@ def learning(everything, name):
             deaths[r["wave"]] = deaths.get(r["wave"], 0) + 1
     early = deaths.get(1, 0) + deaths.get(2, 0)
     return {"started": True, "dir": name, "gen": cur_gen + 1, "cur_n": len(gens.get(cur_gen, [])), "gen_total": GEN_TOTAL, "sigma": round(float(st["sigma"]), 4) if st.get("sigma") is not None else None, "series": series, "bench": bench, "bench_heroes": bench_heroes,
-            "converged": conv[0], "why": conv[1], "styles": styles, "learned": kinds, "killers": sorted(killers.items(), key=lambda kv: -kv[1])[:8], "death_waves": deaths,
+            "converged": conv[0], "why": conv[1], "reliability": reliability(d), "styles": styles, "learned": kinds, "killers": sorted(killers.items(), key=lambda kv: -kv[1])[:8], "death_waves": deaths,
             "ctrl_n": len(ctrl), "early_deaths": early, "early_pct": round(100.0 * early / max(len(ctrl), 1), 1),
             "by_danger": {k: pct(sum(x["result"] == "win" for x in tr if x["danger"] == k), sum(1 for x in tr if x["danger"] == k)) for k in range(6)}, "n": len(tr),
             "wins": sum(r["result"] == "win" for r in tr), "mtime": os.path.getmtime(d)}
+
+
+def reliability(d):
+    from training_guard import ChampionStore
+    frozen = read_json(os.path.join(d, "frozen/manifest.json"), {})
+    review = read_json(os.path.join(d, "review_status.json"), {})
+    champion = {}
+    try:
+        _, champion = ChampionStore(d).current()
+    except Exception:
+        pass
+    progress = []
+    for path in sorted(glob.glob(os.path.join(d, "generation_*.json"))):
+        g = read_json(path, {})
+        gate = read_json(os.path.join(d, f"gate_g{g['gen']:04d}", "acceptance.json"), {})
+        progress.append({"gen": g["gen"] + 1, "stage1_sec": g.get("stage1_sec"), "stage2_sec": g.get("stage2_sec"), "gate_sec": gate.get("elapsed_sec")})
+    if review.get("status") == "running":
+        folder = os.path.join(d, f"gate_g{review['generation'] - 1:04d}")
+        review = {**review, "done": len(glob.glob(os.path.join(folder, "*", "pro_s*_r0.json"))),
+                  "elapsed_sec": time.time() - review["started"]}
+    return {"frozen": frozen, "trend": ceiling.assessment(d), "champion": champion, "review": review, "timings": progress}
 
 
 def build(scope="train"):

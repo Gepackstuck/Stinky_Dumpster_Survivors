@@ -107,6 +107,12 @@ def godot_cmd(skill, seed, runs, out, heroes="all", brain=None, danger="0,1,2,3,
         cmd.append(f"--explore={explore}")
     if balance:
         cmd.append(f"--balance={balance}")
+        from pathlib import Path
+        manifest = Path(balance).parent / "manifest.json"
+        if manifest.exists() and Path(balance).parent.name == "frozen":
+            from training_guard import verify
+            frozen = verify(manifest)
+            cmd.extend([f"--experiment_balance={frozen['balance_sha256']}", f"--experiment_code={frozen['code_sha256']}"])
     cmd.extend(extra)
     if os.environ.get("BOT_ART"):
         cmd.append("--art=" + os.environ["BOT_ART"])
