@@ -12,6 +12,7 @@ import ceiling
 from dashboard_progress import build_progress
 from pathlib import Path
 import local_analyst
+import movement_report
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -739,7 +740,19 @@ class H(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path.startswith("/api/analysis"):
+        if self.path.startswith("/api/movement"):
+            try:
+                params = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                data = movement_report.index() if self.path.startswith("/api/movement/index") else movement_report.read(params.get("arm", [""])[0])
+                body = json.dumps(data, ensure_ascii=False).encode()
+            except (OSError, ValueError, KeyError) as error:
+                self.send_error(404)
+                return
+            ct = "application/json; charset=utf-8"
+        elif self.path == "/movement.js":
+            body = Path(HERE, "movement.js").read_bytes()
+            ct = "text/javascript; charset=utf-8"
+        elif self.path.startswith("/api/analysis"):
             body = json.dumps(local_analyst.snapshot(), ensure_ascii=False).encode()
             ct = "application/json; charset=utf-8"
         elif self.path.startswith("/api/data"):

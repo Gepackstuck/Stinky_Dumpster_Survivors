@@ -1,0 +1,50 @@
+[
+  {
+    "arm": 0,
+    "detailed": false,
+    "wall_sec": 8.147,
+    "cpu_sec": 9.33,
+    "peak_rss_bytes": 347865088,
+    "bytes": 454,
+    "gzip_bytes": 320,
+    "trace_sha256": "55f13fe55275c8eec5107399038b993b941ec15184fb68b5d792e8454454bf74",
+    "trace_frames": 6879,
+    "samples": 0
+  },
+  {
+    "arm": 1,
+    "detailed": true,
+    "wall_sec": 8.174,
+    "cpu_sec": 10.37,
+    "peak_rss_bytes": 358924288,
+    "bytes": 629946,
+    "gzip_bytes": 115566,
+    "trace_sha256": "cf9558e183461700562b2be8835d89d6f8734aecea3ce4e3d8e90880f8a326f1",
+    "trace_frames": 6879,
+    "samples": 458
+  },
+  {
+    "arm": 2,
+    "detailed": true,
+    "wall_sec": 8.185,
+    "cpu_sec": 9.71,
+    "peak_rss_bytes": 355647488,
+    "bytes": 696807,
+    "gzip_bytes": 130409,
+    "trace_sha256": "dc7fc0735d8d9b524b374187d9ed2cf5070f0b83a6547eff37a1af0095f9126c",
+    "trace_frames": 6879,
+    "samples": 458
+  },
+  {
+    "arm": 3,
+    "detailed": false,
+    "wall_sec": 8.648,
+    "cpu_sec": 10.26,
+    "peak_rss_bytes": 352616448,
+    "bytes": 454,
+    "gzip_bytes": 319,
+    "trace_sha256": "6e2355b4c9714c6e715f51da06b671d35d53ea079c6517910548957d9d57939c",
+    "trace_frames": 6879,
+    "samples": 0
+  }
+]

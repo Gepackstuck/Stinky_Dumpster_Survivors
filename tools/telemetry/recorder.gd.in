@@ -1,0 +1,100 @@
+extends Node
+## Observer used only in an isolated diagnostic copy. No random calls or decisions.
+var runner: Node
+var detailed: bool = false
+var rows: Array[Dictionary] = []
+var events: Array[Dictionary] = []
+var trace: PackedStringArray = []
+var frame: int = 0
+var elapsed: float = 0.0
+var output: String = ""
+var saved: bool = false
+var ids: Dictionary = {}
+var next_id: int = 0
+var previous: Dictionary = {}
+var obstacles: Array[Dictionary] = []
+const MAX_ROWS: int = 12000
+const MAX_ENEMIES: int = 256
+
+func _ready() -> void:
+	runner = get_parent()
+	detailed = OS.get_environment("DIAG_DETAIL") == "1"
+	output = OS.get_environment("DIAG_OUTPUT")
+	EventBus.player_hit.connect(func(damage: float) -> void: _event("hit", {"damage": damage, "hp_before": GameState.hp, "src": String(GameState.last_damage_source)}))
+	EventBus.dash_used.connect(func(at: Vector2) -> void: _event("dash", {"pos": _pos(at)}))
+	EventBus.ult_used.connect(func(kind: StringName) -> void: _event("ult", {"kind": String(kind)}))
+	EventBus.player_died.connect(func() -> void: _event("death", {}))
+	EventBus.run_won.connect(func() -> void: _event("win", {}))
+
+func _pos(at: Vector2) -> Array:
+	return [snappedf(at.x, 0.5), snappedf(at.y, 0.5)]
+
+func _event(kind: String, data: Dictionary) -> void:
+	if not detailed or events.size() >= 20000:
+		return
+	data.merge({"ev": kind, "t": snappedf(elapsed, 0.01), "w": GameState.wave})
+	events.append(data)
+
+func _physics_process(delta: float) -> void:
+	if saved:
+		return
+	if bool(runner.get("_finished")):
+		_save()
+		return
+	var player: Node2D = runner.get("_player") as Node2D
+	if not bool(runner.get("_running")) or player == null or not is_instance_valid(player) or get_tree().paused:
+		return
+	elapsed += delta
+	frame += 1
+	# The same cheap trace runs in both arms. Kept in memory, written only after play.
+	var direction: Vector2 = runner.get("_last_dir")
+	trace.append("%.4f,%.4f,%.4f,%.4f,%.3f" % [player.global_position.x, player.global_position.y, direction.x, direction.y, GameState.hp])
+	if not detailed or frame % 15 != 0 or rows.size() >= MAX_ROWS:
+		return
+	var enemies: Array[Node] = get_tree().get_nodes_in_group(&"enemies")
+	var all: Array[Dictionary] = []
+	var active: Dictionary = {}
+	var nearest: float = INF
+	var density: int = 0
+	for enemy: Node in enemies:
+		if not enemy is Node2D:
+			continue
+		var key: int = enemy.get_instance_id()
+		active[key] = true
+		if not previous.has(key):
+			next_id += 1
+			ids[key] = next_id
+		var distance: float = player.global_position.distance_to(enemy.global_position)
+		nearest = minf(nearest, distance)
+		if distance <= 100.0:
+			density += 1
+		all.append({"id": ids[key], "kind": String(enemy.get("enemy_id")), "pos": _pos(enemy.global_position), "distance": distance})
+	previous = active
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["distance"]) < float(b["distance"]))
+	var chosen: Array[Dictionary] = []
+	for enemy: Dictionary in all:
+		if chosen.size() < MAX_ENEMIES or String(enemy["kind"]).begins_with("boss_"):
+			chosen.append(enemy)
+	var reach: float = 0.0
+	var reach_ids: Array[String] = []
+	for weapon: Node in player.find_children("*", "WeaponBase", true, false):
+		var range_sq: Variant = weapon.get("_range_sq")
+		if range_sq != null and float(range_sq) > 0.0:
+			reach = maxf(reach, sqrt(float(range_sq)))
+			reach_ids.append(String(weapon.get("weapon_id")))
+	rows.append({"t": snappedf(elapsed, 0.01), "w": GameState.wave, "pos": _pos(player.global_position), "hp": GameState.hp, "max_hp": GameState.max_hp,
+		"kills": GameState.kills, "coins": GameState.coins, "enemies": chosen, "enemy_count": enemies.size(), "density100": density,
+		"nearest": snappedf(nearest, 0.5) if nearest != INF else null, "target_range": reach if reach > 0.0 else null,
+		"target_range_ids": reach_ids, "omitted": maxi(0, all.size() - chosen.size()), "styles": runner.call("_style_shares")})
+
+func _save() -> void:
+	saved = true
+	var data: Dictionary = {"schema": "movement-v1", "detailed": detailed, "arena_size": Balance.ARENA_SIZE, "sample_hz": 4,
+		"trace_sha256": "\n".join(trace).sha256_text(), "trace_frames": trace.size(), "samples": rows, "events": events,
+		"obstacles": obstacles, "obstacles_known": false, "projectiles_known": false,
+		"limited": rows.size() >= MAX_ROWS or events.size() >= 20000,
+		"note": "Interpolated samples; not video or collision replay. Target range covers WeaponBase targeting only, not auras/pets/turrets. Coins are wallet, not gross earnings."}
+	var file: FileAccess = FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(data))
+		file.close()
