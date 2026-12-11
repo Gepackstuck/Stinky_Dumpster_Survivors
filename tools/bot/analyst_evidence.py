@@ -96,6 +96,12 @@ def glossary_for(run: dict, draft: dict, *, root: Path = ROOT, override_path: Pa
         if key in weapons:
             data = copy.deepcopy(weapons[key])
             data["damage"] *= overrides.get("_scale", {}).get("WEAPONS", {}).get(key, 1.0)
+            for stat,factor in overrides.get('_lab_weapon',{}).get(key,{}).items():
+                if stat in data and isinstance(data[stat],(int,float)):
+                    value=data[stat]*max(.5,min(2.,factor))
+                    data[stat]=max(.01,value) if isinstance(data[stat],float) else max(1,math.floor(value+.5))
+            for stat,step in overrides.get('_lab_weapon_integer',{}).get(key,{}).items():
+                if isinstance(data.get(stat),int):data[stat]=min(20,max(1 if stat=='pellets' else 0,data[stat]+step))
             entries.setdefault(key, {})["weapon"] = {k: v for k, v in data.items() if k != "projectile"}
     return {"scope": "Only draft identifiers/equipped weapons; base parameters after frozen _scale, before tier/hero/class modifiers. Unlisted effects are unknown; do not infer them from names.",
             "entries": entries, "hero_ult_kind": ults.get(run.get("hero"), [None, None])[1],

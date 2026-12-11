@@ -19,6 +19,7 @@ static var _stand: float = 0.0
 static var _wall: float = 0.0
 static var _ranged: float = 0.0
 static var _melee: float = 0.0
+static var _build_styles: Dictionary = {}
 static var _sample_left: float = 0.0
 static var _build_left: float = 0.0
 static var _active_lunges: int = 0
@@ -102,17 +103,25 @@ static func tick(delta: float, player: Node2D) -> void:
 
 
 static func _eval_build() -> void:
-	var ranged: int = 0
-	var melee: int = 0
-	for weapon: Dictionary in GameState.weapons:
-		var stats: Dictionary = Balance.WEAPONS.get(weapon["id"], {})
-		if float(stats.get("range", Balance.WEAPON_TARGET_RANGE)) > 90.0:
-			ranged += 1
-		else:
-			melee += 1
-	var total: float = float(maxi(ranged + melee, 1))
-	_ranged = float(ranged) / total
-	_melee = float(melee) / total
+	_build_styles = classify_build(GameState.weapons)
+	# Ауры требуют близости игрока; постройки действуют независимо от него.
+	_melee = float(_build_styles["melee"]) + float(_build_styles["aura"])
+	_ranged = float(_build_styles["ranged"]) + float(_build_styles["structure"])
+
+
+static func classify_build(weapons: Array[Dictionary]) -> Dictionary:
+	var shares: Dictionary = {"melee": 0.0, "ranged": 0.0, "aura": 0.0, "structure": 0.0}
+	var total: float = 0.0
+	for weapon: Dictionary in weapons:
+		var style: StringName = WeaponLibrary.combat_style(StringName(weapon.get("id", "")))
+		if style == &"":
+			continue
+		shares[String(style)] = float(shares[String(style)]) + 1.0
+		total += 1.0
+	if total > 0.0:
+		for style: String in shares:
+			shares[style] = float(shares[style]) / total
+	return shares
 
 
 static func _nearest_distance(player: Node2D) -> float:
@@ -179,4 +188,5 @@ static func observe_lunge(side: float, hit: bool) -> void:
 static func snapshot() -> Dictionary:
 	return {"mode": String(_mode), "dodge": snappedf(_dodge, 0.01), "kite": snappedf(_kite, 0.1),
 		"stand": snappedf(_stand, 0.1), "wall": snappedf(_wall, 0.1), "ranged": snappedf(_ranged, 0.01),
-		"melee": snappedf(_melee, 0.01), "lunges": _active_lunges, "samples": _samples, "hits": _hits}
+		"melee": snappedf(_melee, 0.01), "build_styles": _build_styles.duplicate(),
+		"lunges": _active_lunges, "samples": _samples, "hits": _hits}

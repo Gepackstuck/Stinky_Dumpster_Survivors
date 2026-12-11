@@ -165,6 +165,7 @@ def main():
     ap.add_argument("--until_converged", action="store_true"); ap.add_argument("--min_run_gens", type=int, default=0)
     ap.add_argument("--bench_every", type=int, default=1); ap.add_argument("--probe_every", type=int, default=8)
     ap.add_argument("--analyst_guided", action="store_true", help="Use validated local reports to focus at most two exploratory candidates")
+    ap.add_argument("--initial_pair", help="Pinned brain/policy folder for the initial population")
     a = ap.parse_args()
     rng = random.Random(a.seed + int(time.time()) % 100000)
     stop_file = os.path.join(HERE, "STOP")
@@ -178,7 +179,7 @@ def main():
     if not os.path.exists(meta_path):
         accepted = json.load(open(a.balance_file)) if a.balance_file and os.path.exists(a.balance_file) else {}
         json.dump({"started": time.strftime("%Y-%m-%d %H:%M:%S"), "pop": a.pop, "dangers": a.dangers, "sigma": a.sigma, "balance_override": accepted}, open(meta_path, "w"), ensure_ascii=False, indent=1)
-    base = read_genome_files(BRAIN, POLICY)
+    base = read_genome_files(str(Path(a.initial_pair)/'brain.json'), str(Path(a.initial_pair)/'policy.json')) if a.initial_pair else read_genome_files(BRAIN, POLICY)
     frozen = freeze(run_dir, a.balance_file)
     balance = os.path.join(run_dir, "frozen", "balance.json")
     store = ChampionStore(run_dir)

@@ -8,6 +8,7 @@ from pathlib import Path
 import plistlib
 import subprocess
 import sys
+import time
 
 from training_guard import ROOT, atomic_json, read
 
@@ -25,7 +26,7 @@ def main():
     if config.exists():
         epoch = Path(read(config)['epoch'])
     else:
-        epoch = ROOT/'tools/_bot_runs/train2_20261212_combat3_tactics'
+        epoch = ROOT/'tools/_bot_runs'/('train2_'+time.strftime('%Y%m%d_%H%M%S')+'_combat_roles')
         atomic_json(config, {'epoch': str(epoch), 'source_code': m['source_code']})
     folder = Path.home()/'Library/LaunchAgents'
     folder.mkdir(exist_ok=True)
@@ -33,6 +34,7 @@ def main():
         'botpanel': ['-u', str(ROOT/'tools/bot/dashboard.py')],
         'bottactics': ['-u', str(ROOT/'tools/bot/enemy_learning.py'), '--loop'],
         'botcombat': ['-u', str(ROOT/'tools/bot/train3.py'), '--resume_dir', str(epoch),
+                      '--initial_pair', str(base),
                       '--gens', '0', '--pop', '12', '--jobs', '3', '--analyst_guided',
                       '--bench_every', '4', '--probe_every', '1000000'],
     }

@@ -1,7 +1,42 @@
 extends RefCounted
 ## Laboratory only: one bounded enemy stat intervention per experiment.
 static func apply(overrides: Dictionary) -> void:
+	var globals: Dictionary = overrides.get("_lab_global", {})
+	for key: String in globals:
+		var current: Variant = Balance.get(key)
+		var factor: float = clampf(float(globals[key]), 0.5, 2.0)
+		if current is Array:
+			var values: Array = current
+			for i: int in values.size():
+				values[i] = float(values[i]) * factor
+		elif current is int:
+			Balance.set(key, maxi(1, roundi(float(current) * factor)))
+		elif current is float:
+			Balance.set(key, float(current) * factor)
+	var steps: Dictionary = overrides.get("_lab_integer", {})
+	for key: String in steps:
+		if key in ["WAVE_GROUP_SIZE_BASE", "WAVE_GROUP_SIZE_WAVES_PER_STEP"]:
+			Balance.set(key, clampi(int(Balance.get(key)) + int(steps[key]), 1, 12))
+	var weapons: Dictionary = overrides.get("_lab_weapon", {})
+	for id: String in weapons:
+		if not Balance.WEAPONS.has(StringName(id)):
+			continue
+		var stats: Dictionary = Balance.WEAPONS[StringName(id)]
+		var factors: Dictionary = weapons[id]
+		for key: String in factors:
+			if stats.has(key) and (stats[key] is int or stats[key] is float):
+				var value: float = float(stats[key]) * clampf(float(factors[key]), 0.5, 2.0)
+				stats[key] = maxf(0.01, value) if stats[key] is float else maxi(1, roundi(value))
 	var changes: Dictionary = overrides.get("_lab_enemy", {})
+	var integer_weapons: Dictionary = overrides.get("_lab_weapon_integer", {})
+	for id: String in integer_weapons:
+		if not Balance.WEAPONS.has(StringName(id)):
+			continue
+		var stats: Dictionary = Balance.WEAPONS[StringName(id)]
+		var steps_for_weapon: Dictionary = integer_weapons[id]
+		for key: String in steps_for_weapon:
+			if stats.get(key) is int:
+				stats[key] = clampi(int(stats[key]) + int(steps_for_weapon[key]), 1 if key == "pellets" else 0, 20)
 	for id: String in changes:
 		if not Balance.ENEMIES.has(StringName(id)):
 			continue
@@ -9,4 +44,4 @@ static func apply(overrides: Dictionary) -> void:
 		var factors: Dictionary = changes[id]
 		for stat: String in factors:
 			if stat in ["hp", "damage", "speed"] and entry.has(stat):
-				entry[stat] = float(entry[stat]) * clampf(float(factors[stat]), 0.95, 1.05)
+				entry[stat] = float(entry[stat]) * clampf(float(factors[stat]), 0.5, 2.0)

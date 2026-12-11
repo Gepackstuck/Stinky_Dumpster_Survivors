@@ -51,7 +51,7 @@ def compact(r, src):
 
 def load_all():
     seen = set()
-    folders = [p for p in Path(RUNS).iterdir() if p.is_dir() and p.name != "balance_lab" and not p.name.startswith("enemy_learning")] if Path(RUNS).is_dir() else []
+    folders = [p for p in Path(RUNS).iterdir() if p.is_dir() and not p.name.startswith(("balance_lab", "enemy_learning"))] if Path(RUNS).is_dir() else []
     paths = chain(glob.glob(os.path.join(RUNS, "*_s*_r*.json")),
                   (p for folder in folders for p in glob.glob(str(folder / "**" / "*_s*_r*.json"), recursive=True)))
     for p in paths:

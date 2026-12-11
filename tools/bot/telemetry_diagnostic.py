@@ -21,20 +21,22 @@ RUN = ROOT / 'tools/_bot_runs/train2_20261211_frozen1'
 BASE = ROOT / 'tools/_bot_runs/movement_diagnostic'
 
 
-def prepare(base: Path = BASE) -> dict:
+def prepare(base: Path = BASE, source_epoch: Path | None = None) -> dict:
+    source_epoch = source_epoch or RUN
     if not base.resolve().is_relative_to((ROOT / 'tools/_bot_runs').resolve()) or base.resolve() == RUN.resolve():
         raise ValueError('Диагностическая копия разрешена только отдельно от эпохи в _bot_runs')
-    frozen = verify(RUN / 'frozen/manifest.json')
+    frozen = verify(source_epoch / 'frozen/manifest.json')
+    source_root = Path(frozen.get('project_root', ROOT))
     project = base / 'project'
     if project.exists():
         raise ValueError('Диагностическая копия уже существует; используйте её или другой --out')
     project.mkdir(parents=True)
-    files = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
+    files = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0') if source_root == ROOT else [str(p.relative_to(source_root)) for p in source_root.rglob('*') if p.is_file() and '.godot' not in p.parts]
     # Copy project inputs, not evolving training artifacts, pycache or .git.
     for name in files:
         if not name or not (name == 'project.godot' or name.startswith(('assets/', 'scripts/', 'scenes/', 'shaders/', 'translations/')) or (name.startswith('tools/bot/') and Path(name).suffix in ('.gd', '.tscn'))):
             continue
-        source = ROOT / name
+        source = source_root / name
         if source.is_file():
             target = project / name
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -46,13 +48,14 @@ def prepare(base: Path = BASE) -> dict:
     shutil.copyfile(recorder, project / 'tools/bot/diagnostic_recorder.gd')
     runner = project / 'tools/bot/bot_runner.gd'
     text = runner.read_text()
-    text = text.replace('func _ready() -> void:\n', 'func _ready() -> void:\n\tvar observer: Node = load("res://tools/bot/diagnostic_recorder.gd").new()\n\tadd_child.call_deferred(observer)\n', 1)
+    if 'var observer: Node' not in text:
+        text = text.replace('func _ready() -> void:\n', 'func _ready() -> void:\n\tvar observer: Node = load("res://tools/bot/diagnostic_recorder.gd").new()\n\tadd_child.call_deferred(observer)\n', 1)
     runner.write_text(text)
-    pointer = json.loads((RUN / 'champions/current.json').read_text())
-    champion = RUN / 'champions' / pointer['version']
+    pointer = json.loads((source_epoch / 'champions/current.json').read_text())
+    champion = source_epoch / 'champions' / pointer['version']
     for name in ('brain.json', 'policy.json'):
         shutil.copyfile(champion / name, base / name)
-    shutil.copyfile(RUN / 'frozen/balance.json', base / 'balance.json')
+    shutil.copyfile(source_epoch / 'frozen/balance.json', base / 'balance.json')
     manifest = {'source_frozen': frozen, 'diagnostic_code_sha256': code_hash(project),
                 'recorder_sha256': digest(recorder), 'champion': pointer['version'],
                 'inputs': {name: digest(base / name) for name in ('brain.json', 'policy.json', 'balance.json')},

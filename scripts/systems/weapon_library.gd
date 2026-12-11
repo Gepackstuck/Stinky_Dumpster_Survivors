@@ -16,6 +16,21 @@ const CLASS_COLORS: Dictionary[StringName, Color] = {
 }
 const TEX: GDScript = preload("res://scripts/systems/tex.gd")
 const MIN_SET: int = 2   # бонус набора начинается с двух оружий класса
+
+
+## Роль задаёт механика оружия, а не дальность захвата цели или размер взрыва.
+static func combat_style(weapon_id: StringName) -> StringName:
+	var data: Dictionary = Balance.WEAPONS.get(weapon_id, {})
+	if data.is_empty():
+		return &""
+	if bool(data.get("structure", false)):
+		return &"structure"
+	if data.has("reach"):
+		return &"melee"
+	if data.has("radius"):
+		return &"aura"
+	return &"ranged"
+
 ## Подписи свойств, которые растут с тиром (для карточки в Ларьке).
 const _PROP_LABELS: Dictionary[String, String] = {
 	"ricochets": "ОТСКОКОВ", "pierce": "ПРОБИВАЕТ", "pellets": "ДРОБИН", "chain_jumps": "ПРЫЖКОВ МОЛНИИ",

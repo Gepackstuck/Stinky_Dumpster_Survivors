@@ -137,6 +137,7 @@ def prepare(base: Path = BASE) -> dict:
         shutil.copyfile(champion / name, base / name)
     atomic_json(base / 'balance.json', {})
     manifest = {'version': 1, 'created': time.time(), 'source_code': source_code,
+                'build_recognition': 'roles-v2' if 'classify_build' in director.read_text() else 'legacy-range',
                 'code_sha256': code_hash(project), 'opponent': str(champion.relative_to(ROOT)),
                 'opponent_note': record['label'], 'inputs': {n: digest(base/n) for n in ('brain.json', 'policy.json', 'balance.json')},
                 'scope': 'Bounded recombination of existing tactics; live balance and enemies unchanged.'}
@@ -283,7 +284,7 @@ def snapshot(base: Path = BASE) -> dict:
             'config': read(base / 'config.json'), 'candidates': rows, 'suggestions': suggestions(base),
             'human': read(base / 'human.json'), 'live_changed': False,
             'objective': 'Разные роли и режимы + умеренное давление; ранние смерти ограничены. Максимум убийств игрока не является целью.',
-            'known_limit': 'В исходном режиссёре оценка сборки читает range, тогда как ближнее оружие задаёт reach. Ближний бой может считаться дальним; контр-сборка не подтверждена. Исправление требует отдельной версии игры и нового контроля.',
+            'known_limit': None if manifest.get('build_recognition')=='roles-v2' else 'Архивная оценка сборки читает range вместо reach/radius; используйте новую контрольную версию.',
             'promotion': 'review означает лабораторный сигнал на 12 парах, а не доказанный интерес или допуск в игру. Нужен ручной HD-плейтест.'}
 
 

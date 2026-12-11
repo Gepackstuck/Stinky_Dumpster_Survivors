@@ -988,14 +988,9 @@ func _build_profile() -> Dictionary:
 		var data: Dictionary = Balance.WEAPONS.get(id, {})
 		var pw: float = _weapon_power(id, tier)
 		p["total"] = float(p["total"]) + pw
-		if data.has("reach"):
-			p["melee"] = float(p["melee"]) + pw
-		if data.has("projectile") or data.has("pellets") or data.has("pierce") or data.has("proj_life"):
-			p["ranged"] = float(p["ranged"]) + pw
-		if data.has("radius") and not data.has("reach"):
-			p["aura"] = float(p["aura"]) + pw
-		if data.get("structure", false):
-			p["structure"] = float(p["structure"]) + pw
+		var style: StringName = WeaponLibrary.combat_style(id)
+		if style != &"":
+			p[String(style)] = float(p[String(style)]) + pw
 		if data.has("burn_dps"):
 			p["fire"] = float(p["fire"]) + pw
 		if int(data.get("pellets", 1)) > 1:

@@ -5,7 +5,7 @@ import time
 
 from botlib import load_runs
 from pool import godot_cmd
-from training_guard import ChampionStore, atomic_json, compare, digest, read, verify
+from training_guard import ChampionStore, atomic_json, compare, digest, read, verify, gate_decision
 
 
 def review(run_dir, candidate, gen, heroes, jobs, run_pool, status):
@@ -55,9 +55,7 @@ def review(run_dir, candidate, gen, heroes, jobs, run_pool, status):
                      hashlib.md5(balance.read_bytes()).hexdigest()[:10])
     # Sum alpha across unlimited generations <= .05; avoid repeated testing wins.
     alpha = 0.05 / ((gen + 1) * (gen + 2))
-    if result["status"] == "pending_threshold":
-        result["accepted"] = result["win_b"] > result["win_a"] and result["p"] < alpha
-        result["status"] = "improvement" if result["accepted"] else "regression" if result["win_b"] < result["win_a"] and result["p"] < alpha else "inconclusive"
+    result = gate_decision(result, alpha)
     result.update({"alpha": alpha, "generation": gen + 1, "elapsed_sec": time.time() - plan["started"],
                    "champion": str(champion), "candidate": str(candidate), "conditions": [list(c) for c in conditions], "frozen": frozen})
     # If interrupted after pointer publication, the candidate hashes identify the

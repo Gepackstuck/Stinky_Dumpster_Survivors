@@ -62,6 +62,7 @@ def freeze(run_dir, source):
     json.loads(source_bytes)
     (folder / "balance.json").write_bytes(source_bytes)
     data = {"mode": "frozen", "balance_sha256": digest(folder / "balance.json"),
+            "project_root": str(ROOT),
             "code_sha256": code_hash(), "created": time.time(),
             "git_head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()}
     atomic_json(manifest, data)
@@ -71,7 +72,7 @@ def freeze(run_dir, source):
 def verify(manifest):
     manifest = Path(manifest)
     data = read(manifest)
-    if digest(manifest.parent / "balance.json") != data["balance_sha256"] or code_hash() != data["code_sha256"]:
+    if digest(manifest.parent / "balance.json") != data["balance_sha256"] or code_hash(Path(data.get('project_root', ROOT))) != data["code_sha256"]:
         raise RuntimeError("Frozen balance/game code changed; start a new experiment")
     return data
 
@@ -104,7 +105,7 @@ class ChampionStore:
         for name in ("brain.json", "policy.json"):
             atomic_json(folder / name, read(Path(source) / name))
         data = {"version": version, "created": time.time(), "initial": initial,
-                "label": "Исходный эталон; улучшение ещё не доказано" if initial else "Подтверждённое улучшение",
+                "label": "Исходный эталон; улучшение ещё не доказано" if initial else "Подтверждённый рост выживания; побед ещё нет" if acceptance.get('acceptance_endpoint')=='survival' else "Подтверждённое улучшение",
                 "frozen": frozen, "acceptance": acceptance,
                 "hashes": {name: digest(folder / name) for name in ("brain.json", "policy.json")}}
         atomic_json(folder / "manifest.json", data)
@@ -138,9 +139,47 @@ def compare(arm_a, arm_b, conditions, folder_a, folder_b, frozen, balance_tag, m
     only_a = sum(x["result"] == "win" and y["result"] != "win" for x, y in pairs)
     only_b = sum(y["result"] == "win" and x["result"] != "win" for x, y in pairs)
     p = mcnemar(only_a, only_b)
+    # A hard game can produce zero wins in both arms. A predeclared secondary
+    # endpoint uses the existing fitness on independent pairs, never training
+    # results. This proves survival progress, not mastery or a playable balance.
+    survival = survival_evidence(pairs)
     # Sequential generations spend a summable alpha budget (set by the caller).
     return {**result, "n": len(pairs), "win_a": a, "win_b": b, "only_a": only_a,
-            "only_b": only_b, "p": p, "status": "pending_threshold"}
+            "only_b": only_b, "p": p, "status": "pending_threshold",
+            "survival": survival}
+
+
+def survival_evidence(pairs):
+    try:
+        from botlib import run_fitness
+        deltas = [run_fitness(y)-run_fitness(x) for x,y in pairs]
+        positive = sum(v > 1e-8 for v in deltas)
+        negative = sum(v < -1e-8 for v in deltas)
+        discordant = positive+negative
+        sign_p = min(1.0, sum(math.comb(discordant,k) for k in range(positive,discordant+1)) / 2**discordant) if discordant else 1.0
+        early_delta = statistics.mean(int(y['wave']<=2)-int(x['wave']<=2) for x,y in pairs)
+        per_danger = {str(d):statistics.mean(run_fitness(y)-run_fitness(x) for x,y in pairs if x['danger']==d) for d in {x['danger'] for x,y in pairs}}
+        per_hero = {h:statistics.mean(run_fitness(y)-run_fitness(x) for x,y in pairs if x['hero']==h) for h in {x['hero'] for x,y in pairs}}
+        if not all(math.isfinite(v) for v in deltas):raise ValueError('Nonfinite fitness')
+        return {'available':True,'gain':statistics.mean(deltas),'sign_p':sign_p,'positive':positive,'negative':negative,
+                'wave_gain':statistics.mean(y['wave']-x['wave'] for x,y in pairs),
+                'early_death_delta':early_delta,'by_danger':per_danger,'by_hero':per_hero}
+    except (KeyError,ValueError,TypeError):
+        return {'available':False}
+
+
+def gate_decision(result, alpha):
+    """Split the sequential error budget over win and zero-win survival endpoints."""
+    if result.get('status') != 'pending_threshold':return result
+    survival=result.get('survival',{})
+    win_improved=result['win_b']>result['win_a'] and result['p']<alpha/2
+    progress=(result.get('n',0)>=48 and result['win_a']==result['win_b']==0 and survival.get('gain',0)>=.5 and survival.get('wave_gain',0)>=.5
+              and survival.get('sign_p',1)<alpha/2 and survival.get('early_death_delta',1)<=0
+              and min(survival.get('by_danger',{'?':-99}).values())>=-.25
+              and min(survival.get('by_hero',{'?':-99}).values())>=-.5)
+    accepted=win_improved or progress
+    return {**result,'accepted':accepted,'endpoint_alpha':alpha/2,'acceptance_endpoint':'wins' if win_improved else 'survival' if progress else None,
+            'status':'survival_improvement' if progress else 'improvement' if win_improved else 'regression' if result['win_b']<result['win_a'] and result['p']<alpha/2 else 'inconclusive'}
 
 
 def trend(samples, min_gens=8, window=4, eps=0.015):

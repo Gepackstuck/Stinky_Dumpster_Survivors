@@ -148,6 +148,10 @@ def analyst_feedback(base, run):
     import hashlib
     import json
     try:
+        if (base/'active.json').exists():
+            name=json.loads((base/'active.json').read_text())['session']
+            if not __import__('re').fullmatch(r'v\d+',name):return None
+            base=base/'versions'/name
         manifest=json.loads((base/'manifest.json').read_text())
         frozen=manifest['source_frozen']
         if (run.get('experiment_code'),run.get('experiment_balance'))!=(frozen['code_sha256'],frozen['balance_sha256']):return None

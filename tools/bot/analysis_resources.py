@@ -67,7 +67,9 @@ def is_launcher(row: dict) -> bool:
         return False
     scripts=[ROOT/'tools/bot'/name for name in ('autopilot.py','train3.py','train2.py')]
     scripts.append(ROOT/'tools/_bot_runs/balance_lab/project/tools/bot/train3.py')
-    return any(str(path) in args[1:] for path in scripts)
+    if any(str(path) in args[1:] for path in scripts):return True
+    lab_root=ROOT/'tools/_bot_runs/balance_lab/versions'
+    return any(Path(arg).is_relative_to(lab_root) and arg.endswith('/project/tools/bot/train3.py') for arg in args[1:])
 
 
 def state() -> dict:

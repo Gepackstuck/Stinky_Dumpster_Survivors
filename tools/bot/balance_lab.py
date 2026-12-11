@@ -32,6 +32,69 @@ BASE = ROOT / 'tools/_bot_runs/balance_lab'
 RUN = telemetry_diagnostic.RUN
 PROTOCOL = 'balance-lab-v1'
 JOB_TIMEOUT = 1800
+EXTRA_GLOBALS = ('WAVE_GROUP_SIZE_BASE','WAVE_GROUP_SIZE_WAVES_PER_STEP','ENEMY_LEAD_SEC','ENEMY_FLANK_DIST',
+                 'ENEMY_LUNGE_WINDUP_SEC','ENEMY_LUNGE_DASH_SEC','ENEMY_LUNGE_SPEED_MULT','ENEMY_LUNGE_COOLDOWN_SEC',
+                 'ELITE_SPEED_MULT','CHARGER_WINDUP_SEC','CHARGER_DASH_SEC','CHARGER_DASH_SPEED',
+                 'SPITTER_WINDUP_SEC','SPITTER_INTERVAL_SEC','SPITTER_SHOT_SPEED','SPITTER_DAMAGE','SPITTER_LEAD_SEC','SPITTER_STRAFE_SPEED',
+                 'WEAPON_TIER_DAMAGE','WEAPON_TIER_COOLDOWN','PLAYER_MOVE_SPEED','PLAYER_MAX_HP',
+                 'PLAYER_HURT_COOLDOWN_SEC','PROJECTILE_SPEED','PROJECTILE_LIFETIME_SEC','WAVE_SPEED_GROWTH','WAVE_SPEED_MAX_MULT')
+GLOBAL_KEYS = ('ENEMY_HP_MULT','WAVE_HP_GROWTH','WAVE_HP_QUAD','WAVE_DAMAGE_GROWTH','WAVE_DAMAGE_QUAD',
+               'BOSS_HP_MULT','BOSS_SOLO_HP_MULT','ELITE_HP_MULT','BOSS_CURVE_BASE','BOSS_CURVE_GROWTH','BOSS_CURVE_QUAD',
+               'ENEMY_SPEED_GLOBAL','WAVE_ENEMIES_BASE','WAVE_ENEMIES_PER_WAVE','WAVE_ENEMIES_LATE','ENEMY_DAMAGE_MULT',
+               'WAVE_EARLY_HP','WAVE_EARLY_DAMAGE','WAVE_EARLY_COUNT','COIN_PER_XP', *EXTRA_GLOBALS)
+WEAPON_STATS = ('damage','cooldown','proj_speed','proj_life','pellets','pierce','reach','radius','aoe_radius','burn_dps',
+                'burn_duration','knockback','chain_range','chain_jumps','ricochet_range','ricochets')
+
+
+def active_base(root=None):
+    root=Path(root or BASE)
+    pointer=root/'active.json'
+    if not pointer.exists():return root
+    name=read(pointer)['session']
+    if not re.fullmatch(r'v\d+',name):raise ValueError('Invalid balance session')
+    return root/'versions'/name
+
+
+def roll_forward(base, manifest):
+    """Versioned co-evolution: finish the experiment, then repin the opponent.
+
+    Confirmed balance -> separately trained bot -> 2x2 -> next game version.
+    A newly confirmed main champion can also refresh the experimental opponent.
+    Every old source project remains at its original path for frozen verification.
+    """
+    pointer=BASE/'active.json'
+    if not pointer.exists() or active_base()!=base:return False
+    all_plans=plans(base)
+    if any(p['status'] in ('queued','running','failed') for p in all_plans):return False
+    if not any(p['id']!='reference' and p['status']=='complete' for p in all_plans):return False
+    source_epoch=Path(manifest['source_epoch'])
+    current=read(source_epoch/'champions/current.json')['version']
+    release=read(base/'release_candidate.json') if (base/'release_candidate.json').exists() else None
+    pending_handoff=read(base/'next_epoch.json') if (base/'next_epoch.json').exists() else {}
+    if not release and pending_handoff.get('status') in ('validated_balance_pending_training','training','completed','cross_validating'):
+        return False
+    if release:
+        handoff=read(base/'next_epoch.json')
+        if handoff.get('status')!='verified':return False
+        source_epoch=Path(handoff['training_epoch'])
+        reason='Validated balance and opponent after independent 2x2'
+    elif current!=manifest['champion']:
+        reason='New independently confirmed opponent; balance unchanged'
+    else:return False
+    number=manifest.get('round',0)+1
+    target=BASE/'versions'/f'v{number:04d}'
+    if not (target/'manifest.json').exists():
+        atomic_json(base/'rotation.json',{'status':'preparing','target':str(target),'reason':reason})
+        prepare(target,source_epoch,number)
+    if not (target/'import_ready.json').exists():
+        with (target/'import.log').open('w') as log:
+            subprocess.run([GODOT,'--headless','--editor','--path',str(target/'project'),'--import','--quit'],stdout=log,stderr=log,timeout=600,check=True)
+        if 'SCRIPT ERROR' in (target/'import.log').read_text():raise ValueError('New laboratory version failed Godot import')
+        atomic_json(target/'import_ready.json',{'code_sha256':read(target/'manifest.json')['code_sha256'],'created':time.time()})
+    check(target)
+    atomic_json(pointer,{'session':target.name,'previous':base.name,'reason':reason,'created':time.time()})
+    atomic_json(base/'rotation.json',{'status':'complete','target':str(target),'reason':reason})
+    return True
 
 
 @contextmanager
@@ -51,25 +114,43 @@ def catalog():
             'enemies':re.findall(r'^\t&"([a-z0-9_]+)":',block,re.M)}
 
 
-def prepare(base=BASE):
+def prepare(base=BASE, source_epoch=None, round_number=0):
+    source_epoch=Path(source_epoch or RUN)
     if base.exists() and (base/'manifest.json').exists(): raise ValueError('Laboratory already prepared')
-    source=verify(RUN/'frozen/manifest.json')
-    telemetry_diagnostic.prepare(base)
+    source=verify(source_epoch/'frozen/manifest.json')
+    telemetry_diagnostic.prepare(base,source_epoch)
     project=base/'project'
     shutil.copyfile(ROOT/'tools/telemetry/lab_overrides.gd.in',project/'tools/bot/lab_overrides.gd')
     runner=project/'tools/bot/bot_runner.gd'
     text=runner.read_text()
     needle='\t\t\tBalance.apply_overrides(overrides)\n'
-    if text.count(needle)!=1: raise ValueError('Unexpected override hook')
-    text=text.replace(needle,needle+'\t\t\tload("res://tools/bot/lab_overrides.gd").apply(overrides)\n')
+    hook='\t\t\tload("res://tools/bot/lab_overrides.gd").apply(overrides)\n'
+    if hook not in text:
+        if text.count(needle)!=1: raise ValueError('Unexpected override hook')
+        text=text.replace(needle,needle+hook)
     runner.write_text(text)
+    balance=project/'scripts/autoload/balance.gd';text=balance.read_text()
+    for key in EXTRA_GLOBALS:text=text.replace('const '+key+':','var '+key+':')
+    balance.write_text(text)
+    rules=project/'scripts/systems/wave_rules.gd';text=rules.read_text()
+    text=text.replace('growth_max: float = Balance.WAVE_SPEED_MAX_MULT','growth_max: float = -1.0')
+    needle='static func speed_mult(wave: int, growth_max: float = -1.0) -> float:\n'
+    if needle in text and 'growth_max = Balance.WAVE_SPEED_MAX_MULT' not in text:
+        text=text.replace(needle,needle+'\tif growth_max < 0.0:\n\t\tgrowth_max = Balance.WAVE_SPEED_MAX_MULT\n')
+    rules.write_text(text)
     # Keep observational sampling cheap: no per-frame validation strings in production lab.
     recorder=project/'tools/bot/diagnostic_recorder.gd'
     text=recorder.read_text()
     text=text.replace('\ttrace.append(', '\tif OS.get_environment("DIAG_TRACE") == "1":\n\t\ttrace.append(')
     recorder.write_text(text)
     original=read(base/'manifest.json')
-    manifest={'protocol':PROTOCOL,'source_frozen':source,'source_epoch':str(RUN),'champion':original['champion'],
+    import analyst_evidence
+    weapon_table=analyst_evidence.literal_table(balance.read_text(),'WEAPONS')
+    manifest={'protocol':PROTOCOL,'source_frozen':source,'source_epoch':str(source_epoch),'champion':original['champion'],
+                'round':round_number,'seed_offset':round_number*100_000_000,
+              'parameters':{'global':list(GLOBAL_KEYS),'enemy':['hp','damage','speed'],
+                            'weapon_integer':{k:[s for s in WEAPON_STATS if isinstance(v.get(s),int) and not isinstance(v.get(s),bool)] for k,v in weapon_table.items()},
+                            'weapons':{k:[s for s in WEAPON_STATS if isinstance(v.get(s),(int,float)) and not isinstance(v.get(s),bool)] for k,v in weapon_table.items()}},
               'code_sha256':code_hash(project),'catalog':catalog(),'targets':{str(k):v for k,v in TARGET_WIN.items()},
               'inputs':{k:digest(base/k) for k in ('brain.json','policy.json','balance.json')},
               'policy_file':str(base/'policy.json'),'brain_file':str(base/'brain.json'),
@@ -87,7 +168,7 @@ def prepare(base=BASE):
 def check(base=BASE):
     manifest=read(base/'manifest.json')
     if manifest['protocol']!=PROTOCOL: raise ValueError('Protocol mismatch')
-    if verify(RUN/'frozen/manifest.json')!=manifest['source_frozen']: raise ValueError('Source frozen epoch changed')
+    if verify(Path(manifest.get('source_epoch',RUN))/'frozen/manifest.json')!=manifest['source_frozen']: raise ValueError('Source frozen epoch changed')
     if code_hash(base/'project')!=manifest['code_sha256']: raise ValueError('Laboratory game code changed')
     if any(digest(base/k)!=v for k,v in manifest['inputs'].items()): raise ValueError('Pinned laboratory inputs changed')
     return manifest
@@ -99,9 +180,9 @@ def conditions(manifest, phase, reps, spec=None):
         selected=[(heroes[(d*3+j)%len(heroes)],d) for d in range(6) for j in range(min(2,len(heroes)))]
         if spec and spec['kind']=='heroes':selected.extend((spec['id'],d) for d in range(6))
         selected=list(dict.fromkeys(selected))
-        return [{'hero':hero,'danger':d,'seed':50_000_000+rep*100_000+heroes.index(hero)*101+d}
+        return [{'hero':hero,'danger':d,'seed':50_000_000+manifest.get('seed_offset',0)+rep*100_000+heroes.index(hero)*101+d}
                 for rep in range(reps) for hero,d in selected]
-    offset={'reference':40_000_000,'screen':50_000_000,'confirm':60_000_000,'cross':70_000_000}[phase]
+    offset={'reference':40_000_000,'screen':50_000_000,'confirm':60_000_000,'cross':70_000_000}[phase]+manifest.get('seed_offset',0)
     return [{'hero':hero,'danger':d,'seed':offset+rep*100_000+i*101+d}
             for rep in range(reps) for d in range(6) for i,hero in enumerate(manifest['catalog']['heroes'])]
 
@@ -112,7 +193,7 @@ def tasks(manifest,plan):
     controls={heroes[0],heroes[len(heroes)//2],heroes[-1]}
     for i,c in enumerate(cs):
         if plan['phase']=='reference':
-            arms=('A','R1','R2') if c['hero'] in controls and c['danger'] in (0,3,5) and c['seed']<40_100_000 else ('A',)
+            arms=('A','R1','R2') if c['hero'] in controls and c['danger'] in (0,3,5) and c['seed']<40_100_000+manifest.get('seed_offset',0) else ('A',)
         else:arms=('A','B','C','D') if plan['phase']=='cross' else ('A','B')
         for arm in (arms if i%2==0 else arms[::-1]):yield arm,c
 
@@ -152,17 +233,22 @@ def cohort(base,plan,arm,manifest):
 
 def hypotheses(base,manifest):
     rows=[]
+    codes={manifest['source_frozen']['code_sha256'],manifest['code_sha256']}
+    tactical=ROOT/'tools/_bot_runs/enemy_learning/manifest.json'
+    if tactical.exists():
+        t=read(tactical)
+        if t.get('source_code')==manifest['source_frozen']['code_sha256'] and t.get('inputs',{}).get('balance.json')==manifest['source_frozen']['balance_sha256']:
+            codes.add(t['code_sha256'])
     # Gemma is an untrusted proposer: text only affects priority, never executable edits.
     for report in local_analyst.reports():
-        if report['status']!='ready':continue
-        if report.get('provenance',{}).get('code_sha256')!=manifest['source_frozen']['code_sha256']:continue
-        if report.get('provenance',{}).get('balance_sha256')!=manifest['source_frozen']['balance_sha256']:continue
-        for i,h in enumerate(report.get('analysis',{}).get('hypotheses',[])):
+        if report['status']!='ready' or report.get('quality_protocol')!='text-v1':continue
+        if report.get('provenance',{}).get('code_sha256') not in codes:continue
+        for i,h in enumerate(report.get('analysis',{}).get('hypotheses',[])+report.get('analysis',{}).get('experiments',[])):
             text=h['text']
             tokens=set(re.findall(r'[a-z][a-z0-9_]+',text))
             mentions={group:sorted(tokens.intersection(ids)) for group,ids in manifest['catalog'].items()}
             rows.append({'id':report['id']+':'+str(i),'report_id':report['id'],'run_path':report['run_path'],
-                         'text':text,'paths':h['paths'],'mentions':mentions,'status':'unverified',
+                         'text':text,'paths':h.get('paths',[]),'mentions':mentions,'status':'unverified',
                          'note':'A balance experiment tests an intervention, not every causal claim in this text.'})
     return rows
 
@@ -171,35 +257,82 @@ def candidate_specs(manifest, observations, suggestions):
     preferred={x for h in suggestions for group in ('heroes','weapons','items','enemies') for x in h['mentions'][group]}
     specs=[]
     # Bounded global/boss interventions and individual content; both directions are tested.
-    for key in ('BOSS_HP_MULT','BOSS_SOLO_HP_MULT','ENEMY_HP_MULT','ENEMY_DAMAGE_MULT','WAVE_HP_QUAD','WAVE_DAMAGE_QUAD'):
-        for factor in (.95,1.05):specs.append({'kind':'global','id':key,'factor':factor})
+    keys=manifest.get('parameters',{}).get('global',GLOBAL_KEYS)
+    for key in keys:
+        if key in ('WAVE_GROUP_SIZE_BASE','WAVE_GROUP_SIZE_WAVES_PER_STEP'):
+            for step in (-1,1):specs.append({'kind':'integer','id':key,'factor':1.05 if step>0 else .95,'step':step})
+        else:
+            for factor in (.95,1.05):specs.append({'kind':'global','id':key,'factor':factor})
     for group in ('heroes','weapons','items','enemies'):
         for key in manifest['catalog'][group]:
             for factor in (.95,1.05):
-                for stat in (('hp','damage','speed') if group=='enemies' else (None,)):
-                    specs.append({'kind':group,'id':key,'factor':factor,**({'stat':stat} if stat else {})})
+                for stat in (('hp','damage','speed') if group=='enemies' else manifest.get('parameters',{}).get('weapons',{}).get(key,[None]) if group=='weapons' else (None,)):
+                    discrete=group=='weapons' and stat in manifest.get('parameters',{}).get('weapon_integer',{}).get(key,[])
+                    specs.append({'kind':group,'id':key,'factor':factor,**({'stat':stat} if stat else {}),**({'step':1 if factor>1 else -1} if discrete else {})})
     # Round-robin content remains in the queue; an exact Gemma mention raises priority only.
-    return sorted(specs,key=lambda s:(s['id'] not in preferred, s['kind'] not in ('global','enemies')))
+    # Interleave families so group size and cooldown do not wait behind hundreds
+    # of global HP variants. Gemma can raise a content-specific hypothesis.
+    ordered=[]
+    families=[ [s for s in specs if s['kind']==kind] for kind in ('integer','enemies','weapons','global','heroes','items')]
+    for i in range(max(map(len,families),default=0)):
+        ordered.extend(family[i] for family in families if i<len(family))
+    words=set(re.findall(r'[a-zA-Z_][a-zA-Z_0-9]*',' '.join(h.get('text','') for h in suggestions)))
+    words.update({'lead':'ENEMY_LEAD_SEC','flank':'ENEMY_FLANK_DIST','cooldown':'ENEMY_LUNGE_COOLDOWN_SEC'}[k] for k in ('lead','flank','cooldown') if k in words)
+    return sorted(ordered,key=lambda s:(s['id'] not in preferred and s['id'] not in words, bool(s.get('stat') and s['stat'] not in words)))
 
 
 def materialize(balance,spec):
     result=json.loads(json.dumps(balance));factor=spec['factor'];key=spec['id']
     if factor not in (.95,1.05):raise ValueError('Unbounded factor')
     if spec['kind']=='global':
-        if key not in ('BOSS_HP_MULT','BOSS_SOLO_HP_MULT','ENEMY_HP_MULT','ENEMY_DAMAGE_MULT','WAVE_HP_QUAD','WAVE_DAMAGE_QUAD'):raise ValueError('Unknown global knob')
-        current=result.get(key,{'mul':1.0})
-        if not isinstance(current,dict) or set(current)-{'mul'}:raise ValueError('Unsupported base override shape')
-        result[key]={'mul':current.get('mul',1.0)*factor}
+        if key not in GLOBAL_KEYS:raise ValueError('Unknown global knob')
+        table=result.setdefault('_lab_global',{})
+        table[key]=max(.5,min(2.,table.get(key,1.)*factor))
+    elif spec['kind']=='integer':
+        if key not in ('WAVE_GROUP_SIZE_BASE','WAVE_GROUP_SIZE_WAVES_PER_STEP') or spec.get('step') not in (-1,1):raise ValueError('Invalid discrete control')
+        table=result.setdefault('_lab_integer',{})
+        table[key]=max(-2,min(6,table.get(key,0)+spec['step']))
     elif spec['kind']=='heroes':
         table=result.setdefault('_hero_scale',{})
         table[key]=table.get(key,1.0)*factor
     elif spec['kind'] in ('weapons','items'):
-        table=result.setdefault('_scale',{}).setdefault(spec['kind'].upper(),{})
-        table[key]=table.get(key,1.0)*factor
+        if spec['kind']=='weapons' and spec.get('stat'):
+            stat=spec['stat']
+            if stat not in WEAPON_STATS:raise ValueError('Unknown weapon stat')
+            if 'step' in spec:
+                if spec['step'] not in (-1,1):raise ValueError('Invalid weapon count step')
+                table=result.setdefault('_lab_weapon_integer',{}).setdefault(key,{})
+                table[stat]=max(-4,min(8,table.get(stat,0)+spec['step']))
+            else:
+                table=result.setdefault('_lab_weapon',{}).setdefault(key,{})
+                table[stat]=max(.5,min(2.,table.get(stat,1.)*factor))
+        else:
+            table=result.setdefault('_scale',{}).setdefault(spec['kind'].upper(),{})
+            table[key]=max(.5,min(2.,table.get(key,1.0)*factor))
     elif spec['kind']=='enemies' and spec.get('stat') in ('hp','damage','speed'):
-        result.setdefault('_lab_enemy',{}).setdefault(key,{})[spec['stat']]=factor
+        table=result.setdefault('_lab_enemy',{}).setdefault(key,{})
+        table[spec['stat']]=max(.5,min(2.,table.get(spec['stat'],1.)*factor))
     else: raise ValueError('Unsupported intervention')
     return result
+
+
+def analysis_inputs(path,run):
+    """Resolve exact numeric arm, immutable code, balance and opponent for Gemma."""
+    base=active_base()
+    if not path.is_relative_to(base/'experiments'):return None
+    manifest=check(base)
+    relative=path.relative_to(base/'experiments').parts
+    if len(relative)!=3:return None
+    plan=read(base/'experiments'/relative[0]/'plan.json')
+    arm=relative[1]
+    if arm not in ('A','B','C','D','R1','R2'):raise ValueError('Unknown numeric arm')
+    c=next((c for c in conditions(manifest,plan['phase'],plan['reps'],plan.get('spec')) if all(run.get(k)==c[k] for k in ('hero','danger','seed'))),None)
+    if c is None:raise ValueError('Unknown numeric condition')
+    balance=base/'balance.json' if arm in ('A','C','R1','R2') else base/plan['balance']
+    pair=plan.get('new_pair') if arm in ('C','D') else None
+    load_result(path,c,manifest,digest(balance),pair)
+    return {'base':base,'manifest':manifest,'balance':balance,'plan':plan,'arm':arm,
+            'pair':{k:Path(pair[k]) for k in ('brain','policy')} if pair else {'brain':base/'brain.json','policy':base/'policy.json'}}
 
 
 def plan_next(base,manifest):
@@ -228,6 +361,23 @@ def plan_next(base,manifest):
     return plan
 
 
+def seed_priority_trials(base,manifest):
+    """Explore numeric hypotheses while collecting reference; no early approval."""
+    specs=[{'kind':'integer','id':'WAVE_GROUP_SIZE_BASE','step':1,'factor':1.05},
+           {'kind':'enemies','id':'chaser','stat':'speed','factor':.95},
+           {'kind':'enemies','id':'bruiser','stat':'hp','factor':1.05},
+           {'kind':'weapons','id':'slingshot','stat':'cooldown','factor':1.05}]
+    for spec in specs:
+        identity=hashlib.sha256(json.dumps(spec,sort_keys=True).encode()).hexdigest()[:16]
+        folder=base/'experiments'/identity
+        if (folder/'plan.json').exists():continue
+        atomic_json(folder/'balance.json',materialize(read(base/'balance.json'),spec))
+        atomic_json(folder/'plan.json',{'id':identity,'phase':'screen','status':'queued','spec':spec,
+            'balance':str((folder/'balance.json').relative_to(base)),'balance_sha256':digest(folder/'balance.json'),
+            'created':time.time(),'reps':manifest['screen_reps'],'hypotheses':[],
+            'reason':'User-requested numeric hypotheses; exploratory, no early acceptance'})
+
+
 def finish(base,plan,manifest):
     cs=conditions(manifest,plan['phase'],plan['reps'],plan.get('spec'))
     arms=('A',) if plan['phase']=='reference' else ('A','B','C','D') if plan['phase']=='cross' else ('A','B')
@@ -249,9 +399,9 @@ def finish(base,plan,manifest):
                 'note':'A/A on three sampled heroes at d0/d3/d5, twice. Empirical noise floor; not proof of deterministic trajectories or universal noise bound.'}
     else:
         confirmations=[p for p in plans(base) if p.get('confirmation_trial')]
-        trial=plan.get('confirmation_trial',max((max(p.get('confirmation_trial',0),p.get('bot_trial',0)) for p in confirmations),default=0)+1)
+        trial=plan.get('confirmation_trial',max((max(p.get('confirmation_trial',0),p.get('bot_trial',0)) for p in confirmations),default=manifest.get('round',0)*8)+1)
         old,new=('C','D') if plan['phase']=='cross' else ('A','B')
-        samples=max(2400,200*trial*(trial+1))
+        samples=min(20000,max(2400,200*trial*(trial+1)))
         result=lab_metrics.compare(rows[old],rows[new],cs,targets=manifest['targets'],confirm=plan['phase'] in ('confirm','cross'),trial=trial,bootstrap=samples)
         reference=base/'experiments/reference/result.json'
         noise=read(reference).get('noise_floor',1.0) if reference.exists() else 1.0
@@ -307,7 +457,7 @@ def ensure_cross(base,manifest):
     pair={'brain':str(source/'brain.json'),'policy':str(source/'policy.json'),
           'hashes':{'brain':digest(source/'brain.json'),'policy':digest(source/'policy.json')}}
     identity=accepted['experiment']+'_cross'
-    used=[max(p.get('confirmation_trial',0),p.get('bot_trial',0)) for p in plans(base)]
+    used=[manifest.get('round',0)*8]+[max(p.get('confirmation_trial',0),p.get('bot_trial',0)) for p in plans(base)]
     plan={'id':identity,'phase':'cross','status':'queued','created':time.time(),'reps':manifest['confirm_reps'],
           'balance':accepted['balance'],'balance_sha256':accepted['sha256'],'new_pair':pair,
           'confirmation_trial':max(used,default=0)+1,'bot_trial':max(used,default=0)+2,'parent':accepted['experiment'],
@@ -359,13 +509,20 @@ def tick(base=BASE):
         if not allowed:
             state.update(note=note,updated=time.time(),active=False)
             atomic_json(base/'state.json',state);update_snapshot(base);return
+        if roll_forward(base,manifest):return
         if lab_training.tick(base):
             state.update(note='Обучение новой лабораторной эпохи; исходная frozen-эпоха работает отдельно',updated=time.time())
             atomic_json(base/'state.json',state);update_snapshot(base);return
         ensure_cross(base,manifest)
+        seed_priority_trials(base,manifest)
         for plan in plans(base):
             if plan['status'] in ('queued','running') and finish(base,plan,manifest):break
-        plan=next((p for p in plans(base) if p['status'] in ('queued','running')),None)
+        pending=[p for p in plans(base) if p['status'] in ('queued','running')]
+        reference=next(p for p in plans(base) if p['id']=='reference')
+        if reference['status']!='complete':
+            screens=[p for p in pending if p['phase']=='screen']
+            plan=screens[0] if screens and state.get('phase')=='reference' else reference
+        else:plan=next(iter(pending),None)
         if plan is None:plan=plan_next(base,manifest)
         if plan is None:update_snapshot(base);return
         cs=conditions(manifest,plan['phase'],plan['reps'],plan.get('spec'))
@@ -417,13 +574,15 @@ def update_snapshot(base=BASE):
         result=read(base/'experiments'/p['id']/'result.json') if (base/'experiments'/p['id']/'result.json').exists() else None
         experiments.append({**p,'done':done,'expected':len(planned),'result':result})
     state=read(base/'state.json') if (base/'state.json').exists() else {}
-    current=read(RUN/'champions/current.json')
+    source_epoch=Path(m.get('source_epoch',RUN))
+    current=read(source_epoch/'champions/current.json')
     gates=[]
-    for path in sorted(RUN.glob('gate_g*/acceptance.json')):
+    for path in sorted(source_epoch.glob('gate_g*/acceptance.json')):
         r=read(path);gates.append({k:r.get(k) for k in ('status','accepted','p','alpha','generation','win_a','win_b')})
     hs=hypotheses(base,m)
     for h in hs:h['experiments']=[p['id'] for p in all_plans if h['id'] in p.get('hypotheses',[])]
-    result={'protocol':PROTOCOL,'created':time.time(),'state':state,'source_epoch':RUN.name,'champion':m['champion'],
+    result={'protocol':PROTOCOL,'created':time.time(),'state':state,'source_epoch':source_epoch.name,'champion':m['champion'],
+            'round':m.get('round',0),'parameters':m.get('parameters',{}),'session':str(base.relative_to(BASE)) if base.is_relative_to(BASE) else str(base),
             'current_training_champion':current['version'],'training_gates':gates,'targets':m['targets'],
             'coverage':table,'experiments':experiments,'hypotheses':hs,
             'budget':{'confirmations_used':sum(p.get('phase') in ('confirm','cross') and 'parent' not in p for p in all_plans),'max_confirmations':m['max_confirmations']},
@@ -441,20 +600,22 @@ def update_snapshot(base=BASE):
 
 def snapshot():
     try:
-        result = read(BASE/'snapshot.json')
-        result['enabled'] = read(BASE/'config.json').get('enabled', False)
+        base=active_base()
+        result = read(base/'snapshot.json')
+        result['enabled'] = read(base/'config.json').get('enabled', False)
         return result
     except (OSError,ValueError):return {'protocol':PROTOCOL,'state':{'note':'Лаборатория ещё не подготовлена'},'experiments':[]}
 
 
 def start_worker():
-    if not (BASE/'manifest.json').exists():return
+    base=active_base()
+    if not (base/'manifest.json').exists():return
     try:
-        if not read(BASE/'config.json').get('enabled'):return
+        if not read(base/'config.json').get('enabled'):return
     except (OSError,ValueError):return
     try:
-        with lock(BASE):
-            with (BASE/'worker.log').open('a') as log:
+        with lock(base):
+            with (base/'worker.log').open('a') as log:
                 subprocess.Popen([sys.executable,'-B',str(Path(__file__).resolve()),'--tick'],cwd=ROOT,stdin=subprocess.DEVNULL,stdout=log,stderr=log,start_new_session=True)
     except BlockingIOError:pass
 
@@ -475,13 +636,14 @@ def main():
     if args.import_project:
         subprocess.run([GODOT,'--headless','--editor','--path',str(BASE/'project'),'--import','--quit'],check=True)
     if args.tick:
-        try:tick()
+        base=active_base()
+        try:tick(base)
         except BlockingIOError:pass
         except Exception as error:
-            state=read(BASE/'state.json') if (BASE/'state.json').exists() else {}
+            state=read(base/'state.json') if (base/'state.json').exists() else {}
             state.update(active=False,error=str(error),note='Лабораторный цикл остановлен ошибкой протокола',updated=time.time())
-            atomic_json(BASE/'state.json',state)
-            try:update_snapshot(BASE)
+            atomic_json(base/'state.json',state)
+            try:update_snapshot(base)
             except Exception:pass
             raise
     if args.snapshot:print(json.dumps(update_snapshot(),ensure_ascii=False))

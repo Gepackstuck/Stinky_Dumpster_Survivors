@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / 'tools/_bot_runs'
 STORE = RUNS / 'local_analysis'
 MODEL = 'gemma4:12b-it-q4_K_M'
-VERSION = 'gemma-live-v6-quality'
+VERSION = 'gemma-live-v7-coevolution'
 MAX_QUEUE = 8
 HOURLY_QUOTA = 9
 ANALYSIS_INTERVAL_SEC = 420
@@ -42,7 +42,8 @@ SCHEDULER_POLL_SEC = 30
 MIN_FREE_MB = 13500
 SYSTEM = '''Ты анализируешь журнал игры. Ответ на русском. Факты уже рассчитаны кодом.
 Верни только гипотезы, ограничения данных и предложения экспериментов.
-Никаких подтверждённых причин, советов менять баланс/фитнес или намеренно получать урон.
+Никаких подтверждённых причин, советов менять фитнес или намеренно получать урон.
+Если передан numeric_research, предлагай однофакторный эксперимент только с разрешённым параметром: HP/скорость/урон врага, размер группы, cooldown/урон оружия и другие переданные numeric_knobs. Это эксперимент, не совет сразу публиковать баланс.
 Каждая гипотеза должна быть явно предположением, покупки и сумма урона не доказывают причину.
 paths — только точные пути в journal, нумерация с нуля. Существование пути не подтверждает смысл.
 Не придумывай позиции, доступность рывка/ульты, дальность, лечение или события.
@@ -114,6 +115,7 @@ def read_run(relative: str) -> tuple[Path, bytes, dict]:
 
 def kind_for(relative: str) -> str:
     parts = Path(relative).parts
+    if parts[0]=='balance_lab':return 'balance_research'
     if parts[0] == 'enemy_learning':
         return 'enemy_research'
     if parts[0].startswith(('train2_', 'train3_')) and len(parts) > 2:
@@ -127,6 +129,10 @@ def provenance(path: Path, run: dict) -> dict:
         if policy_tag(path.parent) == run.get('policy_tag'):
             pair = {name: digest(path.parent / name) for name in ('brain.json', 'policy.json')}
     research = RUNS/'enemy_learning'
+    import balance_lab
+    numeric=balance_lab.analysis_inputs(path,run)
+    if numeric:
+        pair={name+'.json':digest(source) for name,source in numeric['pair'].items()}
     if path.is_relative_to(research/'experiments') and (research/'manifest.json').exists():
         from training_guard import policy_tag
         manifest = json.loads((research/'manifest.json').read_text())
@@ -235,13 +241,22 @@ def select_automatic(rows: list[dict]) -> str | None:
         known = {(r['run_path'], r['run_sha256']) for r in rows}
         combat = sorted(RUNS.glob('train2_*combat*/frozen/manifest.json'), key=lambda p:p.stat().st_mtime, reverse=True)
         lab_paths = list((research/'experiments').rglob('pro_s*_r0.json'))
+        import balance_lab
+        numeric=balance_lab.active_base(RUNS/'balance_lab')
+        numeric_paths=list((numeric/'experiments').rglob('pro_s*_r0.json')) if (numeric/'manifest.json').exists() else []
         bot_paths = list(combat[0].parent.parent.rglob('pro_s*_r0.json')) if combat else []
         prefer_bot = bool(rows and rows[0].get('kind') == 'enemy_research')
-        for paths in ((bot_paths, lab_paths) if prefer_bot else (lab_paths, bot_paths)):
+        groups=(bot_paths,numeric_paths,lab_paths) if prefer_bot else (lab_paths,numeric_paths,bot_paths)
+        if rows and rows[0].get('kind')=='balance_research':groups=(bot_paths,lab_paths,numeric_paths)
+        elif rows and rows[0].get('kind') in ('train','gate','bench'):groups=(numeric_paths,lab_paths,bot_paths)
+        for paths in groups:
             for path in sorted(paths, key=lambda p:p.stat().st_mtime, reverse=True):
                 try:
                     relative = path.relative_to(RUNS).as_posix()
                     _, raw, run = read_run(relative)
+                    if path.is_relative_to(numeric/'experiments'):
+                        if (relative,sha(raw)) not in known and balance_lab.analysis_inputs(path,run):return relative
+                        continue
                     expected = manifest['code_sha256'] if path.is_relative_to(research) else manifest['source_code']
                     if (relative, sha(raw)) not in known and run.get('experiment_code') == expected and run.get('experiment_balance') == manifest['inputs']['balance.json']:
                         return relative
@@ -302,14 +317,23 @@ def schedule_tick() -> None:
 def snapshot() -> dict:
     rows = reports()
     window = resources.state()
+    allowed_codes=set()
+    try:
+        import balance_lab
+        for manifest_path in (RUNS/'enemy_learning/manifest.json', balance_lab.active_base(RUNS/'balance_lab')/'manifest.json'):
+            if manifest_path.exists():
+                m=json.loads(manifest_path.read_text())
+                allowed_codes.update(v for v in (m.get('source_code'),m.get('code_sha256'),m.get('source_frozen',{}).get('code_sha256')) if v)
+    except (OSError,ValueError):pass
     for row in rows:
         row['display_status'] = 'preparing' if row['status'] == 'running' and not row.get('inference_started') else row['status']
         try:
             row['stale'] = row['version'] != VERSION or sha((RUNS / row['run_path']).read_bytes()) != row['run_sha256']
         except OSError:
             row['stale'] = True
-    current = [r for r in rows if r['version'] == VERSION]
-    archived = [r for r in rows if r['version'] != VERSION]
+        row['archived'] = row['version']!=VERSION or row['stale'] or bool(allowed_codes and row.get('provenance',{}).get('code_sha256') not in allowed_codes)
+    current = [r for r in rows if not r['archived']]
+    archived = [r for r in rows if r['archived']]
     scheduler = scheduler_state()
     if any(r['status'] == 'running' for r in current):
         note = 'Подготовка RAM; модель ещё не запущена' if any(r['display_status']=='preparing' for r in current) else 'Gemma анализирует журнал; новые запросы ждут завершения'
@@ -367,6 +391,21 @@ def validate(answer: dict, run: dict) -> dict:
 
 
 def make_context(path: Path, run: dict) -> dict:
+    import balance_lab
+    numeric=balance_lab.analysis_inputs(path,run)
+    if numeric:
+        base=numeric['base'];manifest=numeric['manifest']
+        glossary=evidence.glossary_for(run,run,root=base/'project',override_path=numeric['balance'])
+        context={'journal':run,'calculated_facts':calculated(run),'mechanics':glossary,
+                 'numeric_research':{'spec':numeric['plan'].get('spec'),'arm':numeric['arm'],
+                    'numeric_knobs':manifest.get('parameters',{}),'target_win_rates':manifest['targets'],
+                    'overrides':json.loads(numeric['balance'].read_text()),
+                    'limits':'Fixed opponent per experiment; accepted variants train a separate bot and pass 2x2 before the next laboratory version. Fun is not proven.'}}
+        # Bound the catalog, keep complete actual journal and relevant weapon stats.
+        context['numeric_research']['numeric_knobs']['weapons']={k:v for k,v in manifest.get('parameters',{}).get('weapons',{}).items() if k in {w['id'] for w in run.get('weapons',[])}}
+        if len(json.dumps(context,ensure_ascii=False).encode())>26000:raise ValueError('Numeric context exceeds budget')
+        return {'context':context,'source_sha256':{'code':manifest['code_sha256'],'balance':digest(numeric['balance'])},
+                'prompt_version':VERSION,'schema':journal_schema(run),'options':{**ollama.OPTIONS,'repeat_penalty':1.12,'num_ctx':16384,'num_predict':1400}}
     import enemy_learning
     base = RUNS / 'enemy_learning'
     if (base/'manifest.json').exists():
