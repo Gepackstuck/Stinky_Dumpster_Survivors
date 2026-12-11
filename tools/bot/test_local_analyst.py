@@ -121,6 +121,51 @@ class LocalAnalystTests(unittest.TestCase):
         self.assertEqual(retried['attempt_history'][0]['error'], 'offline')
         self.assertEqual(len(a.recent_starts(a.reports())), 1)
 
+    def test_spacing_survives_restart_and_manual_retry(self):
+        now = time.time()
+        rows = [{'started': now-100, 'attempt_history': [{'started': now-200}]}]
+        self.assertAlmostEqual(a.next_start_at(rows), now+140)
+        row = self.enqueue()
+        row.update(status='failed', started=now-100)
+        atomic_json(self.store / (row['id']+'.json'), row)
+        a.enqueue(str(self.path.relative_to(self.runs)), retry=True)
+        with patch.object(a, 'run_one') as call:
+            a.work()
+        call.assert_not_called()
+        self.assertEqual(a.reports()[0]['status'], 'queued')
+
+    def test_automatic_selects_latest_and_skips_any_previous_attempt(self):
+        manifest = self.runs/'train2_test/frozen/manifest.json'
+        atomic_json(manifest, {'code_sha256': 'code', 'balance_sha256': 'balance'})
+        self.run.update(experiment_code='code', experiment_balance='balance')
+        self.write_run(self.run)
+        relative = str(self.path.relative_to(self.runs))
+        self.assertEqual(a.select_automatic([]), relative)
+        previous = self.enqueue()
+        previous['status'] = 'invalid'
+        self.assertIsNone(a.select_automatic([previous]))
+        self.run['ab'] = 'test'
+        self.write_run(self.run)
+        self.assertIsNone(a.select_automatic([]))
+
+    def test_scheduler_defers_for_resources_without_queue_or_model(self):
+        with patch.object(a, 'resource_available', return_value=(False, 'memory')), patch.object(a, 'start_worker') as start, patch.object(a, 'select_automatic') as select:
+            a.schedule_tick()
+        start.assert_not_called()
+        select.assert_not_called()
+        self.assertEqual(a.reports(), [])
+        self.assertEqual(a.scheduler_state()['note'], 'memory')
+
+    def test_scheduler_queues_one_and_deduplicates_before_start(self):
+        relative = str(self.path.relative_to(self.runs))
+        with patch.object(a, 'resource_available', return_value=(True, '')), patch.object(a, 'start_worker') as start, patch.object(a, 'select_automatic', return_value=relative) as select:
+            a.schedule_tick()
+            a.schedule_tick()
+        self.assertEqual(len(a.reports()), 1)
+        self.assertEqual(a.reports()[0]['trigger'], 'automatic')
+        self.assertEqual(select.call_count, 1)
+        self.assertEqual(start.call_count, 2)
+
     def test_queue_cap_and_kind_split(self):
         for n in range(a.MAX_QUEUE):
             self.run['seed'] = n

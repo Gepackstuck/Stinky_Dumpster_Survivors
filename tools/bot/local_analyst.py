@@ -1,4 +1,4 @@
-"""Manual, local-only Gemma queue. No training mutations and no model calls in HTTP.
+"""Periodic, local-only Gemma queue. No training mutations and no model calls in HTTP.
 
 Usage: local_analyst.py --enqueue <path relative to tools/_bot_runs>
        local_analyst.py --work --limit 2
@@ -31,7 +31,9 @@ STORE = RUNS / 'local_analysis'
 MODEL = 'gemma4:12b-it-q4_K_M'
 VERSION = 'gemma-live-v2'
 MAX_QUEUE = 8
-HOURLY_QUOTA = 2
+HOURLY_QUOTA = 15
+ANALYSIS_INTERVAL_SEC = 240
+SCHEDULER_POLL_SEC = 30
 MIN_FREE_MB = 14500
 SYSTEM = '''Ты анализируешь журнал игры. Ответ на русском. Факты уже рассчитаны кодом.
 Верни только гипотезы, ограничения данных и предложения экспериментов.
@@ -116,7 +118,7 @@ def calculated(run: dict) -> dict:
     return facts
 
 
-def enqueue(relative: str, *, retry: bool = False) -> dict:
+def enqueue(relative: str, *, retry: bool = False, trigger: str = 'manual') -> dict:
     path, raw, run = read_run(relative)
     relative = path.relative_to(RUNS.resolve()).as_posix()
     identity = sha((relative + '\0' + sha(raw) + '\0' + VERSION).encode())
@@ -129,7 +131,7 @@ def enqueue(relative: str, *, retry: bool = False) -> dict:
         if sum(r['status'] in ('queued', 'running') for r in rows) >= MAX_QUEUE:
             raise ValueError('Очередь заполнена (8)')
         row = {'id': identity, 'run_path': relative, 'run_sha256': sha(raw), 'version': VERSION,
-               'model': MODEL, 'status': 'queued', 'created': time.time(), 'kind': kind_for(relative),
+               'model': MODEL, 'status': 'queued', 'created': time.time(), 'kind': kind_for(relative), 'trigger': trigger,
                'provenance': provenance(path, run), 'facts': calculated(run)}
         if previous is not None:
             row['attempt_history'] = previous.get('attempt_history', []) + [{key: previous.get(key) for key in ('status', 'error', 'started', 'finished', 'duration_sec')}]
@@ -153,6 +155,84 @@ def recent_starts(rows: list[dict]) -> list[float]:
     return [stamp for row in rows for stamp in [row.get('started', 0), *[old.get('started', 0) for old in row.get('attempt_history', [])]] if stamp and stamp > time.time()-3600]
 
 
+def next_start_at(rows: list[dict]) -> float:
+    starts = sorted(recent_starts(rows))
+    due = starts[-1] + ANALYSIS_INTERVAL_SEC if starts else 0.0
+    if len(starts) >= HOURLY_QUOTA:
+        due = max(due, starts[-HOURLY_QUOTA] + 3600)
+    return due
+
+
+def scheduler_state() -> dict:
+    try:
+        return json.loads((STORE / 'schedule.json').read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def defer(reason: str) -> None:
+    atomic_json(STORE / 'schedule.json', {'checked_at': time.time(), 'note': reason})
+
+
+def resource_available() -> tuple[bool, str]:
+    if mem_free_mb() < MIN_FREE_MB:
+        return False, f'Ждём память: нужно {MIN_FREE_MB} МБ доступной памяти'
+    try:
+        if ollama.request('/api/ps', timeout=5).get('models'):
+            return False, 'Ждём выгрузки занятой модели'
+    except Exception:
+        return False, 'Ollama недоступна; следующая проверка через 30 с'
+    return True, ''
+
+
+def select_automatic(rows: list[dict]) -> str | None:
+    # Only the newest frozen training epoch, never diagnostic/A/B directories.
+    manifests = sorted(RUNS.glob('train2_*/frozen/manifest.json'), key=lambda p: p.stat().st_mtime, reverse=True)
+    if not manifests:
+        return None
+    epoch = manifests[0].parent.parent
+    frozen = json.loads(manifests[0].read_text())
+    known = {(r['run_path'], r['run_sha256']) for r in rows}
+    paths = sorted(epoch.rglob('*_s*_r*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
+    for path in paths:
+        relative = path.relative_to(RUNS).as_posix()
+        if kind_for(relative) not in ('train', 'gate', 'bench'):
+            continue
+        try:
+            _, raw, run = read_run(relative)
+            if (relative, sha(raw)) in known or run.get('ab') or run.get('probe'):
+                continue
+            if run.get('experiment_code') != frozen['code_sha256'] or run.get('experiment_balance') != frozen['balance_sha256']:
+                continue
+            return relative
+        except (ValueError, KeyError, TypeError, OSError):
+            continue
+    return None
+
+
+def schedule_tick() -> None:
+    # Separate scheduler lock protects selection across multiple panel processes.
+    with locked('scheduler.lock', blocking=False):
+        rows = reports()
+        if any(r['status'] == 'running' for r in rows):
+            start_worker()  # worker lock protects active inference, recovers a dead one
+            return
+        if time.time() < next_start_at(rows):
+            return
+        available, reason = resource_available()
+        if not available:
+            defer(reason)
+            return
+        if not any(r['status'] == 'queued' for r in rows):
+            relative = select_automatic(rows)
+            if relative is None:
+                defer('Нет новых завершённых забегов для анализа')
+                return
+            enqueue(relative, trigger='automatic')
+        defer('Готов к разбору; интервал между стартами 4 минуты')
+        start_worker()
+
+
 def snapshot() -> dict:
     rows = reports()
     for row in rows:
@@ -160,10 +240,11 @@ def snapshot() -> dict:
             row['stale'] = row['version'] != VERSION or sha((RUNS / row['run_path']).read_bytes()) != row['run_sha256']
         except OSError:
             row['stale'] = True
-    return {'model': MODEL, 'mode': 'Вручную, без PAUSE; один запрос, максимум 2/час; выгрузка после ответа',
+    return {'model': MODEL, 'mode': 'Автоматически: один забег раз в 4 минуты; без PAUSE; выгрузка после ответа',
             'resource_note': 'Совместная работа конкурирует за память/ЦП; стоимость показана у разбора. Изменение скорости фермы требует сопоставимого контроля.',
             'counts': {state: sum(row['status'] == state for row in rows) for state in ('queued', 'running', 'ready', 'invalid', 'failed')},
-            'quota_available_at': min(recent_starts(rows)) + 3600 if len(recent_starts(rows)) >= HOURLY_QUOTA else None,
+            'quota_available_at': None, 'next_analysis_at': max(time.time(), next_start_at(rows)),
+            'scheduler': scheduler_state(), 'interval_sec': ANALYSIS_INTERVAL_SEC,
             'reports': rows[:40]}
 
 
@@ -295,10 +376,14 @@ def work(limit: int = 2) -> None:
             for _ in range(min(limit, HOURLY_QUOTA)):
                 with locked('queue.lock'):
                     rows = reports()
-                    if len(recent_starts(rows)) >= HOURLY_QUOTA:
+                    if time.time() < next_start_at(rows):
                         break
                     row = next((r for r in reversed(rows) if r['status'] == 'queued'), None)
                     if row is None:
+                        break
+                    available, reason = resource_available()
+                    if not available:
+                        defer(reason)
                         break
                     row.update(status='running', started=time.time(), worker_pid=os.getpid())
                     atomic_json(STORE / (row['id'] + '.json'), row)
@@ -316,18 +401,13 @@ def start_worker() -> None:
 
 
 def queue_loop() -> None:
-    # Resume durable pending work after UI restart; never retries failed inference.
-    first = True
+    # Periodic selection and durable queue recovery; no automatic retry of failures.
     while True:
         try:
-            rows = reports()
-            eligible = len(recent_starts(rows)) < HOURLY_QUOTA
-            if (first and any(r['status'] == 'running' for r in rows)) or (eligible and any(r['status'] == 'queued' for r in rows)):
-                start_worker()
-        except Exception:
-            pass  # Analysis is optional and cannot take down dashboard/training.
-        first = False
-        time.sleep(60)
+            schedule_tick()
+        except Exception as error:
+            defer('Ошибка планировщика: ' + str(error))
+        time.sleep(SCHEDULER_POLL_SEC)
 
 
 def main() -> None:
