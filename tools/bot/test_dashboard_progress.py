@@ -18,6 +18,19 @@ STATUS = """# A/B: 12 объектов x 6 пар
 
 
 class ProgressTests(unittest.TestCase):
+    def test_analysis_window_is_distinct_from_stale_or_manual_pause(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            memory=root/'local_analysis/memory_window.json'
+            memory.parent.mkdir()
+            memory.write_text(json.dumps({'active':True,'expires_at':1100}))
+            value=build_progress(str(root),str(root),[],{},now=1000,processes=[],status_text=STATUS,status_mtime=1,segments=[])
+            self.assertTrue(value['phase']['analysis_wait'])
+            self.assertFalse(value['phase']['manual_pause'])
+            self.assertIsNone(value['phase']['eta']['seconds'])
+            value=build_progress(str(root),str(root),[],{},now=1200,processes=[],status_text=STATUS,status_mtime=1,segments=[])
+            self.assertFalse(value['phase']['analysis_wait'])
+
     def test_status_keeps_batch_and_time_units(self):
         value = parse_status(STATUS, 100, 120)
         self.assertEqual((value["done"], value["total"], value["running"]), (1, 72, 2))

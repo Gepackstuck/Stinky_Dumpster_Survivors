@@ -450,6 +450,9 @@ def snapshot():
 def start_worker():
     if not (BASE/'manifest.json').exists():return
     try:
+        if not read(BASE/'config.json').get('enabled'):return
+    except (OSError,ValueError):return
+    try:
         with lock(BASE):
             with (BASE/'worker.log').open('a') as log:
                 subprocess.Popen([sys.executable,'-B',str(Path(__file__).resolve()),'--tick'],cwd=ROOT,stdin=subprocess.DEVNULL,stdout=log,stderr=log,start_new_session=True)

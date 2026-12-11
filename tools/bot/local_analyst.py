@@ -31,12 +31,15 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / 'tools/_bot_runs'
 STORE = RUNS / 'local_analysis'
 MODEL = 'gemma4:12b-it-q4_K_M'
-VERSION = 'gemma-live-v5-tactics'
+VERSION = 'gemma-live-v6-quality'
 MAX_QUEUE = 8
 HOURLY_QUOTA = 9
 ANALYSIS_INTERVAL_SEC = 420
 SCHEDULER_POLL_SEC = 30
-MIN_FREE_MB = 14500
+# Two measured calls peaked at 9059/9150 MiB RSS. Keep >4 GiB beyond
+# measured inference, plus the memory-window headroom, without waiting forever
+# after every game has already drained.
+MIN_FREE_MB = 13500
 SYSTEM = '''Ты анализируешь журнал игры. Ответ на русском. Факты уже рассчитаны кодом.
 Верни только гипотезы, ограничения данных и предложения экспериментов.
 Никаких подтверждённых причин, советов менять баланс/фитнес или намеренно получать урон.
@@ -63,12 +66,13 @@ flank — боковое смещение врага; recovery — неподв�
 dodge — шанс избежать попадания, а не скорость или манёвренность. Статистика
 попаданий завершённых выпадов не включает обычные контакты и не измеряет все атаки.
 Начинай эксперимент с «Враги:» или «Бот:», затем разрешённый ключ и проверяемый исход.'''
-TEXT = {'type': 'string', 'maxLength': 900}
+TEXT = {'type': 'string', 'maxLength': 500}
 SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['hypotheses', 'limitations', 'experiments'], 'properties': {
     'hypotheses': {'type': 'array', 'maxItems': 3, 'items': {'type': 'object', 'additionalProperties': False,
         'required': ['text', 'paths'], 'properties': {'text': TEXT, 'paths': {'type': 'array', 'maxItems': 5, 'items': TEXT}}}},
     'limitations': {'type': 'array', 'maxItems': 3, 'items': TEXT},
     'experiments': {'type': 'array', 'maxItems': 2, 'items': TEXT}}}
+SCHEMA['properties']['limitations']['items'] = {'type':'string', 'maxLength':220}
 
 
 def sha(value: bytes) -> str:
@@ -182,7 +186,13 @@ def reports() -> list[dict]:
 
 
 def recent_starts(rows: list[dict]) -> list[float]:
-    return [stamp for row in rows for stamp in [row.get('inference_started') or row.get('started', 0), *[old.get('inference_started') or old.get('started', 0) for old in row.get('attempt_history', [])]] if stamp and stamp > time.time()-3600]
+    stamps = []
+    for row in rows:
+        # A resource deferral has not contacted the model. Never spend the
+        # seven-minute inference interval merely waiting for RAM.
+        current = row.get('inference_started') or (0 if row.get('last_resource_wait_at') else row.get('started', 0))
+        stamps += [current, *[old.get('inference_started') or old.get('started', 0) for old in row.get('attempt_history', [])]]
+    return [stamp for stamp in stamps if stamp and stamp > time.time()-3600]
 
 
 def next_start_at(rows: list[dict]) -> float:
@@ -269,9 +279,11 @@ def schedule_tick() -> None:
     with locked('scheduler.lock', blocking=False):
         rows = reports()
         if any(r['status'] == 'running' for r in rows):
+            defer('Gemma анализирует журнал; новые запросы ждут завершения')
             start_worker()  # worker lock protects active inference, recovers a dead one
             return
         if time.time() < next_start_at(rows):
+            defer('Ожидаем следующий разбор по интервалу 7 минут')
             return
         available, reason = resource_available()
         if not available:
@@ -283,22 +295,31 @@ def schedule_tick() -> None:
                 defer('Нет новых завершённых забегов для анализа')
                 return
             enqueue(relative, trigger='automatic')
-        defer('Готов к разбору; интервал между запросами 7 минут')
+        defer('Журнал в очереди; ожидаем старт и ресурсное окно Gemma')
         start_worker()
 
 
 def snapshot() -> dict:
     rows = reports()
+    window = resources.state()
     for row in rows:
+        row['display_status'] = 'preparing' if row['status'] == 'running' and not row.get('inference_started') else row['status']
         try:
             row['stale'] = row['version'] != VERSION or sha((RUNS / row['run_path']).read_bytes()) != row['run_sha256']
         except OSError:
             row['stale'] = True
-    return {'model': MODEL, 'mode': 'Автоматически: один раз в 7 минут; перед разбором освобождаем память; после выгрузки возобновляем запуски',
-            'resource_note': 'Новые пачки временно не запускаются; текущие игры продолжаются. Ждём свободную память до 5 минут, затем Gemma и выгрузка. PAUSE не используем. Задержка обучения указана в разборе.',
-            'counts': {state: sum(row['status'] == state for row in rows) for state in ('queued', 'running', 'ready', 'invalid', 'failed')},
+    current = [r for r in rows if r['version'] == VERSION]
+    archived = [r for r in rows if r['version'] != VERSION]
+    scheduler = scheduler_state()
+    if any(r['status'] == 'running' for r in current):
+        note = 'Подготовка RAM; модель ещё не запущена' if any(r['display_status']=='preparing' for r in current) else 'Gemma анализирует журнал; новые запросы ждут завершения'
+        scheduler = {**scheduler, 'note':note}
+    return {'model': MODEL, 'version': VERSION, 'mode': 'Автоматически: один раз в 7 минут; перед разбором освобождаем память; после выгрузки возобновляем запуски',
+            'resource_note': f'Порог RAM {MIN_FREE_MB} МБ + запас окна. Новые пачки временно не запускаются; текущие игры продолжаются. Ждём память до 5 минут, затем Gemma и выгрузка. PAUSE не используем. Задержка обучения указана в разборе.',
+            'counts': {state: sum(row['display_status'] == state for row in current) for state in ('queued', 'preparing', 'running', 'ready', 'invalid', 'failed')},
+            'archive_counts': {state: sum(row['status'] == state for row in archived) for state in ('queued', 'running', 'ready', 'invalid', 'failed')},
             'quota_available_at': None, 'next_analysis_at': max(time.time(), next_start_at(rows)),
-            'scheduler': scheduler_state(), 'interval_sec': ANALYSIS_INTERVAL_SEC, 'memory_window': resources.state(),
+            'scheduler': scheduler, 'interval_sec': ANALYSIS_INTERVAL_SEC, 'required_free_mb': MIN_FREE_MB, 'memory_window': window,
             'reports': rows[:40]}
 
 
@@ -319,10 +340,14 @@ def resolve(run: dict, path: str) -> object:
 def validate(answer: dict, run: dict) -> dict:
     if not isinstance(answer, dict) or set(answer) != {'hypotheses', 'limitations', 'experiments'}:
         raise ValueError('Неверная схема ответа')
-    def texts(values: object, limit: int) -> None:
-        if not isinstance(values, list) or len(values) > limit or any(not isinstance(v, str) or not 1 <= len(v) <= 900 for v in values):
+    def texts(values: object, limit: int, max_length: int = 500) -> None:
+        if not isinstance(values, list) or len(values) > limit or any(not isinstance(v, str) or not 1 <= len(v) <= max_length for v in values):
             raise ValueError('Неверный список текста')
-    texts(answer['limitations'], 3)
+        if len(set(v.strip().casefold() for v in values)) != len(values):
+            raise ValueError('Повторяющийся текст модели; ответ не допущен к обучению')
+        if any(len(token) > 80 for v in values for token in v.split()):
+            raise ValueError('Нечитаемый длинный токен модели; ответ не допущен к обучению')
+    texts(answer['limitations'], 3, 220)
     texts(answer['experiments'], 2)
     hypotheses = answer['hypotheses']
     if not isinstance(hypotheses, list) or len(hypotheses) > 3:
@@ -334,6 +359,7 @@ def validate(answer: dict, run: dict) -> dict:
         texts(hypothesis['paths'], 5)
         for path in hypothesis['paths']:
             resolve(run, path)
+    texts([h['text'] for h in hypotheses], 3)
     return {'hypotheses': hypotheses, 'limitations': answer['limitations'],
             'experiments': [{'text': text, 'status': 'предложено', 'result': None} for text in answer['experiments']],
             'references': {path: resolve(run, path) for h in hypotheses for path in h['paths']},
@@ -364,7 +390,7 @@ def make_context(path: Path, run: dict) -> dict:
             if len(json.dumps(context, ensure_ascii=False).encode()) > 26000:
                 raise ValueError('Контекст боевой лаборатории превышает бюджет')
             return {'context': context, 'source_sha256': {'code': expected, 'balance': manifest['inputs']['balance.json']},
-                    'prompt_version': VERSION, 'schema': journal_schema(run), 'options': {**ollama.OPTIONS, 'num_ctx': 16384, 'num_predict': 1400}}
+                    'prompt_version': VERSION, 'schema': journal_schema(run), 'options': {**ollama.OPTIONS, 'repeat_penalty': 1.12, 'num_ctx': 16384, 'num_predict': 1400}}
     # No draft: identifiers come only from the actual journal.
     glossary = evidence.glossary_for(run, {'items': run.get('items'), 'bought_log': run.get('bought_log'), 'waves': run.get('waves')})
     hashes = evidence.source_hashes()
@@ -455,6 +481,7 @@ def run_one(row: dict) -> None:
         if sha(path.read_bytes()) != row['run_sha256']:
             raise ValueError('Журнал изменился во время анализа')
         row['status'] = 'ready'
+        row['quality_protocol'] = 'text-v1'
     except resources.MemoryPending as error:
         row.pop('error',None)
         row.update(status='queued',wait_reason=str(error),last_resource_wait_at=time.time())

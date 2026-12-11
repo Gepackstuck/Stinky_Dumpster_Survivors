@@ -716,7 +716,7 @@ def build(scope="train"):
             "farm": status_brief(), "procs": bot_procs(), "mem_mb": mem_free_mb()}
     base["progress"] = build_progress(ROOT, RUNS, everything, base["learning"])
     phase, generation = base["progress"]["phase"], base["progress"]["generation"]
-    if phase["kind"] in ("train1", "train2", "bench", "ab", "probe", "transition"):
+    if phase["kind"] in ("train1", "train2", "gate", "bench", "ab", "probe", "transition"):
         base["now"].update(title=phase["label"] + (f' · поколение {generation["number"]}' if phase["kind"] != "transition" else ""),
                            detail=phase["title"], eta="",
                            next="Следующий шаг цикла показан в плане ниже; после проверок начнётся новое поколение")

@@ -10,6 +10,37 @@ from training_guard import atomic_json
 
 
 class LocalAnalystTests(unittest.TestCase):
+    def test_memory_deferral_does_not_spend_inference_interval(self):
+        now=time.time()
+        rows=[{'status':'queued','started':now-20,'last_resource_wait_at':now-10}]
+        self.assertEqual(a.next_start_at(rows),0)
+        rows[0]['inference_started']=now-100
+        self.assertEqual(a.next_start_at(rows),now+a.ANALYSIS_INTERVAL_SEC-100)
+
+    def test_memory_preparation_not_counted_as_active_inference(self):
+        row=self.enqueue();row.update(status='running',started=time.time())
+        atomic_json(self.store/(row['id']+'.json'),row)
+        data=a.snapshot()
+        self.assertEqual(data['counts']['preparing'],1)
+        self.assertEqual(data['counts']['running'],0)
+
+    def test_quality_rejects_repeated_or_unreadable_text(self):
+        good={'hypotheses':[{'text':'Возможно, опасна толпа','paths':['waves[0].dmg']}],
+              'limitations':['Нет позиций'], 'experiments':['Бот: dash_save, сравнить выживаемость']}
+        self.assertTrue(a.validate(good,self.run))
+        for limitations in (['Нет позиций','Нет позиций'], ['experiments_'*15]):
+            with self.assertRaises(ValueError):
+                a.validate({**good,'limitations':limitations},self.run)
+
+    def test_snapshot_separates_current_and_archived_protocols(self):
+        row=self.enqueue()
+        row.update(version='old',status='invalid')
+        atomic_json(self.store/(row['id']+'.json'),row)
+        data=a.snapshot()
+        self.assertEqual(data['counts']['invalid'],0)
+        self.assertEqual(data['archive_counts']['invalid'],1)
+        self.assertEqual(data['version'],a.VERSION)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

@@ -242,13 +242,14 @@ def suggestions(base: Path = BASE) -> list[dict]:
     m = read(base / 'manifest.json')
     result = []
     for report in local_analyst.reports():
-        if report['status'] != 'ready' or report.get('provenance', {}).get('code_sha256') != m['code_sha256'] or report.get('provenance', {}).get('balance_sha256') != m['inputs']['balance.json']:
+        if report['status'] != 'ready' or report.get('quality_protocol') != 'text-v1' or report.get('provenance', {}).get('code_sha256') not in (m['code_sha256'], m['source_code']) or report.get('provenance', {}).get('balance_sha256') != m['inputs']['balance.json']:
             continue
         for experiment in report.get('analysis', {}).get('experiments', []):
             text = experiment['text']
             keys = sorted(set(BOUNDS).intersection(re.findall(r'[a-z][a-z0-9_]+', text.lower())))
+            target = 'bot' if text.strip().lower().startswith('бот:') else 'enemy'
             result.append({'report_id': report['id'], 'text': text, 'keys': keys,
-                           'status': 'priority' if keys else 'manual_design', 'run_path': report['run_path']})
+                           'status': 'bot_review' if target == 'bot' else 'priority' if keys else 'manual_design', 'run_path': report['run_path']})
     return result
 
 
@@ -282,6 +283,7 @@ def snapshot(base: Path = BASE) -> dict:
             'config': read(base / 'config.json'), 'candidates': rows, 'suggestions': suggestions(base),
             'human': read(base / 'human.json'), 'live_changed': False,
             'objective': 'Разные роли и режимы + умеренное давление; ранние смерти ограничены. Максимум убийств игрока не является целью.',
+            'known_limit': 'В исходном режиссёре оценка сборки читает range, тогда как ближнее оружие задаёт reach. Ближний бой может считаться дальним; контр-сборка не подтверждена. Исправление требует отдельной версии игры и нового контроля.',
             'promotion': 'review означает лабораторный сигнал на 12 парах, а не доказанный интерес или допуск в игру. Нужен ручной HD-плейтест.'}
 
 

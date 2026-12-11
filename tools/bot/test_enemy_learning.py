@@ -12,6 +12,16 @@ from training_guard import atomic_json
 
 
 class TacticalTests(unittest.TestCase):
+    def test_disabled_old_lab_does_not_spawn_workers(self):
+        import balance_lab
+        with tempfile.TemporaryDirectory() as temp:
+            base=Path(temp)
+            atomic_json(base/'manifest.json',{})
+            atomic_json(base/'config.json',{'enabled':False})
+            with patch.object(balance_lab,'BASE',base),patch.object(balance_lab.subprocess,'Popen') as process:
+                balance_lab.start_worker()
+                process.assert_not_called()
+
     def test_archive_keeps_distinct_observed_niches(self):
         def candidate(key, rate, entropy, score, decision='screened'):
             return {'id':key,'screen':{'n':6,'decision':decision,'lunge_hit_rate':rate,'source_entropy':entropy,'score':score}}
@@ -105,7 +115,7 @@ class TacticalTests(unittest.TestCase):
         samples=[[.5]*3 for _ in range(8)]
         original=copy.deepcopy(samples)
         keys=[('brain','dash_save@melee',0,1),('brain','danger_pad@ranged',0,1),('net',0,-3,3)]
-        reports=[dict(id='r',status='ready',provenance={'code_sha256':'c','balance_sha256':'b'},analysis={'experiments':[{'text':'Check dash_save and eval(bad)'}]})]
+        reports=[dict(id='r',status='ready',quality_protocol='text-v1',provenance={'code_sha256':'c','balance_sha256':'b'},analysis={'experiments':[{'text':'Check dash_save and eval(bad)'}]})]
         out, meta=g.guide(samples,[.5]*3,keys,random.Random(1),reports,'c','b')
         self.assertEqual(samples,original)
         self.assertEqual(out[:6],original[:6])
@@ -116,6 +126,9 @@ class TacticalTests(unittest.TestCase):
             self.assertTrue(.38 <= row[0] <= .62)
         out, meta=g.guide(samples,[.5]*3,keys,random.Random(1),reports,'other','b')
         self.assertEqual(out, samples)
+        self.assertEqual(meta['status'],'waiting')
+        reports[0].pop('quality_protocol')
+        out, meta=g.guide(samples,[.5]*3,keys,random.Random(1),reports,'c','b')
         self.assertEqual(meta['status'],'waiting')
 
 

@@ -284,7 +284,9 @@ def build_progress(root, runs_dir, records, learning, now=None, processes=None, 
         kind = "surrogate" if "surrogate.py" in names else "balance" if "balance_loop.py" in names else "farm"
     segment = history[-1] if history and history[-1]["title"] == pool["title"] and not mismatch else None
     manual_pause = os.path.exists(os.path.join(root, "tools", "bot", "PAUSE"))
-    blocked = manual_pause or pool["stale"] or not owner or mismatch or bool(workers and all(p["paused"] for p in workers))
+    resource_window = read_json(os.path.join(runs_dir, 'local_analysis/memory_window.json'), {})
+    analysis_wait = bool(resource_window.get('active') and resource_window.get('expires_at', 0) > now)
+    blocked = manual_pause or analysis_wait or pool["stale"] or not owner or mismatch or bool(workers and all(p["paused"] for p in workers))
     valid_pool = not mismatch and kind != "transition"
     title = pool["title"] if valid_pool else LABELS[kind]
     started = segment["started_at"] if segment and valid_pool else now - owner["elapsed_sec"] if owner and expected_kind else now - pool["elapsed_sec"] if valid_pool and not pool["stale"] else None
@@ -297,7 +299,7 @@ def build_progress(root, runs_dir, records, learning, now=None, processes=None, 
              "eta": eta, "finish_at": now + eta["seconds"] if eta["seconds"] is not None else None,
              "running": sum(not p["paused"] for p in workers), "paused": sum(p["paused"] for p in workers), "limit": pool["limit"],
              "cpu_idle": pool["cpu_idle"],
-             "manual_pause": manual_pause, "stale": pool["stale"], "updated_at": pool["updated_at"], "note": pool["note"],
+             "manual_pause": manual_pause, "analysis_wait": analysis_wait, "stale": pool["stale"], "updated_at": pool["updated_at"], "note": pool["note"],
              "runs_done": None, "runs_total": None, "runs_per_batch": None}
     attempt = re.search(r"\(повтор (\d+)\)", title)
     phase["attempt"] = int(attempt[1]) if attempt else 0

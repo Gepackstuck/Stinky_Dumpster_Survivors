@@ -9,7 +9,7 @@ def guide(samples, mean, keys, rng, reports, code_sha, balance_sha):
     selected = []
     for report in reports:
         provenance = report.get('provenance', {})
-        if report.get('status') != 'ready' or provenance.get('code_sha256') != code_sha or provenance.get('balance_sha256') != balance_sha:
+        if report.get('status') != 'ready' or report.get('quality_protocol') != 'text-v1' or provenance.get('code_sha256') != code_sha or provenance.get('balance_sha256') != balance_sha:
             continue
         text = ' '.join(x['text'] for x in report.get('analysis', {}).get('experiments', []))
         mentioned = BOT_KEYS.intersection(re.findall(r'[a-z][a-z0-9_]+', text.lower()))
