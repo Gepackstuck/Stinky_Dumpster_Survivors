@@ -1,0 +1,349 @@
+{
+  "id": "41c98ee36b0f29e23f800d45b801f39d64a1af490cb8c7acc3727cd44ff2b360",
+  "run_path": "train2_20261211_frozen1/g00_c12/pro_s730017_r0.json",
+  "run_sha256": "3c013d234ab5a05a0523bf1d51d784dc1f347e53541c444f5d266e664030d435",
+  "version": "gemma-live-v1",
+  "model": "gemma4:12b-it-q4_K_M",
+  "status": "invalid",
+  "created": 1796999105.404202,
+  "kind": "train",
+  "provenance": {
+    "code_sha256": "0ff9a7c4bb1ad5457543b06f76006e734a82cad054ce7e49feaf894e6b4fba13",
+    "balance_sha256": "99e148422340770ad0a9e17ea2fb8797b55ffc13f23bc4f8c95753d6270b0e94",
+    "policy_tag": "78717169ab",
+    "balance_tag": "386a1906c1",
+    "pair_sha256": {
+      "brain.json": "9ff43eba93c119cf6c90a7bc77419026e04c0ea70cccf391e6e9675165b3ef93",
+      "policy.json": "fbb13af52f94f98758543729802d16e461f6ef67d00c8eab82fbba83da007d37"
+    },
+    "pair_note": "Сохранённая пара проверена по policy_tag",
+    "hero": "squid",
+    "danger": 1,
+    "seed": 730017,
+    "run": 0,
+    "generation": 1,
+    "candidate": "c12",
+    "explore": 4.0,
+    "noise": {
+      "items": {
+        "battery": -3.503,
+        "bloody_rag": 2.901,
+        "bottle_mine": -4.685,
+        "bucket_turret": -6.73,
+        "crowbar": 1.58,
+        "cursed_cigcase": -1.567,
+        "cursed_mirror": 0.363,
+        "cursed_shawarma": -4.036,
+        "cursed_voodoo": -5.162,
+        "dead_rat": -1.349,
+        "diarrhea": 0.596,
+        "foil_hat": -2.189,
+        "ghost_granny": -7.658,
+        "gum": -0.351,
+        "holey_sock": -5.853,
+        "rubber_boot": -2.579,
+        "stray_dog": 3.688
+      },
+      "weapons": {
+        "blowtorch": -1.138,
+        "bottle": 1.01,
+        "condensed_milk": 4.902,
+        "frying_pan": 7.38,
+        "laser_pointer": 0.033,
+        "lighter": -1.945,
+        "pipe_gun": 3.649,
+        "plunger": 0.009,
+        "rolling_pin": -2.391,
+        "rotten_cheese": -0.739,
+        "shiv": -2.694,
+        "shovel": 0.097,
+        "slipper": 7.459,
+        "spray_can": -5.094
+      }
+    }
+  },
+  "facts": {
+    "metrics": {
+      "hero": "squid",
+      "result": "death",
+      "danger": 1,
+      "wave": 12,
+      "level": 21,
+      "killer": "spitter",
+      "dashes": 1564,
+      "ults": 35,
+      "total_received": 213.34,
+      "dominant_source": "spitter"
+    },
+    "incoming_source_sums": {
+      "spitter": 33.66,
+      "boss_mega_hamster": 22.2,
+      "wifi_ghost": 13.42,
+      "wire": 13.42,
+      "squid_gopnik": 7.04,
+      "boss_rat_queen": 6.82,
+      "bruiser": 6.82
+    },
+    "wave_paths": {
+      "2": "waves[0]",
+      "3": "waves[1]",
+      "4": "waves[2]",
+      "5": "waves[3]",
+      "6": "waves[4]",
+      "7": "waves[5]",
+      "8": "waves[6]",
+      "9": "waves[7]",
+      "10": "waves[8]",
+      "11": "waves[9]",
+      "12": "waves[10]"
+    },
+    "largest_outgoing": "condensed_milk",
+    "waves": [
+      {
+        "w": 2,
+        "sec": 26.1,
+        "min_hp_ratio": 0.81,
+        "max_hp": 16.0,
+        "dmg": 4.0,
+        "src": {},
+        "kills": 27,
+        "earned": 32
+      },
+      {
+        "w": 3,
+        "sec": 31.1,
+        "min_hp_ratio": 1.0,
+        "max_hp": 17.0,
+        "dmg": 0.0,
+        "src": {},
+        "kills": 93,
+        "earned": 106
+      },
+      {
+        "w": 4,
+        "sec": 36.1,
+        "min_hp_ratio": 1.0,
+        "max_hp": 25.0,
+        "dmg": 0.0,
+        "src": {},
+        "kills": 148,
+        "earned": 139
+      },
+      {
+        "w": 5,
+        "sec": 41.2,
+        "min_hp_ratio": 1.0,
+        "max_hp": 27.0,
+        "dmg": 0.0,
+        "src": {},
+        "kills": 185,
+        "earned": 158
+      },
+      {
+        "w": 6,
+        "sec": 46.2,
+        "min_hp_ratio": 0.81,
+        "max_hp": 28.0,
+        "dmg": 14.38,
+        "src": {
+          "?": 6.38
+        },
+        "kills": 181,
+        "earned": 131
+      },
+      {
+        "w": 7,
+        "sec": 51.2,
+        "min_hp_ratio": 0.58,
+        "max_hp": 30.0,
+        "dmg": 20.46,
+        "src": {
+          "boss_rat_queen": 6.82,
+          "bruiser": 6.82,
+          "spitter": 6.82
+        },
+        "kills": 362,
+        "earned": 190
+      },
+      {
+        "w": 8,
+        "sec": 56.1,
+        "min_hp_ratio": 0.81,
+        "max_hp": 31.0,
+        "dmg": 13.04,
+        "src": {
+          "squid_gopnik": 7.04
+        },
+        "kills": 259,
+        "earned": 180
+      },
+      {
+        "w": 9,
+        "sec": 61.1,
+        "min_hp_ratio": 0.97,
+        "max_hp": 33.0,
+        "dmg": 21.0,
+        "src": {},
+        "kills": 298,
+        "earned": 258
+      },
+      {
+        "w": 10,
+        "sec": 61.1,
+        "min_hp_ratio": 0.75,
+        "max_hp": 55.0,
+        "dmg": 36.0,
+        "src": {
+          "boss_mega_hamster": 9.0
+        },
+        "kills": 325,
+        "earned": 234
+      },
+      {
+        "w": 11,
+        "sec": 61.1,
+        "min_hp_ratio": 0.63,
+        "max_hp": 58.0,
+        "dmg": 36.2,
+        "src": {
+          "boss_mega_hamster": 13.2
+        },
+        "kills": 346,
+        "earned": 219
+      },
+      {
+        "w": 12,
+        "sec": 58.5,
+        "min_hp_ratio": 0.03,
+        "max_hp": 60.0,
+        "dmg": 68.26,
+        "src": {
+          "spitter": 26.84,
+          "wifi_ghost": 13.42,
+          "wire": 13.42
+        },
+        "kills": 332,
+        "earned": 117
+      }
+    ],
+    "coverage": {
+      "recorded_waves": 11,
+      "final_wave": 12,
+      "note": "Суммы только записанных волн; dmg — падения HP, src — события player_hit. Это разные измерения."
+    }
+  },
+  "started": 1796999142.863335,
+  "worker_pid": 81654,
+  "protocol": {
+    "source_sha256": {
+      "scripts/autoload/balance.gd": "1beed36288e665a741eb57e527bc35236b48651f50b105f0d672e9322f472d40",
+      "tools/_bot_runs/train2_20261211_frozen1/frozen/balance.json": "99e148422340770ad0a9e17ea2fb8797b55ffc13f23bc4f8c95753d6270b0e94",
+      "tools/bot/bot_runner.gd": "ac4d88085c7f0a21c52e36aa9f0e08e5486ace8c8accb602d091e7930141d427",
+      "scripts/player/dash_component.gd": "93622dad21eb0248f8d8c8c77bf85f33ab3de9a0eeeb8d1bded6efc6ae9ddbd2",
+      "scripts/player/ultimate_component.gd": "246dd6c04aa174a31b7e939536ac455e4c42c475ce62c28bec7b8a2e2b762a8d",
+      "scripts/player/player_controller.gd": "2e4d9bad4b0492ba4826336e763dc7164d3b788fc8df4c75627e20b1b9c528b9",
+      "scripts/systems/item_library.gd": "62b6a358cbb0ba0ae98777729a6c6800996441896885beb3895694f6b3e6b90d"
+    },
+    "prompt_version": "gemma-live-v1",
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hypotheses",
+        "limitations",
+        "experiments"
+      ],
+      "properties": {
+        "hypotheses": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "paths"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 900
+              },
+              "paths": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "string",
+                  "maxLength": 900
+                }
+              }
+            }
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "maxLength": 900
+          }
+        },
+        "experiments": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "maxLength": 900
+          }
+        }
+      }
+    },
+    "options": {
+      "num_ctx": 16384,
+      "num_predict": 1400,
+      "temperature": 0,
+      "seed": 42,
+      "presence_penalty": 0,
+      "repeat_penalty": 1,
+      "top_p": 1,
+      "top_k": 0,
+      "min_p": 0
+    },
+    "system_sha256": "a78b334eeb48c49cf3c79f392645434dd3de86cdef817a163f8f3fbd62068bd1",
+    "context_sha256": "c5f3475053da3d0a2a220b8e80ef9c4355c1590ad5909f88067c6ed753538081"
+  },
+  "model_build": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+  "ollama_version": {
+    "version": "0.40.16"
+  },
+  "baseline": {
+    "ollama_rss_bytes": 34979840,
+    "ollama_processes": [
+      {
+        "pid": 59305,
+        "rss_bytes": 34979840,
+        "runner": false
+      }
+    ],
+    "bot_count": 10
+  },
+  "measurement": {
+    "wall_sec": 71.14,
+    "peak_ollama_rss_bytes": 9663119360,
+    "bot_counts": [
+      9,
+      10
+    ],
+    "farm_pause_sec": 0,
+    "farm_slowdown_pct": null,
+    "note": "Без PAUSE. RSS и длительность измерены; процент замедления обучения не установлен."
+  },
+  "response_counts": {
+    "prompt_eval_count": 7721,
+    "eval_count": 428,
+    "done_reason": "stop"
+  },
+  "error": "Недопустимый путь: 11",
+  "finished": 1796999214.077903,
+  "duration_sec": 71.21
+}

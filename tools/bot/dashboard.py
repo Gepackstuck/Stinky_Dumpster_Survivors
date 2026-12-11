@@ -10,6 +10,8 @@ from advise import HP_TARGET
 from pool import mem_free_mb
 import ceiling
 from dashboard_progress import build_progress
+from pathlib import Path
+import local_analyst
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -72,7 +74,7 @@ def load_all():
             kind = "surrogate"
         else:
             kind = "farm"
-        src = {"kind": kind, "dir": rel[0], "sub": sub, "mtime": mt}
+        src = {"kind": kind, "dir": rel[0], "sub": sub, "mtime": mt, "path": os.path.relpath(p, RUNS)}
         CACHE[p] = (mt, compact(r, src))
     for p in list(CACHE):
         if p not in seen:
@@ -301,7 +303,7 @@ def run_card(r, details=False):
            "hero": r["hero"], "danger": r["danger"], "wave": r["wave"], "result": r["result"], "killer": r["killer"],
            "t": src["mtime"], "level": r.get("metrics", {}).get("level", r["level"]), "generation": int(match[1]) + 1 if match else None,
            "candidate": match[2] if match else None, "weapons": [f'{w["id"]}:{w["tier"]}' for w in r["weapons"]],
-           "metrics": r.get("metrics", {})}
+           "metrics": r.get("metrics", {}), "run_path": src.get("path")}
     if details:
         received = {}
         for wave in r["waves"]:
@@ -737,7 +739,10 @@ class H(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path.startswith("/api/data"):
+        if self.path.startswith("/api/analysis"):
+            body = json.dumps(local_analyst.snapshot(), ensure_ascii=False).encode()
+            ct = "application/json; charset=utf-8"
+        elif self.path.startswith("/api/data"):
             m = re.search(r"scope=([^&]+)", self.path)
             scope = urllib.parse.unquote(m.group(1)) if m else "train"
             if scope.startswith("dir:") and "/" not in scope:
@@ -778,6 +783,28 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        if self.path.startswith("/api/analysis"):
+            # Local UI only. Reject cross-origin form submissions and oversized bodies.
+            origin = self.headers.get("Origin")
+            if origin and origin not in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"):
+                self.send_error(403)
+                return
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 2048 or self.headers.get("Content-Type") != "application/json":
+                    raise ValueError("Invalid request")
+                request = json.loads(self.rfile.read(size))
+                row = local_analyst.enqueue(request["run_path"])
+                local_analyst.start_worker()
+                body = json.dumps({"ok": True, "id": row["id"], "status": row["status"]}).encode()
+            except (ValueError, KeyError, TypeError, OSError) as error:
+                self.send_error(400, str(error).encode('ascii', 'replace').decode())
+                return
+            self.send_response(202)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if not self.path.startswith("/api/control"):
             self.send_error(404)
             return
@@ -799,6 +826,7 @@ class H(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    threading.Thread(target=local_analyst.queue_loop, daemon=True).start()
     threading.Thread(target=refresher, daemon=True).start()
     print(f"панель: http://127.0.0.1:{PORT}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

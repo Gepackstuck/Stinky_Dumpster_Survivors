@@ -1,0 +1,127 @@
+import json
+from pathlib import Path
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+import local_analyst as a
+from training_guard import atomic_json
+
+
+class LocalAnalystTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.runs = self.root / 'runs'
+        self.store = self.runs / 'local_analysis'
+        self.path = self.runs / 'train2_test/g00_c1/pro_s1_r0.json'
+        self.path.parent.mkdir(parents=True)
+        self.run = {'hero': 'hobo', 'wave': 1, 'result': 'timeout', 'dashes': 0, 'ults': 0,
+                    'waves': [{'w': 1, 'dmg': 0, 'src': {}, 'min_hp_ratio': 0, 'sec': 12}]}
+        self.write_run(self.run)
+        for name, value in [('RUNS', self.runs), ('STORE', self.store)]:
+            patcher = patch.object(a, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def write_run(self, value):
+        import os
+        self.path.write_text(json.dumps(value))
+        os.utime(self.path, (time.time()-10, time.time()-10))
+
+    def enqueue(self):
+        return a.enqueue(str(self.path.relative_to(self.runs)))
+
+    def test_dedup_input_hash_and_staleness(self):
+        first = self.enqueue()
+        self.assertEqual(self.enqueue()['id'], first['id'])
+        self.assertFalse(a.snapshot()['reports'][0]['stale'])
+        self.run['result'] = 'stuck'
+        self.write_run(self.run)
+        self.assertTrue(a.snapshot()['reports'][0]['stale'])
+        self.assertNotEqual(first['id'], self.enqueue()['id'])
+
+    def test_boundary_incomplete_and_nan(self):
+        for path in ('../outside_s1_r0.json', 'local_analysis/queue.json'):
+            with self.assertRaises((ValueError, FileNotFoundError)):
+                a.enqueue(path)
+        for result in ('running', None):
+            self.run['result'] = result
+            self.write_run(self.run)
+            with self.assertRaises(ValueError):
+                self.enqueue()
+        self.run.update(result='death', game_sec=float('nan'))
+        self.write_run(self.run)
+        with self.assertRaises(ValueError):
+            self.enqueue()
+
+    def test_zero_missing_and_outcomes(self):
+        for result in ('win', 'death', 'timeout', 'stuck'):
+            self.run['result'] = result
+            self.write_run(self.run)
+            facts = self.enqueue()['facts']['metrics']
+            self.assertEqual(facts['result'], result)
+            self.assertEqual(facts['total_received'], 0)
+            self.assertEqual(facts['dashes'], 0)
+        self.run['waves'][0].pop('dmg')
+        self.assertIsNone(a.calculated(self.run)['metrics']['total_received'])
+
+    def test_paths_reject_negative_and_trailing_syntax(self):
+        self.assertEqual(a.resolve(self.run, 'waves[0].dmg'), 0)
+        for path in ('waves[-1].dmg', 'waves[99].dmg', 'waves[0].dmg..', 'waves[0].missing', 'waves[0].dmg[0]', 'evidence.metrics'):
+            with self.assertRaises((ValueError, KeyError, IndexError)):
+                a.resolve(self.run, path)
+
+    def test_arbitrary_model_facts_rejected(self):
+        good = {'hypotheses': [{'text': 'Возможно, опасна толпа', 'paths': ['waves[0].dmg']}], 'limitations': ['Нет позиций'], 'experiments': ['Измерить дистанцию']}
+        result = a.validate(good, self.run)
+        self.assertEqual(result['experiments'][0]['status'], 'предложено')
+        self.assertIsNone(result['experiments'][0]['result'])
+        with self.assertRaises(ValueError):
+            a.validate(dict(good, facts=['выдумка']), self.run)
+        good['hypotheses'][0]['paths'] = ['waves[9]']
+        with self.assertRaises(IndexError):
+            a.validate(good, self.run)
+
+    def test_recover_crash_without_retry(self):
+        row = self.enqueue()
+        row.update(status='running', started=time.time())
+        atomic_json(self.store / (row['id']+'.json'), row)
+        with patch.object(a, 'run_one') as call:
+            a.work()
+        call.assert_not_called()
+        self.assertEqual(a.reports()[0]['status'], 'failed')
+
+    def test_failure_does_not_touch_training_and_unloads(self):
+        row = self.enqueue()
+        protocol = {'context': {}, 'source_sha256': {}, 'schema': a.SCHEMA, 'options': {'num_ctx': 16384, 'num_predict': 1400}}
+        def request(route, data=None, **kw):
+            if route == '/api/ps': return {'models': []}
+            if route == '/api/tags': return {'models': [{'name': a.MODEL, 'digest': 'build'}]}
+            if route == '/api/version': return {'version': 'test'}
+            if route == '/api/chat': raise TimeoutError('timeout')
+            return {}
+        with patch.object(a, 'make_context', return_value=protocol), patch.object(a, 'mem_free_mb', return_value=20000), patch.object(a.ollama, 'request', side_effect=request) as call:
+            a.run_one(row)
+        result = a.reports()[0]
+        self.assertEqual(result['status'], 'failed')
+        self.assertIn('timeout', result['error'])
+        self.assertTrue(any(c.args[0]=='/api/generate' and c.args[1]['keep_alive']==0 for c in call.call_args_list))
+        self.assertEqual(json.loads(self.path.read_text()), self.run)
+
+    def test_queue_cap_and_kind_split(self):
+        for n in range(a.MAX_QUEUE):
+            self.run['seed'] = n
+            self.write_run(self.run)
+            self.enqueue()
+        self.run['seed'] = 999
+        self.write_run(self.run)
+        with self.assertRaises(ValueError): self.enqueue()
+        self.assertEqual(a.kind_for('train2_x/gate_g00/a/pro_s1_r0.json'), 'gate')
+        self.assertEqual(a.kind_for('train2_x/bench_g00/pro_s1_r0.json'), 'bench')
+        self.assertEqual(a.kind_for('ab_x/pro_s1_r0.json'), 'ab')
+
+
+if __name__ == '__main__': unittest.main()

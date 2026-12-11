@@ -1036,6 +1036,45 @@ function inspectDefeat(id){
  if(details&&content){content.innerHTML=runDetailHTML(r);details.open=true;hideTip();details.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'})}
 }
 
+let analystState={reports:[],counts:{}}, analystError='', analystSelected='';
+const ANALYST_STATUS={queued:'В очереди',running:'Анализируется',ready:'Готово',invalid:'Невалидный ответ',failed:'Ошибка'};
+function analystReportHTML(row){
+ if(!row)return '<p class="hint">Локальный разбор ещё не заказан.</p>';
+ const p=row.provenance||{},a=row.analysis||{},m=row.measurement||{},facts=row.facts||{},metrics=facts.metrics||{};
+ const waves=(facts.waves||[]).map((w,i)=>`<div id="analysis-wave-${row.id}-${i}" class="damage-row"><b>Волна ${esc(w.w)}</b><span>мин. HP ${w.min_hp_ratio==null?'—':fmt(100*w.min_hp_ratio)+'%'}</span><div class="bar bad"><i style="width:${w.dmg==null?0:100*w.dmg/Math.max(1,...facts.waves.map(x=>x.dmg||0))}%"></i></div><b>${w.dmg==null?'—':fmt(w.dmg)} урона</b></div>`).join('');
+ const hypotheses=(a.hypotheses||[]).map(h=>`<li>${esc(h.text)}<div class="mini">${h.paths.map(path=>{const match=path.match(/^waves\[(\d+)\]/);return match?`<a href="#analysis-wave-${row.id}-${match[1]}">${esc(path)} → волна ${esc(facts.waves?.[Number(match[1])]?.w??'—')}</a>`:`<span>${esc(path)}${a.references&&path in a.references?' = '+esc(JSON.stringify(a.references[path]).slice(0,250)):''}</span>`}).join(' · ')}</div></li>`).join('');
+ return `<div class="row"><span class="pill ${row.status==='ready'?'good':'warn'}">${esc(ANALYST_STATUS[row.status]||row.status)}</span><span class="tag">${esc(row.kind)}</span>${row.stale?'<span class="pill warn">Устарел: вход или протокол изменён</span>':''}<span class="mini">${timeOf(row.finished||row.started||row.created)} · ${row.duration_sec==null?'—':fmt(row.duration_sec)+' с'}</span></div>
+ <p><b>${esc(p.hero)} · d${esc(p.danger)} · ${p.generation==null?'поколение неизвестно':'поколение '+p.generation}</b></p><p class="mini">${esc(row.run_path)}</p>
+ <h3 class="run-subhead">Факты, рассчитанные кодом</h3><p>Исход: ${esc(metrics.result)} · урон по записанным волнам: ${metrics.total_received==null?'неизвестно':fmt(metrics.total_received)} · рывки: ${metrics.dashes==null?'неизвестно':num(metrics.dashes)} · ульты: ${metrics.ults==null?'неизвестно':num(metrics.ults)}</p><p class="hint">${esc((facts.coverage||{}).note||'')}</p>${waves}
+ <p class="hint">Источники player_hit: ${esc(Object.entries(facts.incoming_source_sums||{}).map(([id,v])=>id+' '+fmt(v)).join(', ')||'не записаны')}. Значения dmg и src не взаимозаменяемы.</p>
+ <h3 class="run-subhead">Гипотезы Gemma</h3><p class="hint">Ссылки проверяются на существование и границы. Смысл и причины не подтверждены. Тексты модели не меняют веса CMA.</p>${hypotheses?'<ul>'+hypotheses+'</ul>':'<p class="hint">Готовых гипотез пока нет.</p>'}
+ ${a.limitations?.length?'<h3 class="run-subhead">Ограничения данных</h3><ul>'+a.limitations.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':''}
+ ${a.experiments?.length?'<h3 class="run-subhead">Предложения экспериментов</h3><ul>'+a.experiments.map(e=>'<li><span class="tag">'+esc(e.status)+'</span> '+esc(e.text)+'</li>').join('')+'</ul>':''}
+ ${row.error?'<p class="callout warn">'+esc(row.error)+'</p>':''}
+ <p class="mini">Модель ${esc(row.model)} · сборка ${esc((row.model_build||'неизвестна').slice(0,12))} · протокол ${esc(row.version)} · журнал SHA ${esc(row.run_sha256.slice(0,12))}<br>Код ${esc((p.code_sha256||'неизвестен').slice(0,12))} · баланс ${esc((p.balance_sha256||'неизвестен').slice(0,12))} · brain/policy ${esc(p.policy_tag||'неизвестны')}. ${esc(p.pair_note||'')}</p>
+ <p class="hint">${m.peak_ollama_rss_bytes?'Пик RSS Ollama '+fmt(m.peak_ollama_rss_bytes/1073741824)+' ГиБ · ':''}${m.wall_sec?'запрос '+fmt(m.wall_sec)+' с · ':''}${esc(m.note||'Без автоматических повторов. Модель выгружается после ответа.')}</p>`;
+}
+function analysisForRun(r){
+ if(!r.run_path)return '';
+ const row=(analystState.reports||[]).find(x=>x.run_path===r.run_path);
+ return `<div class="mt14"><h3 class="run-subhead">Локальный анализ Gemma</h3>${row?analystReportHTML(row):'<p class="hint">По запросу; до 2 разборов в час. Нужны 14.5 ГБ доступной памяти. Возможна конкуренция с фермой.</p>'}<button type="button" class="btn" data-analyse="${attr(r.run_path)}">${row?'Проверить очередь':'Разобрать Gemma'}</button></div>`;
+}
+function analystView(){
+ const c=analystState.counts||{},rows=analystState.reports||[];
+ const selected=rows.find(x=>x.id===analystSelected)||rows[0];
+ const body=`<p class="hint">CMA создаёт кандидатов → забеги → оценка и контроль → допуск чемпиона. Gemma отдельно объясняет наблюдения; веса не обучает.</p><div class="row">${Object.entries(ANALYST_STATUS).map(([key,label])=>`<span class="tag">${label}: ${c[key]||0}</span>`).join('')}</div><p class="hint">${esc(analystState.mode||'Ручной локальный анализ')}<br>${esc(analystState.resource_note||'')}${analystState.quota_available_at?'<br>Лимит часа исчерпан; продолжение очереди после '+timeOf(analystState.quota_available_at):''}</p>${analystError?'<p class="callout warn">'+esc(analystError)+'</p>':''}${rows.length?`<label class="mini">Забег <select id="analysis-select">${rows.map(r=>`<option value="${attr(r.id)}"${selected?.id===r.id?' selected':''}>${esc((r.provenance||{}).hero)} · ${esc(r.kind)} · ${esc(ANALYST_STATUS[r.status])} · ${esc(r.run_path)}</option>`).join('')}</select></label><div class="mt14">${analystReportHTML(selected)}</div>`:'<p class="hint">Откройте подробный разбор победы или поражения и нажмите «Разобрать Gemma».</p>'}`;
+ return card('Наблюдения Gemma',body,'Одна локальная модель, факты кодом, объяснения — гипотезы.',{id:'gemma-analysis'});
+}
+async function refreshAnalyst(){
+ try{const response=await fetch('/api/analysis',{cache:'no-store'});if(!response.ok)throw Error('Очередь недоступна');analystState=await response.json();analystError=''}catch(e){analystError=String(e)}
+}
+document.addEventListener('change',e=>{if(e.target.id==='analysis-select'){analystSelected=e.target.value;render(false)}});
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-analyse]');if(!button)return;
+ button.disabled=true;
+ try{const response=await fetch('/api/analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run_path:button.dataset.analyse})});if(!response.ok)throw Error('Не удалось поставить разбор: '+response.status);await refreshAnalyst();go('home','gemma-analysis')}catch(error){analystError=String(error);render(false)}finally{button.disabled=false}
+});
+refreshAnalyst();setInterval(async()=>{await refreshAnalyst();if(D)render(false)},10000);
 function runDetailHTML(r){
  if(!r)return '<div class="empty">Пока нет забега для разбора.</div>';
  const m=r.metrics||{},items=Object.entries(r.items||{}).filter(([,n])=>n>0),dealt=Object.entries(r.dealt||{}).sort((a,b)=>b[1]-a[1]);
@@ -1049,7 +1088,7 @@ function runDetailHTML(r){
  const dmgRows=dealt.map(([id,value])=>`<div class="damage-row"><span>${esc(damageName(id))}</span><div class="bar"><i style="width:${100*value/Math.max(1,...dealt.map(([,v])=>v))}%"></i></div><b>${num(Math.round(value))}</b></div>`).join('');
  const receivedRows=received.map(([id,value])=>`<div class="damage-row"><span>${esc(id&&id!=='?'?hurtSourceName(id):'Неизвестный источник')}</span><div class="bar bad"><i style="width:${100*value/Math.max(1,...received.map(([,v])=>v))}%"></i></div><b>${fmt(value,1)}</b></div>`).join('');
  const incoming=failed?`<section class="received-damage"><h3 class="run-subhead">Кто наносил урон</h3><p class="hint">Сумма по записанным волнам. Крупнейший источник урона может отличаться от источника последнего удара.</p><div class="scrollbox">${receivedRows||'<span class="mini">Источники урона в журнале не записаны.</span>'}</div></section>`:'';
- return `${cause}<div class="victory-run-heading"><div>${lab('hero',r.hero)} <span class="tag">d${r.danger} · ${esc(N.danger[r.danger]||'')}</span><span class="tag">${esc(buildName(r.build))}</span></div><div class="mini">${esc(new Date(r.t*1000).toLocaleString('ru-RU'))}${r.generation!=null?' · поколение '+r.generation:''}${r.candidate?' · '+esc(r.candidate):''} · seed ${esc(r.seed==null?'—':r.seed)}</div></div>
+ return `${analysisForRun(r)}${cause}<div class="victory-run-heading"><div>${lab('hero',r.hero)} <span class="tag">d${r.danger} · ${esc(N.danger[r.danger]||'')}</span><span class="tag">${esc(buildName(r.build))}</span></div><div class="mini">${esc(new Date(r.t*1000).toLocaleString('ru-RU'))}${r.generation!=null?' · поколение '+r.generation:''}${r.candidate?' · '+esc(r.candidate):''} · seed ${esc(r.seed==null?'—':r.seed)}</div></div>
  <div class="victory-metrics">${stats}</div>${incoming}
  <div class="grid g2 mt14"><div><h3 class="run-subhead">Оружие на финише</h3><div class="run-tags">${(r.weapons||[]).map(w=>`<span class="tag">${wl(w)}</span>`).join('')||'<span class="mini">не записано</span>'}</div><h3 class="run-subhead">Предметы на финише · ${items.reduce((a,[,n])=>a+n,0)} шт.</h3><div class="run-tags">${items.map(([id,n])=>`<span class="tag">${lab('item',id,'sm')} ×${n}</span>`).join('')||'<span class="mini">не записаны</span>'}</div></div>
  <div><h3 class="run-subhead">Урон за весь забег</h3><p class="hint">Включает проданное оружие и прочие источники. Список на финише может отличаться.</p><div class="scrollbox victory-damage">${dmgRows||'<span class="mini">не записан</span>'}</div><h3 class="run-subhead">Выбранные карточки</h3><div class="run-tags">${Object.entries(cardGroups).map(([key,n])=>{const [id,tier]=key.split(':');return `<span class="tag" data-tip="${attr(nm('card',id)+' · тир '+tier+' · выбрано '+n+' раз')}">${lab('card',id,'sm')} T${tier} ×${n}</span>`}).join('')||'<span class="mini">не записаны</span>'}</div></div></div>
@@ -1207,7 +1246,7 @@ function homeView(){
  const styleCards=(L.styles||[]).map(x=>card(esc(STYLE_RU[x.style]||x.style),`<div class="big" style="color:${STYLE_C[x.style]}">${x.n?fmt(x.win)+'%':'—'}</div><div class="mini">${num(x.n)} забегов · волна ${fmt(x.wave)}</div>${spark((x.by_gen||[]).map(g=>g.win),160,36,STYLE_C[x.style])}<div class="dash"></div>${(x.drift||[]).slice(0,3).map(d=>`<div class="hrow mini"><span class="grow">${esc(BP[d.k]||d.k)}</span><span>${fmt(d.start)} → ${fmt(d.now)}</span></div>`).join('')}`,null,{cls:'stylecard',info:'styles'})).join('');
  const extras=`<details class="det overview-details" data-det="home-details"${detOpen('home-details')}><summary>Заглянуть глубже: стили мозга и состояние фермы</summary><div id="styles" class="grid g4 mt14">${styleCards}</div><div class="mt14">${card('Состояние фермы',health,'Служебные показатели конвейера')}</div></details>`;
  const links=`<div class="explore-grid">${[['training','Динамика и эпохи','Кривые, кандидаты и контрольные замеры'],['roster','Герои и сборки','Кто выживает и с каким оружием'],['arsenal','Предпочтения бота','Оружие, предметы и карточки'],['balance','Баланс и A/B','Парные проверки и принятые правки']].map(([sec,title,sub])=>`<a href="${routeURL(sec)}" data-route="${sec}|"><span>${svgIcon(sectionDef(sec).icon)}</span><div><b>${title}</b><small>${sub}</small></div><span class="mut">↗</span></a>`).join('')}</div>`;
- return {h:pulse+reliabilityView()+timingProgressView()+insights+kpis+recentRunsView()+graphs+victoriesView()+defeatsView()+risks+extras+links,after:mountAll};
+ return {h:pulse+reliabilityView()+timingProgressView()+analystView()+insights+kpis+recentRunsView()+graphs+victoriesView()+defeatsView()+risks+extras+links,after:mountAll};
 }
 function targetBars(box,rows){
  const W=Math.max(300,box.clientWidth),H=270,pad=30,labelW=48,plotW=W-80;
