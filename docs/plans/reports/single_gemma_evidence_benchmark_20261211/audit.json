@@ -1,0 +1,80 @@
+{
+  "checked_at": 1796998144.741056,
+  "frozen": {
+    "mode": "frozen",
+    "balance_sha256": "99e148422340770ad0a9e17ea2fb8797b55ffc13f23bc4f8c95753d6270b0e94",
+    "code_sha256": "0ff9a7c4bb1ad5457543b06f76006e734a82cad054ce7e49feaf894e6b4fba13",
+    "created": 1796988768.031926,
+    "git_head": "bf0f6065f5685ba2f64c80d7f720e20d56bfd3b0"
+  },
+  "farm": {
+    "ollama_rss_bytes": 34865152,
+    "ollama_processes": [
+      {
+        "pid": 59305,
+        "rss_bytes": 34865152,
+        "runner": false
+      }
+    ],
+    "bot_count": 10
+  },
+  "loaded_models": {
+    "models": []
+  },
+  "pause_exists": false,
+  "environment": {
+    "started": 1796997786.2044039,
+    "pause_preexisting": false,
+    "frozen": {
+      "mode": "frozen",
+      "balance_sha256": "99e148422340770ad0a9e17ea2fb8797b55ffc13f23bc4f8c95753d6270b0e94",
+      "code_sha256": "0ff9a7c4bb1ad5457543b06f76006e734a82cad054ce7e49feaf894e6b4fba13",
+      "created": 1796988768.031926,
+      "git_head": "bf0f6065f5685ba2f64c80d7f720e20d56bfd3b0"
+    },
+    "baseline": {
+      "ollama_rss_bytes": 32653312,
+      "ollama_processes": [
+        {
+          "pid": 59305,
+          "rss_bytes": 32653312,
+          "runner": false
+        }
+      ],
+      "bot_count": 10
+    },
+    "api_version": {
+      "version": "0.40.16"
+    },
+    "model_info": {
+      "parent_model": "imatrix-20260927-12b/model-q4_K_M.gguf",
+      "format": "gguf",
+      "family": "gemma4",
+      "families": [
+        "gemma4"
+      ],
+      "parameter_size": "11.9B",
+      "quantization_level": "Q4_K_M",
+      "runner": "llamacpp"
+    }
+  },
+  "restored": {
+    "at": 1796998019.667915,
+    "pause_exists": false,
+    "models": {
+      "models": []
+    }
+  },
+  "completed": {
+    "at": 1796998019.535174,
+    "responses": 8
+  },
+  "same_evidence_as_qwen_critic": true,
+  "evidence_sha256": "6fb0d3b77d37532c3115a377376c8c2cb0b13fc4fcf3e70a8ca98f384ed9039a",
+  "draft_in_model_input": false,
+  "new_local_measured_calls": 8,
+  "warmup_calls": 1,
+  "cloud_calls": 0,
+  "workers": 0,
+  "tests_passed": 44
+}

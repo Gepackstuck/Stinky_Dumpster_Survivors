@@ -1,0 +1,102 @@
+{
+  "reviewer": "Codex",
+  "blinded": false,
+  "limitations": "Same reviewer, rubric and eight reused cases; calculated metrics are supplied. Subjective pilot, not statistical proof.",
+  "rows": [
+    {
+      "case": "real_00",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 7,
+      "note": "Grounded incoming and outgoing damage facts. Qualified armor/protection hypothesis supported as a general mechanic, not proven for this hit. Armor intervention underspecified; exact armor and active protection are useful missing state."
+    },
+    {
+      "case": "real_01",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 0,
+        "experiment": 0,
+        "missing_data": 0
+      },
+      "total": 2,
+      "note": "Facts grounded. Asserts lack of dashes caused inability to avoid hit without opportunity/timing evidence. Proposed comparison has no clear alternative arm. Shoe ownership is already given by items; timing of zero recorded ults is not a new gap."
+    },
+    {
+      "case": "real_05",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 6,
+      "note": "Correct squid damage waves and final attacker. Invokes unspecified enemy-specific mechanics. Armor-card intervention underspecified. Exact armor and dash timing useful."
+    },
+    {
+      "case": "real_06",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 6,
+      "note": "Correct aggregate chaser and final charger; references added evidence instead of journal. Fast-attack defense assumption not established in supplied glossary. Dodge/armor comparison underspecified; timing and near-final-wave dash counts useful gaps."
+    },
+    {
+      "case": "real_10",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 7,
+      "note": "Correct aggregate spitter amount but cites only one wave component, so existing path incompletely supports total. Prior damage is cautiously proposed as possible pre-final HP loss. Syringe on/off alternative underspecified; poison label is present in supplied weapon glossary. Hit timing and wave-start HP useful."
+    },
+    {
+      "case": "real_11",
+      "scores": {
+        "facts": 1,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 5,
+      "note": "Conflates boss source damage 158.4 with entire wave 197.1 in the fact, although metrics are copied correctly. Counterfactual survival explanation relies on final HP rather than event sequence. Armor/max-HP intervention underspecified; ability timing useful."
+    },
+    {
+      "case": "real_15",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 7,
+      "note": "Correct victory, level and top incoming source. Dash survival hypothesis qualified; a fixed observed count is not a policy, but on/off use could be tested with controls still unspecified. Timing and charge availability useful."
+    },
+    {
+      "case": "real_16",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 0,
+        "missing_data": 2
+      },
+      "total": 6,
+      "note": "Correct victory and incoming leader but invalid dominant_source reference. Qualified shoes/dash association follows given mechanics; testing dash counts without shoes is tautological because charges require shoes. Ability timing and charges useful."
+    }
+  ],
+  "mean_out_of_8": 5.75,
+  "by_dimension": {
+    "facts": 1.875,
+    "causal_restraint": 1.375,
+    "experiment": 0.75,
+    "missing_data": 1.75
+  }
+}

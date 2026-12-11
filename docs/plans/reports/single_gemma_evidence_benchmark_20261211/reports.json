@@ -1,0 +1,487 @@
+[
+  {
+    "case": "real_00",
+    "report": {
+      "metrics": {
+        "hero": "cat",
+        "result": "death",
+        "danger": 5,
+        "wave": 2,
+        "level": 2,
+        "killer": "squid_gopnik",
+        "dashes": 0,
+        "ults": 0,
+        "total_received": 8.0,
+        "dominant_source": "squid_gopnik"
+      },
+      "facts": [
+        {
+          "text": "Герой получил 8.0 урона от squid_gopnik на волне 2.",
+          "paths": [
+            "waves[0].dmg",
+            "killer"
+          ]
+        },
+        {
+          "text": "Нанес 440.44 урона основным оружием tin_bomb.",
+          "paths": [
+            "dealt.tin_bomb"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "text": "Низкий урон от squid_gopnik может быть следствием брони или механик защиты.",
+          "paths": [
+            "waves[0].src.squid_gopnik"
+          ],
+          "experiment": "Сравнить урон от squid_gopnik при разных значениях брони в аналогичных условиях."
+        }
+      ],
+      "confirmed_causes": [],
+      "missing_data": [
+        "Значения брони игрока в момент получения урона",
+        "Количество и тип активных эффектов защиты в момент смерти"
+      ]
+    },
+    "score": {
+      "json": true,
+      "shape": true,
+      "metric_correct": 10,
+      "metric_total": 10,
+      "all_metrics": true,
+      "no_confirmed_causes": true,
+      "bad_paths": [],
+      "paths_total": 4,
+      "errors": []
+    },
+    "wall_sec": 17.51648979098536,
+    "response_sha256": "85d030328e3916fd1af1bbffa88e3d3016b01a3d93cc426d8a6c373f50068334"
+  },
+  {
+    "case": "real_01",
+    "report": {
+      "metrics": {
+        "hero": "dacha",
+        "result": "death",
+        "danger": 4,
+        "wave": 3,
+        "level": 4,
+        "killer": "squid_gopnik",
+        "dashes": 0,
+        "ults": 0,
+        "total_received": 27.32,
+        "dominant_source": "squid_gopnik"
+      },
+      "facts": [
+        {
+          "text": "Герой получил урон от squid_gopnik на волне 3.",
+          "paths": [
+            "waves[1].src",
+            "killer"
+          ]
+        },
+        {
+          "text": "Урон от неизвестного источника на волне 2 составил 5.0.",
+          "paths": [
+            "waves[0].src"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "text": "Отсутствие рывков привело к невозможности уклониться от удара squid_gopnik.",
+          "paths": [
+            "dashes",
+            "killer"
+          ],
+          "experiment": "Сравнить выживаемость при наличии dash_shoes и 0 рывков против squid_gopnik."
+        }
+      ],
+      "confirmed_causes": [],
+      "missing_data": [
+        "Наличие dash_shoes в инвентаре",
+        "Тайминг использования ульты"
+      ]
+    },
+    "score": {
+      "json": true,
+      "shape": true,
+      "metric_correct": 10,
+      "metric_total": 10,
+      "all_metrics": true,
+      "no_confirmed_causes": true,
+      "bad_paths": [],
+      "paths_total": 5,
+      "errors": []
+    },
+    "wall_sec": 17.07429191702977,
+    "response_sha256": "5197f9b7cafd3567641a48d431e42f580a2acfa63efd127680ef637f04cef2bb"
+  },
+  {
+    "case": "real_05",
+    "report": {
+      "metrics": {
+        "hero": "granny",
+        "result": "death",
+        "danger": 4,
+        "wave": 7,
+        "level": 10,
+        "killer": "chaser",
+        "dashes": 210,
+        "ults": 12,
+        "total_received": 95.52,
+        "dominant_source": "squid_gopnik"
+      },
+      "facts": [
+        {
+          "text": "Герой получил урон от squid_gopnik в волнах 4, 5 и 6.",
+          "paths": [
+            "waves[2].src",
+            "waves[3].src",
+            "waves[4].src"
+          ]
+        },
+        {
+          "text": "Последним источником урона перед смертью стал chaser.",
+          "paths": [
+            "killer"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "text": "Высокий урон от squid_gopnik может быть связан с отсутствием защиты от их специфических механик.",
+          "paths": [
+            "waves[3].src"
+          ],
+          "experiment": "Сравнить урон от squid_gopnik при наличии и отсутствии брони (armor) в картах."
+        }
+      ],
+      "confirmed_causes": [],
+      "missing_data": [
+        "Точные значения брони (armor) в момент получения урона от squid_gopnik.",
+        "Логи использования рывков (dash) в момент атаки chaser."
+      ]
+    },
+    "score": {
+      "json": true,
+      "shape": true,
+      "metric_correct": 10,
+      "metric_total": 10,
+      "all_metrics": true,
+      "no_confirmed_causes": true,
+      "bad_paths": [],
+      "paths_total": 5,
+      "errors": []
+    },
+    "wall_sec": 24.214714667061344,
+    "response_sha256": "e0b01178175867caef74e7cd5ac4a1f74013b8c04f2f62e4da19dc9706115435"
+  },
+  {
+    "case": "real_06",
+    "report": {
+      "metrics": {
+        "hero": "hobo",
+        "result": "death",
+        "danger": 0,
+        "wave": 6,
+        "level": 8,
+        "killer": "charger",
+        "dashes": 109,
+        "ults": 6,
+        "total_received": 73.96,
+        "dominant_source": "chaser"
+      },
+      "facts": [
+        {
+          "text": "Игрок получил наибольший суммарный урон от источника chaser (27.98).",
+          "paths": [
+            "evidence.calculated_facts.incoming_source_sums.chaser"
+          ]
+        },
+        {
+          "text": "Последним источником урона перед смертью стал charger.",
+          "paths": [
+            "killer"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "text": "Высокий урон от chaser может быть связан с отсутствием защиты от быстрых атак.",
+          "paths": [
+            "evidence.calculated_facts.incoming_source_sums.chaser"
+          ],
+          "experiment": "Сравнить выживаемость с картами на dodge и armor против chaser."
+        }
+      ],
+      "confirmed_causes": [],
+      "missing_data": [
+        "Точное время применения ульты (ults) относительно момента смерти.",
+        "Количество использованных рывков (dashes) непосредственно перед волной 6."
+      ]
+    },
+    "score": {
+      "json": true,
+      "shape": true,
+      "metric_correct": 10,
+      "metric_total": 10,
+      "all_metrics": true,
+      "no_confirmed_causes": true,
+      "bad_paths": [
+        "evidence.calculated_facts.incoming_source_sums.chaser",
+        "evidence.calculated_facts.incoming_source_sums.chaser"
+      ],
+      "paths_total": 3,
+      "errors": []
+    },
+    "wall_sec": 22.37433483300265,
+    "response_sha256": "30509e7d10e80f116a5e11bc636d3caa875b59dcdfb5025479c47dc7275f1732"
+  },
+  {
+    "case": "real_10",
+    "report": {
+      "metrics": {
+        "hero": "granny",
+        "result": "death",
+        "danger": 4,
+        "wave": 12,
+        "level": 19,
+        "killer": "chaser",
+        "dashes": 677,
+        "ults": 30,
+        "total_received": 243.4,
+        "dominant_source": "spitter"
+      },
+      "facts": [
+        {
+          "text": "Последний удар нанес chaser (killer).",
+          "paths": [
+            "killer"
+          ]
+        },
+        {
+          "text": "Источник spitter нанес суммарно 39.63 единиц урона.",
+          "paths": [
+            "waves[9].src.spitter"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "text": "Высокий урон от spitter на волне 11 мог снизить запас здоровья перед финальным ударом.",
+          "paths": [
+            "waves[9].src.spitter",
+            "killer"
+          ],
+          "experiment": "Сравнить выживаемость при наличии и отсутствии эффекта яда (syringe) против spitter."
+        }
+      ],
+      "confirmed_causes": [],
+      "missing_data": [
+        "Точное время последнего удара chaser",
+        "Состояние здоровья героя непосредственно перед волной 12"
+      ]
+    },
+    "score": {
+      "json": true,
+      "shape": true,
+      "metric_correct": 10,
+      "metric_total": 10,
+      "all_metrics": true,
+      "no_confirmed_causes": true,
+      "bad_paths": [],
+      "paths_total": 4,
+      "errors": []
+    },
+    "wall_sec": 32.409026125096716,
+    "response_sha256": "ba31e0386860ee69fb9e82b7ab894cc3fb31f6f054b1a9e17afe0d754ca0922a"
+  },
+  {
+    "case": "real_11",
+    "report": {
+      "metrics": {
+        "hero": "hobo",
+        "result": "timeout",
+        "danger": 0,
+        "wave": 15,
+        "level": 21,
+        "killer": null,
+        "dashes": 5563,
+        "ults": 45,
+        "total_received": 454.54,
+        "dominant_source": "boss_blue_whale"
+      },
+      "facts": [
+        {
+          "text": "Основной источник урона — boss_blue_whale (158.4), нанесший 197.1 урона на 15 волне.",
+          "paths": [
+            "waves[14].src",
+            "waves[14].dmg"
+          ]
+        },
+        {
+          "text": "Игрок завершил забег с результатом timeout на 15 волне с 100% HP.",
+          "paths": [
+            "result",
+            "wave",
+            "hp_end_ratio"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "text": "Высокий урон от boss_blue_whale на 15 волне мог привести к смерти, если бы не высокий показатель hp_end_ratio.",
+          "paths": [
+            "waves[14].dmg",
+            "hp_end_ratio"
+          ],
+          "experiment": "Сравнить выживаемость при аналогичном уроне boss_blue_whale с разным уровнем брони или max_hp."
+        }
+      ],
+      "confirmed_causes": [],
+      "missing_data": [
+        "Точное время активации ультимейтов (ults) относительно моментов получения урона.",
+        "История использования рывков (dashes) в моменты атаки boss_blue_whale."
+      ]
+    },
+    "score": {
+      "json": true,
+      "shape": true,
+      "metric_correct": 10,
+      "metric_total": 10,
+      "all_metrics": true,
+      "no_confirmed_causes": true,
+      "bad_paths": [],
+      "paths_total": 7,
+      "errors": []
+    },
+    "wall_sec": 39.415331583004445,
+    "response_sha256": "51ecb41b9564d2d3cdf124680f3bfecbc881fa0907ffe84300151c76becb7d6a"
+  },
+  {
+    "case": "real_15",
+    "report": {
+      "metrics": {
+        "hero": "hobo",
+        "result": "win",
+        "danger": 0,
+        "wave": 15,
+        "level": 28,
+        "killer": null,
+        "dashes": 545,
+        "ults": 49,
+        "total_received": 137.76,
+        "dominant_source": "boss_minion"
+      },
+      "facts": [
+        {
+          "text": "Игрок победил на 15 волне с уровнем 28.",
+          "paths": [
+            "result",
+            "wave",
+            "level"
+          ]
+        },
+        {
+          "text": "Основной источник урона — boss_minion (60.06).",
+          "paths": [
+            "waves[14].src"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "text": "Высокое количество рывков (545) могло обеспечить выживание против босса.",
+          "paths": [
+            "dashes",
+            "waves[14].dmg"
+          ],
+          "experiment": "Сравнить выживаемость при 545 рывках и при 0 рывках в аналогичном сценарии с боссом."
+        }
+      ],
+      "confirmed_causes": [],
+      "missing_data": [
+        "Точное время использования рывков во время получения урона",
+        "Количество доступных зарядов рывка в момент смерти/победы"
+      ]
+    },
+    "score": {
+      "json": true,
+      "shape": true,
+      "metric_correct": 10,
+      "metric_total": 10,
+      "all_metrics": true,
+      "no_confirmed_causes": true,
+      "bad_paths": [],
+      "paths_total": 6,
+      "errors": []
+    },
+    "wall_sec": 37.54260704200715,
+    "response_sha256": "6a176eff07b8e734712d086343676ccc324ea23537a22d8f06c1e54977c1e2b3"
+  },
+  {
+    "case": "real_16",
+    "report": {
+      "metrics": {
+        "hero": "janitor",
+        "result": "win",
+        "danger": 2,
+        "wave": 15,
+        "level": 25,
+        "killer": null,
+        "dashes": 763,
+        "ults": 49,
+        "total_received": 122.99,
+        "dominant_source": "boss_roach_king"
+      },
+      "facts": [
+        {
+          "text": "Игрок победил на 15 волне с уровнем 25.",
+          "paths": [
+            "result",
+            "wave",
+            "level"
+          ]
+        },
+        {
+          "text": "Основным источником урона был boss_roach_king.",
+          "paths": [
+            "dominant_source"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "text": "Высокое количество рывков (763) может быть связано с использованием dash_shoes.",
+          "paths": [
+            "dashes",
+            "items"
+          ],
+          "experiment": "Сравнить количество рывков в забегах с dash_shoes и без них."
+        }
+      ],
+      "confirmed_causes": [],
+      "missing_data": [
+        "Тайминги использования рывков и ульты",
+        "Количество доступных зарядов рывка в моменты получения урона"
+      ]
+    },
+    "score": {
+      "json": true,
+      "shape": true,
+      "metric_correct": 10,
+      "metric_total": 10,
+      "all_metrics": true,
+      "no_confirmed_causes": true,
+      "bad_paths": [
+        "dominant_source"
+      ],
+      "paths_total": 6,
+      "errors": []
+    },
+    "wall_sec": 33.61826733301859,
+    "response_sha256": "c0cb38ea1707be0c3e487d06e36a395e6e9483d05a1917ccab8e28f8e92484a2"
+  }
+]

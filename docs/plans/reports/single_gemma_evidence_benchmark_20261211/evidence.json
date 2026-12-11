@@ -1,0 +1,855 @@
+{
+  "real_00": {
+    "calculated_facts": {
+      "metrics": {
+        "hero": "cat",
+        "result": "death",
+        "danger": 5,
+        "wave": 2,
+        "level": 2,
+        "killer": "squid_gopnik",
+        "dashes": 0,
+        "ults": 0,
+        "total_received": 8.0,
+        "dominant_source": "squid_gopnik"
+      },
+      "incoming_source_sums": {
+        "squid_gopnik": 8.0
+      },
+      "wave_paths": {
+        "2": "waves[0]"
+      },
+      "largest_outgoing": "tin_bomb"
+    },
+    "mechanics": {
+      "scope": "Only draft identifiers/equipped weapons; base parameters after frozen _scale, before tier/hero/class modifiers. Unlisted effects are unknown; do not infer them from names.",
+      "entries": {
+        "dash_shoes": {
+          "item": {
+            "fx": {
+              "dash": 1.0
+            }
+          }
+        },
+        "tin_bomb": {
+          "weapon": {
+            "damage": 26.0,
+            "cooldown": 2.3,
+            "aoe_radius": 46.0,
+            "flight_sec": 0.55,
+            "tag": "ВЗРЫВ"
+          }
+        }
+      },
+      "hero_ult_kind": "freeze",
+      "definitions": {
+        "mods": "Additive stat modifiers; speed/attack_speed/dodge/crit are percentage points. armor mitigates raw incoming hits; max_hp raises capacity, not boss-specific resistance.",
+        "set_kitchen": "Counts toward kitchen weapon-class set; no dedicated boss resistance is defined by this effect.",
+        "dash": "Dash charges require owned dash_shoes; dash provides brief invulnerability. A zero count without shoes does not show a missed opportunity.",
+        "ult": "Charges from kills; freeze/heal/rage can help without direct dealt. Count alone gives no availability or timing.",
+        "logging": "dealt is outgoing; src sums player_hit events by attacker; dmg samples HP decreases per frame. Their totals need not match. min_hp_ratio is a within-wave minimum, not start HP. killer is only written for death; timeout/win are not death.",
+        "bought_log": "Entries are [wave, id, kind, price]; paths use zero-based list indices. Purchase before outcome is not a causal test."
+      },
+      "sources": {
+        "entries": "scripts/autoload/balance.gd: ITEMS, WEAPONS, HERO_ULT; frozen _scale",
+        "stats": "scripts/player/player_controller.gd:_on_hurt; scripts/systems/item_library.gd:_PERCENT_STATS",
+        "set_kitchen": "scripts/systems/item_library.gd:description",
+        "dash": "scripts/player/dash_component.gd:_owned_charges,try_dash",
+        "ult": "scripts/player/ultimate_component.gd:_ready,fire",
+        "logging": "tools/bot/bot_runner.gd:_on_hit,_close_wave,_end_run,_physics_process"
+      }
+    }
+  },
+  "real_01": {
+    "calculated_facts": {
+      "metrics": {
+        "hero": "dacha",
+        "result": "death",
+        "danger": 4,
+        "wave": 3,
+        "level": 4,
+        "killer": "squid_gopnik",
+        "dashes": 0,
+        "ults": 0,
+        "total_received": 27.32,
+        "dominant_source": "squid_gopnik"
+      },
+      "incoming_source_sums": {
+        "squid_gopnik": 28.11985
+      },
+      "wave_paths": {
+        "2": "waves[0]",
+        "3": "waves[1]"
+      },
+      "largest_outgoing": "rotten_cheese"
+    },
+    "mechanics": {
+      "scope": "Only draft identifiers/equipped weapons; base parameters after frozen _scale, before tier/hero/class modifiers. Unlisted effects are unknown; do not infer them from names.",
+      "entries": {
+        "dash_shoes": {
+          "item": {
+            "fx": {
+              "dash": 1.0
+            }
+          }
+        },
+        "rotten_cheese": {
+          "weapon": {
+            "damage": 3.8,
+            "cooldown": 0.5,
+            "radius": 85.0,
+            "tag": "ВОНЬ ВОКРУГ"
+          }
+        },
+        "turret": {
+          "weapon": {
+            "damage": 7.0,
+            "cooldown": 0.9,
+            "tag": "ТУРЕЛЬ",
+            "structure": true
+          }
+        }
+      },
+      "hero_ult_kind": "heal",
+      "definitions": {
+        "mods": "Additive stat modifiers; speed/attack_speed/dodge/crit are percentage points. armor mitigates raw incoming hits; max_hp raises capacity, not boss-specific resistance.",
+        "set_kitchen": "Counts toward kitchen weapon-class set; no dedicated boss resistance is defined by this effect.",
+        "dash": "Dash charges require owned dash_shoes; dash provides brief invulnerability. A zero count without shoes does not show a missed opportunity.",
+        "ult": "Charges from kills; freeze/heal/rage can help without direct dealt. Count alone gives no availability or timing.",
+        "logging": "dealt is outgoing; src sums player_hit events by attacker; dmg samples HP decreases per frame. Their totals need not match. min_hp_ratio is a within-wave minimum, not start HP. killer is only written for death; timeout/win are not death.",
+        "bought_log": "Entries are [wave, id, kind, price]; paths use zero-based list indices. Purchase before outcome is not a causal test."
+      },
+      "sources": {
+        "entries": "scripts/autoload/balance.gd: ITEMS, WEAPONS, HERO_ULT; frozen _scale",
+        "stats": "scripts/player/player_controller.gd:_on_hurt; scripts/systems/item_library.gd:_PERCENT_STATS",
+        "set_kitchen": "scripts/systems/item_library.gd:description",
+        "dash": "scripts/player/dash_component.gd:_owned_charges,try_dash",
+        "ult": "scripts/player/ultimate_component.gd:_ready,fire",
+        "logging": "tools/bot/bot_runner.gd:_on_hit,_close_wave,_end_run,_physics_process"
+      }
+    }
+  },
+  "real_05": {
+    "calculated_facts": {
+      "metrics": {
+        "hero": "granny",
+        "result": "death",
+        "danger": 4,
+        "wave": 7,
+        "level": 10,
+        "killer": "chaser",
+        "dashes": 210,
+        "ults": 12,
+        "total_received": 95.52,
+        "dominant_source": "squid_gopnik"
+      },
+      "incoming_source_sums": {
+        "squid_gopnik": 40.5504,
+        "chaser": 22.5168,
+        "cockroach": 14.6168,
+        "charger": 7.4184,
+        "microbe": 7.4184,
+        "spitter": 7.4184
+      },
+      "wave_paths": {
+        "2": "waves[0]",
+        "3": "waves[1]",
+        "4": "waves[2]",
+        "5": "waves[3]",
+        "6": "waves[4]",
+        "7": "waves[5]"
+      },
+      "largest_outgoing": "plunger"
+    },
+    "mechanics": {
+      "scope": "Only draft identifiers/equipped weapons; base parameters after frozen _scale, before tier/hero/class modifiers. Unlisted effects are unknown; do not infer them from names.",
+      "entries": {
+        "dash_shoes": {
+          "item": {
+            "fx": {
+              "dash": 1.0
+            }
+          }
+        },
+        "plunger": {
+          "weapon": {
+            "damage": 23.0,
+            "cooldown": 0.8,
+            "knockback": 340.0,
+            "reach": 80.0,
+            "arc_deg": 90.0,
+            "tag": "ОТБРОС"
+          }
+        },
+        "slipper": {
+          "weapon": {
+            "damage": 26.3169,
+            "cooldown": 2.5,
+            "aoe_radius": 40.0,
+            "flight_sec": 0.5,
+            "tag": "ВЗРЫВ"
+          }
+        },
+        "spray_can": {
+          "weapon": {
+            "damage": 3.5,
+            "cooldown": 0.1,
+            "jitter_deg": 12.0,
+            "proj_life": 0.32,
+            "burn_dps": 3.0,
+            "burn_duration": 2.0,
+            "pierce": 1,
+            "tag": "ПОДЖИГАЕТ"
+          }
+        },
+        "syringe": {
+          "weapon": {
+            "damage": 11.0,
+            "cooldown": 0.5,
+            "proj_speed": 380.0,
+            "pierce": 2,
+            "burn_dps": 6.0,
+            "burn_duration": 4.0,
+            "tag": "ЯД"
+          }
+        }
+      },
+      "hero_ult_kind": "barrage",
+      "definitions": {
+        "mods": "Additive stat modifiers; speed/attack_speed/dodge/crit are percentage points. armor mitigates raw incoming hits; max_hp raises capacity, not boss-specific resistance.",
+        "set_kitchen": "Counts toward kitchen weapon-class set; no dedicated boss resistance is defined by this effect.",
+        "dash": "Dash charges require owned dash_shoes; dash provides brief invulnerability. A zero count without shoes does not show a missed opportunity.",
+        "ult": "Charges from kills; freeze/heal/rage can help without direct dealt. Count alone gives no availability or timing.",
+        "logging": "dealt is outgoing; src sums player_hit events by attacker; dmg samples HP decreases per frame. Their totals need not match. min_hp_ratio is a within-wave minimum, not start HP. killer is only written for death; timeout/win are not death.",
+        "bought_log": "Entries are [wave, id, kind, price]; paths use zero-based list indices. Purchase before outcome is not a causal test."
+      },
+      "sources": {
+        "entries": "scripts/autoload/balance.gd: ITEMS, WEAPONS, HERO_ULT; frozen _scale",
+        "stats": "scripts/player/player_controller.gd:_on_hurt; scripts/systems/item_library.gd:_PERCENT_STATS",
+        "set_kitchen": "scripts/systems/item_library.gd:description",
+        "dash": "scripts/player/dash_component.gd:_owned_charges,try_dash",
+        "ult": "scripts/player/ultimate_component.gd:_ready,fire",
+        "logging": "tools/bot/bot_runner.gd:_on_hit,_close_wave,_end_run,_physics_process"
+      }
+    }
+  },
+  "real_06": {
+    "calculated_facts": {
+      "metrics": {
+        "hero": "hobo",
+        "result": "death",
+        "danger": 0,
+        "wave": 6,
+        "level": 8,
+        "killer": "charger",
+        "dashes": 109,
+        "ults": 6,
+        "total_received": 73.96,
+        "dominant_source": "chaser"
+      },
+      "incoming_source_sums": {
+        "chaser": 27.98,
+        "squid_gopnik": 15.92,
+        "charger": 13.14,
+        "spitter": 8.14,
+        "bruiser": 7.92,
+        "microbe": 4.0
+      },
+      "wave_paths": {
+        "1": "waves[0]",
+        "2": "waves[1]",
+        "3": "waves[2]",
+        "4": "waves[3]",
+        "5": "waves[4]",
+        "6": "waves[5]"
+      },
+      "largest_outgoing": "rolling_pin"
+    },
+    "mechanics": {
+      "scope": "Only draft identifiers/equipped weapons; base parameters after frozen _scale, before tier/hero/class modifiers. Unlisted effects are unknown; do not infer them from names.",
+      "entries": {
+        "dash_shoes": {
+          "item": {
+            "fx": {
+              "dash": 1.0
+            }
+          }
+        },
+        "frying_pan": {
+          "weapon": {
+            "damage": 32.0,
+            "cooldown": 0.95,
+            "knockback": 420.0,
+            "reach": 68.0,
+            "arc_deg": 100.0,
+            "tag": "ОТБРОС"
+          }
+        },
+        "rolling_pin": {
+          "weapon": {
+            "damage": 7.382880000000001,
+            "cooldown": 0.3,
+            "knockback": 90.0,
+            "reach": 72.0,
+            "arc_deg": 90.0,
+            "tag": "БЫСТРАЯ"
+          }
+        },
+        "sock": {
+          "weapon": {
+            "damage": 9.0,
+            "cooldown": 1.0,
+            "radius": 66.0,
+            "tag": "ВОНЬ ВОКРУГ"
+          }
+        },
+        "tin_bomb": {
+          "weapon": {
+            "damage": 26.0,
+            "cooldown": 2.3,
+            "aoe_radius": 46.0,
+            "flight_sec": 0.55,
+            "tag": "ВЗРЫВ"
+          }
+        }
+      },
+      "hero_ult_kind": "nuke",
+      "definitions": {
+        "mods": "Additive stat modifiers; speed/attack_speed/dodge/crit are percentage points. armor mitigates raw incoming hits; max_hp raises capacity, not boss-specific resistance.",
+        "set_kitchen": "Counts toward kitchen weapon-class set; no dedicated boss resistance is defined by this effect.",
+        "dash": "Dash charges require owned dash_shoes; dash provides brief invulnerability. A zero count without shoes does not show a missed opportunity.",
+        "ult": "Charges from kills; freeze/heal/rage can help without direct dealt. Count alone gives no availability or timing.",
+        "logging": "dealt is outgoing; src sums player_hit events by attacker; dmg samples HP decreases per frame. Their totals need not match. min_hp_ratio is a within-wave minimum, not start HP. killer is only written for death; timeout/win are not death.",
+        "bought_log": "Entries are [wave, id, kind, price]; paths use zero-based list indices. Purchase before outcome is not a causal test."
+      },
+      "sources": {
+        "entries": "scripts/autoload/balance.gd: ITEMS, WEAPONS, HERO_ULT; frozen _scale",
+        "stats": "scripts/player/player_controller.gd:_on_hurt; scripts/systems/item_library.gd:_PERCENT_STATS",
+        "set_kitchen": "scripts/systems/item_library.gd:description",
+        "dash": "scripts/player/dash_component.gd:_owned_charges,try_dash",
+        "ult": "scripts/player/ultimate_component.gd:_ready,fire",
+        "logging": "tools/bot/bot_runner.gd:_on_hit,_close_wave,_end_run,_physics_process"
+      }
+    }
+  },
+  "real_10": {
+    "calculated_facts": {
+      "metrics": {
+        "hero": "granny",
+        "result": "death",
+        "danger": 4,
+        "wave": 12,
+        "level": 19,
+        "killer": "chaser",
+        "dashes": 677,
+        "ults": 30,
+        "total_received": 243.4,
+        "dominant_source": "spitter"
+      },
+      "incoming_source_sums": {
+        "spitter": 39.634922,
+        "squid_gopnik": 39.164974,
+        "chaser": 35.540174,
+        "shield_bearer": 28.329948,
+        "microbe": 19.163374,
+        "cockroach": 15.5184,
+        "bruiser": 11.900703,
+        "boss_roach_king": 8.5184,
+        "charger": 8.2984,
+        "glutton": 8.0784,
+        "boss_mega_hamster": 7.6384
+      },
+      "wave_paths": {
+        "2": "waves[0]",
+        "3": "waves[1]",
+        "4": "waves[2]",
+        "5": "waves[3]",
+        "6": "waves[4]",
+        "7": "waves[5]",
+        "8": "waves[6]",
+        "9": "waves[7]",
+        "10": "waves[8]",
+        "11": "waves[9]",
+        "12": "waves[10]"
+      },
+      "largest_outgoing": "condensed_milk"
+    },
+    "mechanics": {
+      "scope": "Only draft identifiers/equipped weapons; base parameters after frozen _scale, before tier/hero/class modifiers. Unlisted effects are unknown; do not infer them from names.",
+      "entries": {
+        "blowtorch": {
+          "weapon": {
+            "damage": 3.0,
+            "cooldown": 0.11,
+            "jitter_deg": 9.0,
+            "proj_speed": 300.0,
+            "proj_life": 0.3,
+            "pierce": 2,
+            "range": 95.0,
+            "burn_dps": 3.0,
+            "burn_duration": 2.5,
+            "tag": "ПОДЖИГАЕТ"
+          }
+        },
+        "condensed_milk": {
+          "weapon": {
+            "damage": 14.0,
+            "cooldown": 0.45,
+            "slow_factor": 0.5,
+            "slow_duration": 2.0,
+            "pierce": 2,
+            "tag": "ЗАМЕДЛЯЕТ"
+          }
+        },
+        "dash_shoes": {
+          "item": {
+            "fx": {
+              "dash": 1.0
+            }
+          }
+        },
+        "extension_cord": {
+          "weapon": {
+            "damage": 18.0,
+            "cooldown": 0.8,
+            "chain_jumps": 4,
+            "chain_range": 80.0,
+            "chain_falloff": 0.85,
+            "tag": "ЦЕПНАЯ МОЛНИЯ"
+          }
+        },
+        "slingshot": {
+          "weapon": {
+            "damage": 14.0,
+            "cooldown": 0.55,
+            "ricochets": 2,
+            "ricochet_range": 110.0,
+            "tag": "ОТСКОКИ"
+          }
+        },
+        "syringe": {
+          "weapon": {
+            "damage": 11.0,
+            "cooldown": 0.5,
+            "proj_speed": 380.0,
+            "pierce": 2,
+            "burn_dps": 6.0,
+            "burn_duration": 4.0,
+            "tag": "ЯД"
+          }
+        }
+      },
+      "hero_ult_kind": "barrage",
+      "definitions": {
+        "mods": "Additive stat modifiers; speed/attack_speed/dodge/crit are percentage points. armor mitigates raw incoming hits; max_hp raises capacity, not boss-specific resistance.",
+        "set_kitchen": "Counts toward kitchen weapon-class set; no dedicated boss resistance is defined by this effect.",
+        "dash": "Dash charges require owned dash_shoes; dash provides brief invulnerability. A zero count without shoes does not show a missed opportunity.",
+        "ult": "Charges from kills; freeze/heal/rage can help without direct dealt. Count alone gives no availability or timing.",
+        "logging": "dealt is outgoing; src sums player_hit events by attacker; dmg samples HP decreases per frame. Their totals need not match. min_hp_ratio is a within-wave minimum, not start HP. killer is only written for death; timeout/win are not death.",
+        "bought_log": "Entries are [wave, id, kind, price]; paths use zero-based list indices. Purchase before outcome is not a causal test."
+      },
+      "sources": {
+        "entries": "scripts/autoload/balance.gd: ITEMS, WEAPONS, HERO_ULT; frozen _scale",
+        "stats": "scripts/player/player_controller.gd:_on_hurt; scripts/systems/item_library.gd:_PERCENT_STATS",
+        "set_kitchen": "scripts/systems/item_library.gd:description",
+        "dash": "scripts/player/dash_component.gd:_owned_charges,try_dash",
+        "ult": "scripts/player/ultimate_component.gd:_ready,fire",
+        "logging": "tools/bot/bot_runner.gd:_on_hit,_close_wave,_end_run,_physics_process"
+      }
+    }
+  },
+  "real_11": {
+    "calculated_facts": {
+      "metrics": {
+        "hero": "hobo",
+        "result": "timeout",
+        "danger": 0,
+        "wave": 15,
+        "level": 21,
+        "killer": null,
+        "dashes": 5563,
+        "ults": 45,
+        "total_received": 454.54,
+        "dominant_source": "boss_blue_whale"
+      },
+      "incoming_source_sums": {
+        "boss_blue_whale": 158.4,
+        "squid_gopnik": 63.78,
+        "charger": 46.86,
+        "chaser": 41.36,
+        "wifi_ghost": 27.5,
+        "boss_mega_hamster": 25.52,
+        "cockroach": 18.92,
+        "bruiser": 18.26,
+        "shield_bearer": 9.68,
+        "blinker": 9.24,
+        "mamka": 9.24,
+        "spitter": 9.02,
+        "microbe": 6.16
+      },
+      "wave_paths": {
+        "1": "waves[0]",
+        "2": "waves[1]",
+        "3": "waves[2]",
+        "4": "waves[3]",
+        "5": "waves[4]",
+        "6": "waves[5]",
+        "7": "waves[6]",
+        "8": "waves[7]",
+        "9": "waves[8]",
+        "10": "waves[9]",
+        "11": "waves[10]",
+        "12": "waves[11]",
+        "13": "waves[12]",
+        "14": "waves[13]",
+        "15": "waves[14]"
+      },
+      "largest_outgoing": "bottle"
+    },
+    "mechanics": {
+      "scope": "Only draft identifiers/equipped weapons; base parameters after frozen _scale, before tier/hero/class modifiers. Unlisted effects are unknown; do not infer them from names.",
+      "entries": {
+        "blowtorch": {
+          "weapon": {
+            "damage": 3.0,
+            "cooldown": 0.11,
+            "jitter_deg": 9.0,
+            "proj_speed": 300.0,
+            "proj_life": 0.3,
+            "pierce": 2,
+            "range": 95.0,
+            "burn_dps": 3.0,
+            "burn_duration": 2.5,
+            "tag": "ПОДЖИГАЕТ"
+          }
+        },
+        "bottle": {
+          "weapon": {
+            "damage": 18.0,
+            "cooldown": 0.8,
+            "ricochets": 4,
+            "ricochet_range": 140.0,
+            "tag": "ОТСКОКИ"
+          }
+        },
+        "dash_shoes": {
+          "item": {
+            "fx": {
+              "dash": 1.0
+            }
+          }
+        },
+        "extension_cord": {
+          "weapon": {
+            "damage": 18.0,
+            "cooldown": 0.8,
+            "chain_jumps": 4,
+            "chain_range": 80.0,
+            "chain_falloff": 0.85,
+            "tag": "ЦЕПНАЯ МОЛНИЯ"
+          }
+        },
+        "frying_pan": {
+          "weapon": {
+            "damage": 32.0,
+            "cooldown": 0.95,
+            "knockback": 420.0,
+            "reach": 68.0,
+            "arc_deg": 100.0,
+            "tag": "ОТБРОС"
+          }
+        },
+        "pipe_gun": {
+          "weapon": {
+            "damage": 8.0,
+            "cooldown": 1.0,
+            "pellets": 5,
+            "spread_deg": 9.0,
+            "proj_life": 0.45,
+            "pierce": 1,
+            "tag": "ДРОБЬ"
+          }
+        },
+        "rubber_boot": {
+          "item": {
+            "mods": {
+              "speed": 8.0,
+              "dodge": -2.0
+            }
+          }
+        }
+      },
+      "hero_ult_kind": "nuke",
+      "definitions": {
+        "mods": "Additive stat modifiers; speed/attack_speed/dodge/crit are percentage points. armor mitigates raw incoming hits; max_hp raises capacity, not boss-specific resistance.",
+        "set_kitchen": "Counts toward kitchen weapon-class set; no dedicated boss resistance is defined by this effect.",
+        "dash": "Dash charges require owned dash_shoes; dash provides brief invulnerability. A zero count without shoes does not show a missed opportunity.",
+        "ult": "Charges from kills; freeze/heal/rage can help without direct dealt. Count alone gives no availability or timing.",
+        "logging": "dealt is outgoing; src sums player_hit events by attacker; dmg samples HP decreases per frame. Their totals need not match. min_hp_ratio is a within-wave minimum, not start HP. killer is only written for death; timeout/win are not death.",
+        "bought_log": "Entries are [wave, id, kind, price]; paths use zero-based list indices. Purchase before outcome is not a causal test."
+      },
+      "sources": {
+        "entries": "scripts/autoload/balance.gd: ITEMS, WEAPONS, HERO_ULT; frozen _scale",
+        "stats": "scripts/player/player_controller.gd:_on_hurt; scripts/systems/item_library.gd:_PERCENT_STATS",
+        "set_kitchen": "scripts/systems/item_library.gd:description",
+        "dash": "scripts/player/dash_component.gd:_owned_charges,try_dash",
+        "ult": "scripts/player/ultimate_component.gd:_ready,fire",
+        "logging": "tools/bot/bot_runner.gd:_on_hit,_close_wave,_end_run,_physics_process"
+      }
+    }
+  },
+  "real_15": {
+    "calculated_facts": {
+      "metrics": {
+        "hero": "hobo",
+        "result": "win",
+        "danger": 0,
+        "wave": 15,
+        "level": 28,
+        "killer": null,
+        "dashes": 545,
+        "ults": 49,
+        "total_received": 137.76,
+        "dominant_source": "boss_minion"
+      },
+      "incoming_source_sums": {
+        "boss_minion": 60.06,
+        "boss_rat_queen": 20.5,
+        "boss_pigeon_papa": 20.02,
+        "microbe": 18.7,
+        "charger": 9.46
+      },
+      "wave_paths": {
+        "1": "waves[0]",
+        "2": "waves[1]",
+        "3": "waves[2]",
+        "4": "waves[3]",
+        "5": "waves[4]",
+        "6": "waves[5]",
+        "7": "waves[6]",
+        "8": "waves[7]",
+        "9": "waves[8]",
+        "10": "waves[9]",
+        "11": "waves[10]",
+        "12": "waves[11]",
+        "13": "waves[12]",
+        "14": "waves[13]",
+        "15": "waves[14]"
+      },
+      "largest_outgoing": "mosin"
+    },
+    "mechanics": {
+      "scope": "Only draft identifiers/equipped weapons; base parameters after frozen _scale, before tier/hero/class modifiers. Unlisted effects are unknown; do not infer them from names.",
+      "entries": {
+        "chef_apron": {
+          "item": {
+            "mods": {
+              "max_hp": 3.0
+            },
+            "fx": {
+              "set_kitchen": 1.0
+            }
+          }
+        },
+        "condensed_milk": {
+          "weapon": {
+            "damage": 14.0,
+            "cooldown": 0.45,
+            "slow_factor": 0.5,
+            "slow_duration": 2.0,
+            "pierce": 2,
+            "tag": "ЗАМЕДЛЯЕТ"
+          }
+        },
+        "crossbow": {
+          "weapon": {
+            "damage": 26.0,
+            "cooldown": 1.0,
+            "pierce": 4,
+            "proj_speed": 300.0,
+            "tag": "ПРОБИВАЕТ"
+          }
+        },
+        "dash_shoes": {
+          "item": {
+            "fx": {
+              "dash": 1.0
+            }
+          }
+        },
+        "mosin": {
+          "weapon": {
+            "damage": 62.0,
+            "cooldown": 1.9,
+            "pierce": 2,
+            "proj_speed": 520.0,
+            "proj_life": 1.2,
+            "tag": "СНАЙПЕР"
+          }
+        },
+        "pipe_gun": {
+          "weapon": {
+            "damage": 8.0,
+            "cooldown": 1.0,
+            "pellets": 5,
+            "spread_deg": 9.0,
+            "proj_life": 0.45,
+            "pierce": 1,
+            "tag": "ДРОБЬ"
+          }
+        },
+        "spray_can": {
+          "weapon": {
+            "damage": 3.5,
+            "cooldown": 0.1,
+            "jitter_deg": 12.0,
+            "proj_life": 0.32,
+            "burn_dps": 3.0,
+            "burn_duration": 2.0,
+            "pierce": 1,
+            "tag": "ПОДЖИГАЕТ"
+          }
+        }
+      },
+      "hero_ult_kind": "nuke",
+      "definitions": {
+        "mods": "Additive stat modifiers; speed/attack_speed/dodge/crit are percentage points. armor mitigates raw incoming hits; max_hp raises capacity, not boss-specific resistance.",
+        "set_kitchen": "Counts toward kitchen weapon-class set; no dedicated boss resistance is defined by this effect.",
+        "dash": "Dash charges require owned dash_shoes; dash provides brief invulnerability. A zero count without shoes does not show a missed opportunity.",
+        "ult": "Charges from kills; freeze/heal/rage can help without direct dealt. Count alone gives no availability or timing.",
+        "logging": "dealt is outgoing; src sums player_hit events by attacker; dmg samples HP decreases per frame. Their totals need not match. min_hp_ratio is a within-wave minimum, not start HP. killer is only written for death; timeout/win are not death.",
+        "bought_log": "Entries are [wave, id, kind, price]; paths use zero-based list indices. Purchase before outcome is not a causal test."
+      },
+      "sources": {
+        "entries": "scripts/autoload/balance.gd: ITEMS, WEAPONS, HERO_ULT; frozen _scale",
+        "stats": "scripts/player/player_controller.gd:_on_hurt; scripts/systems/item_library.gd:_PERCENT_STATS",
+        "set_kitchen": "scripts/systems/item_library.gd:description",
+        "dash": "scripts/player/dash_component.gd:_owned_charges,try_dash",
+        "ult": "scripts/player/ultimate_component.gd:_ready,fire",
+        "logging": "tools/bot/bot_runner.gd:_on_hit,_close_wave,_end_run,_physics_process"
+      }
+    }
+  },
+  "real_16": {
+    "calculated_facts": {
+      "metrics": {
+        "hero": "janitor",
+        "result": "win",
+        "danger": 2,
+        "wave": 15,
+        "level": 25,
+        "killer": null,
+        "dashes": 763,
+        "ults": 49,
+        "total_received": 122.99,
+        "dominant_source": "boss_roach_king"
+      },
+      "incoming_source_sums": {
+        "boss_roach_king": 21.310864,
+        "cockroach": 16.990864,
+        "boss_mega_hamster": 14.835432,
+        "charger": 14.790864,
+        "squid_gopnik": 14.155432,
+        "chaser": 10.735432,
+        "blinker": 8.275432,
+        "spitter": 8.055432,
+        "wifi_ghost": 7.835432,
+        "boss_trash_golem": 3.0
+      },
+      "wave_paths": {
+        "2": "waves[0]",
+        "3": "waves[1]",
+        "4": "waves[2]",
+        "5": "waves[3]",
+        "6": "waves[4]",
+        "7": "waves[5]",
+        "8": "waves[6]",
+        "9": "waves[7]",
+        "10": "waves[8]",
+        "11": "waves[9]",
+        "12": "waves[10]",
+        "13": "waves[11]",
+        "14": "waves[12]",
+        "15": "waves[13]"
+      },
+      "largest_outgoing": "mosin"
+    },
+    "mechanics": {
+      "scope": "Only draft identifiers/equipped weapons; base parameters after frozen _scale, before tier/hero/class modifiers. Unlisted effects are unknown; do not infer them from names.",
+      "entries": {
+        "bottle": {
+          "weapon": {
+            "damage": 18.0,
+            "cooldown": 0.8,
+            "ricochets": 4,
+            "ricochet_range": 140.0,
+            "tag": "ОТСКОКИ"
+          }
+        },
+        "crossbow": {
+          "weapon": {
+            "damage": 26.0,
+            "cooldown": 1.0,
+            "pierce": 4,
+            "proj_speed": 300.0,
+            "tag": "ПРОБИВАЕТ"
+          }
+        },
+        "dash_shoes": {
+          "item": {
+            "fx": {
+              "dash": 1.0
+            }
+          }
+        },
+        "mosin": {
+          "weapon": {
+            "damage": 62.0,
+            "cooldown": 1.9,
+            "pierce": 2,
+            "proj_speed": 520.0,
+            "proj_life": 1.2,
+            "tag": "СНАЙПЕР"
+          }
+        },
+        "pipe_gun": {
+          "weapon": {
+            "damage": 8.0,
+            "cooldown": 1.0,
+            "pellets": 5,
+            "spread_deg": 9.0,
+            "proj_life": 0.45,
+            "pierce": 1,
+            "tag": "ДРОБЬ"
+          }
+        },
+        "slingshot": {
+          "weapon": {
+            "damage": 14.0,
+            "cooldown": 0.55,
+            "ricochets": 2,
+            "ricochet_range": 110.0,
+            "tag": "ОТСКОКИ"
+          }
+        }
+      },
+      "hero_ult_kind": "nuke",
+      "definitions": {
+        "mods": "Additive stat modifiers; speed/attack_speed/dodge/crit are percentage points. armor mitigates raw incoming hits; max_hp raises capacity, not boss-specific resistance.",
+        "set_kitchen": "Counts toward kitchen weapon-class set; no dedicated boss resistance is defined by this effect.",
+        "dash": "Dash charges require owned dash_shoes; dash provides brief invulnerability. A zero count without shoes does not show a missed opportunity.",
+        "ult": "Charges from kills; freeze/heal/rage can help without direct dealt. Count alone gives no availability or timing.",
+        "logging": "dealt is outgoing; src sums player_hit events by attacker; dmg samples HP decreases per frame. Their totals need not match. min_hp_ratio is a within-wave minimum, not start HP. killer is only written for death; timeout/win are not death.",
+        "bought_log": "Entries are [wave, id, kind, price]; paths use zero-based list indices. Purchase before outcome is not a causal test."
+      },
+      "sources": {
+        "entries": "scripts/autoload/balance.gd: ITEMS, WEAPONS, HERO_ULT; frozen _scale",
+        "stats": "scripts/player/player_controller.gd:_on_hurt; scripts/systems/item_library.gd:_PERCENT_STATS",
+        "set_kitchen": "scripts/systems/item_library.gd:description",
+        "dash": "scripts/player/dash_component.gd:_owned_charges,try_dash",
+        "ult": "scripts/player/ultimate_component.gd:_ready,fire",
+        "logging": "tools/bot/bot_runner.gd:_on_hit,_close_wave,_end_run,_physics_process"
+      }
+    }
+  }
+}
