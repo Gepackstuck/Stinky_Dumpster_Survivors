@@ -35,11 +35,23 @@ CRITIC = """
 нет, откажись от гипотезы. Не добавляй возражений ради самого спора.
 Верни целиком исправленный отчёт по той же схеме, без отдельной рецензии.
 """
+EVIDENCE_CRITIC = """
+Дополнительно даны evidence.calculated_facts (детерминированные расчёты кода)
+и evidence.mechanics (ограниченный словарь из исходного кода замороженной игры).
+Значения metrics возьми из calculated_facts.metrics, не пересчитывай на глаз.
+Суммы источников и wave_paths помогут проверить утверждения и индексы.
+Словарь не доказывает, что эффект сработал в конкретный момент; не выдумывай
+свойства по названию. Для непокрытых механик укажи неопределённость.
+Ссылки paths по-прежнему только на исходный journal без префикса, не на evidence.
+"""
 
 
-def critic_messages(case: dict, draft: dict) -> list[dict]:
-    return [{"role": "system", "content": bench.SYSTEM + CRITIC},
-            {"role": "user", "content": json.dumps({"journal": case["input"], "draft": draft}, ensure_ascii=False, separators=(",", ":"))}]
+def critic_messages(case: dict, draft: dict, *, evidence: dict | None = None) -> list[dict]:
+    payload = {"journal": case["input"], "draft": draft}
+    if evidence is not None:
+        payload["evidence"] = evidence
+    return [{"role": "system", "content": bench.SYSTEM + CRITIC + (EVIDENCE_CRITIC if evidence is not None else "")},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False, separators=(",", ":"))}]
 
 
 def prepare_inputs() -> list[dict]:
@@ -103,14 +115,14 @@ def summarize(output: Path) -> dict:
     return result
 
 
-def run(output: Path) -> None:
+def run(output: Path, *, with_evidence: bool = False) -> None:
     output.mkdir(parents=True, exist_ok=True)
     with (output / ".lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        _run_locked(output)
+        _run_locked(output, with_evidence=with_evidence)
 
 
-def _run_locked(output: Path) -> None:
+def _run_locked(output: Path, *, with_evidence: bool = False) -> None:
     inputs = prepare_inputs()
     frozen = verify(ROOT / "tools/_bot_runs/train2_20261211_frozen1/frozen/manifest.json")
     protocol = {"model": MODEL, "draft_model": DRAFT_MODEL, "system": bench.SYSTEM + CRITIC,
@@ -118,9 +130,17 @@ def _run_locked(output: Path) -> None:
                 "cases": [r["case"]["id"] for r in inputs], "drafts": {r["case"]["id"]: r["draft_sha256"] for r in inputs},
                 "source_sha256": hashlib.sha256((SOURCE / "cases.json").read_bytes()).hexdigest(),
                 "latency_method": "saved Gemma wall time + new Qwen critic wall time; switching excluded"}
+    evidence_rows = {}
+    if with_evidence:
+        import analyst_evidence
+        evidence_rows = {r["case"]["id"]: analyst_evidence.evidence_for(r["case"], r["draft"]) for r in inputs}
+        protocol.update(system=bench.SYSTEM + CRITIC + EVIDENCE_CRITIC, evidence_source_hashes=analyst_evidence.source_hashes(),
+                        evidence_sha256=hashlib.sha256(json.dumps(evidence_rows, sort_keys=True).encode()).hexdigest())
     protocol_path = output / "protocol.json"
     if protocol_path.exists() and json.loads(protocol_path.read_text()) != protocol:
         raise RuntimeError("Protocol or saved drafts changed; use a new output directory")
+    if with_evidence:
+        atomic_json(output / "evidence.json", evidence_rows)
     atomic_json(protocol_path, protocol)
     if bench.request("/api/ps").get("models"):
         raise RuntimeError("A model is already loaded; leave it untouched")
@@ -153,7 +173,7 @@ def _run_locked(output: Path) -> None:
             path = output / "responses" / f"{MODEL.replace(':', '_')}_{case['id']}.json"
             if path.exists():
                 continue
-            result = bench.analyse(MODEL, case, messages=critic_messages(case, row["draft"]))
+            result = bench.analyse(MODEL, case, messages=critic_messages(case, row["draft"], evidence=evidence_rows.get(case["id"])))
             result.update(draft_wall_sec=row["draft_wall_sec"], draft_sha256=row["draft_sha256"],
                           pair_composed_wall_sec=row["draft_wall_sec"] + result["wall_sec"])
             atomic_json(path, result)
@@ -179,10 +199,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--summarize", action="store_true", help="Read existing results without inference or PAUSE")
+    parser.add_argument("--with-evidence", action="store_true", help="Give critic code-calculated facts and source-backed mechanics")
     args = parser.parse_args()
     if not args.summarize:
         signal.signal(signal.SIGTERM, handle_termination)
-        run(args.out)
+        run(args.out, with_evidence=args.with_evidence)
     print(json.dumps(summarize(args.out), ensure_ascii=False, indent=2))
 
 

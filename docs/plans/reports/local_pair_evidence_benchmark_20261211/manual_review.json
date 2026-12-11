@@ -1,0 +1,103 @@
+{
+  "reviewer": "Codex",
+  "blinded": false,
+  "rubric": "Same 0-2 facts/causal_restraint/experiment/missing_data rubric as earlier eight-case pilots.",
+  "limitations": "Same reviewer knows prior answers; eight reused cases; calculated metrics are supplied, not independently extracted by the model.",
+  "rows": [
+    {
+      "case": "real_00",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "total": 5,
+      "note": "Grounded facts; unchanged unsupported crowd-control inference. Existing source data requested again; positions useful. Tier test underspecified."
+    },
+    {
+      "case": "real_01",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "total": 5,
+      "note": "Grounded facts; retains low-turret-damage premise despite heal ultimate and adds unsupported armor/vulnerable-zone mechanism. Weapon replacement underspecified; enemy mechanics are one useful gap, armor-type distribution is speculative."
+    },
+    {
+      "case": "real_05",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 6,
+      "note": "Facts and wave paths now correct. Hypothesis invokes squid behavior on elite wave despite cited wave five being normal. Replacing enemy violates fixed experiment; speed/attack-speed intervention changes multiple parameters without matched controls. Useful positions and ability timing."
+    },
+    {
+      "case": "real_06",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 6,
+      "note": "Correct aggregate chaser total from supplied calculation, but cites added evidence outside permitted journal. Invents low ability counts in final wave from run totals. Card intervention underspecified; two useful telemetry gaps."
+    },
+    {
+      "case": "real_10",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 0,
+        "missing_data": 1
+      },
+      "total": 5,
+      "note": "Correct spitter aggregate and final attacker; only one component path given for sum. Hypotheses remain qualified, but enemy-removal/counterfactual absence checks do not isolate a policy decision. Incoming damage per weapon remains confused; positions useful."
+    },
+    {
+      "case": "real_11",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 6,
+      "note": "Correct timeout and boss facts with repaired level path. Adds plausible dodge hypothesis, yet retains protection-from-large-targets premise and rubber_boot-as-protection test despite supplied negative dodge modifier. Two useful telemetry gaps; no matched controls."
+    },
+    {
+      "case": "real_15",
+      "scores": {
+        "facts": 1,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "total": 4,
+      "note": "Removes named invented final attacker, but still narrates unknown last hit from empty killer in a victory. Retains absence-of-chef_apron premise although item present and unsupported incoming-damage reduction through kitchen set. Item intervention underspecified; prior source history already recorded."
+    },
+    {
+      "case": "real_16",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 6,
+      "note": "Repairs final-wave array index and numerical metrics. Purchase reference still points to speed rather than mosin; qualification and underspecified same-tier purchase intervention unchanged. Two useful gaps."
+    }
+  ],
+  "mean_out_of_8": 5.375,
+  "by_dimension": {
+    "facts": 1.875,
+    "causal_restraint": 1.125,
+    "experiment": 0.875,
+    "missing_data": 1.5
+  }
+}
