@@ -1,0 +1,222 @@
+{
+  "limit_usd": 0.15,
+  "approved_cases": 24,
+  "attempts": {
+    "real_12": {
+      "status": "completed",
+      "reserved_usd": 0.0051327,
+      "at": 1796992915.46855,
+      "usd": 0.0007018500000000001,
+      "peak_upper_usd": 0.0014037000000000001,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 0
+    },
+    "real_03": {
+      "status": "completed",
+      "reserved_usd": 0.0035073,
+      "at": 1796992923.0730581,
+      "usd": 0.000294504,
+      "peak_upper_usd": 0.000589008,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_19": {
+      "status": "completed",
+      "reserved_usd": 0.00594,
+      "at": 1796992926.293511,
+      "usd": 0.000768204,
+      "peak_upper_usd": 0.001536408,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_13": {
+      "status": "completed",
+      "reserved_usd": 0.0048978,
+      "at": 1796992933.070716,
+      "usd": 0.0005718539999999999,
+      "peak_upper_usd": 0.0011437079999999998,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_10": {
+      "status": "completed",
+      "reserved_usd": 0.0052794,
+      "at": 1796992936.1611562,
+      "usd": 0.000617004,
+      "peak_upper_usd": 0.001234008,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_02": {
+      "status": "completed",
+      "reserved_usd": 0.0035277,
+      "at": 1796992938.3111172,
+      "usd": 0.000257004,
+      "peak_upper_usd": 0.000514008,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_17": {
+      "status": "completed",
+      "reserved_usd": 0.0056943,
+      "at": 1796992940.518752,
+      "usd": 0.0006993539999999999,
+      "peak_upper_usd": 0.0013987079999999998,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_06": {
+      "status": "completed",
+      "reserved_usd": 0.0041283000000000005,
+      "at": 1796992945.18556,
+      "usd": 0.000394854,
+      "peak_upper_usd": 0.000789708,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_11": {
+      "status": "completed",
+      "reserved_usd": 0.0057585,
+      "at": 1796992949.466444,
+      "usd": 0.000749154,
+      "peak_upper_usd": 0.001498308,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_04": {
+      "status": "completed",
+      "reserved_usd": 0.0036837,
+      "at": 1796992951.795905,
+      "usd": 0.000321354,
+      "peak_upper_usd": 0.000642708,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_15": {
+      "status": "completed",
+      "reserved_usd": 0.006093,
+      "at": 1796992954.176626,
+      "usd": 0.000780804,
+      "peak_upper_usd": 0.001561608,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_05": {
+      "status": "completed",
+      "reserved_usd": 0.0043338000000000005,
+      "at": 1796992957.1630552,
+      "usd": 0.000454404,
+      "peak_upper_usd": 0.000908808,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_01": {
+      "status": "completed",
+      "reserved_usd": 0.0036335999999999994,
+      "at": 1796992959.296702,
+      "usd": 0.000317904,
+      "peak_upper_usd": 0.000635808,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_09": {
+      "status": "completed",
+      "reserved_usd": 0.004122,
+      "at": 1796992961.590663,
+      "usd": 0.00040235400000000006,
+      "peak_upper_usd": 0.0008047080000000001,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_14": {
+      "status": "completed",
+      "reserved_usd": 0.0053085,
+      "at": 1796992966.3950138,
+      "usd": 0.0006492539999999999,
+      "peak_upper_usd": 0.0012985079999999999,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_18": {
+      "status": "completed",
+      "reserved_usd": 0.0055563,
+      "at": 1796992968.401418,
+      "usd": 0.0006882539999999999,
+      "peak_upper_usd": 0.0013765079999999998,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_08": {
+      "status": "completed",
+      "reserved_usd": 0.004471800000000001,
+      "at": 1796992971.294494,
+      "usd": 0.000475854,
+      "peak_upper_usd": 0.000951708,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_16": {
+      "status": "completed",
+      "reserved_usd": 0.0057153,
+      "at": 1796992974.805656,
+      "usd": 0.000711504,
+      "peak_upper_usd": 0.001423008,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_07": {
+      "status": "completed",
+      "reserved_usd": 0.003953399999999999,
+      "at": 1796992978.740502,
+      "usd": 0.000405654,
+      "peak_upper_usd": 0.000811308,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "real_00": {
+      "status": "completed",
+      "reserved_usd": 0.0035358,
+      "at": 1796992981.530406,
+      "usd": 0.000302004,
+      "peak_upper_usd": 0.000604008,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "probe_00": {
+      "status": "completed",
+      "reserved_usd": 0.0051258,
+      "at": 1796992984.197356,
+      "usd": 0.0006210539999999999,
+      "peak_upper_usd": 0.0012421079999999998,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    },
+    "probe_01": {
+      "status": "completed",
+      "reserved_usd": 0.0035000999999999995,
+      "at": 1796992987.5567,
+      "usd": 0.000225738,
+      "peak_upper_usd": 0.000451476,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 896
+    },
+    "probe_02": {
+      "status": "completed",
+      "reserved_usd": 0.0046676999999999995,
+      "at": 1796992989.447486,
+      "usd": 0.000156096,
+      "peak_upper_usd": 0.000312192,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 2432
+    },
+    "probe_03": {
+      "status": "completed",
+      "reserved_usd": 0.0046167,
+      "at": 1796992991.443573,
+      "usd": 0.000538404,
+      "peak_upper_usd": 0.001076808,
+      "pricing": "off-peak",
+      "cache_hit_tokens": 768
+    }
+  }
+}

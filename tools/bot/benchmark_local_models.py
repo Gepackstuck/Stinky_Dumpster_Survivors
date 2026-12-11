@@ -349,7 +349,7 @@ def summarize(output: Path) -> dict:
             parts[kind] = {"n": len(rows), "median_wall_sec": statistics.median(r["wall_sec"] for r in rows),
                            "p90_wall_sec": sorted(r["wall_sec"] for r in rows)[math.ceil(.9 * len(rows)) - 1],
                            "median_first_content_sec": statistics.median(r["first_content_sec"] for r in rows if r["first_content_sec"] is not None) if any(r["first_content_sec"] is not None for r in rows) else None,
-                           "median_tokens_sec": statistics.median(rates), "output_tokens": sum(r["api"].get("eval_count", 0) for r in rows),
+                           "median_tokens_sec": statistics.median(rates) if rates else None, "output_tokens": sum(r["api"].get("eval_count", 0) for r in rows),
                            "metric_correct": sum(r["score"]["metric_correct"] for r in rows), "metric_total": len(rows) * 10,
                            "all_metrics": sum(r["score"]["all_metrics"] for r in rows), "json_valid": sum(r["score"]["json"] for r in rows),
                            "shape_valid": sum(r["score"].get("shape", False) for r in rows),

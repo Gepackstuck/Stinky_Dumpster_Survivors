@@ -1,0 +1,53 @@
+{
+  "deepseek-flash": {
+    "real": {
+      "n": 20,
+      "median_wall_sec": 2.9339515205356292,
+      "p90_wall_sec": 4.799383125035092,
+      "median_first_content_sec": 1.213432875520084,
+      "median_tokens_sec": null,
+      "output_tokens": 7478,
+      "metric_correct": 195,
+      "metric_total": 200,
+      "all_metrics": 15,
+      "json_valid": 20,
+      "shape_valid": 20,
+      "no_confirmed_causes": 20,
+      "invalid_evidence_paths": 35,
+      "errors_by_metric": {
+        "dominant_source": 1,
+        "total_received": 4
+      },
+      "truncated": 0
+    },
+    "missing_data_probe": {
+      "n": 4,
+      "median_wall_sec": 2.466844062495511,
+      "p90_wall_sec": 3.35402324993629,
+      "median_first_content_sec": 1.1888286254834384,
+      "median_tokens_sec": null,
+      "output_tokens": 1307,
+      "metric_correct": 39,
+      "metric_total": 40,
+      "all_metrics": 3,
+      "json_valid": 4,
+      "shape_valid": 4,
+      "no_confirmed_causes": 4,
+      "invalid_evidence_paths": 16,
+      "errors_by_metric": {
+        "total_received": 1
+      },
+      "truncated": 0
+    },
+    "peak_ollama_rss_gib": null,
+    "peak_model_allocation_gib": null,
+    "peak_model_gpu_gib": null,
+    "backend": "remote_api",
+    "billing": {
+      "at": 1796992994.390661,
+      "attempts": 24,
+      "actual_usd": 0.012104417999999999,
+      "peak_upper_usd": 0.024208835999999997
+    }
+  }
+}
