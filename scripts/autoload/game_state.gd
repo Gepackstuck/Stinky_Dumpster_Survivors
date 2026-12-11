@@ -216,6 +216,7 @@ func reset_run() -> void:
 	elif seed_word != "":
 		seed(seed_word.hash())
 	season = &""
+	EnemyDirector.reset_run()
 	if resume_data.is_empty():
 		light_rig = ""
 	damage_by_source = {}

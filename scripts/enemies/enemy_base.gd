@@ -61,12 +61,19 @@ var _can_lunge: bool = false
 var _lunge_cd: float = 0.0
 var _lunge_windup: float = 0.0
 var _lunge_dir: Vector2 = Vector2.ZERO
+var _lunge_origin: Vector2 = Vector2.ZERO
+var _lunge_dashing: bool = false
+var _lunge_hit: bool = false
+var _lunge_token: bool = false
 
 
 func _ready() -> void:
 	_hurtbox.hurt.connect(_on_hurt)
 	_health.died.connect(_on_died)
-	_hitbox.landed.connect(func() -> void: play_hd(&"attack"))
+	_hitbox.landed.connect(func() -> void:
+		if _lunge_dashing:
+			_lunge_hit = true
+		play_hd(&"attack"))
 	_health.health_changed.connect(func(current: float, maximum: float) -> void: _flash.set_outline_by_health(current / maxf(maximum, 1.0)))
 
 
@@ -204,6 +211,11 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 	_lunge_cd = randf_range(0.6, 1.8)
 	_lunge_windup = 0.0
 	_lunge_dir = Vector2.ZERO
+	if _lunge_token:
+		EnemyDirector.release_lunge()
+		_lunge_token = false
+	_lunge_dashing = false
+	_lunge_hit = false
 	_burn_left = 0.0
 	_slow_left = 0.0
 	extra_velocity = Vector2.ZERO
@@ -243,6 +255,8 @@ func _physics_process(delta: float) -> void:
 	if forced_sec > 0.0:
 		forced_sec -= delta
 		velocity = forced_velocity
+		if _lunge_dashing and forced_sec <= 0.0:
+			_finish_lunge()
 	else:
 		var aim: Vector2 = _smart_target() if _brain == null else _target.global_position
 		velocity = global_position.direction_to(aim) * _speed * speed_mult * (_slow_factor if _slow_left > 0.0 else 1.0) + extra_velocity
@@ -286,6 +300,7 @@ func _tick_lunge(delta: float) -> void:
 		if _lunge_windup <= 0.0:
 			forced_velocity = _lunge_dir * _speed * Balance.ENEMY_LUNGE_SPEED_MULT
 			forced_sec = Balance.ENEMY_LUNGE_DASH_SEC
+			_lunge_dashing = true
 			speed_mult = 1.0
 			if _hd_rows.has("attack"):
 				play_hd(&"attack")
@@ -298,14 +313,41 @@ func _tick_lunge(delta: float) -> void:
 	var dist: float = global_position.distance_to(_target.global_position)
 	if dist < 34.0 or dist > 110.0:
 		return
+	if not EnemyDirector.request_lunge():
+		_lunge_cd = 0.4
+		return
+	_lunge_token = true
 	_lunge_cd = Balance.ENEMY_LUNGE_COOLDOWN_SEC * randf_range(0.85, 1.25)
 	_lunge_windup = Balance.ENEMY_LUNGE_WINDUP_SEC
+	_lunge_origin = global_position
+	_lunge_hit = false
 	var aim_at: Vector2 = _target.global_position + _target_velocity() * Balance.ENEMY_LEAD_SEC - global_position
 	_lunge_dir = aim_at.normalized() if aim_at.length_squared() > 0.01 else global_position.direction_to(_target.global_position)
+	_lunge_dir = _lunge_dir.rotated(EnemyDirector.aim_turn())
 	flash(Color(1.0, 0.12, 0.08))
 	if _hd_rows.has("attack"):
 		play_hd(&"attack")
 	Telegraph.line(get_tree(), global_position, _lunge_dir, 64.0, 3.0, Balance.ENEMY_LUNGE_WINDUP_SEC, self)
+
+
+func _finish_lunge() -> void:
+	_lunge_dashing = false
+	var side: float = 0.0
+	if is_instance_valid(_target):
+		var to_target: Vector2 = _target.global_position - _lunge_origin
+		side = signf(_lunge_dir.cross(to_target))
+	EnemyDirector.observe_lunge(side, _lunge_hit)
+	if _lunge_token:
+		EnemyDirector.release_lunge()
+		_lunge_token = false
+
+
+func _abort_lunge() -> void:
+	_lunge_dashing = false
+	_lunge_windup = 0.0
+	if _lunge_token:
+		EnemyDirector.release_lunge()
+		_lunge_token = false
 
 
 func _advance(delta: float) -> void:
@@ -369,6 +411,7 @@ func vanish() -> void:
 	if _dead:
 		return
 	_dead = true
+	_abort_lunge()
 	_stop_fire()
 	HitFx.burst(get_tree(), global_position, Color(0.2235, 1.0, 0.0784), 6, 60.0)
 	PoolManager.release(self)
@@ -795,6 +838,7 @@ func _on_died() -> void:
 	if _dead:
 		return
 	_dead = true
+	_abort_lunge()
 	_stop_fire()
 	if _neutral:
 		_bin_hit_fx(true)

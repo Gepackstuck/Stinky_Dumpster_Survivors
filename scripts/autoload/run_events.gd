@@ -172,6 +172,7 @@ func _tick() -> void:
 		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), "draws": _draws,
 		"mem_mb": roundi(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0), "vram_mb": _vram_mb,
 		"dealt": dealt, "killed": _killed.duplicate(), "taken": _hit_taken.duplicate(), "fired": _fired.duplicate(),
+		"director": EnemyDirector.snapshot(),
 		"xp_got": _xp_got, "coin_got": _coin_got, "hurts": _hurts, "crits": _crits, "tele": _telegraphs, "shake": snappedf(_shake_max, 0.1),
 		"sfx": AudioManager.take_stats(), "dash": GameState.trick_left > 0.0, "still": snappedf(GameState.still_sec, 0.1)}
 	event("tick", d)

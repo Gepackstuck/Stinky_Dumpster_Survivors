@@ -46,7 +46,7 @@ func physics_tick(delta: float) -> void:
 	_spit_left -= delta
 	if _spit_left <= 0.0 and dist < FAR * 1.6:
 		_spit_left = Balance.SPITTER_INTERVAL_SEC + Balance.SPITTER_WINDUP_SEC
-		_aim = _lead_aim()
+		_aim = _lead_aim().rotated(EnemyDirector.aim_turn())
 		_windup_left = Balance.SPITTER_WINDUP_SEC
 		boss.play_hd(&"attack")   # детальный стиль: надул горло и харкнул
 		_warn()

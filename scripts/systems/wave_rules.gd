@@ -161,7 +161,7 @@ static func _weight(id: StringName, wave: int) -> float:
 	var w: float = Balance.WAVE_ENEMY_WEIGHTS[id]
 	if id == &"spitter" and wave > 5:   # к концу плевунов больше: уворот решает
 		w *= 1.0 + (wave - 5) * Balance.SPITTER_LATE_WEIGHT_PER_WAVE
-	return w
+	return w * EnemyDirector.weight_mult(id)
 
 
 static func pick_enemy_id(wave: int) -> StringName:

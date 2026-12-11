@@ -77,6 +77,7 @@ func _process(delta: float) -> void:
 	_spawn_special_units()
 	_camp_raid(delta)
 	_pursuit(delta)
+	EnemyDirector.tick(delta, player)
 	if GameState.wave_kind != &"boss" and GameState.wave_time_left <= 0.0:
 		_end_wave()
 	elif GameState.wave_kind == &"boss" and GameState.wave_time_left <= 0.0 and not _boss_cleanup:

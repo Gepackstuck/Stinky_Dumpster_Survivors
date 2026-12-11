@@ -31,6 +31,10 @@ var daily_best: Dictionary = {}            # ГГГГММДД -> лучшие о
 var endless_best: int = 0                    # самая дальняя волна в бесконечности
 var danger_unlocked: int = 0                 # максимальный открытый уровень опасности
 var last_danger: int = 0
+var enemy_dodge: float = 0.0          # адаптивные враги: в какую сторону игрок чаще уклоняется
+var enemy_kite: float = 0.0            # привычка кайтить
+var enemy_stand: float = 0.0           # привычка стоять и стрелять
+var enemy_runs: int = 0                # сколько забегов обучение уже видело
 var hero_wins: Dictionary = {}               # герой -> Array[int] уровней опасности, на которых он победил (отметки на могиле)   # открытые комбо предметов
 var mod_bag: Array[StringName] = []   # мешок модификаторов волн (без повторов, пока не выпадут все)
 var _last_mod: StringName = &""
@@ -274,6 +278,10 @@ func save() -> void:
 	for key: String in daily_best:
 		cfg.set_value("daily", key, daily_best[key])
 	cfg.set_value("danger", "last", last_danger)
+	cfg.set_value("enemy_learning", "dodge", enemy_dodge)
+	cfg.set_value("enemy_learning", "kite", enemy_kite)
+	cfg.set_value("enemy_learning", "stand", enemy_stand)
+	cfg.set_value("enemy_learning", "runs", enemy_runs)
 	for hero: StringName in hero_wins:
 		cfg.set_value("danger_wins", String(hero), hero_wins[hero])
 	cfg.set_value("run", "last_mod", String(_last_mod))
@@ -318,6 +326,10 @@ func _load() -> bool:
 		for key: String in cfg.get_section_keys("daily"):
 			daily_best[key] = int(cfg.get_value("daily", key, 0))
 	last_danger = int(cfg.get_value("danger", "last", 0))
+	enemy_dodge = clampf(float(cfg.get_value("enemy_learning", "dodge", 0.0)), -0.6, 0.6)
+	enemy_kite = clampf(float(cfg.get_value("enemy_learning", "kite", 0.0)), 0.0, 10.0)
+	enemy_stand = clampf(float(cfg.get_value("enemy_learning", "stand", 0.0)), 0.0, 10.0)
+	enemy_runs = int(cfg.get_value("enemy_learning", "runs", 0))
 	if cfg.has_section("danger_wins"):
 		for key: String in cfg.get_section_keys("danger_wins"):
 			hero_wins[StringName(key)] = cfg.get_value("danger_wins", key, [])
