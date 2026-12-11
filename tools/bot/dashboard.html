@@ -1,285 +1,1422 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Помойка: обучение ботов</title>
+<title>Помойка / LAB — обучение ботов</title>
 <style>
-:root{--bg:#0e1116;--panel:#161b23;--panel2:#1d2430;--line:#2a3342;--tx:#e6edf3;--mut:#8b98a9;--acc:#7ee787;--bad:#ff7b72;--warn:#f2cc60;--blue:#79c0ff;--pur:#d2a8ff;--org:#ffa657}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:#0e1116ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-h1{font-size:17px;margin:0;font-weight:650}h2{font-size:15px;margin:0 0 10px;font-weight:650}h3{font-size:13px;margin:12px 0 6px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-nav{display:flex;gap:4px;flex-wrap:wrap}nav button{background:transparent;color:var(--mut);border:1px solid transparent;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
-nav button.on{background:var(--panel2);color:var(--tx);border-color:var(--line)}nav button:hover{color:var(--tx)}
-.sp{flex:1}.pill{padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--mut)}
-.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;animation:p 1.6s infinite}@keyframes p{50%{opacity:.25}}
-main{padding:18px 20px;max-width:1500px;margin:0 auto}.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em}.kpi .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}.kpi .s{color:var(--mut);font-size:12px;margin-top:2px}
-canvas{width:100%;display:block}table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--mut);font-weight:600;text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}td{padding:5px 8px;border-bottom:1px solid #1f2733}
-tr:hover td{background:#1a212c}.num{text-align:right;font-variant-numeric:tabular-nums}.scroll{max-height:520px;overflow:auto}
-.bar{height:8px;border-radius:4px;background:var(--panel2);position:relative;min-width:60px}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}
-.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:6px 0 0}.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.good{color:var(--acc)}.badc{color:var(--bad)}.warnc{color:var(--warn)}.mut{color:var(--mut)}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
-pre{margin:0;white-space:pre-wrap;color:var(--mut);font-size:12px}.hint{color:var(--mut);font-size:12px;margin:2px 0 8px}
-.heat td{text-align:center;padding:4px 6px;border-radius:4px;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);font-size:11px;margin:1px 2px 1px 0}
-button.chip{background:var(--panel2);color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:4px 12px;cursor:pointer;font:inherit}button.chip.on{color:var(--tx);border-color:var(--acc)}button.chip[disabled]{opacity:.4;cursor:default}
-select{background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}
-input[type=search]{background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:inherit;width:200px}
-.ic{display:inline-block;vertical-align:middle;margin-right:8px;flex:none}img.ic{width:34px;height:34px;object-fit:contain;image-rendering:auto}
-.sp2{display:inline-block;position:relative;overflow:hidden;vertical-align:middle;margin-right:8px;width:38px;height:42px}.sp2 img{position:absolute;left:0;top:0;width:400%;image-rendering:pixelated}
-.lab{display:inline-flex;align-items:center;font-size:14px}.lab b{font-weight:600}.sm .ic{width:26px;height:26px;margin-right:5px}.sm .sp2{width:28px;height:30px;margin-right:5px}
-td:has(.tag){white-space:nowrap}td{padding-top:5px!important;padding-bottom:5px!important}.tag.lab{padding:2px 8px 2px 4px}
-body{background:radial-gradient(1100px 520px at 18% -12%,#17212c 0%,transparent 58%),radial-gradient(900px 500px at 92% -18%,#1d1a2a 0%,transparent 55%),var(--bg)}
-.card{box-shadow:0 1px 0 #ffffff06 inset,0 20px 44px -36px #000;transition:border-color .2s,transform .2s}
-.card:hover{border-color:#35445a}
-.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#18232f 0%,#141a22 50%,#1b2230 100%);border:1px solid #334155;border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:0 24px 60px -40px #000}
-.hero:before{content:'';position:absolute;right:-120px;top:-190px;width:460px;height:460px;background:radial-gradient(circle,#7ee7871f,transparent 65%);pointer-events:none}
-.hero:after{content:'';position:absolute;left:25%;bottom:-160px;width:360px;height:300px;background:radial-gradient(circle,#79c0ff14,transparent 65%);pointer-events:none}
-.hero .row{display:flex;gap:22px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative}
-.hero h2{font-size:23px;letter-spacing:-.025em;margin:2px 0 2px}
-.hero .sub{color:var(--mut);font-size:12px}
-.hero .prog{width:min(420px,100%)}
-.progress{height:10px;border-radius:99px;background:#0a0e13;border:1px solid #2a3648;overflow:hidden}
-.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7ee787,#79c0ff);box-shadow:0 0 14px #7ee78766;transition:width .6s}
-.badge{display:inline-flex;align-items:center;gap:7px;padding:3px 10px;border-radius:99px;border:1px solid #2e3b4d;background:#111720;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-.badge .dot{width:7px;height:7px;border-radius:50%;background:var(--mut)}
-.badge.good{border-color:#2f5b3a;background:#122017;color:var(--acc)}.badge.good .dot{background:var(--acc);box-shadow:0 0 10px #7ee787}
-.badge.warn{border-color:#5a4d2a;background:#201c12;color:var(--warn)}.badge.warn .dot{background:var(--warn)}
-.badge.bad{border-color:#5c3230;background:#201413;color:var(--bad)}.badge.bad .dot{background:var(--bad)}
-.kpi{position:relative;overflow:hidden;background:linear-gradient(160deg,#171f29,#141a21);border-color:#263241;padding-left:18px}
-.kpi:after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc);opacity:.85}
-.kpi.blue:after{background:var(--blue)}.kpi.pur:after{background:var(--pur)}.kpi.warn:after{background:var(--warn)}.kpi.bad:after{background:var(--bad)}.kpi.org:after{background:var(--org)}
-.kpi .v{font-size:30px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
-.kpi .l{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-.kpi .s{color:var(--mut);font-size:11px;margin-top:4px}
-.kpi .delta{font-size:11px;font-weight:650;padding:1px 6px;border-radius:6px;background:#ffffff0a;display:inline-block;margin-top:5px}
-.health{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
-.health .h{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-.health .v{font-size:14px;font-weight:600;margin-top:1px}
-.health .sep{height:1px;background:var(--line);grid-column:1/-1;margin:2px 0}
-.mini{font-size:11px;color:var(--mut)}
-.dash{height:1px;background:repeating-linear-gradient(90deg,#3b4a5f 0 5px,transparent 5px 10px);margin:8px 0}
-.stylecard{position:relative;overflow:hidden}
-.stylecard:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,#7ee787);opacity:.9}
-.stylecard .big{font-size:26px;font-weight:750;letter-spacing:-.02em}
-.risk{height:100%;min-height:2px;border-radius:3px 3px 0 0}
-.feedrow{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #1f2733;font-size:12px}
+:root{
+--bg:#090b11;--bg2:#0c1018;--surf:#111621;--surf2:#151c29;--surf3:#1a2232;
+--line:#232c3e;--line2:#2c3950;--soft:#1a2231;
+--tx:#e9eef7;--tx2:#c3ccdb;--mut:#a1acc0;--dim:#8995ab;
+--lime:#b9f44d;--lime2:#96d92e;--limebg:rgba(185,244,77,.10);
+--blue:#82c9ff;--violet:#b49cff;--orange:#ffb86b;--red:#ff8a84;--teal:#63e6c4;--pink:#ff9ecb;
+--r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 560px at 82% -10%,rgba(99,72,178,.16),transparent 62%),radial-gradient(900px 520px at 8% -4%,rgba(45,110,90,.12),transparent 58%),var(--bg);color:var(--tx);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.locked{overflow:hidden}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+a{color:var(--blue);text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.num,.v,.mono{font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)}.dim{color:var(--dim)}.good{color:var(--lime)}.badc{color:var(--red)}.warnc{color:var(--orange)}.bluec{color:var(--blue)}.purc{color:var(--violet)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:24px;padding:22px 14px 18px;border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(15,20,30,.96),rgba(9,11,17,.98));z-index:30}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 6px}
+.brand .mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#1c2738,#121821);border:1px solid #2f3c50;color:var(--lime);flex:none}
+.brand b{display:block;font-size:15px;letter-spacing:.02em;line-height:1.15}
+.brand b em{font-style:normal;color:var(--lime);font-weight:600}
+.brand small{display:block;color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;margin-top:3px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{position:relative;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer;text-align:left;font-size:13.5px;transition:background .16s,color .16s,border-color .16s}
+.nav button .ico{flex:none;color:var(--dim);transition:color .16s}
+.nav button .n{margin-left:auto;font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums}
+.nav button:hover{color:var(--tx);background:rgba(255,255,255,.025)}
+.nav button:hover .ico{color:var(--tx2)}
+.nav button.on{color:var(--tx);background:linear-gradient(90deg,rgba(185,244,77,.11),rgba(185,244,77,.02));border-color:rgba(185,244,77,.22)}
+.nav button.on .ico{color:var(--lime)}
+.nav button.on:before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--lime)}
+.sidefoot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--line);color:var(--dim);font-size:10.5px;line-height:1.55}
+.sidefoot b{display:block;color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.workspace{min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 26px;border-bottom:1px solid var(--line);background:rgba(9,11,17,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.topbar .sp{flex:1}
+.crumb{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+.crumb b{color:var(--tx2);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(21,28,41,.7);color:var(--mut);font-size:11.5px;white-space:nowrap}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex:none}
+.pill.good{border-color:rgba(185,244,77,.28);background:rgba(185,244,77,.07);color:var(--lime)}
+.pill.good .dot{background:var(--lime);box-shadow:0 0 8px rgba(185,244,77,.8)}
+.pill.warn{border-color:rgba(255,184,107,.3);background:rgba(255,184,107,.07);color:var(--orange)}
+.pill.warn .dot{background:var(--orange)}
+.pill.bad{border-color:rgba(255,138,132,.3);background:rgba(255,138,132,.07);color:var(--red)}
+.pill.bad .dot{background:var(--red)}
+.pill.stale{border-color:rgba(255,184,107,.4);color:var(--orange)}
+.scope{display:inline-flex;align-items:center;gap:8px;color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+select,input[type=search]{background:var(--surf2);color:var(--tx);border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font:inherit;font-size:12.5px}
+select{max-width:330px}
+input[type=search]{width:220px;max-width:100%}
+select:focus,input[type=search]:focus{border-color:rgba(185,244,77,.55);outline:none;box-shadow:0 0 0 3px rgba(185,244,77,.1)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--surf2);color:var(--tx2);cursor:pointer;font-size:12.5px;transition:border-color .16s,background .16s,color .16s}
+.btn:hover{border-color:#3d4e69;color:var(--tx)}
+.btn.small{padding:3px 9px;font-size:11.5px;border-radius:7px}
+.btn.on{border-color:rgba(185,244,77,.42);background:rgba(185,244,77,.09);color:var(--lime)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.mini{padding:2px 8px;font-size:11px}
+.notice{display:none;align-items:center;gap:12px;margin:12px 26px 0;padding:9px 13px;border:1px solid rgba(255,138,132,.36);background:rgba(255,138,132,.07);border-radius:10px;color:#ffc0bb;font-size:12.5px}
+.notice.on{display:flex}
+.notice.warn{border-color:rgba(255,184,107,.35);background:rgba(255,184,107,.06);color:#ffd7a6}
+.notice .btn{margin-left:auto;flex:none}
+main{flex:1;min-width:0;padding:24px 26px 64px;max-width:1500px;width:100%}
+.sechead{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin:2px 0 14px}
+.secnum{flex:none;margin-top:3px;padding:5px 8px;border-radius:7px;border:1px solid rgba(185,244,77,.3);background:rgba(185,244,77,.06);color:var(--lime);font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.sectext{flex:1;min-width:220px}
+.sectext h1{font-size:25px;line-height:1.15;letter-spacing:-.025em}
+.sectext p{margin:4px 0 0;color:var(--mut);font-size:12.5px;max-width:760px}
+.secmeta{display:flex;flex-direction:column;gap:6px;align-items:flex-end;margin-left:auto}
+.livetag{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;border:1px solid rgba(185,244,77,.28);background:rgba(185,244,77,.06);color:var(--lime);font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em}
+.livetag .dot{width:6px;height:6px;border-radius:50%;background:var(--lime);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.28}}
+.srcbadge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;color:var(--dim);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.srcbadge.warn{border-color:rgba(255,184,107,.3);color:var(--orange)}
+.toc{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.toc a{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--mut);font-size:11.5px;background:rgba(21,28,41,.45)}
+.toc a:hover{border-color:var(--line2);color:var(--tx)}
+.toc a i{width:5px;height:5px;border-radius:50%;background:var(--lime);opacity:.7}
+.grid{display:grid;gap:14px;min-width:0}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2-1{grid-template-columns:minmax(0,1.45fr) minmax(0,.9fr)}
+.span2{grid-column:span 2}
+.card{position:relative;min-width:0;background:linear-gradient(180deg,rgba(21,28,41,.82),rgba(16,21,31,.92));border:1px solid var(--line);border-radius:var(--r);padding:16px 17px;box-shadow:0 24px 48px -42px #000,inset 0 1px 0 rgba(255,255,255,.025)}
+.card.pad0{padding:0;overflow:hidden}
+.cardhead{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.cardhead h2{font-size:13.5px;font-weight:650;letter-spacing:.005em}
+.cardhead .i{margin-left:auto}
+.card h2{font-size:13.5px}
+.hint{margin:0 0 10px;color:var(--dim);font-size:11.5px;line-height:1.5}
+.cardhead+.hint{margin-top:2px}
+.kpi{padding:15px 16px 14px 18px;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--lime);opacity:.75}
+.kpi.blue:before{background:var(--blue)}.kpi.violet:before{background:var(--violet)}.kpi.orange:before{background:var(--orange)}.kpi.red:before{background:var(--red)}.kpi.teal:before{background:var(--teal)}
+.kpi .l{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.085em;font-weight:600}
+.kpi .v{font-size:29px;font-weight:700;letter-spacing:-.035em;line-height:1.12;margin-top:5px}
+.kpi .s{color:var(--dim);font-size:11.5px;margin-top:4px;line-height:1.4}
+.kpi .delta{display:inline-block;margin-top:7px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.05);font-size:10.5px;font-weight:650}
+.pulse{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.8fr);gap:20px;background:linear-gradient(145deg,rgba(30,40,58,.9),rgba(15,20,30,.94) 58%,rgba(27,25,44,.9));border-color:#33415a;padding:19px 20px;overflow:hidden}
+.pulse:after{content:"";position:absolute;right:-90px;top:-150px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(185,244,77,.10),transparent 66%);pointer-events:none}
+.pulse .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.pulse h2{font-size:22px;letter-spacing:-.025em;line-height:1.15}
+.pulse .sub{color:var(--mut);font-size:12px;margin-top:3px}
+.pulse .now{margin-top:12px;font-size:13px;color:var(--tx2)}
+.pulse .now .k{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-right:7px}
+.pulse .steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.pulse .prog{display:flex;flex-direction:column;justify-content:center;gap:8px;position:relative;z-index:1}
+.progline{display:flex;justify-content:space-between;gap:10px;color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em}
+.progress{height:8px;border-radius:999px;background:#0a0e15;border:1px solid #263246;overflow:hidden}
+.progress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--lime2),var(--lime));box-shadow:0 0 16px rgba(185,244,77,.35);transition:width .5s}
+.pulse .prog .mini{font-size:11px;color:var(--dim);line-height:1.45}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:10.5px;color:var(--tx2);margin:1px 3px 1px 0}
+.tag.ok{border-color:rgba(185,244,77,.25);color:var(--lime)}
+.tag.bad{border-color:rgba(255,138,132,.25);color:var(--red)}
+.legendline{display:flex;gap:13px;flex-wrap:wrap;font-size:10.5px;color:var(--dim);margin-top:9px}
+.legendline i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:0}
+.chartbox{min-height:40px;min-width:0}
+.chart{position:relative;min-width:0;border-radius:8px}
+.chart:focus-visible{outline:2px solid var(--lime);outline-offset:6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--mut);font-size:11px;font-family:inherit;font-variant-numeric:tabular-nums}
+.chart .grid{stroke:#1e2737;stroke-width:1;shape-rendering:crispEdges}
+.chart .grid.v{stroke:#1a2231;stroke-dasharray:2 5}
+.chart .axis{stroke:#33425c;stroke-width:1}
+.chart .guide{stroke:rgba(185,244,77,.6);stroke-width:1;stroke-dasharray:3 4}
+.chart .cap{fill:var(--dim);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase}
+.chart .xcap{fill:var(--dim);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+.chart .ylab{fill:var(--dim);font-size:10px}
+.chart .xlab{fill:var(--mut);font-size:10px}
+.chart .blab{fill:var(--tx2);font-size:11.5px}
+.chart .bval{fill:var(--tx);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.chart .btrack{fill:#1a2232}
+.chart .brow{cursor:pointer}
+.chart .brow:hover .btrack{fill:#202a3d}
+.chart .brow:focus-visible{outline:none}
+.chart .brow:focus-visible .btrack{stroke:var(--lime);stroke-width:1.5}
+.chart .pt{cursor:pointer}
+.chart .pt:hover circle{filter:brightness(1.25)}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.lgi{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02);color:var(--tx2);font-size:11px;cursor:pointer;transition:border-color .15s,opacity .15s}
+.lgi:hover{border-color:var(--line2)}
+.lgi i{width:8px;height:8px;border-radius:2px;flex:none}
+.lgi.off{opacity:.42;text-decoration:line-through;color:var(--dim)}
+.lgi .mini{color:var(--dim);font-size:9.5px}
+.empty{display:flex;align-items:center;justify-content:center;min-height:90px;padding:20px 12px;border:1px dashed var(--line2);border-radius:10px;color:var(--dim);font-size:12px;text-align:center}
+.tw{max-width:100%;max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:rgba(10,14,21,.35)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:560px}
+.tbl th{position:sticky;top:0;z-index:2;padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);background:#151c29;color:var(--dim);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.075em;white-space:nowrap}
+.tbl th.num,.tbl td.num{text-align:right}
+.tbl td{padding:7px 9px;border-bottom:1px solid rgba(35,44,62,.62);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:rgba(255,255,255,.022)}
+.tbl tr.low td{background:rgba(255,184,107,.022)}
+.tbl tr.low:hover td{background:rgba(255,184,107,.045)}
+.tbl .emptyrow td{padding:22px;text-align:center;color:var(--dim);font-size:12px}
+.sortbtn{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+.sortbtn:hover{color:var(--tx2)}
+.sortbtn .ar{color:var(--lime);font-size:8px;min-width:8px}
+.approx{display:inline-block;margin-left:4px;color:var(--orange);font-size:10px;cursor:help}
+.tbl td.heat{text-align:center;font-variant-numeric:tabular-nums;border-radius:4px}
+.tbl td.tight{white-space:nowrap}
+.ic{width:26px;height:26px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;margin-right:7px;flex:none}
+.sp2{display:inline-block;position:relative;overflow:hidden;vertical-align:middle;margin-right:6px;width:26px;height:29px;flex:none}
+.sp2 img{position:absolute;left:0;top:0;width:800%;image-rendering:pixelated}
+.lab{display:inline-flex;align-items:center;font-size:12.5px;line-height:1.2;vertical-align:middle}
+.lab b{font-weight:550}
+.sm .ic{width:22px;height:22px;margin-right:5px}.sm .sp2{width:22px;height:24px;margin-right:5px}
+.tag .lab{font-size:11px}.tag .lab .ic,.tag .lab .sp2{display:none}
+.heatgrid table{width:100%;border-collapse:collapse;font-size:11.5px}
+.heatgrid th,.heatgrid td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--soft)}
+.heatgrid th{color:var(--dim);font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.heatgrid td:first-child,.heatgrid th:first-child{text-align:left;color:var(--mut)}
+.heatgrid tbody tr:hover td{background:rgba(255,255,255,.02)}
+.bar{height:6px;border-radius:4px;background:#1a2232;position:relative;min-width:52px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--lime)}
+.bar.bad i{background:var(--red)}.bar.blue i{background:var(--blue)}.bar.violet i{background:var(--violet)}.bar.orange i{background:var(--orange)}
+.feed{display:flex;flex-direction:column}
+.feedrow{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid var(--soft);font-size:11.5px;min-width:0}
 .feedrow:last-child{border-bottom:0}
-.feedrow .t{color:var(--mut);font-variant-numeric:tabular-nums;width:44px}
+.feedrow .t{color:var(--dim);font-variant-numeric:tabular-nums;width:38px;flex:none}
 .feedrow .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.legendline{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:6px}
-.legendline i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-@media(max-width:1100px){main .grid[style*="grid-template-columns"]{grid-template-columns:1fr!important}.hero .prog{width:100%}}
+.feedrow .res{white-space:nowrap}
+.scrollbox{max-height:320px;overflow:auto;scrollbar-width:thin}
+.scrollbox::-webkit-scrollbar,.tw::-webkit-scrollbar{width:8px;height:8px}
+.scrollbox::-webkit-scrollbar-thumb,.tw::-webkit-scrollbar-thumb{background:#2b374c;border-radius:4px}
+.health{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}
+.health .h{color:var(--dim);font-size:9.5px;text-transform:uppercase;letter-spacing:.09em}
+.health .v{font-size:12.5px;font-weight:550;margin-top:1px;overflow-wrap:anywhere}
+.health .sep{grid-column:1/-1;height:1px;background:var(--soft);margin:2px 0}
+.dash{height:1px;background:repeating-linear-gradient(90deg,#33415a 0 4px,transparent 4px 9px);margin:9px 0}
+.stylecard{overflow:hidden;padding-left:18px}
+.stylecard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,var(--lime));opacity:.9}
+.stylecard .big{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.mini{font-size:10.5px;color:var(--dim)}
+.hrow{display:flex;gap:8px;align-items:center}
+.hrow .grow{flex:1;min-width:0}
+.gap8{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mt14{margin-top:14px}
+.mt10{margin-top:10px}
+.block{scroll-margin-top:86px}
+.anchor{scroll-margin-top:86px}
+details{scroll-margin-top:86px}
+details.det{margin-top:12px;border-top:1px solid var(--soft);padding-top:10px}
+details.det>summary{cursor:pointer;color:var(--mut);font-size:11.5px;list-style:none;display:flex;align-items:center;gap:7px}
+details.det>summary::-webkit-details-marker{display:none}
+details.det>summary:before{content:"▸";color:var(--dim);font-size:10px}
+details.det[open]>summary:before{content:"▾"}
+details.det>summary:hover{color:var(--tx2)}
+details.det pre{margin:10px 0 0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:rgba(9,12,18,.6);max-height:340px;overflow:auto;white-space:pre-wrap;color:var(--mut);font-size:11px;line-height:1.5}
+.i{display:inline-grid;place-items:center;width:15px;height:15px;padding:0;border:1px solid var(--line2);border-radius:50%;background:rgba(255,255,255,.03);color:var(--dim);font:600 9px/1 ui-monospace,Menlo,monospace;cursor:help;flex:none}
+.i:hover,.i:focus-visible{color:var(--lime);border-color:rgba(185,244,77,.4);outline:none}
+.callout{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border:1px solid rgba(130,201,255,.18);border-radius:9px;background:rgba(130,201,255,.045);color:var(--tx2);font-size:11.5px;line-height:1.5;margin:10px 0 0}
+.callout.warn{border-color:rgba(255,184,107,.22);background:rgba(255,184,107,.045)}
+.callout .i{margin-top:1px}
+.callout b{color:var(--tx)}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 9px}
+.toolbar .mut{font-size:11px}
+#tip{position:fixed;left:0;top:0;z-index:100;max-width:320px;padding:9px 11px;border:1px solid #3a4a63;border-radius:10px;background:rgba(10,14,21,.95);box-shadow:0 18px 44px -14px #000,inset 0 1px 0 rgba(255,255,255,.05);color:var(--tx2);font-size:11.5px;line-height:1.45;pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .1s,transform .1s;white-space:pre-line;backdrop-filter:blur(8px)}
+#tip{display:none;max-width:min(320px,calc(100vw - 16px))}
+#tip.on{display:block;opacity:1;transform:none}
+#tip .tipx{color:var(--dim);font-size:9.5px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:5px}
+#tip .tiprow{display:flex;align-items:center;gap:7px;margin:3px 0;white-space:nowrap}
+#tip .tiprow i{width:7px;height:7px;border-radius:2px;flex:none}
+#tip .tiprow span{color:var(--mut);flex:1}
+#tip .tiprow b{color:var(--tx);font-variant-numeric:tabular-nums;font-weight:600}
+#tip .tipnote{color:var(--dim);font-size:10px;margin-top:5px;border-top:1px solid var(--line);padding-top:5px}
+.skeleton{height:120px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(100deg,#111621 30%,#1a2232 48%,#111621 66%);background-size:220% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-120% 0}}
+@media(max-width:1200px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.pulse{grid-template-columns:1fr}}
+@media(max-width:900px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side,.nav{min-width:0;max-width:100%}
+.side{position:static;height:auto;flex-direction:column;gap:12px;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}
+.brand{padding:0}
+.nav{flex-direction:row;overflow:auto;gap:4px;padding-bottom:2px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{white-space:nowrap;padding:7px 10px;font-size:12.5px}
+.nav button .n{display:none}
+.nav button.on:before{left:8px;right:8px;top:auto;bottom:-1px;width:auto;height:2px}
+.sidefoot{display:none}
+.topbar{padding:9px 14px}
+main{padding:18px 14px 54px}
+.g2,.g3,.g4,.g2-1{grid-template-columns:1fr}
+.span2{grid-column:auto}
+.notice{margin:10px 14px 0}
+.secmeta{align-items:flex-start;margin-left:0}
+.pulse{grid-template-columns:1fr;padding:16px}
+}
+@media(max-width:600px){
+.sectext h1{font-size:21px}
+.sechead{gap:10px}
+.topbar{gap:7px}
+.scope{width:100%;justify-content:space-between}
+.scope select{flex:1;max-width:none;min-width:0;width:0}
+.pill{font-size:10.5px}
+.kpi .v{font-size:25px}
+.card{padding:13px 13px}
+main{padding:14px 10px 48px}
+.tbl{min-width:620px}
+input[type=search]{width:100%}
+.toolbar{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+
+.epoch-label{color:var(--dim);font-size:11px;margin-top:12px;font-variant-numeric:tabular-nums}
+.pipeline{display:flex;gap:12px;flex-wrap:wrap;grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px;margin-top:1px;z-index:1}
+.pipeline-step{display:flex;align-items:center;gap:8px;flex:1;min-width:120px;color:var(--dim)}
+.step-dot{display:grid;place-items:center;flex:none;width:25px;height:25px;border:1px solid var(--line2);border-radius:50%;font:11px ui-monospace,monospace}
+.pipeline-step b{display:block;font-size:11.5px;font-weight:550}.pipeline-step small{font-size:10px}
+.pipeline-step.active{color:var(--lime)}.pipeline-step.active .step-dot{background:var(--limebg);border-color:#b9f44d66;box-shadow:0 0 22px #b9f44d12}
+.pipeline-step.done{color:var(--tx2)}
+.insight-grid{margin:18px 0 4px;gap:0;border-bottom:1px solid var(--line);padding-bottom:18px}
+.insight{padding:0 18px;border-right:1px solid var(--line)}.insight:first-child{padding-left:0}.insight:last-child{border:0}
+.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.08em;color:var(--dim)}
+.insight h2{font-size:16px;margin:6px 0}.insight p{font-size:12px;color:var(--mut);margin:0 0 9px;line-height:1.55}
+.detail-link{font-size:11.5px;color:var(--blue)}.detail-link span{margin-left:3px}
+.outcome{display:flex;align-items:center;gap:18px;padding:2px 0 14px}.outcome svg{width:125px;max-width:45%;flex:none}.outcome b{font-size:16px}.outcome p{font-size:12px;color:var(--mut);line-height:1.8;margin:7px 0}
+.out-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin-right:7px}.out-dot.red{background:var(--red)}
+.killer-row{padding:6px 0;border-top:1px solid var(--line)}
+.overview-details{padding:16px 0}.overview-details>summary{font-size:13px!important}
+.explore-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.explore-grid>a{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid var(--line);background:var(--surf);border-radius:10px;color:var(--tx2);transition:border-color .15s}
+.explore-grid>a:hover{border-color:var(--lime)}.explore-grid>a>span:first-child{color:var(--lime)}.explore-grid b{font-size:12px;display:block}.explore-grid small{font-size:10px;color:var(--mut);display:block;margin-top:3px}
+.chartbox>svg{display:block;width:100%}.chartbox [data-tip]:focus{outline:none;filter:brightness(1.25)}
+.chartbox .picked{filter:brightness(1.4)}
+.card+.card,.block+.block{margin-top:14px}.grid>.card+.card{margin-top:0}
+#tip{white-space:pre-line;pointer-events:none;max-height:calc(100vh - 16px);overflow:auto}
+.lgi:focus-visible,.i:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(min-width:1500px){main{margin:0 auto}.pulse h2{font-size:25px}}
+@media(max-width:1150px){.explore-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar .crumb{display:none}}
+@media(max-width:900px){.insight{padding:12px 0;border-right:0;border-bottom:1px solid var(--line)}.insight:first-child{padding-top:0}.insight-grid{padding-bottom:6px}.insight:last-child{border:0}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.srcbadge{max-width:100%;white-space:normal}.side{position:relative;height:auto}.brand small{display:none}.brand .mark{width:29px;height:29px}.side{padding:10px 14px;gap:10px}.block{scroll-margin-top:135px}}
+@media(max-width:600px){.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi .v{font-size:26px}.kpi .l{font-size:9px}.kpi .s{font-size:10.5px}.kpi{padding:13px 10px 12px 13px}.explore-grid{grid-template-columns:1fr}.pulse h2{font-size:20px}.pipeline-step{min-width:125px}.topbar #runst{max-width:100%;white-space:normal}.secmeta{max-width:100%}.sectext{min-width:180px}.notice{flex-wrap:wrap}.card .chart{min-width:0}}
+
 </style></head><body>
-<header><h1><span class="live"></span>Помойка: обучение ботов</h1>
-<nav id="nav"></nav><div class="sp"></div>
-<select id="scope"></select>
-<button class="chip" id="pausebtn" title="Пауза снимает процессы ботов и освобождает память; готовые забеги сохраняются, недоделанные пойдут заново после продолжения">⏸ пауза</button>
+<div class="app">
+<aside class="side">
+<div class="brand">
+<span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="13" rx="2.5"/><circle cx="8" cy="11" r="2.2"/><circle cx="16" cy="11" r="2.2"/><path d="M6 18l1.8-3h8.4L18 18"/><path d="M7.5 8.2h9"/></svg></span>
+<div><b>Помойка <em>/ LAB</em></b><small>Обучение ботов</small></div>
+</div>
+<nav class="nav" id="nav" aria-label="Разделы"></nav>
+<div class="sidefoot"><b>Живая панель</b>Данные с фермы забегов. Автообновление раз в 5 секунд.</div>
+</aside>
+<div class="workspace">
+<header class="topbar">
+<div class="crumb"><b id="crumb">Главная</b><span id="crumbsrc"></span></div>
+<div class="sp"></div>
+<label class="scope">данные <select id="scope" aria-label="Область данных"></select></label>
 <span class="pill" id="runst">—</span>
-<span class="pill" id="upd">загрузка…</span></header>
-<main id="main"></main>
+<span class="pill" id="upd">загрузка…</span>
+<button class="btn" id="pausebtn" type="button" title="Пауза снимает процессы ботов и освобождает память; готовые забеги сохраняются, недоделанные пойдут заново после продолжения">⏸ Пауза</button>
+</header>
+<div class="notice" id="notice"><span id="noticetext"></span><button class="btn small" id="retry" type="button">повторить</button></div>
+<main id="main" aria-live="off"><div class="skeleton"></div><div class="skeleton mt14"></div></main>
+</div>
+</div>
+<div id="tip" role="tooltip" aria-hidden="true"></div>
 <script>
 let N={heroes:{},items:{},weapons:{},perks:{},enemies:{},stats:{},danger:[]};
+let ART={};
 const KIND={hero:'heroes',item:'items',weapon:'weapons',perk:'perks',enemy:'enemies',stat:'stats'};
+const COL=['#b9f44d','#82c9ff','#b49cff','#ffb86b','#ff8a84','#63e6c4','#ff9ecb','#e6edf3'];
+const DCOL=['#b9f44d','#82c9ff','#b49cff','#ffb86b','#ff8a84','#63e6c4'];
+const STYLE_RU={melee:'Ближний бой',ranged:'Стрельба',aura:'Аура',structure:'Постройки'};
+const STYLE_C={melee:COL[3],ranged:COL[1],aura:COL[2],structure:COL[5]};
+const SECTIONS=[
+{id:'home',num:'01',label:'Главная',crumb:'Главная',desc:'Что происходит сейчас, чему научился бот и где ему пока трудно.',icon:'pulse'},
+{id:'training',num:'02',label:'Обучение',crumb:'Обучение',desc:'Кривые поколений, контрольный набор, пробы и сравнение всех эпох.',icon:'book'},
+{id:'roster',num:'03',label:'Герои и сборки',crumb:'Герои и сборки',desc:'Рейтинг героев, разброс волн, лучшие сборки и архив вариантов.',icon:'user'},
+{id:'arsenal',num:'04',label:'Арсенал',crumb:'Арсенал',desc:'Оружие, предметы и прокачка: частота, тиры, урон и выбор карточек.',icon:'sword'},
+{id:'threats',num:'05',label:'Угрозы и волны',crumb:'Угрозы и волны',desc:'Кто бьёт и убивает, где умирают боты и как меняется напряжение по волнам.',icon:'alert'},
+{id:'balance',num:'06',label:'Баланс',crumb:'Баланс',desc:'Парный A/B предметов и оружия, правки оверрайда и журнал цикла.',icon:'scale'}
+];
+const LEGACY={home:'home',ov:'home',cmp:'training',tr:'training',he:'roster',bd:'roster',we:'arsenal',it:'arsenal',lv:'arsenal',en:'threats',wv:'threats',bl:'balance'};
+const LEGACY_ANCHOR={ov:'summary',cmp:'epochs',tr:'trend',he:'heroes',bd:'builds',we:'weapons',it:'items',lv:'levels',en:'enemies',wv:'waves',bl:'ab'};
+const ICONS={
+pulse:'<path d="M2.5 12h4l2.4-5.5 3.6 11 2.2-5.5h6.8"/>',
+book:'<path d="M4 5.2A2.2 2.2 0 0 1 6.2 3H20v15H6.2A2.2 2.2 0 0 0 4 20.2z"/><path d="M4 18.2A2.2 2.2 0 0 1 6.2 16H20"/><path d="M8 7h8"/><path d="M8 10.5h5"/>',
+user:'<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>',
+sword:'<path d="M5 19l9.2-9.2"/><path d="M14.2 9.8L19 5l-1-1-4.8 4.8z"/><path d="M4.5 15.5l4 4"/><path d="M6.5 17.5l-2 2 1 1 2-2"/>',
+alert:'<path d="M12 3l9 16H3z"/><path d="M12 9v4.8"/><circle cx="12" cy="16.6" r=".8"/>',
+scale:'<path d="M12 4v14"/><path d="M6.5 6.5h11"/><path d="M6.5 6.5L4 12h5z"/><path d="M17.5 6.5L15 12h5z"/><path d="M8.5 19h7"/>'
+};
+function svgIcon(name){return `<svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||''}</svg>`}
+const INFO={
+train:'Доля побед всех кандидатов поколения. Незавершённое поколение может сильно меняться. Для проверки реального прогресса смотрите контроль чемпиона на одинаковых условиях.',
+styles:'Наборы манёвров для разных типов оружия. Бот смешивает их по составу сборки. Изменение параметра не означает, что именно оно вызвало рост побед.',
+z:'z — на сколько стандартных отклонений фитнес забегов с этим объектом выше среднего среди той же сложности. Это корреляция, а не доказанная сила: выживший бот успевает купить больше.',
+oracle:'Оракул — доля условий, где выиграл хотя бы один кандидат поколения. Большой разрыв с лучшим кандидатом значит, что бот ещё вариативен, а не стабилен.',
+sigma:'σ CMA — размер шага поиска новых параметров. Меньшее значение означает более мелкие изменения. Само по себе падение σ не доказывает, что бот стал сильнее.',
+danger:'danger 0–5 — уровень сложности забега. Винрейт и волны сравнимы только внутри одного danger, между уровнями условия разные.',
+control:'Контроль — отдельные прогоны чемпиона на фиксированных условиях. Сравнивайте замеры внутри одной эпохи; при смене баланса или набора условий сравнение требует оговорки. Малые выборки остаются шумными.',
+ab:'A/B — парные забеги с объектом и без на одинаковых герое, сиде и danger. Δ z — честная оценка силы; при малом числе пар разница в пределах шума.',
+corr:'Корреляция не доказывает силу: объект может чаще попадать в сильные забеги. Точная сила видна только в парном A/B.',
+early:'Ранние смерти — доля забегов кандидата c0 (первого кандидата каждого поколения), закончившихся на волнах 1–2. Это отдельная диагностика старта, а не контрольный набор чемпиона.',
+noise:'По одной средней разнице нельзя установить надёжность эффекта. При малом числе пар результат особенно нестабилен; для уверенного вывода нужны дополнительные прогоны и оценка разброса.',
+bench:'Контрольный замер играет все герои на одинаковых условиях. Его винрейт можно сравнивать между поколениями, в отличие от нормированного винрейта популяции.'
+};
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function attr(v){return esc(v).replace(/\n/g,'&#10;')}
+const fmt=(x,n=1)=>{if(x==null||x===''||!isFinite(Number(x)))return '–';return Number(x).toFixed(n)};
+const num=x=>{if(x==null||x===''||!isFinite(Number(x)))return '–';return Number(x).toLocaleString('ru-RU')};
+const pct=(a,b)=>b?Math.round(1000*a/b)/10:null;
+const lastOf=a=>a&&a.length?a[a.length-1]:null;
+function timeOf(ts){if(!ts)return '–';try{return new Date(ts*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(e){return '–'}}
+function info(k){return `<button class="i" type="button" aria-label="Пояснение" data-tip="${attr(INFO[k]||'')}">i</button>`}
 function nm(k,id){if(k=='card'){k=N.stats[id]!=null?'stat':'perk'}const SN={max_hp:'МАКС. ХП',regen:'РЕГЕНЕРАЦИЯ',damage:'УРОН',attack_speed:'СКОРОСТЬ АТАКИ',speed:'СКОРОСТЬ',armor:'БРОНЯ',dodge:'УВОРОТ',pickup:'ПОДБОР',crit:'КРИТ'};if(k=='stat'&&SN[id])return SN[id];if(k=='item'&&id=='dash_shoes')return 'ОБУВЬ-РЫВОК';if(k=='weapon'&&id=='turret')return 'ТУРЕЛЬ';const v=(N[KIND[k]]||{})[id];return v==null?id:(typeof v=='object'?v.name:v)}
 function ic(k,id){if(k=='card'){k=N.stats[id]!=null?'stat':'perk'}
- if(k=='hero')return `<span class="sp2"><img src="/a/sprites/player_${id}.png" onerror="this.parentNode.style.display='none'"></span>`;
- if(k=='enemy'){return `<span class="sp2"><img src="/a/sprites/enemy_${id}.png" onerror="this.parentNode.style.display='none'"></span>`}
+ if(k==='hero'||k==='enemy'){
+  const file=`sprites/${k==='hero'?'player':'enemy'}_${id}_d64.png`,meta=ART[file]||{},cols=meta.h||8,rows=meta.v||(k==='hero'?6:4);
+  return `<span class="sp2"><img src="/a/hd/${attr(file)}" alt="" style="width:${100*cols}%" onload="this.parentNode.style.height=(parseFloat(getComputedStyle(this.parentNode).width)*this.naturalHeight/this.naturalWidth*${cols/rows})+'px'" onerror="this.parentNode.style.display='none'"></span>`;
+ }
  const f={item:`hd/icons/item_${id}.png`,weapon:`hd/icons/perk_w_${id}.png`,stat:`hd/icons/stat_${id}.png`,perk:`hd/icons/perk_${id}.png`}[k];
  const alt=k=='item'||k=='weapon'?`/a/ui/item_${id}.png`:'';
- return `<img class="ic" src="/a/${f}" onerror="${alt&&!0?`if(!this.dataset.f){this.dataset.f=1;this.src='${alt}'}else{this.style.display='none'}`:`this.style.display='none'`}">`}
-function lab(k,id,cls){if(id==null||id==='')return '';return `<span class="lab ${cls||''}">${ic(k,id)}<b>${nm(k,id)}</b></span>`}
-function wl(w,cls){const a=String(w).split(':');return `<span class="lab ${cls||''}">${ic('weapon',a[0])}<b>${nm('weapon',a[0])}${a[1]?' <span class="mut">T'+a[1]+'</span>':''}</b></span>`}
-function dn(d){return d+' · '+(N.danger[d]||'')}
-const DNAMES=[0,1,2,3,4,5].map(d=>String(d));
-const COL=['#7ee787','#79c0ff','#d2a8ff','#ffa657','#ff7b72','#f2cc60','#56d4dd','#ffb1d8'];
-const TABS=[['home','Главная'],['cmp','Обучения'],['ov','Обзор'],['tr','Кривые обучения'],['he','Герои'],['we','Оружие'],['it','Предметы'],['lv','Прокачка'],['en','Враги'],['wv','Волны'],['bd','Сборки'],['bl','Баланс']];
-let tab=new URLSearchParams(location.search).get('t')||localStorage.tab2||'home',D=null,scope=localStorage.scope||'train',filt='';
-const $=s=>document.querySelector(s);
-const fmt=(x,n=1)=>x==null?'–':Number(x).toFixed(n);
-function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
-function nav(){$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('');
- document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;localStorage.tab2=tab;nav();render()})}
-function fillScope(){const T=(D&&D.trainings||[]).slice().reverse();const cur=scope;$('#scope').innerHTML='<option value="train">Последнее обучение</option>'+T.map(t=>`<option value="dir:${t.name}">${t.started.slice(5,16)} · ${t.name.replace('train2_','').slice(0,22)} · ${t.gens} пок.${t.win_last!=null?' · '+fmt(t.win_last,0)+'%':''}</option>`).join('')+'<option value="all">Все прогоны вместе</option>';$('#scope').value=cur}
-$('#scope').onchange=e=>{scope=e.target.value;localStorage.scope=scope;load()};
-/* ---------- мини-графики на canvas ---------- */
-function cv(box,h){const c=document.createElement('canvas');const w=box.clientWidth||600;const r=devicePixelRatio||1;c.width=w*r;c.height=h*r;c.style.height=h+'px';box.appendChild(c);const g=c.getContext('2d');g.scale(r,r);return{g,w,h}}
-function line(box,series,o={}){const h=o.h||220;const{g,w}=cv(box,h);const pad={l:42,r:12,t:10,b:24};
- let xs=[],ys=[];series.forEach(s=>s.pts.forEach(p=>{if(p[1]!=null){xs.push(p[0]);ys.push(p[1])}}));
- if(!xs.length){g.fillStyle='#8b98a9';g.fillText('нет данных',w/2-30,h/2);return}
- let x0=Math.min(...xs),x1=Math.max(...xs),y0=o.min!=null?o.min:Math.min(...ys),y1=o.max!=null?o.max:Math.max(...ys);if(x0==x1)x1=x0+1;if(y0==y1)y1=y0+1;
- const X=x=>pad.l+(x-x0)/(x1-x0)*(w-pad.l-pad.r),Y=y=>h-pad.b-(y-y0)/(y1-y0)*(h-pad.t-pad.b);
- g.strokeStyle='#2a3342';g.fillStyle='#8b98a9';g.font='11px sans-serif';g.lineWidth=1;
- for(let i=0;i<=4;i++){const y=y0+(y1-y0)*i/4;g.beginPath();g.moveTo(pad.l,Y(y));g.lineTo(w-pad.r,Y(y));g.stroke();g.fillText(fmt(y,o.dec!=null?o.dec:0)+(o.unit||''),4,Y(y)+4)}
- const nx=Math.min(8,Math.round(x1-x0)+1);for(let i=0;i<=nx;i++){const x=x0+(x1-x0)*i/nx;g.fillText(Math.round(x),X(x)-6,h-6)}
- (o.hl||[]).forEach(v=>{g.strokeStyle=v.c;g.setLineDash([5,4]);g.beginPath();g.moveTo(pad.l,Y(v.y));g.lineTo(w-pad.r,Y(v.y));g.stroke();g.setLineDash([]);g.fillStyle=v.c;g.fillText(v.t,w-pad.r-70,Y(v.y)-4)});
- series.forEach((s,i)=>{g.strokeStyle=s.c||COL[i%COL.length];g.lineWidth=2;if(s.dash)g.setLineDash([5,4]);g.beginPath();let st=false;s.pts.forEach(p=>{if(p[1]==null){st=false;return}const x=X(p[0]),y=Y(p[1]);if(!st){g.moveTo(x,y);st=true}else g.lineTo(x,y)});g.stroke();g.setLineDash([]);
-  g.fillStyle=s.c||COL[i%COL.length];s.pts.forEach(p=>{if(p[1]!=null){g.beginPath();g.arc(X(p[0]),Y(p[1]),s.dash?0:2.4,0,7);g.fill()}})});
- if(o.legend!==false){const lg=document.createElement('div');lg.className='leg';lg.innerHTML=series.map((s,i)=>`<span><b style="background:${s.c||COL[i%COL.length]}"></b>${s.name}</span>`).join('');box.appendChild(lg)}}
-function bars(rows,o={}){const mx=Math.max(1e-9,...rows.map(r=>r.v));return `<table>${rows.map(r=>`<tr><td style="width:${o.lw||150}px">${r.l}</td><td><div class="bar"><i style="width:${100*r.v/mx}%;background:${r.c||'var(--acc)'}"></i></div></td><td class="num" style="width:70px">${r.t!=null?r.t:fmt(r.v)}</td></tr>`).join('')}</table>`}
-function heatc(v,mx){if(v==null)return'#1d2430';const t=Math.min(1,v/mx);return `rgba(126,231,135,${.08+.6*t})`}
-function card(t,body,hint){return `<div class="card"><h2>${t}</h2>${hint?`<div class="hint">${hint}</div>`:''}${body}</div>`}
-function kpi(l,v,s,c){return `<div class="card kpi"><div class="l">${l}</div><div class="v ${c||''}">${v}</div><div class="s">${s||''}</div></div>`}
-/* ---------- вкладки ---------- */
-function ov(){const t=D.training||{},s=t.series||[],last=s[s.length-1]||{};const T=D.targets;
- let h=`<div class="grid g4">${kpi('Всего забегов',D.total,'побед '+D.wins+' ('+fmt(100*D.wins/D.total)+'%)')}${kpi('Поколение',t.gen||'–','кандидатов '+(last.cands||'–'))}${kpi('Винрейт поколения',last.win!=null?fmt(last.win)+'%':'–','лучший кандидат '+fmt(last.best)+'%, оракул '+fmt(last.oracle)+'%','good')}${kpi('Средняя волна',last.wave!=null?fmt(last.wave):'–','мин. ХП в волне '+fmt(last.hp,2))}</div>
- <div class="grid g2" style="margin-top:14px"><div class="card"><h2>Прогресс обучения: винрейт по поколениям</h2><div id="c_ov1"></div></div><div class="card"><h2>Победы по сложности против целей</h2><div id="c_ov2"></div></div></div>
- <div class="grid g2" style="margin-top:14px"><div class="card"><h2>Живая лента забегов</h2><div class="scroll" style="max-height:360px"><table>${D.recent.map(r=>`<tr><td class="mono mut">${new Date(r.t*1000).toLocaleTimeString()}</td><td>${lab('hero',r.hero)}</td><td class="mut">${dn(r.danger)}</td><td class="num">в.${r.wave}</td><td class="${r.result=='win'?'good':'badc'}">${r.result=='win'?'победа':'смерть'}</td><td class="mut">${r.result=='win'?r.weapons.slice(0,3).map(w=>wl(w,'sm')).join(' '):(lab('enemy',r.killer,'sm')||'?')}</td></tr>`).join('')}</table></div></div>
- <div class="card"><h2>Статус фермы</h2><pre>${(D.status&&D.status.status||'').replace(/</g,'&lt;')}</pre></div></div>`;
- return{h,after(){line($('#c_ov1'),[{name:'винрейт, %',pts:s.map(x=>[x.gen,x.win]),c:COL[0]},{name:'лучший кандидат',pts:s.map(x=>[x.gen,x.best]),c:COL[1]},{name:'оракул',pts:s.map(x=>[x.gen,x.oracle]),c:COL[2]}],{min:0,unit:'%'});
-  const b=$('#c_ov2'),{g,w,h}=cv(b,220);const bw=(w-50)/6;g.font='11px sans-serif';[0,1,2,3,4,5].forEach(d=>{const v=D.by_danger[d]||0,tg=100*T[d];const x=44+d*bw;g.fillStyle='#7ee787';const hh=(h-40)*v/100;g.fillRect(x+6,h-24-hh,bw/2-8,hh);g.fillStyle='#ffa657';const th=(h-40)*tg/100;g.fillRect(x+bw/2,h-24-th,bw/2-8,th);g.fillStyle='#8b98a9';g.fillText(d,x+bw/2-3,h-8);g.fillText(fmt(v,0)+'%',x+6,h-28-hh);});
-  const lg=document.createElement('div');lg.className='leg';lg.innerHTML='<span><b style="background:#7ee787"></b>сейчас</span><span><b style="background:#ffa657"></b>цель</span>';b.appendChild(lg)}}}
-function tr(){const t=D.training||{},s=t.series||[];
- const h=`<div class="grid g2"><div class="card"><h2>Винрейт популяции, лучшей тройки, оракула</h2><div class="hint">Оракул = доля условий, где выиграл хоть один кандидат. Большой разрыв с лучшим = бот ещё вариативен (недоучен).</div><div id="c1"></div></div>
- <div class="card"><h2>Победы по уровням сложности по поколениям</h2><div id="c2"></div></div>
- <div class="card"><h2>Средняя дойденная волна и минимум ХП</h2><div id="c3"></div></div>
- <div class="card"><h2>Фитнес популяции (z внутри danger)</h2><div id="c4"></div></div>
- <div class="card"><h2>Контрольный набор: чемпион на 36 фиксированных условиях</h2><div class="hint">Не зависит от нормировки поколения: настоящий прогресс бота. Меряется раз в 4 поколения.</div><div id="c5"></div></div>
- <div class="card"><h2>Пробы эксплойтов</h2><div class="hint">afk = бот стоит на месте и только закупается; nodash = без рывка. Если afk побеждает — в игре дыра.</div><table><tr><th>Когда</th><th>Режим</th><th class="num">Побед %</th><th class="num">Ср. волна</th><th class="num">d0</th><th class="num">d5</th></tr>${(t.probes||[]).map(p=>`<tr><td class="mut">${p.t}</td><td>${p.mode}</td><td class="num ${p.mode=='afk'&&p.win>5?'badc':''}">${fmt(p.win)}</td><td class="num">${fmt(p.wave)}</td><td class="num">${fmt(p.by_danger['0'])}</td><td class="num">${fmt(p.by_danger['5'])}</td></tr>`).join('')||'<tr><td class="mut">проб ещё не было</td></tr>'}</table></div>
- <div class="card"><h2>Журнал поколений</h2><pre>${(t.history||[]).join('\n').replace(/</g,'&lt;')||'—'}</pre></div></div>
- <div class="card" style="margin-top:14px"><h2>Текущее поколение ${t.gen||''}: кандидаты</h2><table><tr><th>Кандидат</th><th class="num">Забегов</th><th class="num">Побед %</th><th class="num">Ср. волна</th><th style="width:40%"></th></tr>${(t.cands||[]).map(c=>`<tr><td>${c.id}</td><td class="num">${c.n}</td><td class="num">${fmt(c.win)}</td><td class="num">${fmt(c.wave)}</td><td><div class="bar"><i style="width:${Math.min(100,c.win*2)}%"></i></div></td></tr>`).join('')}</table></div>`;
- return{h,after(){line($('#c1'),[{name:'популяция',pts:s.map(x=>[x.gen,x.win])},{name:'лучший кандидат',pts:s.map(x=>[x.gen,x.best])},{name:'оракул',pts:s.map(x=>[x.gen,x.oracle])}],{min:0,unit:'%'});
-  line($('#c2'),[0,1,2,3,4,5].map(d=>({name:'danger '+d,pts:s.map(x=>[x.gen,x.by_danger[d]])})),{min:0,unit:'%'});
-  line($('#c3'),[{name:'волна',pts:s.map(x=>[x.gen,x.wave]),c:COL[1]}],{dec:1,min:0,max:15});
-  line($('#c4'),[{name:'z',pts:s.map(x=>[x.gen,x.fz]),c:COL[2]}],{dec:2});line($('#c5'),[{name:'винрейт, %',pts:(t.bench||[]).map(x=>[x.gen,x.win]),c:COL[0]},{name:'ср. волна ×5',pts:(t.bench||[]).map(x=>[x.gen,x.wave*5]),c:COL[1]}],{min:0})}}}
-function he(){const H=D.heroes.slice().sort((a,b)=>b.win-a.win);
- const h=`<div class="card"><h2>Герои: победы, волны, уровень (все уровни сложности)</h2><div class="hint">Мало забегов на героя — цифры шумные; число в скобках = забегов.</div><div class="scroll"><table><tr><th>Герой</th><th class="num">Забегов</th><th class="num">Побед %</th><th style="width:20%"></th><th class="num">Ср. волна</th><th class="num">Ур.</th><th class="num">z</th>${[0,1,2,3,4,5].map(d=>`<th class="num">d${d}</th>`).join('')}</tr>
- ${H.map(r=>`<tr><td>${lab('hero',r.hero)}</td><td class="num">${r.n}</td><td class="num">${fmt(r.win)}</td><td><div class="bar"><i style="width:${Math.min(100,r.win*1.6)}%"></i></div></td><td class="num">${fmt(r.wave)}</td><td class="num">${fmt(r.level)}</td><td class="num ${r.fz>0?'good':'badc'}">${fmt(r.fz,2)}</td>${[0,1,2,3,4,5].map(d=>`<td class="num heat" style="background:${heatc(r.by_danger[d],70)}">${r.n_danger[d]?fmt(r.by_danger[d],0)+' <span class="mut">('+r.n_danger[d]+')</span>':'–'}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
- return{h}}
-const KIND_OF={weapons:'weapon',items:'item'};
-function objTab(key,title,withTiers){const O=D[key];const base=O.base;
- const h=`<div class="card"><h2>${title}</h2><div class="hint">«z» — на сколько фитнес забегов с этим объектом выше среднего (при прочих равных не гарантировано: бот-выживший покупает больше, точная сила — в A/B на вкладке «Баланс»). Среднее по всем: победы ${fmt(base.win)}%, волна ${fmt(base.wave)}.</div>
- <input type="search" id="flt" placeholder="поиск…" value="${filt}"><div class="scroll"><table id="tb"><tr><th>Что</th><th class="num">В забегах</th><th class="num">Побед %</th><th style="width:16%"></th><th class="num">Ср. волна</th><th class="num">z</th>${withTiers?'<th class="num">Урон/забег</th><th>Тиры</th>':''}<th class="num">Куплено в волну</th></tr></table></div></div>`;
- return{h,after(){const draw=()=>{const f=$('#flt').value.toLowerCase();filt=f;$('#tb').innerHTML=$('#tb').rows[0].outerHTML+O.rows.filter(r=>(r.id+' '+nm(KIND_OF[key],r.id)).toLowerCase().includes(f)).map(r=>`<tr><td>${lab(KIND_OF[key],r.id)}</td><td class="num">${r.n}</td><td class="num">${fmt(r.win)}</td><td><div class="bar"><i style="width:${Math.min(100,r.win*1.6)}%;background:${r.win>base.win?'var(--acc)':'var(--org)'}"></i></div></td><td class="num">${fmt(r.wave)}</td><td class="num ${r.dz>0.1?'good':r.dz<-0.1?'badc':''}">${fmt(r.dz,2)}</td>${withTiers?`<td class="num">${r.dmg.toLocaleString()}</td><td>${Object.entries(r.tiers).map(([k,v])=>`<span class="tag">T${k}×${v}</span>`).join('')}</td>`:''}<td class="num">${fmt(r.buy_wave)}</td></tr>`).join('')};$('#flt').oninput=draw;draw()}}}
-function lv(){const L=D.levelups;const mx=Math.max(1,...L.rows.map(r=>r.n));
- const waves=Object.keys(L.by_wave);
- const h=`<div class="grid g2"><div class="card"><h2>Что бот берёт при повышении уровня</h2><div class="hint">Выбрано / предложено. «У побед» и «у смертей» — карточек на забег.</div><table><tr><th>Карточка</th><th class="num">Выбрано</th><th class="num">Предложено</th><th style="width:25%"></th><th>Тиры</th><th class="num">у побед</th><th class="num">у смертей</th></tr>${L.rows.map(r=>`<tr><td>${lab('card',r.id)}</td><td class="num">${r.n}</td><td class="num mut">${r.offered}</td><td><div class="bar"><i style="width:${100*r.n/mx}%;background:var(--blue)"></i></div></td><td>${Object.entries(r.tiers).map(([k,v])=>`<span class="tag">T${k}×${v}</span>`).join('')}</td><td class="num">${fmt(r.per_win,2)}</td><td class="num">${fmt(r.per_lose,2)}</td></tr>`).join('')}</table></div>
- <div class="card"><h2>Выбор карточек по волнам</h2><div class="hint">Строки — волна, цвет — доля карточки в выборе волны.</div><div id="lvh"></div></div></div>`;
- return{h,after(){const ids=L.rows.map(r=>r.id);let t=`<div class="scroll"><table class="heat"><tr><th>в.</th>${ids.map(i=>`<th style="text-align:center" title="${nm('card',i)}">${ic('card',i)}</th>`).join('')}</tr>`;waves.forEach(w=>{const tot=Object.values(L.by_wave[w]).reduce((a,b)=>a+b,0);t+=`<tr><td class="mut">${w}</td>${ids.map(i=>{const v=(L.by_wave[w][i]||0)/tot;return `<td style="background:${heatc(v,.5)}">${v?Math.round(100*v):''}</td>`}).join('')}</tr>`});$('#lvh').innerHTML=t+'</table></div>'}}}
-function en(){const E=D.enemies,mx=Math.max(1,...E.rows.map(r=>r.hurt));
- const wd=E.wave_death;const ws=Object.keys(wd);
- const h=`<div class="grid g2"><div class="card"><h2>Враги: кто бьёт и кто убивает</h2><div class="scroll"><table><tr><th>Враг</th><th class="num">Убито ботами</th><th class="num">Урон по герою</th><th style="width:22%"></th><th class="num">на забег</th><th class="num">Убийца</th></tr>${E.rows.map(r=>`<tr><td>${lab('enemy',r.id)}</td><td class="num">${r.kills.toLocaleString()}</td><td class="num">${fmt(r.hurt,0)}</td><td><div class="bar"><i style="width:${100*r.hurt/mx}%;background:var(--bad)"></i></div></td><td class="num">${fmt(r.hurt_run,1)}</td><td class="num ${r.killer?'badc':'mut'}">${r.killer?lab('enemy',r.killer,'sm'):''}</td></tr>`).join('')}</table></div></div>
- <div class="card"><h2>Где умирают: волны смерти по danger</h2><div id="wdc"></div></div></div>`;
- return{h,after(){const box=$('#wdc');const{g,w,h}=cv(box,260);const bw=(w-40)/15;let mxv=1;const tot={};for(let x=1;x<=15;x++){tot[x]=Object.values(wd[x]||{}).reduce((a,b)=>a+b,0);mxv=Math.max(mxv,tot[x])}
-  g.font='11px sans-serif';for(let x=1;x<=15;x++){let y=h-24;[0,1,2,3,4,5].forEach(d=>{const v=(wd[x]||{})[d]||0;const hh=(h-40)*v/mxv;g.fillStyle=COL[d];g.fillRect(32+(x-1)*bw+2,y-hh,bw-4,hh);y-=hh});g.fillStyle='#8b98a9';g.fillText(x,32+(x-1)*bw+bw/2-4,h-8)}
-  const lg=document.createElement('div');lg.className='leg';lg.innerHTML=[0,1,2,3,4,5].map(d=>`<span><b style="background:${COL[d]}"></b>danger ${d}</span>`).join('');box.appendChild(lg)}}}
-function wv(){const W=D.waves;
- const h=`<div class="grid g2"><div class="card"><h2>Напряжение: средний минимум ХП по волнам</h2><div class="hint">Ниже = опаснее. Розовый пунктир — цель (0.85 на первой волне, 0.30 на пятнадцатой).</div><div id="w1"></div></div>
- <div class="card"><h2>Уровень героя по волнам</h2><div id="w2"></div></div>
- <div class="card"><h2>Убито врагов за волну</h2><div id="w3"></div></div><div class="card"><h2>Заработано говна за волну</h2><div id="w4"></div></div></div>`;
- const S=k=>[0,1,2,3,4,5].map(d=>({name:'danger '+d,pts:W[d].map(x=>[x.w,x[k]])}));
- const T=(W[0]||[]).map(x=>[x.w,x.target]);
- return{h,after(){line($('#w1'),[...S('hp'),{name:'цель',pts:T,c:'#ffb1d8',dash:true}],{min:0,max:1,dec:2});line($('#w2'),S('level'),{dec:0});line($('#w3'),S('kills'),{dec:0});line($('#w4'),S('earned'),{dec:0})}}}
-function bd(){const B=D.builds;
- const h=`<div class="grid g2"><div class="card"><h2>Лучшие победные сборки</h2><div class="scroll"><table><tr><th>Герой</th><th>d</th><th class="num">Ур.</th><th class="num">ХП в конце</th><th>Оружие</th></tr>${B.top.map(r=>`<tr><td>${lab('hero',r.hero)}</td><td class="mut">${dn(r.danger)}</td><td class="num">${r.level}</td><td class="num">${fmt(r.hp_end,2)}</td><td>${r.weapons.map(w=>`<span class="tag">${wl(w,'sm')}</span>`).join('')}</td></tr>`).join('')}</table></div></div>
- <div class="card"><h2>Архив сборок (лучшая победа на каждое основное оружие × тип билда)</h2><div class="hint">Ищем разнообразные «имбовые» варианты, а не только одну лучшую сборку.</div><div class="scroll"><table><tr><th>Основное</th><th>Билд</th><th>Герой</th><th class="num">d</th><th class="num">Фитнес</th></tr>${B.archive.map(r=>`<tr><td>${lab('weapon',r.main)}</td><td><span class="tag">${r.build}</span></td><td>${lab('hero',r.hero)}</td><td class="num">${dn(r.danger)}</td><td class="num">${fmt(r.fit)}</td></tr>`).join('')}</table></div></div></div>`;
- return{h}}
-function bl(){const B=D.balance;const ab=Object.entries(B.ab||{}).sort((a,b)=>b[1].dz-a[1].dz);const ov=B.override||{};
- const h=`<div class="grid g2"><div class="card"><h2>Правки баланса (оверрайд)</h2><div class="hint">Версий оверрайда: ${B.versions}. balance.gd не менялся — правки только в JSON, пока вы не одобрите.</div><pre class="mono">${JSON.stringify(ov,null,1).slice(0,3500).replace(/</g,'&lt;')}</pre></div>
- <div class="card"><h2>Журнал цикла баланса</h2><pre>${(B.log||'цикл баланса ещё не запускался').replace(/</g,'&lt;')}</pre></div>
- <div class="card"><h2>Парный A/B: сила предметов и оружия</h2><div class="hint">Δ z = разница фитнеса с объектом и без при тех же герое, сиде и danger (честная оценка).</div><div class="scroll"><table><tr><th>Что</th><th class="num">Пар</th><th class="num">Побед с/без</th><th class="num">Δ z</th><th style="width:25%"></th></tr>${ab.map(([k,v])=>{const kk=k.split(':');const kind=kk[0]=='weapon'?'weapon':'item';return `<tr><td>${lab(kind,kk[1])}</td><td class="num">${v.n}</td><td class="num">${v.win_with}/${v.win_without}</td><td class="num ${v.dz>0?'good':'badc'}">${fmt(v.dz,2)}</td><td><div class="bar"><i style="width:${Math.min(100,Math.abs(v.dz)*50)}%;background:${v.dz>0?'var(--acc)':'var(--bad)'}"></i></div></td></tr>`}).join('')||'<tr><td class="mut">A/B ещё не запускался</td></tr>'}</table></div></div></div>`;
- return{h}}
-
-const BP={danger_w:'страх перед врагами',danger_pad:'запас до врага',proj_w:'уклонение от снарядов',hazard_w:'обход луж и ловушек',edge_w:'отталкивание от края',wall_w:'отталкивание от стен',space_w:'тяга к простору',pickup_w:'тяга к подбору',range_w:'держит дистанцию',inertia_w:'плавность хода',goal_w:'упорство цели',orbit_w:'кружение вокруг врага',orbit_flip_sec:'смена круга, с',gap_w:'поиск дыр в толпе',surround_at:'порог окружения',surround_r:'радиус окружения',hp_caution:'осторожность при малом ХП',melee_bold:'смелость вблизи',dash_surround:'рывок при окружении',dash_proj_dist:'рывок от снаряда',dash_melee_dist:'рывок от ближника',strafe_w:'стрейф',boss_w:'страх боссов',crowd_w:'страх толпы',early_pad:'дистанция на старте',boss_pad:'дистанция от босса',low_hp_pad:'дистанция при малом ХП',dash_save:'экономия рывка',dash_low_hp:'рывок при малом ХП'};
-const STYLE_RU={melee:'Ближний бой',ranged:'Стрельба',aura:'Аура',structure:'Постройки'},STYLE_C={melee:COL[3],ranged:COL[1],aura:COL[2],structure:COL[5]};
-function spark(v,w,h,c){if(!v.length)return '';const mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1,st=w/Math.max(1,v.length-1);const p=v.map((y,i)=>(i*st).toFixed(1)+','+(h-2-(y-mn)/r*(h-4)).toFixed(1)).join(' ');return `<svg width="${w}" height="${h}"><polyline points="${p}" fill="none" stroke="${c||'#7ee787'}" stroke-width="1.8"/></svg>`}
-function hi(h){return `<span title="${nm('hero',h)}" style="display:inline-block">${ic('hero',h)}</span>`}
-function home(){const L=D.learning||{};if(!L.started)return{h:'<div class="card">Обучений пока нет.</div>'};
- const T=D.targets||{},s=L.series||[],last=s[s.length-1]||{},first=s[0]||{},bench=L.bench||[],b=bench[bench.length-1]||{};
- const tr=(D.trainings||[]).find(x=>x.name==L.dir)||{},st=D.state||{},N=D.now||{},farm=D.farm||{},procs=D.procs||[];
- const gt=Math.max(L.gen_total||0,L.cur_n||0),pr=Math.min(100,100*(L.cur_n||0)/Math.max(gt,1));
- const deltaWin=s.length>1?last.win-first.win:null,deltaWave=s.length>1?last.wave-first.wave:null;
- const last4=s.slice(-4),slope=last4.length>1?last4[last4.length-1].win-last4[0].win:null;
- const tavg=[0,1,2,3,4,5].reduce((a,d)=>a+(T[d]||0),0)/6*100;
- const status=st.paused?['warn','Пауза']:st.stop?['bad','STOP']:!st.active?['bad','Не запущено']:['good','Работает'];
- const early=L.early_pct||0,earlyCls=early<5?'':early<15?'warn':'bad',earlyKnown=(L.ctrl_n||0)>0;
- const kpi=(v,l,sub,cls,delta)=>`<div class="card kpi ${cls||''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub||''}</div>${delta||''}</div>`;
- const kpis=`<div class="grid g4" style="margin-bottom:14px">
-  ${kpi(last.win!=null?fmt(last.win)+'%':'—','Винрейт поколения',`цель ~${fmt(tavg,0)}% · ${L.wins||0}/${L.n||0} побед`,last.win>tavg?'blue':'',deltaWin!=null?`<span class="delta ${deltaWin>=0?'good':'badc'}">${deltaWin>=0?'+':''}${fmt(deltaWin)} п.п. с 1-го</span>`:'')}
-  ${kpi(last.wave!=null?fmt(last.wave):'—','Средняя волна',`до финала 15 волн`,'pur',deltaWave!=null?`<span class="delta ${deltaWave>=0?'good':'badc'}">${deltaWave>=0?'+':''}${fmt(deltaWave)} с 1-го</span>`:'')}
-  ${kpi(earlyKnown?fmt(early)+'%':'—','Ранние смерти c0',earlyKnown?`${L.early_deaths||0} из ${L.ctrl_n||0} забегов до 3-й волны`:'c0 ещё не отыграл поколение',earlyKnown?earlyCls:'',earlyKnown?`<span class="delta ${early<10?'good':'badc'}">${early<10?'низко':'высоко'}</span>`:'')}
-  ${kpi(b.win!=null?fmt(b.win)+'%':'—','Контрольный набор',b.win!=null?`волна ${fmt(b.wave)} · ${bench.length} замеров`:'замер после каждого поколения',b.win>tavg?'blue':'')}
-  ${kpi(L.sigma!=null?fmt(L.sigma,3):'—','σ CMA',slope!=null?(slope>=1.5?'рост за 4 пок. +'+fmt(slope)+' п.п.':'плато за 4 пок.'):'копит историю','pur')}
-  ${kpi(farm.total?`${farm.done}/${farm.total}`:'—','Пачек на ферме',farm.total?`~${farm.left||0} мин · процессов ${procs.length}`:'нет активной фермы','org')}
+ return `<img class="ic" src="/a/${f}" alt="" onerror="${alt?`if(!this.dataset.f){this.dataset.f=1;this.src='${alt}'}else{this.style.display='none'}`:`this.style.display='none'`}">`}
+function lab(k,id,cls){if(id==null||id==='')return '';return `<span class="lab ${cls||''}">${ic(k,id)}<b>${esc(nm(k,id))}</b></span>`}
+function wl(w,cls){const a=String(w).split(':');return `<span class="lab ${cls||''}">${ic('weapon',a[0])}<b>${esc(nm('weapon',a[0]))}${a[1]?` <span class="mut">T${esc(a[1])}</span>`:''}</b></span>`}
+function dn(d){return `${d} · ${esc(N.danger[d]||'')}`}
+function trunc(s,n){s=String(s==null?'':s);return s.length>n?s.slice(0,Math.max(1,n-1))+'…':s}
+let D=null,scope=localStorage.getItem('scope')||'train',section='home',anchor='',reqSeq=0,activeCtrl=null,lastOk=0,lastTotal=null,errState=null,namesLoaded=false;
+let ui={sort:{},search:{},hidden:{},det:new Set(),pinDeath:null};
+let CHARTS=[],SPECS={},mounted=false,pendingRender=false,pointerInChart=false,routeKey='';
+const store=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+function sectionDef(id){return SECTIONS.find(x=>x.id===id)||SECTIONS[0]}
+function scopeLabel(){if(scope==='train')return 'последнее обучение';if(scope==='all')return 'все прогоны';if(scope.indexOf('dir:')===0)return scope.slice(4);return scope}
+function latestName(){const t=D&&D.trainings;return t&&t.length?t[t.length-1].name:null}
+function isArchive(){return scope.indexOf('dir:')===0&&D&&D.sel&&latestName()&&D.sel!==latestName()}
+function parseRoute(){
+ let raw=new URLSearchParams(location.search).get('t');
+ if(!raw){raw=localStorage.getItem('tab2')||localStorage.getItem('lab.tab')||'home'}
+ let sec=raw,anc=location.hash.replace(/^#/,'');
+ if(!SECTIONS.some(x=>x.id===raw)){sec=LEGACY[raw]||'home';if(!anc&&LEGACY_ANCHOR[raw])anc=LEGACY_ANCHOR[raw]}
+ return {sec,anc}
+}
+function routeURL(sec,anc){return '?t='+encodeURIComponent(sec)+(anc?'#'+anc:'')}
+function go(sec,anc,replace){
+ if(!SECTIONS.some(x=>x.id===sec))sec=LEGACY[sec]||'home';
+ section=sec;anchor=anc||'';
+ store('tab2',sec);store('lab.tab',sec);
+ if(replace)history.replaceState(null,'',routeURL(sec,anchor));else history.pushState(null,'',routeURL(sec,anchor));
+ routeKey=location.href;
+ paintNav();render(true);
+}
+function applyRoute(){
+ const r=parseRoute();
+ if(r.sec===section&&r.anc===anchor&&routeKey===location.href)return;
+ section=r.sec;anchor=r.anc;routeKey=location.href;
+ store('tab2',section);store('lab.tab',section);
+ paintNav();render(true);
+}
+function paintNav(){
+ $('#nav').innerHTML=SECTIONS.map(s=>`<button type="button" class="${s.id===section?'on':''}" data-sec="${s.id}" aria-current="${s.id===section?'page':'false'}">${svgIcon(s.icon)}<span>${esc(s.label)}</span><span class="n">${s.num}</span></button>`).join('');
+ $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.sec));
+ const d=sectionDef(section);
+ $('#crumb').textContent=d.crumb;
+ $('#crumbsrc').textContent=D?'/ '+scopeLabel():'';
+}
+const tipEl=$('#tip');
+let tipTimer=null;
+function showTip(html,x,y){
+ tipEl.innerHTML=html;tipEl.classList.add('on');tipEl.setAttribute('aria-hidden','false');
+ const r=tipEl.getBoundingClientRect();
+ let l=x+14,t=y+14;
+ if(l+r.width>window.innerWidth-8)l=x-r.width-14;
+ if(t+r.height>window.innerHeight-8)t=y-r.height-14;
+ tipEl.style.left=Math.max(8,l)+'px';tipEl.style.top=Math.max(8,t)+'px';
+}
+function hideTip(){tipEl.classList.remove('on');tipEl.setAttribute('aria-hidden','true')}
+function tipFromEl(el,x,y){
+ const txt=el.getAttribute('data-tip')||'';
+ if(!txt)return;
+ showTip(esc(txt),x,y);
+}
+document.addEventListener('pointerover',e=>{
+ const el=e.target.closest('[data-tip]');
+ if(el&&!el.contains(e.relatedTarget))tipFromEl(el,e.clientX,e.clientY);
+ const c=e.target.closest('.chart');if(c)pointerInChart=true;
+});
+document.addEventListener('pointermove',e=>{
+ const el=e.target.closest('[data-tip]');
+ if(el&&tipEl.classList.contains('on')){const r=el.getBoundingClientRect();showTip(esc(el.getAttribute('data-tip')||''),e.clientX,e.clientY)}
+ if(!e.target.closest('.chart'))pointerInChart=false;
+});
+document.addEventListener('pointerout',e=>{
+ const el=e.target.closest('[data-tip]');
+ if(el&&!el.contains(e.relatedTarget))hideTip();
+ const c=e.target.closest('.chart');
+ if(c&&!c.contains(e.relatedTarget))pointerInChart=false;
+});
+document.addEventListener('focusin',e=>{
+ const el=e.target.closest('[data-tip]');
+ if(el){const r=el.getBoundingClientRect();tipFromEl(el,r.left+r.width/2,r.bottom+6)}
+ if(e.target.closest('.chart'))pointerInChart=true;
+});
+document.addEventListener('focusout',e=>{
+ const el=e.target.closest('[data-tip]');
+ if(el)hideTip();
+ if(e.target.closest('.chart'))pointerInChart=false;
+});
+document.addEventListener('toggle',e=>{
+ const d=e.target.closest('details[data-det]');
+ if(d){const k=d.dataset.det;if(d.open){ui.det.add(k);requestAnimationFrame(()=>paintCharts())}else ui.det.delete(k)}
+},true);
+function detOpen(k){return ui.det.has(k)?' open':''}
+function chart(id,fn){CHARTS.push([id,fn]);return `<div class="chartbox chart" id="${id}"></div>`}
+function card(title,body,hint,o){
+ o=o||{};
+ return `<section class="card${o.cls?' '+o.cls:''}"${o.id?` id="${o.id}"`:''}>${title?`<div class="cardhead"><h2>${title}</h2>${o.info?info(o.info):''}</div>`:''}${hint?`<p class="hint">${hint}</p>`:''}${body}</section>`
+}
+function kpi(label,value,sub,cls,delta){return `<div class="card kpi ${cls||''}"><div class="l">${label}</div><div class="v">${value==null?'–':value}</div><div class="s">${sub||''}</div>${delta||''}</div>`}
+function compose(){
+ const parts=[].slice.call(arguments).filter(Boolean);
+ let h='';
+ const afters=[];
+ parts.forEach(p=>{
+  if(typeof p==='string'){h+=p;return}
+  h+=p.h||'';
+  if(typeof p.after==='function')afters.push(p.after);
+ });
+ return {h,after(){afters.forEach(f=>{try{f()}catch(e){console.error('compose',e)}})}};
+}
+function ticksOf(lo,hi,n){
+ if(!(hi>lo))hi=lo+1;
+ const raw=(hi-lo)/n;
+ const mag=Math.pow(10,Math.floor(Math.log10(raw)));
+ const norm=raw/mag;
+ const step=(norm<1.5?1:norm<3?2:norm<7?5:10)*mag;
+ const out=[];
+ let v=Math.ceil(lo/step)*step;
+ if(v-lo>step*0.001&&Math.abs(v-lo)>step*0.5)v-=step;
+ for(let i=0;i<40&&v<=hi+step*0.001;i++){out.push(Math.abs(v)<step*1e-6?0:v);v+=step}
+ return out.length?out:[lo,hi];
+}
+function decOf(step){if(!isFinite(step)||step===0)return 0;const a=Math.abs(step);if(a>=10)return 0;if(a>=1)return 1;if(a>=0.1)return 2;if(a>=0.01)return 3;return 4}
+function fmtAxis(v,dec){const a=Math.abs(v);if(a>=10000)return num(Math.round(v));return fmt(v,dec)}
+function pickTicks(arr,n){
+ if(arr.length<=n)return arr.slice();
+ const out=[];
+ for(let i=0;i<n;i++){out.push(arr[Math.round(i*(arr.length-1)/(n-1))])}
+ return out.filter((v,i)=>out.indexOf(v)===i);
+}
+function cssId(s){return String(s).replace(/[^a-zA-Z0-9_-]/g,'')}
+function segsOf(pts){
+ const out=[];let cur=[];
+ pts.slice().sort((a,b)=>a[0]-b[0]).forEach(p=>{
+  if(p[1]==null||p[1]===''||!isFinite(Number(p[1]))){if(cur.length)out.push(cur);cur=[];return}
+  cur.push([Number(p[0]),Number(p[1])]);
+ });
+ if(cur.length)out.push(cur);
+ return out;
+}
+function line(box,series,o){
+ o=o||{};
+ const key=o.key||('ln-'+Math.random().toString(36).slice(2));
+ if(!ui.hidden[key])ui.hidden[key]=new Set();
+ const hidden=ui.hidden[key];
+ series=(series||[]).map((s,i)=>({name:s.name,pts:(s.pts||[]).slice(),c:s.c||COL[i%COL.length],dash:!!s.dash}));
+ box.innerHTML='';
+ if(!series.length){box.innerHTML='<div class="empty">нет данных</div>';return}
+ const chartEl=document.createElement('div');
+ chartEl.className='chart';chartEl.tabIndex=0;chartEl.setAttribute('role','img');
+ chartEl.setAttribute('aria-label',(o.title||'график')+'. Стрелки влево и вправо двигают точку, легенда скрывает серии.');
+ const legend=document.createElement('div');legend.className='legend';
+ box.append(chartEl,legend);
+ const W=Math.max(300,Math.round(box.clientWidth||680));
+ const H=o.h||240;
+ const pad={l:o.padL||46,r:14,t:18,b:34};
+ const dec=o.dec!=null?o.dec:0;
+ const unit=o.unit||'';
+ const xlabel=o.xlabel||'X';
+ let geo=null,xsAll=[],activeIdx=0;
+ function drawLegend(){
+  legend.innerHTML=series.map(s=>`<button type="button" class="lgi ${hidden.has(s.name)?'off':''}" data-n="${attr(s.name)}" aria-pressed="${hidden.has(s.name)?'false':'true'}"><i style="background:${s.c}"></i><span>${esc(s.name)}</span></button>`).join('');
+ }
+ drawLegend();
+ legend.addEventListener('click',e=>{
+  const b=e.target.closest('.lgi');if(!b)return;
+  const n=b.getAttribute('data-n');
+  if(hidden.has(n))hidden.delete(n);else hidden.add(n);
+  b.classList.toggle('off',hidden.has(n));
+  b.setAttribute('aria-pressed',hidden.has(n)?'false':'true');
+  paint(true);
+ });
+ function paint(keep){
+  const vis=series.filter(s=>!hidden.has(s.name));
+  const cats=Array.from(new Set(series.reduce((a,s)=>a.concat(s.pts.filter(p=>p[1]!=null).map(p=>Number(p[0]))),[]))).sort((a,b)=>a-b);
+  xsAll=cats;
+  const vals=[];
+  vis.forEach(s=>s.pts.forEach(p=>{if(p[1]!=null&&isFinite(Number(p[1])))vals.push(Number(p[1]))}));
+  if(!cats.length||!vals.length){
+   chartEl.innerHTML='<div class="empty">'+(cats.length?'серии скрыты':'нет данных')+'</div>';
+   geo=null;return;
+  }
+  let x0=cats[0],x1=cats[cats.length-1];
+  if(x0===x1){x0-=1;x1+=1}
+  let y0=o.min!=null?o.min:Math.min.apply(null,vals);
+  let y1=o.max!=null?o.max:Math.max.apply(null,vals);
+  if(o.min==null){const d=(y1-y0)||Math.abs(y1)||1;y0-=d*0.08;if(o.zero!==false&&Math.min.apply(null,vals)>=0)y0=Math.max(0,y0)}
+  if(o.max==null){const d=(y1-y0)||Math.abs(y1)||1;y1+=d*0.08}
+  if(y1===y0)y1=y0+1;
+  const X=x=>pad.l+(x-x0)/(x1-x0)*(W-pad.l-pad.r);
+  const Y=y=>H-pad.b-(y-y0)/(y1-y0)*(H-pad.t-pad.b);
+  geo={X,Y,x0,x1,y0,y1};
+  const yt=ticksOf(y0,y1,4).filter(v=>v>=y0&&v<=y1);
+  const ydec=decOf(yt.length>1?yt[1]-yt[0]:1);
+  const xt=cats.length<=8?cats:pickTicks(cats,8);
+  const gid='fill-'+cssId(key)+'-'+Math.random().toString(36).slice(2,6);
+  let s='';
+  s+=`<defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${vis[0].c}" stop-opacity=".26"/><stop offset="1" stop-color="${vis[0].c}" stop-opacity="0"/></linearGradient></defs>`;
+  yt.forEach(v=>{const y=Y(v);s+=`<line class="grid" x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}"/><text class="ylab" x="${pad.l-8}" y="${y+3.5}" text-anchor="end">${esc(fmtAxis(v,ydec))}</text>`});
+  xt.forEach(x=>{const xx=X(x);s+=`<line class="grid v" x1="${xx}" x2="${xx}" y1="${pad.t}" y2="${H-pad.b}"/><text class="xlab" x="${xx}" y="${H-pad.b+18}" text-anchor="middle">${esc(o.xfmt?o.xfmt(x):x)}</text>`});
+  s+=`<line class="axis" x1="${pad.l}" x2="${W-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}"/>`;
+  if(o.ylabel)s+=`<text class="cap" x="${pad.l}" y="${pad.t-3}">${esc(o.ylabel)}</text>`;
+  if(o.fill!==false&&vis[0]){
+   segsOf(vis[0].pts).forEach(seg=>{
+    if(seg.length<2)return;
+    let d='M '+X(seg[0][0])+' '+(H-pad.b);
+    seg.forEach(p=>{d+=' L '+X(p[0])+' '+Y(p[1])});
+    d+=' L '+X(seg[seg.length-1][0])+' '+(H-pad.b)+' Z';
+    s+=`<path d="${d}" fill="url(#${gid})" stroke="none"/>`;
+   });
+  }
+  vis.forEach(ser=>{
+   segsOf(ser.pts).forEach(seg=>{
+    if(seg.length<2)return;
+    let d='';
+    seg.forEach((p,i)=>{d+=(i?' L ':'M ')+X(p[0])+' '+Y(p[1])});
+    s+=`<path d="${d}" fill="none" stroke="${ser.c}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"${ser.dash?' stroke-dasharray="6 5"':''}/>`;
+   });
+   const single=segsOf(ser.pts).reduce((a,seg)=>a+seg.length,0)===1;
+   ser.pts.forEach(p=>{
+    if(p[1]==null||!isFinite(Number(p[1])))return;
+    if(!ser.dash||single)s+=`<circle cx="${X(Number(p[0]))}" cy="${Y(Number(p[1]))}" r="${single?4.2:2.5}" fill="${ser.c}" stroke="#0b0f16" stroke-width="1"/>`;
+   });
+  });
+  s+=`<text class="xcap" x="${(pad.l+W-pad.r)/2}" y="${H-4}" text-anchor="middle">${esc(xlabel)}</text>`;
+  s+=`<g class="hover" opacity="0"><line class="guide" y1="${pad.t}" y2="${H-pad.b}"/><g class="hpts"></g></g>`;
+  chartEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" aria-hidden="true">${s}</svg>`;
+  if(keep)showAt(activeIdx,true);else hideHover();
+ }
+ function hideHover(){
+  const g=chartEl.querySelector('.hover');if(g)g.setAttribute('opacity','0');
+  hideTip();
+ }
+ function showAt(idx,fromFocus){
+  if(!geo||!xsAll.length)return;
+  idx=Math.max(0,Math.min(xsAll.length-1,idx));activeIdx=idx;
+  const x=xsAll[idx];
+  const xx=geo.X(x);
+  const g=chartEl.querySelector('.hover');if(!g)return;
+  g.setAttribute('opacity','1');
+  const guide=g.querySelector('.guide');guide.setAttribute('x1',xx);guide.setAttribute('x2',xx);
+  const vis=series.filter(s=>!hidden.has(s.name));
+  let dots='';
+  vis.forEach(s=>{
+   const p=s.pts.find(q=>Number(q[0])===x);
+   if(p&&p[1]!=null&&isFinite(Number(p[1])))dots+=`<circle cx="${xx}" cy="${geo.Y(Number(p[1]))}" r="4" fill="${s.c}" stroke="#0b0f16" stroke-width="1.5"/>`;
+  });
+  g.querySelector('.hpts').innerHTML=dots;
+  let h='<div class="tipx">'+esc(o.tipLabel?o.tipLabel(x):(xlabel+' '+x))+'</div>';
+  if(o.note)h+='<div class="mini">'+esc(o.note(x))+'</div>';
+  vis.forEach(s=>{
+   const p=s.pts.find(q=>Number(q[0])===x);
+   const v=p&&p[1]!=null&&isFinite(Number(p[1]))?fmt(p[1],dec)+unit:'–';
+   h+=`<div class="tiprow"><i style="background:${s.c}"></i><span>${esc(s.name)}</span><b>${esc(v)}</b></div>`;
+  });
+  const r=chartEl.getBoundingClientRect();
+  const cx=r.left+(xx/W)*r.width;
+  const cy=fromFocus?r.top+r.height*0.28:r.top+Math.max(20,r.height*0.22);
+  showTip(h,cx,cy);
+ }
+ chartEl.addEventListener('pointermove',e=>{
+  if(!geo)return;
+  const svg=chartEl.querySelector('svg');if(!svg)return;
+  const r=svg.getBoundingClientRect();
+  const px=(e.clientX-r.left)/Math.max(1,r.width)*W;
+  let best=0,bd=1e9;
+  xsAll.forEach((x,i)=>{const d=Math.abs(geo.X(x)-px);if(d<bd){bd=d;best=i}});
+  showAt(best,false);
+ });
+ chartEl.addEventListener('pointerdown',e=>{
+  if(!geo)return;
+  const svg=chartEl.querySelector('svg');if(!svg)return;
+  const r=svg.getBoundingClientRect();
+  const px=(e.clientX-r.left)/Math.max(1,r.width)*W;
+  let best=0,bd=1e9;
+  xsAll.forEach((x,i)=>{const d=Math.abs(geo.X(x)-px);if(d<bd){bd=d;best=i}});
+  showAt(best,false);
+ });
+ chartEl.addEventListener('pointerenter',()=>{pointerInChart=true});
+ chartEl.addEventListener('pointerleave',()=>{pointerInChart=false;hideHover()});
+ chartEl.addEventListener('focus',()=>{if(geo)showAt(activeIdx,true)});
+ chartEl.addEventListener('blur',hideHover);
+ chartEl.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){hideHover();return}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();showAt(activeIdx+(e.key==='ArrowRight'?1:-1),true);
+  }
+ });
+ paint(false);
+}
+function hBars(box,rows,o){
+ o=o||{};
+ const W=Math.max(300,Math.round(box.clientWidth||680));
+ const rowH=o.rowH||27;
+ const H=Math.max(40,rows.length*rowH+6);
+ const labelW=Math.min(o.labelW||168,W*0.42);
+ const valW=o.valW||66;
+ const x0=labelW+8,x1=W-valW-4;
+ const max=o.max!=null?o.max:Math.max(1e-9,Math.max.apply(null,rows.map(r=>Math.abs(r.value||0))));
+ box.innerHTML='';
+ if(!rows.length){box.innerHTML='<div class="empty">нет данных</div>';return}
+ let s='';
+ rows.forEach((r,i)=>{
+  const y=i*rowH;
+  const v=Math.abs(r.value||0);
+  const w=v?Math.max(2,v/max*(x1-x0)):0;
+  const tip=[r.tip||r.label,r.display!=null?('значение: '+r.display):null,r.n!=null?('выборка: '+num(r.n)):null].filter(Boolean).join('\n');
+  s+=`<g class="brow" tabindex="0" role="listitem" aria-label="${attr(tip)}" data-tip="${attr(tip)}">`;
+  s+=`<rect class="btrack" x="${x0}" y="${y+rowH*0.28}" width="${x1-x0}" height="${Math.max(4,rowH*0.42)}" rx="4"/>`;
+  if(w)s+=`<rect x="${x0}" y="${y+rowH*0.28}" width="${w}" height="${Math.max(4,rowH*0.42)}" rx="4" fill="${r.color||'var(--lime)'}" opacity="${r.opacity!=null?r.opacity:.88}"/>`;
+  s+=`<text class="blab" x="0" y="${y+rowH/2+4}">${esc(trunc(r.label,Math.max(6,Math.floor(labelW/6.4))))}</text>`;
+  s+=`<text class="bval" x="${W-2}" y="${y+rowH/2+4}" text-anchor="end">${esc(r.display!=null?r.display:fmt(r.value,o.dec||0))}</text>`;
+  s+=`</g>`;
+ });
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="list" aria-label="${attr(o.label||'горизонтальный рейтинг')}">${s}</svg>`;
+}
+function divBars(box,rows,o){
+ o=o||{};
+ const W=Math.max(300,Math.round(box.clientWidth||680));
+ const rowH=o.rowH||29;
+ const H=Math.max(50,rows.length*rowH+16);
+ const labelW=Math.min(o.labelW||150,W*0.38);
+ const valW=o.valW||52;
+ const x0=labelW+8,x1=W-valW-4;
+ const mid=(x0+x1)/2,half=(x1-x0)/2;
+ const max=o.max||Math.max(0.001,Math.max.apply(null,rows.map(r=>Math.abs(r.value||0))));
+ box.innerHTML='';
+ if(!rows.length){box.innerHTML='<div class="empty">нет данных</div>';return}
+ let s=`<line class="axis" x1="${mid}" x2="${mid}" y1="4" y2="${H-4}"/>`;
+ rows.forEach((r,i)=>{
+  const y=i*rowH+8;
+  const v=r.value||0;
+  const w=v===0?0:Math.max(2,Math.abs(v)/max*half);
+  const x=v>=0?mid:mid-w;
+  const tip=[r.tip||r.label,r.display!=null?('Δ '+r.display):null,r.n!=null?('пар: '+r.n):null].filter(Boolean).join('\n');
+  s+=`<g class="brow" tabindex="0" role="listitem" aria-label="${attr(tip)}" data-tip="${attr(tip)}">`;
+  s+=`<rect class="btrack" x="${x0}" y="${y+rowH*0.3}" width="${x1-x0}" height="${Math.max(4,rowH*0.4)}" rx="4" opacity=".5"/>`;
+  s+=`<rect x="${x}" y="${y+rowH*0.3}" width="${w}" height="${Math.max(4,rowH*0.4)}" rx="4" fill="${r.color||'var(--lime)'}" opacity="${r.opacity!=null?r.opacity:.9}"/>`;
+  s+=`<text class="blab" x="0" y="${y+rowH/2+4}">${esc(trunc(r.label,Math.max(6,Math.floor(labelW/6.4))))}</text>`;
+  s+=`<text class="bval" x="${W-2}" y="${y+rowH/2+4}" text-anchor="end">${esc(r.display!=null?r.display:(v>=0?'+':'')+fmt(v,2))}</text>`;
+  s+=`</g>`;
+ });
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="list" aria-label="${attr(o.label||'отклонение от нуля')}">${s}</svg>`;
+}
+function scatter(box,pts,o){
+ o=o||{};
+ const W=Math.max(320,Math.round(box.clientWidth||680));
+ const H=o.h||310;
+ const pad={l:48,r:18,t:18,b:40};
+ box.innerHTML='';
+ if(!pts.length){box.innerHTML='<div class="empty">нет данных</div>';return}
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+ let x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);
+ let y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+ if(x0===x1){x0-=1;x1+=1}
+ if(y0===y1){y0-=1;y1+=1}
+ const xd=(x1-x0),yd=(y1-y0);
+ x0-=xd*0.06;x1+=xd*0.06;y0-=yd*0.08;y1+=yd*0.08;
+ const X=x=>pad.l+(x-x0)/(x1-x0)*(W-pad.l-pad.r);
+ const Y=y=>H-pad.b-(y-y0)/(y1-y0)*(H-pad.t-pad.b);
+ const xt=ticksOf(x0,x1,5).filter(v=>v>=x0&&v<=x1),yt=ticksOf(y0,y1,4).filter(v=>v>=y0&&v<=y1);
+ const xdec=decOf(xt.length>1?xt[1]-xt[0]:1),ydec=decOf(yt.length>1?yt[1]-yt[0]:1);
+ const nmax=Math.max.apply(null,pts.map(p=>p.n||1));
+ let s='';
+ yt.forEach(v=>{const y=Y(v);s+=`<line class="grid" x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}"/><text class="ylab" x="${pad.l-8}" y="${y+3.5}" text-anchor="end">${esc(fmtAxis(v,ydec))}${esc(o.yUnit||'')}</text>`});
+ xt.forEach(v=>{const x=X(v);s+=`<line class="grid v" x1="${x}" x2="${x}" y1="${pad.t}" y2="${H-pad.b}"/><text class="xlab" x="${x}" y="${H-pad.b+18}" text-anchor="middle">${esc(fmtAxis(v,xdec))}</text>`});
+ s+=`<line class="axis" x1="${pad.l}" x2="${W-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}"/>`;
+ if(o.yLabel)s+=`<text class="cap" x="${pad.l}" y="${pad.t-4}">${esc(o.yLabel)}</text>`;
+ pts.forEach(p=>{
+  const r=4+Math.sqrt(Math.max(1,p.n||1)/nmax)*11;
+  const tip=[p.label,p.tip].filter(Boolean).join('\n');
+  s+=`<g class="pt" tabindex="0" role="listitem" aria-label="${attr(tip)}" data-tip="${attr(tip)}"><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${r}" fill="${p.color||'var(--lime)'}" fill-opacity=".8" stroke="${p.color||'var(--lime)'}" stroke-opacity=".95" stroke-width="1.2"/></g>`;
+ });
+ s+=`<text class="xcap" x="${(pad.l+W-pad.r)/2}" y="${H-4}" text-anchor="middle">${esc(o.xLabel||'X')}</text>`;
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="list" aria-label="${attr(o.label||'точечный график')}">${s}</svg>`;
+}
+function stackHist(box,data,o){
+ o=o||{};
+ const keys=o.keys||[],colors=o.colors||{};
+ const W=Math.max(300,Math.round(box.clientWidth||680));
+ const H=o.h||250;
+ const pad={l:38,r:12,t:18,b:32};
+ box.innerHTML='';
+ if(!data.length){box.innerHTML='<div class="empty">нет данных</div>';return}
+ const max=Math.max(1,Math.max.apply(null,data.map(d=>d.total||0)));
+ const plotW=W-pad.l-pad.r,plotH=H-pad.t-pad.b;
+ const step=plotW/data.length;
+ const bw=Math.max(5,step*0.64);
+ const yt=ticksOf(0,max,4);
+ const ydec=0;
+ let s='';
+ yt.forEach(v=>{const y=H-pad.b-v/max*plotH;s+=`<line class="grid" x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}"/><text class="ylab" x="${pad.l-8}" y="${y+3.5}" text-anchor="end">${esc(fmtAxis(v,ydec))}</text>`});
+ s+=`<line class="axis" x1="${pad.l}" x2="${W-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}"/>`;
+ data.forEach((d,i)=>{
+  const x=pad.l+i*step+(step-bw)/2;
+  const pinned=o.isPinned&&o.isPinned(d);
+  let tip=(o.xLabel?o.xLabel(d.x):String(d.x))+'\n'+esc(o.yName||'всего')+': '+num(d.total||0);
+  keys.forEach(k=>{const v=(d.parts&&d.parts[k])||0;if(v)tip+='\n'+(o.keyLabel?o.keyLabel(k):k)+': '+num(v)});
+  if(o.tipExtra)tip+='\n'+o.tipExtra(d);
+  s+=`<g class="brow shbar" tabindex="0" role="listitem" aria-label="${attr(tip)}" data-tip="${attr(tip)}" data-i="${i}">`;
+  if(pinned)s+=`<rect x="${x-3}" y="${pad.t-3}" width="${bw+6}" height="${plotH+6}" rx="5" fill="rgba(185,244,77,.06)" stroke="rgba(185,244,77,.35)"/>`;
+  let yy=H-pad.b;
+  keys.forEach(k=>{
+   const v=(d.parts&&d.parts[k])||0;
+   if(!v)return;
+   const h=v/max*plotH;
+   yy-=h;
+   s+=`<rect x="${x}" y="${yy}" width="${bw}" height="${h}" fill="${colors[k]||'var(--lime)'}" opacity=".88"/>`;
+  });
+  s+=`<rect x="${x-2}" y="${pad.t}" width="${bw+4}" height="${plotH}" fill="transparent"/>`;
+  s+=`<text class="xlab" x="${x+bw/2}" y="${H-pad.b+18}" text-anchor="middle">${esc(o.xTick?o.xTick(d.x):d.x)}</text>`;
+  s+=`</g>`;
+ });
+ if(o.ylabel)s+=`<text class="cap" x="4" y="${pad.t-4}">${esc(o.ylabel)}</text>`;
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="list" aria-label="${attr(o.label||'гистограмма')}">${s}</svg>`;
+ if(o.onPick){
+  box.querySelectorAll('.shbar').forEach(g=>{
+   g.addEventListener('click',()=>{const d=data[Number(g.getAttribute('data-i'))];if(d)o.onPick(d)});
+   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const d=data[Number(g.getAttribute('data-i'))];if(d)o.onPick(d)}});
+  });
+ }
+ const lg=document.createElement('div');lg.className='legend';
+ lg.innerHTML=keys.map(k=>`<span class="lgi" style="cursor:default"><i style="background:${colors[k]||'var(--lime)'}"></i><span>${esc(o.keyLabel?o.keyLabel(k):k)}</span></span>`).join('');
+ if(keys.length>1)box.appendChild(lg);
+}
+function spark(v,w,h,c){
+ if(!v||!v.length)return '';
+ const mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),r=(mx-mn)||1,st=w/Math.max(1,v.length-1);
+ const p=v.map((y,i)=>(i*st).toFixed(1)+','+(h-2-(y-mn)/r*(h-4)).toFixed(1)).join(' ');
+ return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${p}" fill="none" stroke="${c||'var(--lime)'}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`
+}
+function table(spec){
+ SPECS[spec.id]=spec;
+ if(!(spec.id in ui.sort))ui.sort[spec.id]=spec.sort||null;
+ const cols=spec.cols;
+ const head=cols.map(c=>{
+  const cls=(c.num?'num ':'')+(c.cls||'');
+  if(c.sortable===false)return `<th class="${cls}"${c.w?` style="width:${c.w}"`:''}>${c.label}${c.info?info(c.info):''}</th>`;
+  return `<th class="${cls}" aria-sort="none" data-k="${c.k}"${c.w?` style="width:${c.w}"`:''}><button type="button" class="sortbtn">${c.label}<span class="ar" aria-hidden="true"></span></button>${c.info?info(c.info):''}</th>`;
+ }).join('');
+ return `<div class="tw"><table class="tbl" data-tid="${spec.id}"${spec.label?` aria-label="${attr(spec.label)}"`:''}><thead><tr>${head}</tr></thead><tbody></tbody></table></div>`;
+}
+function searchBox(id,ph){
+ return `<div class="toolbar"><input type="search" data-search-for="${id}" id="sr-${id}" placeholder="${attr(ph)}" aria-label="${attr(ph)}" value="${attr(ui.search[id]||'')}"></div>`
+}
+function getVal(col,r){return col.get?col.get(r):r[col.k]}
+function cmpVals(a,b){
+ const na=Number(a),nb=Number(b);
+ if(a!=null&&b!=null&&a!==''&&b!==''&&isFinite(na)&&isFinite(nb))return na-nb;
+ return String(a==null?'':a).localeCompare(String(b==null?'':b),'ru');
+}
+function sortRows(spec,rows){
+ const s=ui.sort[spec.id];
+ if(!s||!s.k)return rows;
+ const col=spec.cols.find(c=>c.k===s.k);
+ if(!col)return rows;
+ return rows.slice().sort((a,b)=>{
+  const va=getVal(col,a),vb=getVal(col,b);
+  const ae=va==null||va===''||(typeof va==='number'&&!isFinite(va));
+  const be=vb==null||vb===''||(typeof vb==='number'&&!isFinite(vb));
+  if(ae&&be)return 0;if(ae)return 1;if(be)return -1;
+  const d=cmpVals(va,vb);
+  return s.dir==='asc'?d:-d;
+ });
+}
+function rowHTML(spec,r){
+ const low=spec.nOf?spec.nOf(r):r.n;
+ const isLow=spec.lowN!=null&&low!=null&&low<spec.lowN;
+ let html='';
+ spec.cols.forEach((c,i)=>{
+  let cell=c.cell?c.cell(r,isLow):esc(getVal(c,r));
+  if(i===0&&isLow)cell+=`<span class="approx" data-tip="мало забегов: ${num(low)}. Цифры шумные.">≈</span>`;
+  html+=`<td class="${c.num?'num ':''}${c.cls||''}"${c.tip?` data-tip="${attr(c.tip(r))}"`:''}>${cell}</td>`;
+ });
+ return `<tr class="${isLow?'low':''}">${html}</tr>`;
+}
+function paintTable(t){
+ const spec=SPECS[t.getAttribute('data-tid')];if(!spec)return;
+ let rows=spec.rows.slice();
+ const q=(ui.search[spec.id]||'').trim().toLowerCase();
+ if(q&&spec.filter)rows=rows.filter(r=>spec.filter(r,q));
+ rows=sortRows(spec,rows);
+ const n=spec.cols.length;
+ t.tBodies[0].innerHTML=rows.length?rows.map(r=>rowHTML(spec,r)).join(''):`<tr class="emptyrow"><td colspan="${n}">${q?'ничего не найдено':spec.empty||'данных пока нет'}</td></tr>`;
+ const s=ui.sort[spec.id];
+ t.querySelectorAll('th[data-k]').forEach(th=>{
+  const on=!!s&&s.k===th.getAttribute('data-k');
+  th.setAttribute('aria-sort',on?(s.dir==='asc'?'ascending':'descending'):'none');
+  const ar=th.querySelector('.ar');
+  if(ar)ar.textContent=on?(s.dir==='asc'?'▲':'▼'):'';
+ });
+}
+function mountTables(){
+ $$('table[data-tid]').forEach(t=>paintTable(t));
+}
+function paintCharts(){
+ CHARTS.forEach(pair=>{
+  const box=document.getElementById(pair[0]);
+  if(!box||!box.getClientRects().length)return;
+  try{pair[1](box)}catch(e){box.innerHTML='<div class="empty">график не построен</div>';console.error('chart',pair[0],e)}
+ });
+}
+function mountAll(){
+ if(mounted)return;
+ mounted=true;
+ paintCharts();
+ mountTables();
+}
+const TOC={
+ home:[['summary','Сейчас'],['progress','Прогресс'],['live','Причины неудач']],
+ training:[['trend','Динамика'],['epochs','Эпохи']],
+ roster:[['heroes','Герои'],['builds','Сборки']],
+ arsenal:[['weapons','Оружие'],['items','Предметы'],['levels','Прокачка']],
+ threats:[['enemies','Враги'],['waves','Волны']],
+ balance:[['ab','A/B'],['files','Файлы']]
+};
+function headHTML(){
+ const d=sectionDef(section);
+ const L=(D&&D.learning)||{};
+ let src='';
+ if(section==='home')src='последняя эпоха · '+(L.dir?String(L.dir).replace('train2_',''):'нет обучения');
+ else if(section==='balance')src='общие проверки баланса';
+ else src='выборка · '+scopeLabel();
+ const warn=section!=='home'&&isArchive();
+ const toc=(TOC[section]||[]).map(t=>`<a href="${routeURL(section,t[0])}" data-route="${section}|${t[0]}"><i></i>${esc(t[1])}</a>`).join('');
+ return `<div class="sechead">
+  <span class="secnum">${d.num}</span>
+  <div class="sectext"><h1>${esc(d.label)}</h1><p>${esc(d.desc)}</p></div>
+  <div class="secmeta"><span class="livetag"><span class="dot"></span>${lastOk?'ДАННЫЕ С ФЕРМЫ':'ЗАГРУЗКА'}</span><span class="srcbadge ${warn?'warn':''}">${esc(src)}${warn?' · архив':''}</span></div>
+ </div>${toc?`<div class="toc">${toc}</div>`:''}`
+}
+function heatBg(v,max){
+ if(v==null||!isFinite(v))return 'transparent';
+ const t=Math.max(0,Math.min(1,v/max));
+ return `rgba(185,244,77,${(0.05+0.55*t).toFixed(3)})`
+}
+function interval(w,n){
+ if(!n)return 'недостаточно данных';
+ const z=1.96,p=w/n,d=1+z*z/n;
+ const mid=(p+z*z/(2*n))/d,half=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+ return `${fmt(100*Math.max(0,mid-half),0)}–${fmt(100*Math.min(1,mid+half),0)}%`;
+}
+function overviewLink(sec,label,anc){return `<a class="detail-link" href="${routeURL(sec,anc)}" data-route="${sec}|${anc||''}">${label} <span aria-hidden="true">↗</span></a>`}
+function homeView(){
+ const L=D.learning||{},st=D.state||{},now=D.now||{},farm=D.farm||{};
+ if(!L.started)return {h:card('Пока нет обучения','<div class="empty">После первых забегов здесь появятся прогресс и диагностика.</div>'),after:mountAll};
+ const series=L.series||[],bench=L.bench||[],current=lastOf(series)||{},control=lastOf(bench);
+ const completed=series.filter(x=>x.gen<L.gen),tail=completed.slice(-4);
+ const slope=tail.length===4?tail[3].win-tail[0].win:null;
+ const controlPrev=bench.length>1?bench[bench.length-2]:null;
+ const delta=control&&controlPrev?control.win-controlPrev.win:null;
+ const active=!!(st.training||st.active),status=st.paused?['warn','На паузе']:st.stop?['bad','Остановлено']:active?['good','В работе']:['warn','Нет активных процессов'];
+ const epoch=(D.trainings||[]).find(x=>x.name===L.dir)||{};
+ const gt=Math.max(L.gen_total||0,L.cur_n||0,1),farmProgress=farm.total>0,progress=Math.min(100,100*(farmProgress?farm.done/farm.total:(L.cur_n||0)/gt));
+ const earlyKnown=L.ctrl_n>0,early=L.early_pct;
+ const dangerRows=[0,1,2,3,4,5].map(d=>({d,win:(L.by_danger||{})[d],target:D.targets&&D.targets[d]!=null?100*D.targets[d]:null,n:(D.heroes||[]).reduce((a,r)=>a+((r.n_danger||{})[d]||0),0)}));
+ const worst=dangerRows.filter(r=>r.n>0&&r.win!=null&&r.target!=null).sort((a,b)=>(a.win-a.target)-(b.win-b.target))[0];
+ let trendTitle='Набираем историю',trendBody=`Завершённых поколений: ${completed.length}. Для оценки тенденции нужно хотя бы четыре.`;
+ if(slope!=null){trendTitle=slope>=1.5?'Есть рост на тренировке':slope<=-1.5?'Результат тренировки снизился':'Результат близок к плато';trendBody=`${slope>=0?'+':''}${fmt(slope)} п.п. за последние 4 завершённых поколения. Это наблюдение, а не проверка значимости.`}
+ if(delta!=null)trendBody+=` Контроль: ${delta>=0?'+':''}${fmt(delta)} п.п. к прошлому замеру.`;
+ const issue=earlyKnown&&early>=10?`Ранний обрыв: ${fmt(early)}%` : worst?`Главное отставание: d${worst.d}`:'Пока мало диагностики';
+ const issueBody=earlyKnown&&early>=10?`${L.early_deaths} из ${L.ctrl_n} забегов c0 закончились на волнах 1–2. Сначала стоит разобраться со стартом.`:worst?`${fmt(worst.win)}% побед при ориентире ${fmt(worst.target,0)}%. Отставание ${fmt(Math.max(0,worst.target-worst.win))} п.п.; ${num(worst.n)} забегов. Разный состав условий влияет на результат.`:'Причины станут видны по мере накопления забегов.';
+ const steps=(now.steps||[]).map((x,i)=>`<div class="pipeline-step ${x.state}"><span class="step-dot">${x.state==='done'?'✓':i+1}</span><div><b>${esc(x.name)}</b><small>${x.state==='active'?'сейчас':x.state==='done'?'готово':'дальше'}</small></div></div>`).join('');
+ const pulse=`<section class="card pulse" id="summary"><div>
+  <div class="row"><span class="pill ${status[0]}"><span class="dot"></span>${status[1]}</span><span class="tag">ПОСЛЕДНЯЯ ЭПОХА ${epoch.epoch!=null?esc(epoch.epoch):''}</span></div>
+  <h2>${esc(now.title||'Ожидаем следующий этап')}</h2>
+  <div class="sub">${esc(now.detail||'')}${now.eta?' · ориентировочно '+esc(now.eta):''}</div>
+  <div class="epoch-label">${esc((L.dir||'').replace('train2_',''))} · с ${esc(epoch.started||'—')}</div>
+ </div><div class="prog">
+  <div class="progline"><span>${farmProgress?'Текущая ферма':'Поколение'} ${L.gen||'—'}</span><b>${fmt(progress,0)}%</b></div>
+  <div class="progress" role="progressbar" aria-label="${farmProgress?'Пачки текущей фермы':'Примерный прогресс поколения'}" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${progress}%"></i></div>
+  <div class="mini">${farmProgress?`${num(farm.done)} / ${num(farm.total)} пачек готово`:`${num(L.cur_n||0)} / ~${num(gt)} прогонов · объём ориентировочный`}</div>
+  ${farm.total?`<div class="mini">${num(L.cur_n||0)} забегов поколения${farm.left?' · ~'+farm.left+' мин до конца фермы':''}</div>`:''}
+ </div><div class="pipeline">${steps}</div></section>`;
+ const insights=`<div class="grid g3 insight-grid">
+  <div class="insight"><span class="eyebrow">01 / ДИНАМИКА</span><h2>${trendTitle}</h2><p>${esc(trendBody)}</p>${overviewLink('training','Кривые обучения','trend')}</div>
+  <div class="insight"><span class="eyebrow">02 / НА ЧТО СМОТРЕТЬ</span><h2>${esc(issue)}</h2><p>${esc(issueBody)}</p>${overviewLink('threats','Разбор смертей','enemies')}</div>
+  <div class="insight"><span class="eyebrow">03 / СЛЕДУЮЩИЙ ШАГ</span><h2>${st.paused?'Ждём продолжения':L.converged?'Поиск сошёлся':'Конвейер обучения'}</h2><p>${esc(now.next||L.why||'Ожидаем данные о следующем этапе.')}</p><span class="mini">${L.sigma!=null?'Шаг поиска σ = '+fmt(L.sigma,3):'Шаг поиска σ пока не записан'} ${info('sigma')}</span></div>
  </div>`;
- const hero=`<div class="hero"><div class="row">
-  <div><span class="badge ${status[0]}"><span class="dot"></span>${status[1]}</span>
-   <h2>${L.dir.replace('train2_','')}</h2>
-   <div class="sub">эпоха ${tr.epoch!=null?tr.epoch:'—'} · начато ${tr.started||'—'} · ${L.converged?'сошлось':'учится'}</div></div>
-  <div class="prog"><div class="mut" style="font-size:11px;letter-spacing:.05em">ПОКОЛЕНИЕ ${L.gen} · ${L.cur_n||0}/${gt} ЗАБЕГОВ</div>
-   <div class="progress"><i style="width:${pr}%"></i></div>
-   <div class="mut" style="font-size:11px;margin-top:6px">${N.title||'—'}${N.eta?' · '+N.eta:''}</div></div>
- </div></div>`;
- const steps=(N.steps||[]).map(t=>`<span class="badge ${t.state==='active'?'good':t.state==='done'?'':'warn'}" style="text-transform:none;letter-spacing:0">${t.state==='done'?'✓ ':''}${t.name}</span>`).join('');
- const nowCard=`<div class="card"><h2>Что сейчас</h2><div style="font-size:18px;font-weight:650;margin:3px 0">${N.title||'—'}</div><div style="font-size:13px;color:var(--mut)">${N.detail||''}${N.eta?' · осталось примерно '+N.eta:''}</div>${N.next?`<div style="font-size:12px;margin-top:8px;color:var(--blue)">дальше: ${N.next}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${steps}</div><div class="hint" style="margin-top:10px">Все поколения играют одни и те же 12 условий; контрольный замер — все герои после каждого поколения. У старых эпох условия другие, их винрейт между собой не сравнивать.</div></div>`;
- const hrow=(l,v)=>`<div><div class="h">${l}</div><div class="v">${v}</div></div>`;
- const health=`<div class="card"><h2>Конвейер</h2><div class="health">
-  ${hrow('автопилот',`<span class="badge ${status[0]}" style="text-transform:none">${status[1]}</span>`)}
-  ${hrow('процессы',procs.length?procs.map(p=>p.name.replace('.py','')).join(', '):'—')}
-  <div class="sep"></div>
-  ${hrow('ферма',farm.total?`${farm.done}/${farm.total} пачек${farm.left?' · ~'+farm.left+' мин':''}`:'—')}
-  ${hrow('ОЗУ свободно',`${fmt(D.mem_mb||0,0)} МБ`)}
-  ${hrow('своп',`${st.swap_pct||0}%`)}
-  ${hrow('локальная модель',st.model_mb?`${fmt((st.model_mb||0)/1024)} ГБ`:'нет')}
-  <div class="sep"></div>
-  ${hrow('пауза / стоп',`${st.paused?'PAUSE':'—'} / ${st.stop?'STOP':'—'}`)}
-  ${hrow('σ CMA / плато',`${L.sigma!=null?L.sigma:'—'}${slope!=null?' · '+(slope>=1.5?'растёт':'плато'):''}`)}
- </div></div>`;
- const heat=(()=>{const rows=[0,1,2,3,4,5].map(d=>{const cur=L.by_danger[d]||0,tgt=100*(T[d]||0),diff=cur-tgt;const al=Math.min(.42,.07+Math.abs(diff)/110);const bg=diff>=0?`rgba(126,231,135,${al})`:`rgba(255,123,114,${al})`;return `<tr><td class="mut">d${d}</td><td class="num">${fmt(tgt,0)}%</td><td class="num" style="background:${bg}">${fmt(cur,0)}%</td><td class="num ${diff>=0?'good':'badc'}">${diff>=0?'+':''}${fmt(diff,0)}</td></tr>`}).join('');return `<table class="heat"><tr><th>d</th><th class="num">цель</th><th class="num">сейчас</th><th class="num">Δ</th></tr>${rows}</table><div class="legendline"><span><i style="background:var(--acc)"></i>выше цели</span><span><i style="background:var(--bad)"></i>ниже цели</span></div>`})();
- const charts=`<div class="grid" style="grid-template-columns:1.7fr 1fr .95fr;margin-top:14px">
-  <div class="card"><h2>Винрейт по поколениям</h2><div class="hint">Всего и по стилям билда. Пунктир — средняя цель.</div><div id="h1"></div></div>
-  <div class="card"><h2>Средняя волна</h2><div class="hint">Куда доходит бот в среднем.</div><div id="h2"></div></div>
-  <div class="card"><h2>Победы по danger</h2><div class="hint">Сравнение с целью по каждой сложности.</div>${heat}</div>
+ const kpis=`<div class="grid g4 mt14">
+  ${kpi('Победы на тренировке '+info('train'),current.win!=null?fmt(current.win)+'%':'—',`поколение ${current.gen||'—'} · ${num(current.n)} забегов${current.gen>=L.gen?' · ещё идёт':''}`)}
+  ${kpi('Контроль чемпиона '+info('control'),control?fmt(control.win)+'%':'—',control?`${num(control.n)} забегов · поколение ${control.gen}`:'Первого замера пока нет','blue',delta!=null?`<span class="delta ${delta>=0?'good':'badc'}">${delta>=0?'+':''}${fmt(delta)} п.п. к прошлому</span>`:'')}
+  ${kpi('Средняя волна',current.wave!=null?fmt(current.wave):'—','На тренировке · финал на 15-й волне','violet')}
+  ${kpi('Ранние смерти '+info('early'),earlyKnown?fmt(early)+'%':'—',earlyKnown?`${num(L.early_deaths)} / ${num(L.ctrl_n)} забегов c0 · волны 1–2`:'c0 ещё не отыграл',earlyKnown&&early>=10?'red':'teal',earlyKnown?`<span class="delta" data-tip="95% интервал Уилсона: возможный диапазон частоты при этой выборке. Это оценка, а не гарантия.">Диапазон оценки ${interval(L.early_deaths,L.ctrl_n)}</span>`:'')}
  </div>`;
- const dw=(()=>{const dd=L.death_waves||{};return [...Array(15)].map((_,i)=>[i+1,dd[i+1]||0])})(),mxd=Math.max(1,...dw.map(x=>x[1]));
- const earlyBars=earlyKnown?`<div style="display:flex;gap:3px;align-items:flex-end;height:128px">${dw.map(x=>`<div title="волна ${x[0]}: ${x[1]}" style="flex:1;text-align:center"><div class="mut" style="font-size:9px;height:11px">${x[1]||''}</div><div class="risk" style="height:${x[1]?Math.max(3,100*x[1]/mxd):0}px;opacity:${x[1]?1:.18};background:var(--bad)"></div><div class="mut" style="font-size:10px">${x[0]}</div></div>`).join('')}</div>`:'<div class="mut" style="padding:24px 0">c0 ещё не отыграл поколение — график появится после первых забегов.</div>';
- const killers=(L.killers||[]).length?(L.killers.map((k,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:5px 0"><span style="flex:1;min-width:0">${lab('enemy',k[0],'sm')}</span><div class="bar" style="width:74px"><i style="width:${100*k[1]/Math.max(1,...L.killers.map(q=>q[1]))}%;background:var(--bad)"></i></div><span class="num badc" style="width:24px">${k[1]}</span></div>`).join('')):'<div class="mut">смертей пока нет</div>';
- const feed=(D.recent||[]).slice(0,12).map(r=>`<div class="feedrow"><span class="t">${new Date(r.t*1000).toLocaleTimeString().slice(0,5)}</span><span class="who">${lab('hero',r.hero,'sm')}</span><span class="tag">d${r.danger}</span><span class="tag">в.${r.wave}</span><span class="${r.result=='win'?'good':'badc'}">${r.result=='win'?'победа':(r.killer?nm('enemy',r.killer):'смерть')}</span></div>`).join('')||'<div class="mut">забегов пока нет</div>';
- const trio=`<div class="grid" style="grid-template-columns:1.35fr 1fr 1.25fr;margin-top:14px">
-  <div class="card"><h2>Где умирает c0</h2><div class="hint">Контрольный мозг, все 15 волн; подпись — число смертей.</div>${earlyBars}</div>
-  <div class="card"><h2>Кто убивает</h2><div class="hint">Только смерти контрольного мозга.</div>${killers}</div>
-  <div class="card"><h2>Последние забеги</h2><div class="hint">Живой поток с фермы.</div><div class="scroll" style="max-height:250px">${feed}</div></div>
+ const trainingSeries=[{name:'тренировка',c:COL[0],pts:series.map(x=>[x.gen,x.win])},{name:'контроль чемпиона',c:COL[1],pts:bench.map(x=>[x.gen,x.win])}];
+ const win=chart('home-win',box=>line(box,trainingSeries,{key:'home.win',min:0,max:100,unit:'%',dec:1,ylabel:'победы, %',xlabel:'поколение',h:280,title:'Тренировка и контроль',note:x=>{const a=series.find(p=>p.gen===x),b=bench.find(p=>p.gen===x);return [a?'тренировка: '+a.n+' забегов'+(x>=L.gen?' · поколение ещё идёт':''):'',b?'контроль: '+b.n+' забегов':''].filter(Boolean).join(' · ')}}));
+ const danger=chart('home-danger',box=>targetBars(box,dangerRows));
+ const graphs=`<div id="progress" class="grid g2-1 mt14 block">
+  ${card('Становится ли бот лучше?',win,'Тренировка оценивает всю популяцию; контроль — одного чемпиона. Состав выборок различается. Наведите график или нажмите ← →.')}
+  ${card('Где не хватает побед',danger,'Вся последняя эпоха · метка — ориентир для сложности. '+info('danger'))}
  </div>`;
- const BH=L.bench_heroes||[];
- const benchHeroes=BH.length?`<div class="card"><h2>Контрольный замер по героям</h2><div class="hint">Все герои, одинаковые условия — сравнимо между поколениями.</div><div style="display:flex;gap:7px;flex-wrap:wrap">${BH.map(x=>`<span class="tag" style="padding:4px 8px">${lab('hero',x.hero,'sm')} <b class="${x.win>=50?'good':x.win<20?'badc':''}">${fmt(x.win,0)}%</b> <span class="mut">в.${fmt(x.wave,1)}</span></span>`).join('')}</div></div>`:'';
+ const deathData=Array.from({length:15},(_,i)=>({x:i+1,parts:{c0:(L.death_waves||{})[i+1]||0},total:(L.death_waves||{})[i+1]||0}));
+ const deaths=earlyKnown?chart('home-deaths',box=>stackHist(box,deathData,{keys:['c0'],colors:{c0:COL[4]},h:220,yName:'смертей',ylabel:'смертей',xLabel:x=>'волна '+x,xTick:x=>x,label:'Смерти c0 по волнам'})):'<div class="empty">Данных о смертях c0 пока нет</div>';
+ const killers=(L.killers||[]).slice(0,5).map(k=>`<div class="hrow killer-row"><span class="grow">${lab('enemy',k[0])}</span><span class="tag bad">Смертей: ${k[1]}</span></div>`).join('')||'<div class="mini">Убийцы пока не записаны</div>';
+ const rate=L.n?100*L.wins/L.n:0;
+ const outcome=`<div class="outcome"><svg viewBox="0 0 120 120" role="img" aria-label="${L.wins} побед из ${L.n} забегов"><circle cx="60" cy="60" r="48" fill="none" stroke="#283044" stroke-width="10"/><circle cx="60" cy="60" r="48" fill="none" stroke="var(--lime)" stroke-width="10" pathLength="100" stroke-dasharray="${rate} ${100-rate}" transform="rotate(-90 60 60)" stroke-linecap="round"/><text x="60" y="58" text-anchor="middle" fill="var(--tx)" font-size="22" font-weight="700">${fmt(rate)}%</text><text x="60" y="76" text-anchor="middle" fill="var(--mut)" font-size="10">ПОБЕД</text></svg><div><b>${num(L.n)} забегов</b><p><i class="out-dot"></i>${num(L.wins)} побед<br><i class="out-dot red"></i>${num(L.n-L.wins)} поражений</p><span class="mini">За всю эпоху, все кандидаты</span></div></div>`;
+ const risks=`<div class="grid g2 mt14 block" id="live">${card('Где обрываются забеги',deaths,`Первый кандидат c0 · ${num(L.ctrl_n)} забегов за эпоху. Число смертей, а не вероятность умереть на волне.`)}${card('Результат эпохи',outcome+killers,'Победы всей популяции; ниже — частые убийцы c0.')}</div>`;
+ const feed=(D.recent||[]).slice(0,8).map(r=>`<div class="feedrow"><span class="t">${timeOf(r.t).slice(0,5)}</span><span class="who">${lab('hero',r.hero,'sm')}</span><span class="tag">d${r.danger}</span><span class="tag">в.${r.wave}</span><span class="res ${r.result==='win'?'good':'badc'}">${r.result==='win'?'победа':esc(r.killer?nm('enemy',r.killer):'смерть')}</span></div>`).join('')||'<div class="empty">Нет недавних забегов</div>';
+ const health=`<div class="health"><div><div class="h">Свободно памяти</div><div class="v">${fmt(D.mem_mb,0)} МБ</div></div><div><div class="h">Своп</div><div class="v">${fmt(st.swap_pct,0)}%</div></div><div><div class="h">Процессы</div><div class="v">${esc((D.procs||[]).map(x=>x.name.replace('.py','')).join(', ')||'нет')}</div></div><div><div class="h">Локальная модель</div><div class="v">${st.model_mb?fmt(st.model_mb/1024)+' ГБ':'нет'}</div></div></div><details class="det" data-det="farm-log"${detOpen('farm-log')}><summary>Журнал фермы</summary><pre>${esc((D.status||{}).status||'пока пусто')}</pre></details>`;
+ const styleCards=(L.styles||[]).map(x=>card(esc(STYLE_RU[x.style]||x.style),`<div class="big" style="color:${STYLE_C[x.style]}">${x.n?fmt(x.win)+'%':'—'}</div><div class="mini">${num(x.n)} забегов · волна ${fmt(x.wave)}</div>${spark((x.by_gen||[]).map(g=>g.win),160,36,STYLE_C[x.style])}<div class="dash"></div>${(x.drift||[]).slice(0,3).map(d=>`<div class="hrow mini"><span class="grow">${esc(BP[d.k]||d.k)}</span><span>${fmt(d.start)} → ${fmt(d.now)}</span></div>`).join('')}`,null,{cls:'stylecard',info:'styles'})).join('');
+ const extras=`<details class="det overview-details" data-det="home-details"${detOpen('home-details')}><summary>Заглянуть глубже: стили мозга, лента и состояние фермы</summary><div id="styles" class="grid g4 mt14">${styleCards}</div><div class="grid g2 mt14">${card('Последние забеги',feed,'Текущая эпоха · готовые прогоны')}${card('Состояние фермы',health,'Служебные показатели конвейера')}</div></details>`;
+ const links=`<div class="explore-grid">${[['training','Динамика и эпохи','Кривые, кандидаты и контрольные замеры'],['roster','Герои и сборки','Кто выживает и с каким оружием'],['arsenal','Предпочтения бота','Оружие, предметы и карточки'],['balance','Баланс и A/B','Парные проверки и принятые правки']].map(([sec,title,sub])=>`<a href="${routeURL(sec)}" data-route="${sec}|"><span>${svgIcon(sectionDef(sec).icon)}</span><div><b>${title}</b><small>${sub}</small></div><span class="mut">↗</span></a>`).join('')}</div>`;
+ return {h:pulse+insights+kpis+graphs+risks+extras+links,after:mountAll};
+}
+function targetBars(box,rows){
+ const W=Math.max(300,box.clientWidth),H=270,pad=30,labelW=48,plotW=W-80;
+ let h='';
+ rows.forEach((r,i)=>{
+  const y=22+i*40,known=r.n>0&&r.win!=null;
+  const tip=`d${r.d} · ${N.danger[r.d]||''}\n${known?fmt(r.win)+'% побед · '+num(r.n)+' забегов':'пока нет забегов'}\nОриентир: ${fmt(r.target,0)}%`;
+  h+=`<g class="brow" tabindex="0" data-tip="${attr(tip)}" role="listitem" aria-label="${attr(tip)}"><text class="blab" x="0" y="${y+4}">d${r.d}</text><rect class="btrack" x="${labelW}" y="${y-8}" width="${plotW}" height="16" rx="4"/>${known?`<rect x="${labelW}" y="${y-8}" width="${Math.max(0,Math.min(100,r.win))*plotW/100}" height="16" rx="4" fill="${DCOL[r.d]}"/>`:''}${r.target!=null?`<line x1="${labelW+r.target*plotW/100}" x2="${labelW+r.target*plotW/100}" y1="${y-12}" y2="${y+12}" stroke="#eef3ff" stroke-width="2"/>`:''}<text class="bval" x="${W}" y="${y+4}" text-anchor="end">${known?fmt(r.win,0)+'%':'—'}</text></g>`;
+ });
+ h+=`<text class="xcap" x="${labelW}" y="${H-4}">0%</text><text class="xcap" x="${labelW+plotW}" y="${H-4}" text-anchor="end">100%</text>`;
+ box.innerHTML=`<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="list" aria-label="Победы по сложности и ориентиры">${h}</svg></div>`;
+}
+function trainingView(){
+ const T=D.training||{};
+ const s=T.series||[];
+ const bench=T.bench||[];
+ const trend=`<div id="trend">
+  <div class="grid g2">
+   ${card('Винрейт популяции, лучшего и оракула',s.length?chart('tr-win',box=>line(box,[{name:'популяция',c:COL[0],pts:s.map(x=>[x.gen,x.win])},{name:'лучший кандидат',c:COL[1],pts:s.map(x=>[x.gen,x.best])},{name:'оракул',c:COL[2],pts:s.map(x=>[x.gen,x.oracle])}],{key:'tr.win',min:0,unit:'%',dec:1,ylabel:'% побед',xlabel:'поколение',h:240,title:'Винрейт по поколениям'})):'<div class="empty">поколений пока нет</div>','Оракул = доля условий, где выиграл хоть один кандидат. Большой разрыв с лучшим значит, что бот ещё вариативен. '+info('oracle'))}
+   ${card('Победы по danger по поколениям',s.length?chart('tr-danger',box=>line(box,[0,1,2,3,4,5].map(d=>({name:'danger '+d,pts:s.map(x=>[x.gen,(x.by_danger||{})[d]]),c:DCOL[d]})),{key:'tr.danger',min:0,unit:'%',dec:0,ylabel:'% побед',xlabel:'поколение',h:240,title:'Победы по danger'})):'<div class="empty">поколений пока нет</div>','Винрейт внутри каждой сложности. '+info('danger'))}
+   ${card('Средняя дойденная волна',s.length?chart('tr-wave',box=>line(box,[{name:'волна',c:COL[1],pts:s.map(x=>[x.gen,x.wave])}],{key:'tr.wave',min:0,max:15,dec:1,ylabel:'волна',xlabel:'поколение',h:230,title:'Средняя волна'})):'<div class="empty">поколений пока нет</div>','Средняя волна по поколениям; 15 — финал.')}
+   ${card('Минимум ХП по поколениям',s.length?chart('tr-hp',box=>line(box,[{name:'мин. ХП',c:COL[4],pts:s.map(x=>[x.gen,x.hp])}],{key:'tr.hp',min:0,max:1,dec:2,ylabel:'доля ХП',xlabel:'поколение',h:230,title:'Минимум ХП'})):'<div class="empty">поколений пока нет</div>','Средний минимум ХП начиная с 3-й волны; ниже — опаснее.')}
+   ${card('Фитнес популяции (z внутри danger)',s.length?chart('tr-fz',box=>line(box,[{name:'z',c:COL[2],pts:s.map(x=>[x.gen,x.fz])}],{key:'tr.fz',dec:2,ylabel:'z',xlabel:'поколение',h:230,title:'Фитнес популяции'})):'<div class="empty">поколений пока нет</div>','Нормировка внутри поколения, поэтому абсолютное значение мало что значит. '+info('z'))}
+   ${card('Контрольный набор',bench.length?chart('tr-bench',box=>line(box,[{name:'винрейт, %',c:COL[0],pts:bench.map(x=>[x.gen,x.win])},{name:'ср. волна ×5',c:COL[1],dash:true,pts:bench.map(x=>[x.gen,x.wave*5])}],{key:'tr.bench',min:0,unit:'%',dec:1,ylabel:'% / волна×5',xlabel:'поколение',h:230,title:'Контрольный набор'})):'<div class="empty">замеров пока нет</div>','Чемпион на фиксированных условиях. Волна умножена на 5, чтобы уместить на одной оси. '+info('control'))}
+  </div>
+  <div class="grid g2 mt14">
+   ${card('Пробы эксплойтов',table({id:'tr-probes',label:'Пробы эксплойтов',rows:T.probes||[],sort:{k:'win',dir:'desc'},lowN:8,nOf:r=>r.n,cols:[{k:'t',label:'Когда',cell:r=>`<span class="mono">${esc(r.t)}</span>`},{k:'mode',label:'Режим'},{k:'win',label:'Побед %',num:true,cell:r=>fmt(r.win)},{k:'wave',label:'Ср. волна',num:true,cell:r=>fmt(r.wave)},{k:'d0',label:'d0',num:true,get:r=>(r.by_danger||{})['0'],cell:r=>fmt((r.by_danger||{})['0'])},{k:'d5',label:'d5',num:true,get:r=>(r.by_danger||{})['5'],cell:r=>fmt((r.by_danger||{})['5'])}],empty:'проб ещё не было'}),'afk = бот стоит на месте и только закупается; nodash = без рывка. Если afk побеждает — в игре дыра.')}
+   ${card(`Текущее поколение ${T.gen||''}: кандидаты`,table({id:'tr-cands',label:'Кандидаты поколения',rows:T.cands||[],sort:{k:'win',dir:'desc'},nOf:r=>r.n,lowN:12,cols:[{k:'id',label:'Кандидат'},{k:'n',label:'Забегов',num:true},{k:'win',label:'Побед %',num:true,cell:r=>fmt(r.win)},{k:'bar',label:'',sortable:false,cell:r=>`<div class="bar" style="min-width:90px"><i style="width:${Math.min(100,r.win*2)}%"></i></div>`},{k:'wave',label:'Ср. волна',num:true,cell:r=>fmt(r.wave)}],empty:'кандидатов пока нет'}),'')}
+  </div>
+  <details class="det" data-det="tr-history"${detOpen('tr-history')}><summary>Журнал поколений: ${(T.history||[]).length} записей</summary><pre>${(T.history||[]).join('\n').replace(/</g,'&lt;')||'—'}</pre></details>
+ </div>`;
+ return {h:trend,after:mountAll};
+}
+function epochsView(){
+ const all=(D.trainings||[]).slice().reverse();
+ const rows=all.map((t,i)=>{
+  const prev=all[i+1];
+  const delta=prev&&t.win_last!=null&&prev.win_last!=null?t.win_last-prev.win_last:null;
+  return Object.assign({},t,{delta,is_archive:t.name!==latestName()})
+ });
+ const tableHtml=table({id:'tr-epochs',label:'Все обучения',rows,sort:null,nOf:r=>r.runs,lowN:30,cols:[
+  {k:'name',label:'Обучение',cell:r=>`<span class="mono">${esc(r.name.replace('train2_',''))}</span>${r.epoch!=null?` <span class="tag">эпоха ${r.epoch}</span>`:''}${r.is_archive?'':' <span class="tag ok">последнее</span>'}`},
+  {k:'started',label:'Начато',cell:r=>`<span class="mut">${esc(r.started)}</span>`},
+  {k:'gens',label:'Пок.',num:true,cell:r=>num(r.gens)},
+  {k:'runs',label:'Забегов',num:true,cell:r=>num(r.runs)},
+  {k:'win_first',label:'Винрейт в начале %',num:true,cell:r=>fmt(r.win_first)},
+  {k:'win_last',label:'в конце %',num:true,cell:r=>`<b class="good">${fmt(r.win_last)}</b>`},
+  {k:'delta',label:'Δ',num:true,cell:r=>r.delta==null?'–':`<span class="${r.delta>=0?'good':'badc'}">${r.delta>=0?'+':''}${fmt(r.delta)}</span>`},
+  {k:'bench_best',label:'Контроль макс %',num:true,cell:r=>fmt(r.bench_best)},
+  {k:'wave_last',label:'Волна',num:true,cell:r=>fmt(r.wave_last)},
+  {k:'balance_tag',label:'Баланс',cell:r=>`<span class="mono mut">${esc(r.balance_tag||'–')}${r.override_keys?' · правок '+r.override_keys:''}</span>`},
+  {k:'converged',label:'Статус',get:r=>r.converged?1:0,cell:r=>r.converged?'<span class="good">сошлось</span>':'<span class="mut">учится</span>'},
+  {k:'open',label:'',sortable:false,cell:r=>`<button type="button" class="btn small" data-open-dir="${attr(r.name)}">открыть</button>`}
+ ],empty:'обучений пока нет'});
+ const k1=chart('tr-epoch-win',box=>line(box,all.slice().reverse().map((t,i)=>({name:t.name.replace('train2_',''),c:COL[i%COL.length],pts:(t.series||[]).map(p=>[p.gen,p.win])})),{key:'tr.epoch.win',min:0,unit:'%',dec:1,ylabel:'% побед',xlabel:'поколение',h:250,title:'Винрейт обучений'}));
+ const k2=chart('tr-epoch-bench',box=>line(box,all.slice().reverse().map((t,i)=>({name:t.name.replace('train2_',''),c:COL[i%COL.length],pts:(t.bench||[]).map(p=>[p.gen,p.win])})),{key:'tr.epoch.bench',min:0,unit:'%',dec:1,ylabel:'% побед',xlabel:'поколение',h:250,title:'Контрольный набор обучений'}));
+ return {h:`<div id="epochs" class="block">
+  ${card('Все обучения',tableHtml,'Каждое хранится в своей папке, ничего не перезаписывается. Винрейт «в конце» — среднее последних трёх завершённых поколений; Δ — к предыдущему обучению.')}
+  <div class="grid g2 mt14">${card('Винрейт по поколениям: обучения друг на друге','<div>'+k1+'</div>','Сравнивать между эпохами можно только с оговоркой: условия могли измениться.')}${card('Контрольный набор по замерам','<div>'+k2+'</div>','Смена баланса или контрольных условий ограничивает сравнение между эпохами. '+info('control'))}</div>
+ </div>`,after:mountAll}
+}
+function learnedView(){
+ const L=D.learning||{},heroes=L.bench_heroes||[];
+ const preferences=['weapons','items'].map((key,i)=>{
+  const kind=i?'item':'weapon',source=(L.learned||{})[key]||{};
+  const rows=(source.top||[]).concat(source.bottom||[]).filter((r,j,a)=>a.findIndex(x=>x[0]===r[0])===j);
+  const plot=chart('learned-'+key,box=>divBars(box,rows.map(([id,value])=>({label:nm(kind,id),value,display:(value>=0?'+':'')+fmt(value,1),color:value>=0?COL[0]:COL[4],tip:nm(kind,id)+' · вес выбора '+fmt(value,2)})),{label:'Веса выбора '+(i?'предметов':'оружия')}));
+  return card(i?'Предметы: что бот предпочитает':'Оружие: что бот предпочитает',plot,'Коэффициенты текущей политики закупки, а не измерение силы предмета. Плюс — предпочитает, минус — избегает.');
+ }).join('');
+ const champion=table({id:'tr-hero-control',label:'Контрольный замер по героям',rows:heroes,sort:{k:'win',dir:'desc'},nOf:r=>r.n,lowN:20,cols:[
+  {k:'hero',label:'Герой',get:r=>nm('hero',r.hero),cell:r=>lab('hero',r.hero)},
+  {k:'n',label:'Забегов',num:true,cell:r=>num(r.n)},
+  {k:'win',label:'Побед %',num:true,cell:r=>fmt(r.win)},
+  {k:'wave',label:'Ср. волна',num:true,cell:r=>fmt(r.wave)}
+ ],empty:'первый контрольный замер ещё не готов'});
+ return {h:`<details class="det" data-det="tr-diagnostics"${detOpen('tr-diagnostics')}><summary>Предпочтения закупки и контроль чемпиона по героям</summary><div class="grid g2 mt14">${preferences}</div><div class="mt14">${card('Последний контроль по героям',champion,'Число забегов указано отдельно; короткие замеры шумные. Данные выбранной эпохи.')}</div></details>`,after:mountAll};
+}
+function brainComparison(){
  const A=D.brain_ab||{};
- const abBlock=A.n?`<div class="card"><h2>Проверка мозга: последний A/B</h2><div class="hint">${A.a} против ${A.b}, ${A.n} пар на одинаковых сидах${A.at?' · '+A.at:''}. К текущей эпохе может не относиться.</div><div style="display:flex;gap:18px;align-items:baseline;margin:6px 0"><div><div style="font-size:26px;font-weight:750">${fmt(100*A.win_a/A.n,0)}%</div><div class="mini">${A.a}</div></div><div class="mut">против</div><div><div style="font-size:26px;font-weight:750">${fmt(100*A.win_b/A.n,0)}%</div><div class="mini">${A.b}</div></div></div><div class="mini">волна ${A.dwave>0?'+':''}${A.dwave} ±${A.dwave_err} · фитнес ${A.dfz>0?'+':''}${A.dfz} ±${A.dfz_err}</div><div class="${A.p<0.05?(A.win_b>A.win_a?'good':'badc'):''}" style="margin-top:6px;font-size:12px">${A.p<0.05?(A.win_b>A.win_a?'новый мозг значимо лучше':'новый мозг значимо хуже'):'разница в пределах шума, нужен ещё прогон'}</div></div>`:'';
- const benchBlock=(benchHeroes||abBlock)?`<div class="grid" style="grid-template-columns:1.5fr 1fr;margin-top:14px">${benchHeroes}${abBlock}</div>`:'';
- const tot=Math.max(1,L.styles.reduce((a,x)=>a+x.n,0));
- const sc=L.styles.map(x=>`<div class="card stylecard" style="--c:${STYLE_C[x.style]}"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;color:${STYLE_C[x.style]}">${STYLE_RU[x.style]}</h2><span class="mini">${fmt(100*x.n/tot,0)}% забегов</span></div>
-  <div style="display:flex;gap:14px;align-items:flex-end;margin:8px 0"><div><div class="big" style="color:${STYLE_C[x.style]}">${x.n?fmt(x.win)+'%':'—'}</div><div class="mini">побед · ${x.n} забегов · в.${fmt(x.wave)}</div></div><div>${spark(x.by_gen.map(g=>g.win),90,30,STYLE_C[x.style])}</div></div>
-  <div class="dash"></div>${x.drift.slice(0,3).map(d=>`<div style="display:flex;gap:8px;align-items:center;font-size:12px"><span style="flex:1">${BP[d.k]||d.k}</span><span class="mut">${fmt(d.start,1)}→${fmt(d.now,1)}</span><span class="${d.move>=0?'good':'badc'}">${d.move>=0?'+':''}${fmt(100*d.move,0)}%</span></div>`).join('')||'<div class="mini">нет сдвигов (1 поколение)</div>'}</div>`).join('');
- const lv=(k,kind)=>{const e=L.learned[k];if(!e)return '<div class="mut">нет данных</div>';const mx=Math.max(1,...e.top.concat(e.bottom).map(p=>Math.abs(p[1])));const row=p=>`<tr><td>${lab(kind,p[0],'sm')}</td><td style="width:90px"><div class="bar"><i style="width:${100*Math.abs(p[1])/mx}%;background:${p[1]>=0?'var(--acc)':'var(--bad)'}"></i></div></td><td class="num ${p[1]>=0?'good':'badc'}" style="width:46px">${p[1]>=0?'+':''}${fmt(p[1],1)}</td></tr>`;return `<table>${e.top.map(row).join('')}${e.bottom.length?'<tr><td colspan=3 class="mut" style="font-size:11px">избегает:</td></tr>'+e.bottom.map(row).join(''):''}</table>`};
- const builds=(D.builds&&D.builds.top||[]).slice(0,6);
- const buildRows=builds.map(r=>`<div style="padding:7px 0;border-bottom:1px solid #1f2733"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span>${lab('hero',r.hero,'sm')}</span><span class="mini">d${r.danger} · в.${r.wave} · ХП ${fmt(r.hp_end,2)}</span></div><div style="margin-top:3px">${(r.weapons||[]).slice(0,4).map(w=>wl(w,'sm')).join('')}</div></div>`).join('');
- const ov=(D.balance||{}).override||{},ec=(ov.WAVE_EARLY_COUNT||{}).mul_list||[],eh=(ov.WAVE_EARLY_HP||{}).mul_list||[],ed=(ov.WAVE_EARLY_DAMAGE||{}).mul_list||[];
- const balanceCard=`<div class="card"><h2>Баланс ранних волн</h2><div class="hint">Принятый оверрайд, balance.gd не менялся.</div><table><tr><th>Волна</th><th class="num">врагов</th><th class="num">HP</th><th class="num">урон</th></tr>${[0,1].map(i=>`<tr><td>${i+1}</td><td class="num">×${fmt(ec[i],2)}</td><td class="num">×${fmt(eh[i],2)}</td><td class="num">×${fmt(ed[i],2)}</td></tr>`).join('')}</table><div class="mini" style="margin-top:6px">версий оверрайда: ${(D.balance||{}).versions||0}</div></div>`;
- const bottom=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:14px"><div class="card"><h3 style="margin-top:0">Оружие: что полюбил</h3>${lv('weapons','weapon')}</div><div class="card"><h3 style="margin-top:0">Предметы: что полюбил</h3>${lv('items','item')}</div><div class="card"><h3 style="margin-top:0">Лучшие сборки</h3><div class="scroll" style="max-height:300px">${buildRows||'<div class="mut">пока нет побед</div>'}</div></div>${balanceCard}</div>`;
- const h=hero+kpis+`<div class="grid" style="grid-template-columns:1.55fr 1fr">${nowCard}${health}</div>`+charts+trio+benchBlock+`<h3 style="margin-top:18px">Мозг по стилям билда: чему научился</h3><div class="hint">Бот смешивает четыре набора манёвров по составу оружия в руках и купленному в Ларьке, герой не важен.</div><div class="grid g4">${sc}</div>`+bottom;
- return{h,after(){const target=s.map(p=>[p.gen,tavg]);line($('#h1'),[{name:'всего',c:'#e6edf3',pts:s.map(p=>[p.gen,p.win])},{name:'цель',c:'#ffb1d8',dash:true,pts:target}].concat(L.styles.map(x=>({name:STYLE_RU[x.style],c:STYLE_C[x.style],pts:x.by_gen.map(g=>[g.gen,g.win])}))),{min:0,unit:'%',h:230});line($('#h2'),[{name:'волна',c:COL[1],pts:s.map(p=>[p.gen,p.wave])}],{min:0,dec:1,h:230})}}}
+ if(!A.n)return '';
+ const plot=chart('brain-ab',box=>hBars(box,[{label:A.a,value:100*A.win_a/A.n,display:fmt(100*A.win_a/A.n)+'%',n:A.n,color:COL[1],tip:'Побед '+A.win_a+' из '+A.n},{label:A.b,value:100*A.win_b/A.n,display:fmt(100*A.win_b/A.n)+'%',n:A.n,color:COL[0],tip:'Побед '+A.win_b+' из '+A.n}],{label:'Парная проверка мозгов',max:100,rowH:40}));
+ const verdict=A.p!=null&&A.p<.05?(A.win_b>A.win_a?'Второй вариант выигрывал чаще; различие статистически значимо.':'Первый вариант выигрывал чаще; различие статистически значимо.'):'Убедительного различия по победам пока нет.';
+ return card('Проверка мозга: последний парный A/B',plot+`<div class="callout"><div>${verdict} ${A.p!=null?'p = '+esc(A.p):''}<br><span class="mini">Δ волна ${fmt(A.dwave,2)} ± ${fmt(A.dwave_err,2)} · Δ фитнес ${fmt(A.dfz,2)} ± ${fmt(A.dfz_err,2)}</span></div></div>`,`${esc(A.at||'')} · ${num(A.n)} пар · ${esc(A.a)} / ${esc(A.b)}. Эта проверка может относиться к другой эпохе.`);
+}
+const BP={danger_w:'страх перед врагами',danger_pad:'запас до врага',proj_w:'уклонение от снарядов',hazard_w:'обход луж и ловушек',edge_w:'отталкивание от края',wall_w:'отталкивание от стен',space_w:'тяга к простору',pickup_w:'тяга к подбору',range_w:'держит дистанцию',inertia_w:'плавность хода',goal_w:'упорство цели',orbit_w:'кружение вокруг врага',orbit_flip_sec:'смена круга, с',gap_w:'поиск дыр в толпе',surround_at:'порог окружения',surround_r:'радиус окружения',hp_caution:'осторожность при малом ХП',melee_bold:'смелость вблизи',dash_surround:'рывок при окружении',dash_proj_dist:'рывок от снаряда',dash_melee_dist:'рывок от ближника',strafe_w:'стрейф',boss_w:'страх боссов',crowd_w:'страх толпы',early_pad:'дистанция на старте',boss_pad:'дистанция от босса',low_hp_pad:'дистанция при малом ХП',dash_save:'экономия рывка',dash_low_hp:'рывок при малом ХП'};
+function heroView(){
+ const H=(D.heroes||[]).slice();
+ const byWin=H.slice().sort((a,b)=>(b.win==null?-1:b.win)-(a.win==null?-1:a.win));
+ const rate=chart('ro-rate',box=>hBars(box,byWin.map((r,i)=>({label:nm('hero',r.hero),value:r.win,display:fmt(r.win)+'% · '+num(r.n),n:r.n,color:DCOL[i%DCOL.length],tip:`${nm('hero',r.hero)} · ${r.n} забегов · ср. волна ${fmt(r.wave)} · уровень ${fmt(r.level)}`})),{label:'Рейтинг героев по винрейту',rowH:27,dec:1,max:100,valW:108}));
+ const pts=H.filter(r=>r.win!=null&&r.wave!=null).map((r,i)=>({x:r.wave,y:r.win,n:r.n,label:nm('hero',r.hero),color:DCOL[i%DCOL.length],tip:`винрейт ${fmt(r.win)}% · ср. волна ${fmt(r.wave)} · забегов ${r.n}`}));
+ const scat=chart('ro-scatter',box=>scatter(box,pts,{h:310,xLabel:'средняя волна',yLabel:'% побед',yUnit:'',xDec:1,yDec:0,label:'Средняя волна и винрейт героев'}));
+ const cols=[{k:'hero',label:'Герой',get:r=>nm('hero',r.hero),cell:r=>lab('hero',r.hero)},{k:'n',label:'Забегов',num:true,cell:r=>num(r.n)},{k:'win',label:'Побед %',num:true,cell:r=>fmt(r.win)},{k:'bar',label:'',sortable:false,cell:r=>`<div class="bar" style="min-width:80px"><i style="width:${Math.min(100,(r.win||0)*1.6)}%"></i></div>`},{k:'wave',label:'Ср. волна',num:true,cell:r=>fmt(r.wave)},{k:'level',label:'Ур.',num:true,cell:r=>fmt(r.level)},{k:'fz',label:'z',num:true,info:'z',cell:r=>`<span class="${r.fz>0?'good':r.fz<0?'badc':''}">${fmt(r.fz,2)}</span>`}];
+ [0,1,2,3,4,5].forEach(d=>cols.push({k:'d'+d,label:'d'+d,num:true,get:r=>(r.by_danger||{})[d],cell:r=>{const v=(r.by_danger||{})[d],n=(r.n_danger||{})[d];return `<span style="display:block;background:${heatBg(v,70)};padding:3px;border-radius:4px">${n?fmt(v,0)+' <span class="mut">('+n+')</span>':'–'}</span>`},tip:r=>`danger ${d}: ${fmt((r.by_danger||{})[d])}% · забегов ${(r.n_danger||{})[d]||0}`}));
+ const tbl=table({id:'ro-heroes',label:'Герои',rows:H,sort:{k:'win',dir:'desc'},nOf:r=>r.n,lowN:25,cols,empty:'героев пока нет'});
+ return {h:`<div id="heroes" class="block">
+  <div class="grid g2">${card('Рейтинг героев по победам','<div>'+rate+'</div>','Длина — винрейт, рядом число забегов. Мало забегов — цифры шумные.')}${card('Средняя волна и винрейт','<div>'+scat+'</div>','Каждая точка — герой, размер — число забегов. Наведите или сфокусируйте точку.')}</div>
+  ${card('Герои: победы, волны, уровень',tbl,'Число в скобках в колонках d0–d5 — забегов на этой сложности. '+info('danger'))}
+ </div>`,after:mountAll}
+}
+function buildsView(){
+ const B=D.builds||{top:[],archive:[]};
+ const top=table({id:'ro-builds',label:'Лучшие сборки',rows:B.top||[],sort:{k:'fit',dir:'desc'},cols:[
+  {k:'hero',label:'Герой',get:r=>nm('hero',r.hero),cell:r=>lab('hero',r.hero)},
+  {k:'danger',label:'d',num:true,cell:r=>dn(r.danger)},
+  {k:'level',label:'Ур.',num:true},
+  {k:'hp_end',label:'ХП в конце',num:true,cell:r=>fmt(r.hp_end,2)},
+  {k:'fit',label:'Фитнес',num:true,cell:r=>fmt(r.fit,1)},
+  {k:'weapons',label:'Оружие',sortable:false,cell:r=>(r.weapons||[]).map(w=>`<span class="tag">${wl(w,'sm')}</span>`).join('')}
+ ],empty:'побед пока нет'});
+ const arch=table({id:'ro-archive',label:'Архив сборок',rows:B.archive||[],sort:{k:'fit',dir:'desc'},cols:[
+  {k:'main',label:'Основное',cell:r=>lab('weapon',r.main)},
+  {k:'build',label:'Билд',cell:r=>`<span class="tag">${esc(r.build)}</span>`},
+  {k:'hero',label:'Герой',get:r=>nm('hero',r.hero),cell:r=>lab('hero',r.hero)},
+  {k:'danger',label:'d',num:true,cell:r=>dn(r.danger)},
+  {k:'fit',label:'Фитнес',num:true,cell:r=>fmt(r.fit,1)},
+  {k:'weapons',label:'Оружие',sortable:false,cell:r=>(r.weapons||[]).map(w=>`<span class="tag">${wl(w,'sm')}</span>`).join('')}
+ ],empty:'архив пуст'});
+ return {h:`<div id="builds" class="block">
+  <div class="grid">${card('Лучшие победные сборки',top,'Победные забеги по фитнесу.')}${card('Архив сборок',arch,'Лучшая победа на каждое основное оружие × тип билда — ищем разнообразные варианты, а не одну лучшую сборку.')}</div>
+ </div>`,after:mountAll}
+}
+function rosterView(){return compose(heroView(),buildsView())}
+function objView(key,kind,anchor,title){
+ const O=D[key]||{base:{},rows:[]};
+ const rows=(O.rows||[]).slice();
+ const base=O.base||{};
+ const z=rows.filter(r=>r.dz!=null&&isFinite(r.dz)).sort((a,b)=>b.dz-a.dz).slice(0,8);
+ const freq=rows.slice().sort((a,b)=>b.n-a.n).slice(0,8);
+ const zChart=chart('ars-'+kind+'-z',box=>divBars(box,z.map(r=>({label:nm(kind,r.id),value:r.dz,display:(r.dz>=0?'+':'')+fmt(r.dz,2),n:r.n,color:r.dz>=0?'#b9f44d':'#ff8a84',opacity:r.n<10?.55:.9,tip:`${nm(kind,r.id)} · z ${fmt(r.dz,2)} · ${r.n} забегов · винрейт ${fmt(r.win)}% · волна ${fmt(r.wave)}`})),{label:'Топ по z',rowH:28,valW:54}));
+ const nChart=chart('ars-'+kind+'-n',box=>hBars(box,freq.map(r=>({label:nm(kind,r.id),value:r.n,display:num(r.n),n:r.n,color:kind==='weapon'?COL[1]:COL[2],tip:`${nm(kind,r.id)} · ${r.n} забегов · винрейт ${fmt(r.win)}% · волна ${fmt(r.wave)}${r.dz!=null?' · z '+fmt(r.dz,2):''}`})),{label:'Топ по частоте',rowH:28,dec:0}));
+ const cols=[
+  {k:'id',label:'Что',get:r=>nm(kind,r.id),cell:r=>lab(kind,r.id)},
+  {k:'n',label:'В забегах',num:true,cell:r=>num(r.n)},
+  {k:'win',label:'Побед %',num:true,cell:r=>fmt(r.win)},
+  {k:'bar',label:'',sortable:false,cell:r=>`<div class="bar" style="min-width:70px"><i style="width:${Math.min(100,(r.win||0)*1.6)}%;background:${r.win>base.win?'var(--lime)':'var(--orange)'}"></i></div>`},
+  {k:'wave',label:'Ср. волна',num:true,cell:r=>fmt(r.wave)},
+  {k:'dz',label:'z',num:true,info:'z',cell:r=>`<span class="${r.dz>0.1?'good':r.dz<-0.1?'badc':''}">${fmt(r.dz,2)}</span>`}
+ ];
+ if(kind==='weapon'){
+  cols.push({k:'dmg',label:'Урон/забег',num:true,cell:r=>num(r.dmg)},{k:'tiers',label:'Тиры',sortable:false,cell:r=>Object.keys(r.tiers||{}).sort().map(k=>`<span class="tag">T${esc(k)}×${r.tiers[k]}</span>`).join('')});
+ }
+ cols.push({k:'buy_wave',label:'Куплено в волну',num:true,cell:r=>fmt(r.buy_wave)});
+ const tbl=table({id:'tb-'+kind+'s',label:title,rows,sort:{k:'n',dir:'desc'},nOf:r=>r.n,lowN:20,cols,empty:'данных пока нет',filter:(r,q)=>(r.id+' '+nm(kind,r.id)).toLowerCase().indexOf(q)>=0});
+ return {h:`<div id="${anchor}" class="block">
+  <div class="grid g2">${card('Корреляция с успехом (z)','<div>'+zChart+'</div>','Верх по корреляции с фитнесом. '+info('corr'))}${card('Чаще в забегах','<div>'+nChart+'</div>','Топ по числу забегов, где объект встречался.')}</div>
+  ${card(title,`${searchBox('tb-'+kind+'s','поиск '+(kind==='weapon'?'оружия':'предметов')+'…')}${tbl}`,`Среднее по всем: победы ${fmt(base.win)}%, волна ${fmt(base.wave)}. «z» — выше среднего по фитнесу, но это корреляция, не доказанная сила: точная оценка — в A/B на вкладке «Баланс». ${info('z')}`)}
+ </div>`,after:mountAll}
+}
+function levelView(){
+ const L=D.levelups||{rows:[],by_wave:{}};
+ const rows=(L.rows||[]).slice();
+ const tbl=table({id:'tb-levelups',label:'Выбор карточек',rows,sort:{k:'n',dir:'desc'},nOf:r=>r.n,lowN:20,cols:[
+  {k:'id',label:'Карточка',cell:r=>lab('card',r.id)},
+  {k:'n',label:'Выбрано',num:true,cell:r=>num(r.n)},
+  {k:'offered',label:'Предложено',num:true,cell:r=>`<span class="mut">${num(r.offered)}</span>`},
+  {k:'bar',label:'',sortable:false,cell:r=>`<div class="bar blue" style="min-width:70px"><i style="width:${100*r.n/Math.max(1,rows[0]?rows[0].n:1)}%"></i></div>`},
+  {k:'tiers',label:'Тиры',sortable:false,cell:r=>Object.keys(r.tiers||{}).sort().map(k=>`<span class="tag">T${esc(k)}×${r.tiers[k]}</span>`).join('')},
+  {k:'per_win',label:'у побед',num:true,cell:r=>fmt(r.per_win,2)},
+  {k:'per_lose',label:'у смертей',num:true,cell:r=>fmt(r.per_lose,2)}
+ ],empty:'карточек пока нет'});
+ const top=rows.slice(0,6).map(r=>r.id);
+ const bw=L.by_wave||{};
+ const waves=Object.keys(bw).map(Number).sort((a,b)=>a-b);
+ const data=waves.map(w=>{
+  const parts={};let total=0,known=0;
+  Object.keys(bw[w]||{}).forEach(k=>{const v=bw[w][k]||0;total+=v;if(top.indexOf(k)>=0){parts[k]=v;known+=v}});
+  if(total-known>0)parts.other=total-known;
+  return {x:w,parts,total};
+ });
+ const colors={};top.forEach((k,i)=>{colors[k]=COL[i%COL.length]});colors.other='#3a4a63';
+ const pickChart=waves.length?chart('ars-pick',box=>stackHist(box,data,{keys:top.concat(['other']),colors,h:250,xlabel:'волна',yName:'выборов',xTick:x=>x,keyLabel:k=>k==='other'?'другие':nm('card',k),xLabel:x=>'волна '+x,label:'Выбор карточек по волнам'})):'<div class="empty">выборов пока нет</div>';
+ const heatIds=rows.map(r=>r.id);
+ const heatWaves=Object.keys(bw).sort((a,b)=>Number(a)-Number(b));
+ let heat=`<div class="tw" style="max-height:420px"><table class="tbl" style="min-width:${420+heatIds.length*44}px"><thead><tr><th>в.</th>${heatIds.map(i=>`<th class="num" style="text-align:center" title="${attr(nm('card',i))}">${ic('card',i)}</th>`).join('')}</tr></thead><tbody>`;
+ heatWaves.forEach(w=>{
+  const m=bw[w]||{};const tot=Object.values(m).reduce((a,b)=>a+b,0);
+  heat+=`<tr><td class="mut">${w}</td>${heatIds.map(i=>{const v=(m[i]||0)/Math.max(1,tot);const pv=Math.round(100*v);return `<td class="num heat" style="background:${heatBg(v,.5)}" data-tip="${attr(nm('card',i)+' · волна '+w+': '+pv+'% ('+(m[i]||0)+' из '+tot+')')}">${v?pv:''}</td>`}).join('')}</tr>`;
+ });
+ heat+='</tbody></table></div>';
+ return {h:`<div id="levels" class="block">
+  <div class="grid g2">
+   ${card('Что бот берёт при повышении уровня',tbl,'Выбрано / предложено. «У побед» и «у смертей» — карточек на забег.')}
+   ${card('Выбор карточек по волнам','<div>'+pickChart+'</div>','Шесть самых частых карточек и «другие», накопленно по волнам. Наведите столбец, чтобы увидеть состав.')}
+  </div>
+  ${card('Теплокарта выбора по волнам',heat,'Строки — волна, цвет — доля карточки в выборе волны. Наведите ячейку для точного числа.')}
+ </div>`,after:mountAll}
+}
+function arsenalView(){return compose(objView('weapons','weapon','weapons','Оружие: частота, победы, урон, тиры'),objView('items','item','items','Предметы: частота и победы'),levelView())}
+function deathDetailHTML(w){
+ const E=D.enemies||{};
+ const m=((E.wave_death||{})[w])||{};
+ const total=Object.keys(m).reduce((a,k)=>a+(m[k]||0),0);
+ const rows=[0,1,2,3,4,5].map(d=>{
+  const v=m[d]||0;
+  const share=total?100*v/total:0;
+  return `<tr><td>d${d} · ${esc(N.danger[d]||'')}</td><td class="num">${v}</td><td class="num">${total?fmt(share,0)+'%':'–'}</td><td><div class="bar bad" style="min-width:60px"><i style="width:${share}%"></i></div></td></tr>`
+ }).join('');
+ return `<div class="hint" style="margin:10px 0 6px">Волна ${w}: <b class="good">${total}</b> смертей. Нажмите другой столбец, чтобы сменить детали.</div><div class="tw" style="max-height:240px"><table class="tbl" style="min-width:420px"><thead><tr><th>danger</th><th class="num">смертей</th><th class="num">доля</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+}
+function enemyView(){
+ const E=D.enemies||{rows:[],wave_death:{}};
+ const rows=(E.rows||[]).slice();
+ const byHurt=rows.filter(r=>isFinite(r.hurt)).sort((a,b)=>b.hurt-a.hurt).slice(0,12);
+ const rating=chart('th-enemy-rating',box=>hBars(box,byHurt.map(r=>({label:nm('enemy',r.id),value:r.hurt,display:fmt(r.hurt,0),color:'#ff8a84',tip:`${nm('enemy',r.id)} · урон ${fmt(r.hurt,1)} · на забег ${fmt(r.hurt_run,2)} · убито ${num(r.kills)} · убийца ${r.killer}`})),{label:'Урон врагов по герою',rowH:28,dec:0}));
+ const wd=E.wave_death||{};
+ const data=[];
+ for(let w=1;w<=15;w++){
+  const m=wd[w]||{};
+  const parts={};let total=0;
+  [0,1,2,3,4,5].forEach(d=>{const v=m[d]||0;if(v){parts[d]=v;total+=v}});
+  data.push({x:w,parts,total});
+ }
+ let pin=ui.pinDeath;
+ if(pin==null){const last=data.filter(d=>d.total>0);pin=last.length?last[last.length-1].x:1}
+ const deathChart=chart('th-deaths',box=>stackHist(box,data,{keys:['0','1','2','3','4','5'],colors:{0:DCOL[0],1:DCOL[1],2:DCOL[2],3:DCOL[3],4:DCOL[4],5:DCOL[5]},h:260,xlabel:'волна',yName:'смертей',xTick:x=>x,xLabel:x=>'волна '+x,keyLabel:k=>'danger '+k,label:'Смерти по волнам и danger',isPinned:d=>d.x===pin,onPick:d=>{ui.pinDeath=d.x;box.querySelectorAll('.shbar').forEach(g=>g.classList.toggle('picked',data[Number(g.dataset.i)].x===d.x));const el=document.getElementById('th-death-detail');if(el)el.innerHTML=deathDetailHTML(d.x)}}));
+ const cols=[
+  {k:'id',label:'Враг',cell:r=>lab('enemy',r.id)},
+  {k:'kills',label:'Убито ботами',num:true,cell:r=>num(r.kills)},
+  {k:'hurt',label:'Урон по герою',num:true,cell:r=>fmt(r.hurt,1)},
+  {k:'bar',label:'',sortable:false,cell:r=>`<div class="bar bad" style="min-width:70px"><i style="width:${100*Math.max(0,r.hurt)/Math.max(1,Math.max.apply(null,rows.map(x=>x.hurt||0)))}%"></i></div>`},
+  {k:'hurt_run',label:'на забег',num:true,cell:r=>fmt(r.hurt_run,2)},
+  {k:'killer',label:'Убийца',num:true,cell:r=>r.killer?`<span class="badc">${r.killer}</span>`:'<span class="mut">–</span>'},
+  {k:'death_wave',label:'Чаще смерти',sortable:false,cell:r=>{const m=r.death_wave||{};const top=Object.keys(m).sort((a,b)=>m[b]-m[a]).slice(0,3);return top.length?top.map(w=>`<span class="tag">в.${esc(w)}×${m[w]}</span>`).join(''):'<span class="mut">–</span>'}}
+ ];
+ const tbl=table({id:'th-enemies',label:'Враги',rows,sort:{k:'hurt',dir:'desc'},cols,empty:'врагов пока нет'});
+ return {h:`<div id="enemies" class="block">
+  <div class="grid g2">${card('Урон врагов по герою','<div>'+rating+'</div>','Горизонтальный рейтинг по суммарному урону. В подсказке — убийства, урон на забег и число смертей от врага.')}${card('Враги: кто бьёт и кто убивает',tbl,'Сортировка по любому заголовку. «Убийца» — сколько забегов закончилось смертью от этого врага.')}</div>
+  ${card('Где умирают: волны смерти по danger','<div>'+deathChart+`</div><div id="th-death-detail">${deathDetailHTML(pin)}</div>`,'Столбец — волна, стек — danger. Нажмите столбец, чтобы закрепить детали. '+info('danger'))}
+ </div>`,after:mountAll}
+}
+function wavesView(){
+ const W=D.waves||{};
+ const has=W&&Object.keys(W).length;
+ const S=k=>[0,1,2,3,4,5].map(d=>({name:'danger '+d,c:DCOL[d],pts:((W[d]||[]).map(x=>[x.w,x[k]]))}));
+ const target=((W[0]||[]).map(x=>[x.w,x.target]));
+ const c1=has?chart('th-w-hp',box=>line(box,S('hp').concat([{name:'цель',c:'#ff9ecb',dash:true,pts:target}]),{key:'th.hp',min:0,max:1,dec:2,ylabel:'доля ХП',xlabel:'волна',h:240,title:'Минимум ХП по волнам'})):'<div class="empty">данных по волнам пока нет</div>';
+ const c2=has?chart('th-w-level',box=>line(box,S('level'),{key:'th.level',min:0,dec:1,ylabel:'уровень',xlabel:'волна',h:240,title:'Уровень героя'})):'<div class="empty">данных по волнам пока нет</div>';
+ const c3=has?chart('th-w-kills',box=>line(box,S('kills'),{key:'th.kills',min:0,dec:1,ylabel:'убито',xlabel:'волна',h:240,title:'Убито врагов'})):'<div class="empty">данных по волнам пока нет</div>';
+ const c4=has?chart('th-w-earned',box=>line(box,S('earned'),{key:'th.earned',min:0,dec:0,ylabel:'говно',xlabel:'волна',h:240,title:'Заработано за волну'})):'<div class="empty">данных по волнам пока нет</div>';
+ return {h:`<div id="waves" class="block">
+  <div class="grid g2">
+   ${card('Напряжение: минимум ХП по волнам','<div>'+c1+'</div>','Ниже — опаснее. Розовый пунктир — цель: 0.85 на первой волне, 0.30 на пятнадцатой.')}
+   ${card('Уровень героя по волнам','<div>'+c2+'</div>','Средний уровень к концу волны по danger.')}
+   ${card('Убито врагов за волну','<div>'+c3+'</div>','Среднее число убийств за волну.')}
+   ${card('Заработано говна за волну','<div>'+c4+'</div>','Средняя валюта за волну по danger.')}
+  </div>
+ </div>`,after:mountAll}
+}
+function threatsView(){return compose(enemyView(),wavesView())}
+function balanceView(){
+ const B=D.balance||{};
+ const entries=Object.keys(B.ab||{}).map(k=>{
+  const v=B.ab[k]||{};
+  const parts=k.split(':');
+  return {key:k,kind:parts[0]==='weapon'?'weapon':'item',id:parts[1],dz:v.dz,n:v.n,win_with:v.win_with,win_without:v.win_without,wave:v.wave,hp:v.hp}
+ }).filter(r=>r.dz!=null).sort((a,b)=>b.dz-a.dz);
+ const extremes=entries.length>12?entries.slice(0,6).concat(entries.slice(-6)):entries;
+ const abChart=entries.length?chart('bl-ab',box=>divBars(box,extremes.map(r=>({label:nm(r.kind,r.id),value:r.dz,display:(r.dz>=0?'+':'')+fmt(r.dz,2),n:r.n,color:r.dz>=0?'#b9f44d':'#ff8a84',opacity:r.n<10?.55:.92,tip:`${nm(r.kind,r.id)} · Δ z ${fmt(r.dz,2)} · пар ${r.n} · побед с/без ${r.win_with}/${r.win_without}`})),{label:'Парный A/B: отклонение от нуля',rowH:29,valW:54})):'<div class="empty">A/B ещё не запускался</div>';
+ const tbl=table({id:'bl-ab',label:'Парный A/B',rows:entries,sort:{k:'dz',dir:'desc'},nOf:r=>r.n,lowN:10,cols:[
+  {k:'id',label:'Что',cell:r=>lab(r.kind,r.id)},
+  {k:'n',label:'Пар',num:true,cell:r=>num(r.n)},
+  {k:'win_with',label:'Побед с',num:true,cell:r=>num(r.win_with)},
+  {k:'win_without',label:'без',num:true,cell:r=>num(r.win_without)},
+  {k:'dz',label:'Δ z',num:true,info:'ab',cell:r=>`<span class="${r.dz>0?'good':'badc'}">${(r.dz>0?'+':'')+fmt(r.dz,2)}</span>`},
+  {k:'wave',label:'Δ волна',num:true,cell:r=>r.wave==null?'–':(r.wave>0?'+':'')+fmt(r.wave,2)},
+  {k:'hp',label:'Δ ХП',num:true,cell:r=>r.hp==null?'–':(r.hp>0?'+':'')+fmt(r.hp,3)},
+  {k:'bar',label:'',sortable:false,cell:r=>`<div class="bar" style="min-width:90px"><i style="width:${Math.min(100,Math.abs(r.dz)*50)}%;background:${r.dz>=0?'var(--lime)':'var(--red)'};${r.dz<0?'right:0;left:auto':''}"></i></div>`}
+ ],empty:'A/B ещё не запускался'});
+ const pairs=entries.reduce((a,r)=>a+(r.n||0),0);
+ const ov=B.override||{};
+ const json=JSON.stringify(ov,null,1);
+ return {h:brainComparison()+`<div class="grid g3 mt14">
+  ${kpi('Версий оверрайда',B.versions!=null?B.versions:'–','balance.gd не менялся','violet')}
+  ${kpi('Объектов в A/B',entries.length,'парных сравнений','blue')}
+  ${kpi('Всего пар',pairs,'на одинаковых сидах','teal')}
+ </div>
+ <div id="ab" class="block mt14">
+  ${card('Парный A/B: заметные отклонения','<div>'+abChart+'</div>','Шесть наибольших и шесть наименьших эффектов; все объекты — в таблице ниже. Влево — хуже, вправо — лучше. Δ z: разница фитнеса с объектом и без на одинаковых условиях. '+info('ab'))}
+  <div class="callout warn"><div><b>Шум при малых выборках.</b> ${esc(INFO.noise)}</div></div>
+  ${card('Таблица парных сравнений',tbl,'Строки с малой выборкой помечены ≈. Δ волна и Δ ХП — исходные разницы, не проценты.')}
+  <div id="files" class="grid g2 mt14">
+   <details class="det" data-det="bl-json"${detOpen('bl-json')}><summary>Оверрайд баланса (JSON) · ${Object.keys(ov).length} ключей</summary><pre>${esc(json)}</pre></details>
+   <details class="det" data-det="bl-log"${detOpen('bl-log')}><summary>Журнал цикла баланса · ${((B.log||'').split('\n').filter(Boolean).length)} строк</summary><pre>${esc(B.log||'цикл баланса ещё не запускался')}</pre></details>
+  </div>
+ </div>`,after:mountAll}
+}
+const VIEWS={home:homeView,training:()=>compose(trainingView(),learnedView(),epochsView()),roster:rosterView,arsenal:arsenalView,threats:threatsView,balance:balanceView};
+let loadedScope=null,refreshTimer=null,resizeTimer=null;
+function requestedScope(){return section==='home'?'train':scope}
+function fillScope(){
+ const field=$('#scope'),selection=scope;
+ field.innerHTML='<option value="train">Последнее обучение</option>'+(D.trainings||[]).slice().reverse().map(t=>`<option value="${attr('dir:'+t.name)}">${esc(t.started||'')} · ${esc(t.name.replace('train2_',''))} · ${t.gens} пок.</option>`).join('')+'<option value="all">Все прогоны вместе</option>';
+ if(!Array.from(field.options).some(o=>o.value===selection))scope='train';
+ field.value=section==='home'?'train':scope;
+ field.disabled=section==='home';
+ field.title=section==='home'?'Главная всегда показывает последнюю эпоху. Выбор архивной эпохи доступен в подробных разделах.':'Выборка для подробных разделов';
+}
+function syncHeader(){
+ if(!D)return;
+ fillScope();paintNav();
+ const state=D.state||{},trained=!!(state.training||state.active);
+ const button=$('#pausebtn');
+ button.disabled=!trained&&!state.paused;
+ button.textContent=state.paused?'▶ Продолжить':'⏸ Пауза';
+ button.classList.toggle('on',!!state.paused);
+ const status=$('#runst');
+ const cls=state.paused?'warn':state.stop?'bad':trained?'good':'warn';
+ status.className='pill '+cls;
+ status.innerHTML='<span class="dot"></span>'+esc(state.paused?'Конвейер на паузе':state.stop?'Конвейер остановлен':trained?'Конвейер работает':'Конвейер не запущен');
+ $('#upd').textContent='обновлено '+timeOf(lastOk/1000);
+ $('#upd').classList.remove('stale');
+ $('#crumbsrc').textContent='/ '+(section==='home'?'последняя эпоха':scopeLabel());
+}
+function busy(){
+ const focused=document.activeElement,selected=window.getSelection();
+ return pointerInChart||!!(selected&&!selected.isCollapsed&&selected.toString().trim())||!!(focused&&focused!==document.body&&focused.closest('#main')&&!focused.matches('summary'));
+}
+function captureLayout(){
+ const scroll={};
+ $$('#main .tw,#main .scrollbox,#main pre').forEach((el,i)=>{scroll[i]=[el.scrollLeft,el.scrollTop]});
+ return {x:window.scrollX,y:window.scrollY,scroll};
+}
+function restoreLayout(saved){
+ $$('#main .tw,#main .scrollbox,#main pre').forEach((el,i)=>{const a=saved.scroll[i];if(a){el.scrollLeft=a[0];el.scrollTop=a[1]}});
+ window.scrollTo({left:saved.x,top:saved.y,behavior:'instant'});
+}
+function notifyError(message,isNetwork){
+ errState=message;
+ $('#notice').className='notice on '+(isNetwork?'warn':'');
+ $('#noticetext').textContent=message;
+ if(lastOk){$('#upd').textContent='данные устарели · '+timeOf(lastOk/1000);$('#upd').classList.add('stale')}
+}
+function render(force){
+ if(!D)return;
+ if(loadedScope!==requestedScope()){
+  if(force)$('#main').innerHTML=headHTML()+'<div class="skeleton"></div>';
+  load(true);return;
+ }
+ if(!force&&busy()){pendingRender=true;return}
+ const saved=force?null:captureLayout();
+ hideTip();pointerInChart=false;pendingRender=false;
+ const previous=$('#main').innerHTML;
+ CHARTS=[];SPECS={};mounted=false;
+ try{
+  if(D.error)throw new Error(D.error);
+  if(D.empty){$('#main').innerHTML=headHTML()+card('Ожидаем данные','<div class="empty">Обучений пока нет. После первых прогонов панель заполнится автоматически.</div>');return}
+  const view=VIEWS[section]();
+  $('#main').innerHTML=headHTML()+view.h;
+  if(view.after)view.after();
+  if(saved)restoreLayout(saved);
+  else if(anchor){const target=document.getElementById(anchor);if(target)target.scrollIntoView({behavior:'instant',block:'start'})}
+  else window.scrollTo({top:0,behavior:'instant'});
+ }catch(error){
+  console.error('render',error);
+  $('#main').innerHTML=previous;
+  notifyError('Не удалось построить раздел: '+error.message,false);
+ }
+}
+async function load(force){
+ if(activeCtrl&&!force)return;
+ if(activeCtrl)activeCtrl.abort();
+ const controller=new AbortController();activeCtrl=controller;
+ const seq=++reqSeq,wanted=requestedScope();
+ try{
+  const response=await fetch('/api/data?scope='+encodeURIComponent(wanted)+'&_='+Date.now(),{signal:controller.signal,cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Некорректный формат данных');
+  if(data.error)throw new Error(String(data.error));
+  if(seq!==reqSeq||wanted!==requestedScope())return;
+  D=data;loadedScope=wanted;lastOk=Date.now();errState=null;
+  $('#notice').className='notice';syncHeader();render(!!force);
+ }catch(error){
+  if(error.name==='AbortError'||seq!==reqSeq)return;
+  notifyError('Нет свежих данных: '+error.message+'. Повторим запрос автоматически.',true);
+ }finally{if(seq===reqSeq)activeCtrl=null}
+}
+async function ctl(cmd){
+ const button=$('#pausebtn');button.disabled=true;
+ try{
+  const response=await fetch('/api/control?cmd='+encodeURIComponent(cmd),{method:'POST'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const result=await response.json();
+  if(!result.ok)throw new Error('Сервер отклонил команду');
+  if(D)D.state=result.state||{};
+  await load(true);
+ }catch(error){notifyError('Не удалось изменить состояние конвейера: '+error.message,false)}
+ finally{if(D)syncHeader()}
+}
+document.addEventListener('click',e=>{
+ const route=e.target.closest('a[data-route]');
+ if(route){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();const [sec,anc]=route.dataset.route.split('|');go(sec,anc);return}
+ const sort=e.target.closest('.sortbtn');
+ if(sort){
+  const table=sort.closest('table'),th=sort.closest('th'),id=table.dataset.tid,k=th.dataset.k,prior=ui.sort[id];
+  ui.sort[id]={k,dir:prior&&prior.k===k&&prior.dir==='desc'?'asc':'desc'};paintTable(table);return;
+ }
+ const open=e.target.closest('[data-open-dir]');
+ if(open){scope='dir:'+open.dataset.openDir;store('scope',scope);go('training','trend');return}
+ const dataScope=e.target.closest('[data-scope]');
+ if(dataScope){scope=dataScope.dataset.scope;store('scope',scope);load(true)}
+});
+document.addEventListener('input',e=>{
+ const id=e.target.dataset.searchFor;if(!id)return;
+ ui.search[id]=e.target.value;
+ const table=document.querySelector('table[data-tid="'+id+'"]');if(table)paintTable(table);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideTip();if(document.activeElement.closest('.chartbox'))document.activeElement.blur()}});
+document.addEventListener('pointerover',e=>{if(e.target.closest('.chartbox'))pointerInChart=true});
+document.addEventListener('pointerout',e=>{
+ const chart=e.target.closest('.chartbox');
+ if(chart&&!chart.contains(e.relatedTarget)){pointerInChart=false;if(pendingRender)setTimeout(()=>render(false),0)}
+});
+document.addEventListener('focusin',e=>{if(e.target.closest('[data-tip]'))e.target.closest('[data-tip]').setAttribute('aria-describedby','tip')});
+document.addEventListener('focusout',e=>{
+ const el=e.target.closest('[data-tip]');if(el)el.removeAttribute('aria-describedby');
+ if(pendingRender)setTimeout(()=>render(false),0);
+});
+$('#scope').onchange=e=>{scope=e.target.value;store('scope',scope);load(true)};
+$('#pausebtn').onclick=()=>ctl(D&&D.state&&D.state.paused?'resume':'pause');
+$('#retry').onclick=()=>load(true);
+window.addEventListener('popstate',applyRoute);
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>render(false),180)});
+const initialRoute=parseRoute();section=initialRoute.sec;anchor=initialRoute.anc;
+history.replaceState(null,'',routeURL(section,anchor));routeKey=location.href;
+paintNav();load(true);
+Promise.all([
+ fetch('/api/names').then(r=>{if(!r.ok)throw new Error('names');return r.json()}).catch(()=>({})),
+ fetch('/a/hd/manifest.json').then(r=>{if(!r.ok)throw new Error('art');return r.json()}).catch(()=>({}))
+]).then(([names,art])=>{N=Object.assign(N,names);ART=art;namesLoaded=true;if(D)render(false)});
+refreshTimer=setInterval(()=>load(false),5000);
 
-function cmp(){const T=(D.trainings||[]).slice().reverse();
- const rows=T.map((t,i)=>{const prev=T[i+1];const d=prev&&t.win_last!=null&&prev.win_last!=null?t.win_last-prev.win_last:null;
-  return `<tr><td style="white-space:nowrap">${t.name.replace('train2_','')}</td><td class="mut">${t.started}</td><td class="num">${t.gens}</td><td class="num">${t.runs}</td><td class="num">${t.win_first!=null?fmt(t.win_first):'–'}</td><td class="num good">${t.win_last!=null?fmt(t.win_last):'–'}</td><td class="num ${d==null?'mut':d>=0?'good':'badc'}">${d==null?'–':(d>=0?'+':'')+fmt(d)}</td><td class="num">${t.bench_best!=null?fmt(t.bench_best):'–'}</td><td class="num">${t.wave_last!=null?fmt(t.wave_last):'–'}</td><td class="mono mut">${t.balance_tag||'–'}${t.override_keys?' · правок '+t.override_keys:''}</td><td>${t.converged?'<span class="good">сошлось</span>':'<span class="mut">учится</span>'}</td><td><button class="chip" data-d="${t.name}">открыть</button></td></tr>`}).join('');
- const h=`<div class="card"><h2>Все обучения: каждое хранится в своей папке, ничего не перезаписывается</h2><div class="hint">Винрейт «в конце» — среднее последних трёх завершённых поколений; Δ — к предыдущему обучению. Обучения после правки баланса (эпохи) и прерванные видны отдельными строками.</div><div class="scroll"><table><tr><th>Обучение</th><th>Начато</th><th class="num">Пок.</th><th class="num">Забегов</th><th class="num">Винрейт в начале %</th><th class="num">в конце %</th><th class="num">Δ</th><th class="num">Контроль макс %</th><th class="num">Волна</th><th>Баланс</th><th>Статус</th><th></th></tr>${rows}</table></div></div>
- <div class="grid g2" style="margin-top:14px"><div class="card"><h2>Винрейт по поколениям: обучения друг на друге</h2><div id="k1"></div></div><div class="card"><h2>Контрольный набор по замерам</h2><div id="k2"></div></div></div>`;
- return{h,after(){const ser=k=>T.slice().reverse().map((t,i)=>({name:t.name.replace('train2_',''),c:COL[i%COL.length],pts:(k=='bench'?t.bench:t.series).map(p=>[p.gen,p.win])}));line($('#k1'),ser('s'),{min:0,unit:'%',h:240});line($('#k2'),ser('bench'),{min:0,unit:'%',h:240});
-  document.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{scope='dir:'+b.dataset.d;localStorage.scope=scope;$('#scope').value=scope;tab='home';localStorage.tab2='home';nav();load()})}}}
-const VIEWS={home,cmp,ov,tr,he,we:()=>objTab('weapons','Оружие: частота, победы, урон, тиры',true),it:()=>objTab('items','Предметы: частота и победы',false),lv,en,wv,bd,bl};
-function render(){if(!D||D.empty||D.error){$('#main').innerHTML=`<div class="card">${D&&D.error?'ошибка: '+D.error:'Пока нет прогонов — ждём первые результаты…'}</div>`;return}
- const v=VIEWS[tab]();$('#main').innerHTML=v.h;if(v.after)v.after()}
-async function load(){try{const r=await fetch('/api/data?scope='+scope+'&_='+Date.now());D=await r.json();if(!D.error&&!D.empty&&document.activeElement!==$('#scope'))fillScope();$('#upd').textContent='обновлено '+new Date().toLocaleTimeString()+' · забегов '+(D.total||0);
- const S=D.state||{};const pb=$('#pausebtn');const trained=!!(S.training||S.active);pb.disabled=!trained;pb.textContent=S.paused?'▶ продолжить':'⏸ пауза';pb.classList.toggle('on',!!S.paused);
- const mdl=Math.round((S.model_mb||0)/1024);
- const LM=D.learning||{};const STT=((D.status||{}).status)||'';const T0=(STT.match(/^# (.+)$/m)||[])[1]||'';const MP=(STT.match(/пачек готово: (\d+)\/(\d+)/)||[]);
- let rtxt=S.paused?'обучение на паузе с '+S.paused_at:(trained?'конвейер работает':'обучение не запущено');
- if(trained&&LM.converged)rtxt='обучение сошлось'+((D.now&&D.now.title)?': '+D.now.title:'');
- if(mdl>=4)rtxt+=' · модель '+mdl+' ГБ';
- const swp=S.swap_pct||0;if(swp>=60)rtxt+=' · своп '+swp+'%';
- $('#runst').textContent=rtxt;
- if(document.activeElement&&document.activeElement.id==='flt')return;render()}catch(e){$('#upd').textContent='нет связи с сервером'}}
-async function ctl(cmd){try{const r=await fetch('/api/control?cmd='+cmd,{method:'POST'});const j=await r.json();const S=j.state||{};const pb=$('#pausebtn');pb.textContent=S.paused?'▶ продолжить':'⏸ пауза';pb.classList.toggle('on',!!S.paused);$('#runst').textContent=S.paused?'обучение на паузе с '+S.paused_at:'обучение идёт';await load()}catch(e){$('#upd').textContent='нет связи с сервером'}}
-$('#pausebtn').onclick=()=>ctl((D&&D.state&&D.state.paused)?'resume':'pause');
-
-fetch('/api/names').then(r=>r.json()).then(x=>{N=Object.assign(N,x);if(D)render()}).catch(()=>{});
-nav();load();setInterval(load,5000);
-</script></body></html>
+</script>
+</body></html>
