@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from botlib import run_fitness, TARGET_WIN, wilson
 from train import RANGES as BRAIN_RANGES, DEFAULT as BRAIN_DEFAULT
 from advise import HP_TARGET
+from pool import mem_free_mb
 import ceiling
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -580,13 +581,15 @@ def learning(everything, name):
         kinds[kind] = {"top": vals[:6], "bottom": vals[-4:] if len(vals) > 6 else []}
     ctrl = [r for r in tr if r["src"]["sub"].endswith("_c0")]
     killers, deaths = {}, {}
-    for r in ctrl or tr:
+    for r in ctrl:
         if r["result"] != "win":
             if r["killer"]:
                 killers[r["killer"]] = killers.get(r["killer"], 0) + 1
             deaths[r["wave"]] = deaths.get(r["wave"], 0) + 1
-    return {"started": True, "dir": name, "gen": cur_gen + 1, "cur_n": len(gens.get(cur_gen, [])), "gen_total": GEN_TOTAL, "sigma": round(st.get("sigma", 0), 4), "series": series, "bench": bench, "bench_heroes": bench_heroes,
+    early = deaths.get(1, 0) + deaths.get(2, 0)
+    return {"started": True, "dir": name, "gen": cur_gen + 1, "cur_n": len(gens.get(cur_gen, [])), "gen_total": GEN_TOTAL, "sigma": round(float(st["sigma"]), 4) if st.get("sigma") is not None else None, "series": series, "bench": bench, "bench_heroes": bench_heroes,
             "converged": conv[0], "why": conv[1], "styles": styles, "learned": kinds, "killers": sorted(killers.items(), key=lambda kv: -kv[1])[:8], "death_waves": deaths,
+            "ctrl_n": len(ctrl), "early_deaths": early, "early_pct": round(100.0 * early / max(len(ctrl), 1), 1),
             "by_danger": {k: pct(sum(x["result"] == "win" for x in tr if x["danger"] == k), sum(1 for x in tr if x["danger"] == k)) for k in range(6)}, "n": len(tr),
             "wins": sum(r["result"] == "win" for r in tr), "mtime": os.path.getmtime(d)}
 
@@ -602,7 +605,8 @@ def build(scope="train"):
         pass
     elif sel:
         runs = [r for r in runs if r["src"]["dir"] == sel and r["src"]["kind"] == "train"]
-    base = {"targets": TARGET_WIN, "trainings": trainings, "sel": sel, "learning": learning(everything, sel), "status": status(), "now": now_phase(), "brain_ab": latest_brain_ab()}
+    base = {"targets": TARGET_WIN, "trainings": trainings, "sel": sel, "learning": learning(everything, sel), "status": status(), "now": now_phase(), "brain_ab": latest_brain_ab(),
+            "farm": status_brief(), "procs": bot_procs(), "mem_mb": mem_free_mb()}
     if not runs:
         return dict(base, total=0, wins=0, by_danger={}, recent=[], partial=True) if trainings else {"empty": True}
     zscore(runs)

@@ -28,6 +28,47 @@ input[type=search]{background:var(--panel2);color:var(--tx);border:1px solid var
 .sp2{display:inline-block;position:relative;overflow:hidden;vertical-align:middle;margin-right:8px;width:38px;height:42px}.sp2 img{position:absolute;left:0;top:0;width:400%;image-rendering:pixelated}
 .lab{display:inline-flex;align-items:center;font-size:14px}.lab b{font-weight:600}.sm .ic{width:26px;height:26px;margin-right:5px}.sm .sp2{width:28px;height:30px;margin-right:5px}
 td:has(.tag){white-space:nowrap}td{padding-top:5px!important;padding-bottom:5px!important}.tag.lab{padding:2px 8px 2px 4px}
+body{background:radial-gradient(1100px 520px at 18% -12%,#17212c 0%,transparent 58%),radial-gradient(900px 500px at 92% -18%,#1d1a2a 0%,transparent 55%),var(--bg)}
+.card{box-shadow:0 1px 0 #ffffff06 inset,0 20px 44px -36px #000;transition:border-color .2s,transform .2s}
+.card:hover{border-color:#35445a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#18232f 0%,#141a22 50%,#1b2230 100%);border:1px solid #334155;border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:0 24px 60px -40px #000}
+.hero:before{content:'';position:absolute;right:-120px;top:-190px;width:460px;height:460px;background:radial-gradient(circle,#7ee7871f,transparent 65%);pointer-events:none}
+.hero:after{content:'';position:absolute;left:25%;bottom:-160px;width:360px;height:300px;background:radial-gradient(circle,#79c0ff14,transparent 65%);pointer-events:none}
+.hero .row{display:flex;gap:22px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative}
+.hero h2{font-size:23px;letter-spacing:-.025em;margin:2px 0 2px}
+.hero .sub{color:var(--mut);font-size:12px}
+.hero .prog{width:min(420px,100%)}
+.progress{height:10px;border-radius:99px;background:#0a0e13;border:1px solid #2a3648;overflow:hidden}
+.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7ee787,#79c0ff);box-shadow:0 0 14px #7ee78766;transition:width .6s}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:3px 10px;border-radius:99px;border:1px solid #2e3b4d;background:#111720;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.badge.good{border-color:#2f5b3a;background:#122017;color:var(--acc)}.badge.good .dot{background:var(--acc);box-shadow:0 0 10px #7ee787}
+.badge.warn{border-color:#5a4d2a;background:#201c12;color:var(--warn)}.badge.warn .dot{background:var(--warn)}
+.badge.bad{border-color:#5c3230;background:#201413;color:var(--bad)}.badge.bad .dot{background:var(--bad)}
+.kpi{position:relative;overflow:hidden;background:linear-gradient(160deg,#171f29,#141a21);border-color:#263241;padding-left:18px}
+.kpi:after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc);opacity:.85}
+.kpi.blue:after{background:var(--blue)}.kpi.pur:after{background:var(--pur)}.kpi.warn:after{background:var(--warn)}.kpi.bad:after{background:var(--bad)}.kpi.org:after{background:var(--org)}
+.kpi .v{font-size:30px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.kpi .l{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.kpi .s{color:var(--mut);font-size:11px;margin-top:4px}
+.kpi .delta{font-size:11px;font-weight:650;padding:1px 6px;border-radius:6px;background:#ffffff0a;display:inline-block;margin-top:5px}
+.health{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
+.health .h{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.health .v{font-size:14px;font-weight:600;margin-top:1px}
+.health .sep{height:1px;background:var(--line);grid-column:1/-1;margin:2px 0}
+.mini{font-size:11px;color:var(--mut)}
+.dash{height:1px;background:repeating-linear-gradient(90deg,#3b4a5f 0 5px,transparent 5px 10px);margin:8px 0}
+.stylecard{position:relative;overflow:hidden}
+.stylecard:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,#7ee787);opacity:.9}
+.stylecard .big{font-size:26px;font-weight:750;letter-spacing:-.02em}
+.risk{height:100%;min-height:2px;border-radius:3px 3px 0 0}
+.feedrow{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #1f2733;font-size:12px}
+.feedrow:last-child{border-bottom:0}
+.feedrow .t{color:var(--mut);font-variant-numeric:tabular-nums;width:44px}
+.feedrow .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legendline{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:6px}
+.legendline i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+@media(max-width:1100px){main .grid[style*="grid-template-columns"]{grid-template-columns:1fr!important}.hero .prog{width:100%}}
 </style></head><body>
 <header><h1><span class="live"></span>Помойка: обучение ботов</h1>
 <nav id="nav"></nav><div class="sp"></div>
@@ -143,35 +184,79 @@ const STYLE_RU={melee:'Ближний бой',ranged:'Стрельба',aura:'А
 function spark(v,w,h,c){if(!v.length)return '';const mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1,st=w/Math.max(1,v.length-1);const p=v.map((y,i)=>(i*st).toFixed(1)+','+(h-2-(y-mn)/r*(h-4)).toFixed(1)).join(' ');return `<svg width="${w}" height="${h}"><polyline points="${p}" fill="none" stroke="${c||'#7ee787'}" stroke-width="1.8"/></svg>`}
 function hi(h){return `<span title="${nm('hero',h)}" style="display:inline-block">${ic('hero',h)}</span>`}
 function home(){const L=D.learning||{};if(!L.started)return{h:'<div class="card">Обучений пока нет.</div>'};
- const T=D.targets,s=L.series,last=s[s.length-1],first=s[0],b=L.bench[L.bench.length-1];const gt=Math.max(L.gen_total,L.cur_n),pr=Math.min(100,100*L.cur_n/gt);
- const ST=((D.status||{}).status)||'',ST0=(ST.match(/^# (.+)$/m)||[])[1]||'',SP=(ST.match(/пачек готово: (\d+)\/(\d+)/)||[]),SP1=SP[1],SP2=SP[2],stp=SP[2]?Math.min(100,100*SP[1]/SP[2]):0;
- const tr=(D.trainings||[]).find(x=>x.name==L.dir)||{};
- const delta=s.length>1?last.win-first.win:null;
- const kp=`<div class="grid g4">
- <div class="card"><div class="mut" style="font-size:11px">ОБУЧЕНИЕ</div><div style="font-size:15px;font-weight:650;margin:2px 0">${L.dir.replace('train2_','')}</div><div class="mut" style="font-size:12px">начато ${tr.started||'–'}${tr.epoch?' · эпоха баланса '+tr.epoch:''}</div><span class="pill ${L.converged?'good':''}" style="margin-top:8px;display:inline-block">${L.converged?'сошлось':'учится'}</span> <span class="mut" style="font-size:11px">${L.why}</span></div>
- <div class="card">${L.converged?`<div class="mut" style="font-size:11px">ОБУЧЕНИЕ СОШЛОСЬ</div><div style="font-size:30px;font-weight:700">${s.length}<span class="mut" style="font-size:16px"> поколений</span></div><div class="mut" style="font-size:12px;margin-top:6px">${L.why}</div>`:`<div class="mut" style="font-size:11px">ПОКОЛЕНИЕ ${L.gen}</div><div style="font-size:30px;font-weight:700">${L.cur_n}<span class="mut" style="font-size:16px">/${gt}</span></div><div class="bar" style="margin-top:6px"><i style="width:${pr}%"></i></div><div class="mut" style="font-size:12px;margin-top:6px">забегов в поколении${L.sigma?' · σ '+L.sigma:''}</div>`}</div>
- <div class="card"><div class="mut" style="font-size:11px">ВИНРЕЙТ ПОКОЛЕНИЯ</div><div style="font-size:30px;font-weight:700" class="${last&&last.win>0?'good':''}">${last?fmt(last.win)+'%':'–'}</div><div class="mut" style="font-size:12px">${delta==null?'пока одно поколение':'с 1-го: '+(delta>=0?'+':'')+fmt(delta)+' п.п.'} · ср. волна ${last?fmt(last.wave):'–'}</div></div>
- <div class="card"><div class="mut" style="font-size:11px">КОНТРОЛЬНЫЙ НАБОР</div><div style="font-size:30px;font-weight:700" class="${b&&b.win>0?'good':'–'}">${b?fmt(b.win)+'%':'–'}</div><div class="mut" style="font-size:12px">${b?'волна '+fmt(b.wave)+' · замеров '+L.bench.length+(L.bench_heroes&&L.bench_heroes.length?' · героев '+L.bench_heroes.length:''):'замер после каждого поколения'}</div></div></div>`;
- const heat=`<table class="heat"><tr><th></th>${[0,1,2,3,4,5].map(d=>`<th style="text-align:center">d${d}</th>`).join('')}</tr><tr><td class="mut">цель</td>${[0,1,2,3,4,5].map(d=>`<td>${fmt(100*T[d],0)}%</td>`).join('')}</tr><tr><td>сейчас</td>${[0,1,2,3,4,5].map(d=>`<td style="background:${heatc(L.by_danger[d],60)}">${fmt(L.by_danger[d],0)}%</td>`).join('')}</tr></table>`;
- const feed=`<div class="scroll" style="max-height:230px"><table>${D.recent.slice(0,12).map(r=>`<tr><td class="mono mut">${new Date(r.t*1000).toLocaleTimeString().slice(0,5)}</td><td>${hi(r.hero)}</td><td class="mut">d${r.danger}</td><td class="num">в.${r.wave}</td><td class="${r.result=='win'?'good':'badc'}">${r.result=='win'?'победа':'смерть'}</td></tr>`).join('')}</table></div>`;
- const N=D.now||{};
- const nowCard=N.title?`<div class="card" style="margin-bottom:14px"><div class="mut" style="font-size:11px">ЧТО СЕЙЧАС</div><div style="font-size:18px;font-weight:650;margin:4px 0">${N.title}</div><div style="font-size:13px">${N.detail||''}${N.eta?' · осталось примерно '+N.eta:''}</div>${N.next?`<div style="font-size:12px;margin-top:8px;color:var(--blue)">дальше: ${N.next}</div>`:''}${(N.steps&&N.steps.length)?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${N.steps.map(t=>`<span class="pill" style="font-size:11px;${t.state==='active'?'border-color:var(--acc);color:var(--tx)':''}${t.state==='done'?'opacity:.6':''}">${t.state==='done'?'✓ ':''}${t.name}</span>`).join('')}</div>`:''}<div class="mut" style="font-size:11px;margin-top:8px">протокол новой эпохи: все поколения играют одни и те же 12 условий (герой + сложность), контрольный замер - все герои после каждого поколения. У старых поколений условия были разные, поэтому их винрейт между собой не сравнивать.</div></div>`:'';
- const tot=Math.max(1,L.styles.reduce((a,x)=>a+x.n,0));
- const sc=L.styles.map(x=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;color:${STYLE_C[x.style]}">${STYLE_RU[x.style]}</h2><span class="mut" style="font-size:12px">${fmt(100*x.n/tot,0)}% забегов</span></div>
-  <div style="display:flex;gap:14px;align-items:flex-end;margin:6px 0"><div><div style="font-size:24px;font-weight:700" class="${x.win>0?'good':''}">${x.n?fmt(x.win)+'%':'–'}</div><div class="mut" style="font-size:11px">побед · ${x.n} забегов · в.${fmt(x.wave)}</div></div><div>${spark(x.by_gen.map(g=>g.win),90,30,STYLE_C[x.style])}</div></div>
-  <table>${x.drift.slice(0,5).map(d=>`<tr><td>${BP[d.k]||d.k}</td><td class="num mut" style="width:44px">${fmt(d.start,1)}</td><td class="num" style="width:44px">${fmt(d.now,1)}</td><td style="width:60px">${spark(d.series,56,16,d.move>=0?'#7ee787':'#ff7b72')}</td><td class="num ${d.move>=0?'good':'badc'}" style="width:44px">${d.move>=0?'+':''}${fmt(100*d.move,0)}%</td></tr>`).join('')||'<tr><td class="mut">нет сдвигов (1 поколение)</td></tr>'}</table></div>`).join('');
- const lv=(k,kind)=>{const e=L.learned[k];const mx=Math.max(1,...e.top.concat(e.bottom).map(p=>Math.abs(p[1])));const row=p=>`<tr><td>${lab(kind,p[0],'sm')}</td><td style="width:90px"><div class="bar"><i style="width:${100*Math.abs(p[1])/mx}%;background:${p[1]>=0?'var(--acc)':'var(--bad)'}"></i></div></td><td class="num ${p[1]>=0?'good':'badc'}" style="width:46px">${p[1]>=0?'+':''}${fmt(p[1],1)}</td></tr>`;return `<table>${e.top.map(row).join('')}${e.bottom.length?'<tr><td colspan=3 class="mut" style="font-size:11px">избегает:</td></tr>'+e.bottom.map(row).join(''):''}</table>`};
+ const T=D.targets||{},s=L.series||[],last=s[s.length-1]||{},first=s[0]||{},bench=L.bench||[],b=bench[bench.length-1]||{};
+ const tr=(D.trainings||[]).find(x=>x.name==L.dir)||{},st=D.state||{},N=D.now||{},farm=D.farm||{},procs=D.procs||[];
+ const gt=Math.max(L.gen_total||0,L.cur_n||0),pr=Math.min(100,100*(L.cur_n||0)/Math.max(gt,1));
+ const deltaWin=s.length>1?last.win-first.win:null,deltaWave=s.length>1?last.wave-first.wave:null;
+ const last4=s.slice(-4),slope=last4.length>1?last4[last4.length-1].win-last4[0].win:null;
+ const tavg=[0,1,2,3,4,5].reduce((a,d)=>a+(T[d]||0),0)/6*100;
+ const status=st.paused?['warn','Пауза']:st.stop?['bad','STOP']:!st.active?['bad','Не запущено']:['good','Работает'];
+ const early=L.early_pct||0,earlyCls=early<5?'':early<15?'warn':'bad',earlyKnown=(L.ctrl_n||0)>0;
+ const kpi=(v,l,sub,cls,delta)=>`<div class="card kpi ${cls||''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub||''}</div>${delta||''}</div>`;
+ const kpis=`<div class="grid g4" style="margin-bottom:14px">
+  ${kpi(last.win!=null?fmt(last.win)+'%':'—','Винрейт поколения',`цель ~${fmt(tavg,0)}% · ${L.wins||0}/${L.n||0} побед`,last.win>tavg?'blue':'',deltaWin!=null?`<span class="delta ${deltaWin>=0?'good':'badc'}">${deltaWin>=0?'+':''}${fmt(deltaWin)} п.п. с 1-го</span>`:'')}
+  ${kpi(last.wave!=null?fmt(last.wave):'—','Средняя волна',`до финала 15 волн`,'pur',deltaWave!=null?`<span class="delta ${deltaWave>=0?'good':'badc'}">${deltaWave>=0?'+':''}${fmt(deltaWave)} с 1-го</span>`:'')}
+  ${kpi(earlyKnown?fmt(early)+'%':'—','Ранние смерти c0',earlyKnown?`${L.early_deaths||0} из ${L.ctrl_n||0} забегов до 3-й волны`:'c0 ещё не отыграл поколение',earlyKnown?earlyCls:'',earlyKnown?`<span class="delta ${early<10?'good':'badc'}">${early<10?'низко':'высоко'}</span>`:'')}
+  ${kpi(b.win!=null?fmt(b.win)+'%':'—','Контрольный набор',b.win!=null?`волна ${fmt(b.wave)} · ${bench.length} замеров`:'замер после каждого поколения',b.win>tavg?'blue':'')}
+  ${kpi(L.sigma!=null?fmt(L.sigma,3):'—','σ CMA',slope!=null?(slope>=1.5?'рост за 4 пок. +'+fmt(slope)+' п.п.':'плато за 4 пок.'):'копит историю','pur')}
+  ${kpi(farm.total?`${farm.done}/${farm.total}`:'—','Пачек на ферме',farm.total?`~${farm.left||0} мин · процессов ${procs.length}`:'нет активной фермы','org')}
+ </div>`;
+ const hero=`<div class="hero"><div class="row">
+  <div><span class="badge ${status[0]}"><span class="dot"></span>${status[1]}</span>
+   <h2>${L.dir.replace('train2_','')}</h2>
+   <div class="sub">эпоха ${tr.epoch!=null?tr.epoch:'—'} · начато ${tr.started||'—'} · ${L.converged?'сошлось':'учится'}</div></div>
+  <div class="prog"><div class="mut" style="font-size:11px;letter-spacing:.05em">ПОКОЛЕНИЕ ${L.gen} · ${L.cur_n||0}/${gt} ЗАБЕГОВ</div>
+   <div class="progress"><i style="width:${pr}%"></i></div>
+   <div class="mut" style="font-size:11px;margin-top:6px">${N.title||'—'}${N.eta?' · '+N.eta:''}</div></div>
+ </div></div>`;
+ const steps=(N.steps||[]).map(t=>`<span class="badge ${t.state==='active'?'good':t.state==='done'?'':'warn'}" style="text-transform:none;letter-spacing:0">${t.state==='done'?'✓ ':''}${t.name}</span>`).join('');
+ const nowCard=`<div class="card"><h2>Что сейчас</h2><div style="font-size:18px;font-weight:650;margin:3px 0">${N.title||'—'}</div><div style="font-size:13px;color:var(--mut)">${N.detail||''}${N.eta?' · осталось примерно '+N.eta:''}</div>${N.next?`<div style="font-size:12px;margin-top:8px;color:var(--blue)">дальше: ${N.next}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${steps}</div><div class="hint" style="margin-top:10px">Все поколения играют одни и те же 12 условий; контрольный замер — все герои после каждого поколения. У старых эпох условия другие, их винрейт между собой не сравнивать.</div></div>`;
+ const hrow=(l,v)=>`<div><div class="h">${l}</div><div class="v">${v}</div></div>`;
+ const health=`<div class="card"><h2>Конвейер</h2><div class="health">
+  ${hrow('автопилот',`<span class="badge ${status[0]}" style="text-transform:none">${status[1]}</span>`)}
+  ${hrow('процессы',procs.length?procs.map(p=>p.name.replace('.py','')).join(', '):'—')}
+  <div class="sep"></div>
+  ${hrow('ферма',farm.total?`${farm.done}/${farm.total} пачек${farm.left?' · ~'+farm.left+' мин':''}`:'—')}
+  ${hrow('ОЗУ свободно',`${fmt(D.mem_mb||0,0)} МБ`)}
+  ${hrow('своп',`${st.swap_pct||0}%`)}
+  ${hrow('локальная модель',st.model_mb?`${fmt((st.model_mb||0)/1024)} ГБ`:'нет')}
+  <div class="sep"></div>
+  ${hrow('пауза / стоп',`${st.paused?'PAUSE':'—'} / ${st.stop?'STOP':'—'}`)}
+  ${hrow('σ CMA / плато',`${L.sigma!=null?L.sigma:'—'}${slope!=null?' · '+(slope>=1.5?'растёт':'плато'):''}`)}
+ </div></div>`;
+ const heat=(()=>{const rows=[0,1,2,3,4,5].map(d=>{const cur=L.by_danger[d]||0,tgt=100*(T[d]||0),diff=cur-tgt;const al=Math.min(.42,.07+Math.abs(diff)/110);const bg=diff>=0?`rgba(126,231,135,${al})`:`rgba(255,123,114,${al})`;return `<tr><td class="mut">d${d}</td><td class="num">${fmt(tgt,0)}%</td><td class="num" style="background:${bg}">${fmt(cur,0)}%</td><td class="num ${diff>=0?'good':'badc'}">${diff>=0?'+':''}${fmt(diff,0)}</td></tr>`}).join('');return `<table class="heat"><tr><th>d</th><th class="num">цель</th><th class="num">сейчас</th><th class="num">Δ</th></tr>${rows}</table><div class="legendline"><span><i style="background:var(--acc)"></i>выше цели</span><span><i style="background:var(--bad)"></i>ниже цели</span></div>`})();
+ const charts=`<div class="grid" style="grid-template-columns:1.7fr 1fr .95fr;margin-top:14px">
+  <div class="card"><h2>Винрейт по поколениям</h2><div class="hint">Всего и по стилям билда. Пунктир — средняя цель.</div><div id="h1"></div></div>
+  <div class="card"><h2>Средняя волна</h2><div class="hint">Куда доходит бот в среднем.</div><div id="h2"></div></div>
+  <div class="card"><h2>Победы по danger</h2><div class="hint">Сравнение с целью по каждой сложности.</div>${heat}</div>
+ </div>`;
  const dw=(()=>{const dd=L.death_waves||{};return [...Array(15)].map((_,i)=>[i+1,dd[i+1]||0])})(),mxd=Math.max(1,...dw.map(x=>x[1]));
- const A=D.brain_ab||{};
- const abBlock=A.n?`<div class="card"><h2>Проверка мозга: A/B на одинаковых сидах</h2><div class="hint">${A.a} против ${A.b}, ${A.n} пар: те же герои, сиды и сложности. McNemar p = ${A.p}.</div><div style="display:flex;gap:18px;align-items:baseline;margin:6px 0"><div><div style="font-size:24px;font-weight:700">${fmt(100*A.win_a/A.n,0)}%</div><div class="mut">${A.a}</div></div><div class="mut">против</div><div><div style="font-size:24px;font-weight:700">${fmt(100*A.win_b/A.n,0)}%</div><div class="mut">${A.b}</div></div></div><div class="mut" style="font-size:12px">волна ${A.dwave>0?'+':''}${A.dwave} ±${A.dwave_err} · фитнес ${A.dfz>0?'+':''}${A.dfz} ±${A.dfz_err}</div><div class="${A.p<0.05?(A.win_b>A.win_a?'good':'badc'):''}" style="margin-top:6px">${A.p<0.05?(A.win_b>A.win_a?'новый мозг значимо лучше':'новый мозг значимо хуже'):'разница в пределах шума, нужен ещё прогон'}</div></div>`:'';
+ const earlyBars=earlyKnown?`<div style="display:flex;gap:3px;align-items:flex-end;height:128px">${dw.map(x=>`<div title="волна ${x[0]}: ${x[1]}" style="flex:1;text-align:center"><div class="mut" style="font-size:9px;height:11px">${x[1]||''}</div><div class="risk" style="height:${x[1]?Math.max(3,100*x[1]/mxd):0}px;opacity:${x[1]?1:.18};background:var(--bad)"></div><div class="mut" style="font-size:10px">${x[0]}</div></div>`).join('')}</div>`:'<div class="mut" style="padding:24px 0">c0 ещё не отыграл поколение — график появится после первых забегов.</div>';
+ const killers=(L.killers||[]).length?(L.killers.map((k,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:5px 0"><span style="flex:1;min-width:0">${lab('enemy',k[0],'sm')}</span><div class="bar" style="width:74px"><i style="width:${100*k[1]/Math.max(1,...L.killers.map(q=>q[1]))}%;background:var(--bad)"></i></div><span class="num badc" style="width:24px">${k[1]}</span></div>`).join('')):'<div class="mut">смертей пока нет</div>';
+ const feed=(D.recent||[]).slice(0,12).map(r=>`<div class="feedrow"><span class="t">${new Date(r.t*1000).toLocaleTimeString().slice(0,5)}</span><span class="who">${lab('hero',r.hero,'sm')}</span><span class="tag">d${r.danger}</span><span class="tag">в.${r.wave}</span><span class="${r.result=='win'?'good':'badc'}">${r.result=='win'?'победа':(r.killer?nm('enemy',r.killer):'смерть')}</span></div>`).join('')||'<div class="mut">забегов пока нет</div>';
+ const trio=`<div class="grid" style="grid-template-columns:1.35fr 1fr 1.25fr;margin-top:14px">
+  <div class="card"><h2>Где умирает c0</h2><div class="hint">Контрольный мозг, все 15 волн; подпись — число смертей.</div>${earlyBars}</div>
+  <div class="card"><h2>Кто убивает</h2><div class="hint">Только смерти контрольного мозга.</div>${killers}</div>
+  <div class="card"><h2>Последние забеги</h2><div class="hint">Живой поток с фермы.</div><div class="scroll" style="max-height:250px">${feed}</div></div>
+ </div>`;
  const BH=L.bench_heroes||[];
- const bhBlock=`<div class="grid" style="grid-template-columns:1.3fr 1fr;margin-top:14px">${BH.length?`<div class="card"><h2>Контрольный замер по героям</h2><div class="hint">Всем героям одинаковые условия: сравнимо между поколениями. ${BH.length} героев.</div><div class="scroll" style="max-height:280px"><table>${BH.map(x=>`<tr><td>${lab('hero',x.hero)}</td><td class="num ${x.win>=50?'good':x.win<20?'badc':''}">${fmt(x.win,0)}%</td><td class="num mut">в.${fmt(x.wave,1)}</td><td style="width:35%"><div class="bar"><i style="width:${Math.min(100,x.win)}%"></i></div></td></tr>`).join('')}</table></div></div>`:''}${abBlock}</div>`;
- const h=nowCard+kp+bhBlock+`<div class="grid" style="grid-template-columns:1.5fr 1.5fr 1fr;margin-top:14px"><div class="card"><h2>Винрейт по поколениям: всего и по стилям билда</h2><div id="h1"></div></div><div class="card"><h2>Средняя волна по поколениям</h2><div id="h2"></div></div><div class="card"><h2>Победы по сложности</h2>${heat}<h3>Последние забеги</h3>${feed}</div></div>
- <h3 style="margin-top:18px">Мозг по стилям билда: чему научился (было → стало, сдвиг от старта этого обучения)</h3><div class="hint">Бот смешивает четыре набора манёвров по составу оружия в руках и куплено ли что-то новое в Ларьке, герой не важен.</div><div class="grid g4">${sc}</div>
- <div class="grid" style="grid-template-columns:1fr 1fr 1fr 1fr;margin-top:14px"><div class="card"><h3 style="margin-top:0">Оружие: что полюбил</h3>${lv('weapons','weapon')}</div><div class="card"><h3 style="margin-top:0">Предметы: что полюбил</h3>${lv('items','item')}</div>
- <div class="card"><h3 style="margin-top:0">Кто убивает</h3><table>${L.killers.map(k=>`<tr><td>${lab('enemy',k[0],'sm')}</td><td class="num" style="width:44px">${k[1]}</td></tr>`).join('')||'<tr><td class="mut">смертей пока нет</td></tr>'}</table></div>
- <div class="card"><h3 style="margin-top:0">На какой волне умирает (контрольный мозг c0)</h3><div class="hint">Все 15 волн; высота — число смертей, нули остаются на оси.</div><div style="display:flex;gap:3px;align-items:flex-end;height:120px">${dw.map(x=>`<div title="волна ${x[0]}: ${x[1]}" style="flex:1;text-align:center"><div class="mut" style="font-size:9px;height:11px">${x[1]||''}</div><div style="height:${x[1]?Math.max(3,100*x[1]/mxd):0}px;background:var(--bad);opacity:${x[1]?1:.25};border-radius:3px 3px 0 0"></div><div class="mut" style="font-size:10px">${x[0]}</div></div>`).join('')||'<span class="mut">нет данных</span>'}</div></div></div>`;
- return{h,after(){line($('#h1'),[{name:'всего',c:'#e6edf3',pts:s.map(p=>[p.gen,p.win])}].concat(L.styles.map(x=>({name:STYLE_RU[x.style],c:STYLE_C[x.style],pts:x.by_gen.map(g=>[g.gen,g.win])}))),{min:0,unit:'%',h:210});line($('#h2'),[{name:'волна',c:COL[1],pts:s.map(p=>[p.gen,p.wave])}],{min:0,dec:1,h:210})}}}
+ const benchHeroes=BH.length?`<div class="card"><h2>Контрольный замер по героям</h2><div class="hint">Все герои, одинаковые условия — сравнимо между поколениями.</div><div style="display:flex;gap:7px;flex-wrap:wrap">${BH.map(x=>`<span class="tag" style="padding:4px 8px">${lab('hero',x.hero,'sm')} <b class="${x.win>=50?'good':x.win<20?'badc':''}">${fmt(x.win,0)}%</b> <span class="mut">в.${fmt(x.wave,1)}</span></span>`).join('')}</div></div>`:'';
+ const A=D.brain_ab||{};
+ const abBlock=A.n?`<div class="card"><h2>Проверка мозга: последний A/B</h2><div class="hint">${A.a} против ${A.b}, ${A.n} пар на одинаковых сидах${A.at?' · '+A.at:''}. К текущей эпохе может не относиться.</div><div style="display:flex;gap:18px;align-items:baseline;margin:6px 0"><div><div style="font-size:26px;font-weight:750">${fmt(100*A.win_a/A.n,0)}%</div><div class="mini">${A.a}</div></div><div class="mut">против</div><div><div style="font-size:26px;font-weight:750">${fmt(100*A.win_b/A.n,0)}%</div><div class="mini">${A.b}</div></div></div><div class="mini">волна ${A.dwave>0?'+':''}${A.dwave} ±${A.dwave_err} · фитнес ${A.dfz>0?'+':''}${A.dfz} ±${A.dfz_err}</div><div class="${A.p<0.05?(A.win_b>A.win_a?'good':'badc'):''}" style="margin-top:6px;font-size:12px">${A.p<0.05?(A.win_b>A.win_a?'новый мозг значимо лучше':'новый мозг значимо хуже'):'разница в пределах шума, нужен ещё прогон'}</div></div>`:'';
+ const benchBlock=(benchHeroes||abBlock)?`<div class="grid" style="grid-template-columns:1.5fr 1fr;margin-top:14px">${benchHeroes}${abBlock}</div>`:'';
+ const tot=Math.max(1,L.styles.reduce((a,x)=>a+x.n,0));
+ const sc=L.styles.map(x=>`<div class="card stylecard" style="--c:${STYLE_C[x.style]}"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;color:${STYLE_C[x.style]}">${STYLE_RU[x.style]}</h2><span class="mini">${fmt(100*x.n/tot,0)}% забегов</span></div>
+  <div style="display:flex;gap:14px;align-items:flex-end;margin:8px 0"><div><div class="big" style="color:${STYLE_C[x.style]}">${x.n?fmt(x.win)+'%':'—'}</div><div class="mini">побед · ${x.n} забегов · в.${fmt(x.wave)}</div></div><div>${spark(x.by_gen.map(g=>g.win),90,30,STYLE_C[x.style])}</div></div>
+  <div class="dash"></div>${x.drift.slice(0,3).map(d=>`<div style="display:flex;gap:8px;align-items:center;font-size:12px"><span style="flex:1">${BP[d.k]||d.k}</span><span class="mut">${fmt(d.start,1)}→${fmt(d.now,1)}</span><span class="${d.move>=0?'good':'badc'}">${d.move>=0?'+':''}${fmt(100*d.move,0)}%</span></div>`).join('')||'<div class="mini">нет сдвигов (1 поколение)</div>'}</div>`).join('');
+ const lv=(k,kind)=>{const e=L.learned[k];if(!e)return '<div class="mut">нет данных</div>';const mx=Math.max(1,...e.top.concat(e.bottom).map(p=>Math.abs(p[1])));const row=p=>`<tr><td>${lab(kind,p[0],'sm')}</td><td style="width:90px"><div class="bar"><i style="width:${100*Math.abs(p[1])/mx}%;background:${p[1]>=0?'var(--acc)':'var(--bad)'}"></i></div></td><td class="num ${p[1]>=0?'good':'badc'}" style="width:46px">${p[1]>=0?'+':''}${fmt(p[1],1)}</td></tr>`;return `<table>${e.top.map(row).join('')}${e.bottom.length?'<tr><td colspan=3 class="mut" style="font-size:11px">избегает:</td></tr>'+e.bottom.map(row).join(''):''}</table>`};
+ const builds=(D.builds&&D.builds.top||[]).slice(0,6);
+ const buildRows=builds.map(r=>`<div style="padding:7px 0;border-bottom:1px solid #1f2733"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span>${lab('hero',r.hero,'sm')}</span><span class="mini">d${r.danger} · в.${r.wave} · ХП ${fmt(r.hp_end,2)}</span></div><div style="margin-top:3px">${(r.weapons||[]).slice(0,4).map(w=>wl(w,'sm')).join('')}</div></div>`).join('');
+ const ov=(D.balance||{}).override||{},ec=(ov.WAVE_EARLY_COUNT||{}).mul_list||[],eh=(ov.WAVE_EARLY_HP||{}).mul_list||[],ed=(ov.WAVE_EARLY_DAMAGE||{}).mul_list||[];
+ const balanceCard=`<div class="card"><h2>Баланс ранних волн</h2><div class="hint">Принятый оверрайд, balance.gd не менялся.</div><table><tr><th>Волна</th><th class="num">врагов</th><th class="num">HP</th><th class="num">урон</th></tr>${[0,1].map(i=>`<tr><td>${i+1}</td><td class="num">×${fmt(ec[i],2)}</td><td class="num">×${fmt(eh[i],2)}</td><td class="num">×${fmt(ed[i],2)}</td></tr>`).join('')}</table><div class="mini" style="margin-top:6px">версий оверрайда: ${(D.balance||{}).versions||0}</div></div>`;
+ const bottom=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:14px"><div class="card"><h3 style="margin-top:0">Оружие: что полюбил</h3>${lv('weapons','weapon')}</div><div class="card"><h3 style="margin-top:0">Предметы: что полюбил</h3>${lv('items','item')}</div><div class="card"><h3 style="margin-top:0">Лучшие сборки</h3><div class="scroll" style="max-height:300px">${buildRows||'<div class="mut">пока нет побед</div>'}</div></div>${balanceCard}</div>`;
+ const h=hero+kpis+`<div class="grid" style="grid-template-columns:1.55fr 1fr">${nowCard}${health}</div>`+charts+trio+benchBlock+`<h3 style="margin-top:18px">Мозг по стилям билда: чему научился</h3><div class="hint">Бот смешивает четыре набора манёвров по составу оружия в руках и купленному в Ларьке, герой не важен.</div><div class="grid g4">${sc}</div>`+bottom;
+ return{h,after(){const target=s.map(p=>[p.gen,tavg]);line($('#h1'),[{name:'всего',c:'#e6edf3',pts:s.map(p=>[p.gen,p.win])},{name:'цель',c:'#ffb1d8',dash:true,pts:target}].concat(L.styles.map(x=>({name:STYLE_RU[x.style],c:STYLE_C[x.style],pts:x.by_gen.map(g=>[g.gen,g.win])}))),{min:0,unit:'%',h:230});line($('#h2'),[{name:'волна',c:COL[1],pts:s.map(p=>[p.gen,p.wave])}],{min:0,dec:1,h:230})}}}
+
 function cmp(){const T=(D.trainings||[]).slice().reverse();
  const rows=T.map((t,i)=>{const prev=T[i+1];const d=prev&&t.win_last!=null&&prev.win_last!=null?t.win_last-prev.win_last:null;
   return `<tr><td style="white-space:nowrap">${t.name.replace('train2_','')}</td><td class="mut">${t.started}</td><td class="num">${t.gens}</td><td class="num">${t.runs}</td><td class="num">${t.win_first!=null?fmt(t.win_first):'–'}</td><td class="num good">${t.win_last!=null?fmt(t.win_last):'–'}</td><td class="num ${d==null?'mut':d>=0?'good':'badc'}">${d==null?'–':(d>=0?'+':'')+fmt(d)}</td><td class="num">${t.bench_best!=null?fmt(t.bench_best):'–'}</td><td class="num">${t.wave_last!=null?fmt(t.wave_last):'–'}</td><td class="mono mut">${t.balance_tag||'–'}${t.override_keys?' · правок '+t.override_keys:''}</td><td>${t.converged?'<span class="good">сошлось</span>':'<span class="mut">учится</span>'}</td><td><button class="chip" data-d="${t.name}">открыть</button></td></tr>`}).join('');
