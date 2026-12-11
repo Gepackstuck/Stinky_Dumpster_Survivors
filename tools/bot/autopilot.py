@@ -76,8 +76,10 @@ def main():
     open(PIDFILE, "w").write(str(os.getpid()))
     cleanup_stopped_bots()
     threading.Thread(target=keep_dashboard, daemon=True).start()
-    epochs = [int(m.group(1)) for d in glob.glob(base + "_e*") for m in [re.fullmatch(r"_e(\d+)", os.path.basename(d)[len(os.path.basename(base)):])] if m]
-    epoch = max(epochs, default=0)
+    m0 = re.fullmatch(r"(.*)_e(\d+)", base)
+    stem, epoch = (m0.group(1), int(m0.group(2))) if m0 else (base, 0)
+    epochs = [int(m.group(1)) for d in glob.glob(stem + "_e*") for m in [re.fullmatch(r"_e(\d+)", os.path.basename(d)[len(os.path.basename(stem)):])] if m]
+    epoch = max(epochs, default=epoch)
     flag = os.path.join(HERE, "BALANCE_FIRST")
     if os.path.exists(flag):
         print(f"[{time.strftime('%H:%M:%S')}] автопилот: сначала чистый цикл баланса (флаг BALANCE_FIRST)", flush=True)
@@ -89,7 +91,7 @@ def main():
     while not os.path.exists(STOP):
         while os.path.exists(PAUSE) and not os.path.exists(STOP):
             time.sleep(2)
-        run_dir = f"{base}_e{epoch}" if epoch else base
+        run_dir = f"{stem}_e{epoch}" if epoch else stem
         rc = run([os.path.join(HERE, "train3.py"), "--gens", "0", "--until_converged", "--min_run_gens", "3", "--resume_dir", run_dir, "--pop", "16",
                   "--jobs", jobs, "--balance_file", ACCEPTED])
         if os.path.exists(STOP):

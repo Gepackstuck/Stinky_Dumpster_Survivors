@@ -25,6 +25,7 @@ const BRAIN_DEFAULT: Dictionary = {
 	"pickup_w": 0.25, "range_w": 0.08, "inertia_w": 4.0, "goal_w": 9.0, "orbit_w": 6.0, "orbit_flip_sec": 2.5,
 	"gap_w": 40.0, "surround_at": 0.45, "surround_r": 90.0, "hp_caution": 1.0, "melee_bold": 0.3,
 	"dash_surround": 0.6, "dash_proj_dist": 28.0, "dash_melee_dist": 16.0, "strafe_w": 8.0,
+	"boss_w": 1.8, "crowd_w": 0.0, "early_pad": 0.0, "boss_pad": 0.0, "low_hp_pad": 0.0, "dash_save": 0.0, "dash_low_hp": 0.4,
 }
 const STYLES: Array[String] = ["melee", "ranged", "aura", "structure"]
 const BRAIN_PATH: String = "res://tools/bot/brain.json"
@@ -59,6 +60,7 @@ var _stall_real_mark: int = 0
 var _balance_tag: String = ""
 var _force_style: String = ""
 var _give: String = ""
+var _max_wave: int = 0
 var _orbit_sign: float = 1.0
 var _orbit_left: float = 0.0
 var _surround_max: float = 0.0   # макс. окружённость за волну (0..1), для отчёта
@@ -134,6 +136,7 @@ func _parse_args() -> void:
 	_probe = String(args.get("probe", ""))
 	_force_style = String(args.get("force_style", ""))
 	_give = String(args.get("give", ""))
+	_max_wave = int(args.get("max_wave", "0"))
 	if args.has("react"):
 		_skill = _skill.duplicate()
 		_skill["react"] = float(args["react"])
@@ -376,6 +379,9 @@ func _physics_process(delta: float) -> void:
 		_release_keys()
 		return
 	_game_time += delta
+	if _max_wave > 0 and GameState.wave > _max_wave:
+		_end_run("probe")
+		return
 	if _dash_release:
 		_dash_release = false
 		Input.action_release(&"dash")
@@ -414,6 +420,7 @@ func _steer(delta: float) -> void:
 		_drive(_last_dir)
 		return
 	_decide_left = float(_skill["react"])
+	var b: Dictionary = _brain
 	var enemies: Array[Node] = get_tree().get_nodes_in_group(&"enemies")
 	if _skill["see_proj"]:
 		_scan_threats()
@@ -422,16 +429,16 @@ func _steer(delta: float) -> void:
 		_hazards = []
 	var noise: float = float(_skill["noise"])
 	var speed: float = Balance.PLAYER_MOVE_SPEED * GameState.move_speed_mult
-	var near: Array = []   # [pos, vel, danger]
+	var near: Array = []   # [pos, vel, danger, id]
 	for node: Node in enemies:
 		var enemy: Node2D = node as Node2D
 		var sight: float = Balance.DARKNESS_RADIUS + 12.0 if GameState.wave_mod == &"darkness" else 200.0   # в темноте не видно
 		if enemy.global_position.distance_squared_to(pos) < sight * sight:
 			var vel: Vector2 = (enemy as CharacterBody2D).velocity if enemy is CharacterBody2D else Vector2.ZERO
 			var id: Variant = enemy.get("enemy_id")
-			var danger: float = 1.8 if id != null and DANGEROUS.has(id) else 1.0
+			var danger: float = float(b["boss_w"]) if _is_boss_id(id) else (1.8 if id != null and DANGEROUS.has(id) else 1.0)
 			var seen: Vector2 = enemy.global_position + Vector2(randf_range(-noise, noise), randf_range(-noise, noise))
-			near.append([seen, vel, danger])
+			near.append([seen, vel, danger, id])
 	var pickups: Array = []
 	for node: Node in get_tree().get_nodes_in_group(&"pickups"):
 		var pk: Node2D = node as Node2D
@@ -441,6 +448,15 @@ func _steer(delta: float) -> void:
 	for e: Array in near:
 		if pos.distance_to(e[0]) < 38.0:
 			crowd += 1
+	var crowd_mult: float = 1.0 + float(b["crowd_w"]) * clampf(float(crowd - 1) / 5.0, 0.0, 1.0)
+	if crowd_mult > 1.0:
+		for e: Array in near:
+			e[2] = float(e[2]) * crowd_mult
+	var boss_near: bool = false
+	for e: Array in near:
+		if _is_boss_id(e[3]):
+			boss_near = true
+			break
 	# зажали толпой: пробиваемся в сторону самого пустого просвета
 	if _pos_hist.size() >= 36 and crowd >= 1 and _pos_hist[0].distance_to(pos) < 14.0:
 		_escape_dir = _escape_direction(pos, near)
@@ -450,11 +466,11 @@ func _steer(delta: float) -> void:
 	_goal_left -= maxf(float(_skill["react"]), delta)
 	if _goal_left <= 0.0 or pos.distance_to(_goal) < 30.0:
 		_pick_goal(pos, near)
-	var b: Dictionary = _brain
-	var want: float = _want_range()
-	var danger_r: float = clampf(want + float(b["danger_pad"]), 55.0, 110.0)
-	var bold: float = float(b["melee_bold"]) if want < 70.0 and GameState.hp > GameState.max_hp * 0.5 else 1.0   # ближнему бою надо подходить
 	var hp_ratio: float = clampf(GameState.hp / maxf(GameState.max_hp, 1.0), 0.0, 1.0)
+	var pad_bonus: float = float(b["early_pad"]) * (1.0 if GameState.wave <= 2 else 0.0) + (float(b["boss_pad"]) if boss_near else 0.0) + float(b["low_hp_pad"]) * (1.0 - hp_ratio)
+	var want: float = clampf(_want_range() + pad_bonus, 0.0, 180.0)
+	var danger_r: float = clampf(want + float(b["danger_pad"]), 55.0, 110.0 + pad_bonus)
+	var bold: float = float(b["melee_bold"]) if want < 70.0 and GameState.hp > GameState.max_hp * 0.5 else 1.0   # ближнему бою надо подходить
 	var caution: float = 1.0 + float(b["hp_caution"]) * (1.0 - hp_ratio)   # мало ХП - осторожнее
 	var dirs: int = int(_skill["dirs"])
 	var looks: Array = _skill["look"]
@@ -587,6 +603,10 @@ func _shot_risk(shots: Array, mine: Vector2) -> float:
 	, 0.0)
 
 
+func _is_boss_id(id: Variant) -> bool:
+	return id != null and String(id).begins_with("boss_")
+
+
 func _keen_enemy(pos: Vector2) -> Vector2:
 	var closest: Vector2 = Vector2.ZERO
 	var reach: float = KEEN_SIGHT * KEEN_SIGHT
@@ -644,6 +664,10 @@ func _maybe_ult(near: Array, hp_ratio: float) -> void:
 func _maybe_dash(pos: Vector2, near: Array, coverage: float, gap_dir: Vector2, best_dir: Vector2, hp_ratio: float) -> void:
 	if _probe == "nodash":
 		return
+	var dash_node: Node = _player.get_node_or_null(^"Dash")
+	var charges: Variant = dash_node.get("_charges") if dash_node != null else null
+	if charges == null or int(charges) <= 0:
+		return
 	var mode: StringName = _skill["dash"]
 	var dir: Vector2 = Vector2.ZERO
 	if mode == &"random":
@@ -651,7 +675,8 @@ func _maybe_dash(pos: Vector2, near: Array, coverage: float, gap_dir: Vector2, b
 			dir = best_dir if best_dir != Vector2.ZERO else Vector2.from_angle(randf() * TAU)
 	else:
 		var b: Dictionary = _brain
-		if coverage >= float(b["dash_surround"]) and gap_dir != Vector2.ZERO:
+		var cover_need: float = clampf(float(b["dash_surround"]) + float(b["dash_save"]) * hp_ratio, 0.0, 1.0)
+		if coverage >= cover_need and gap_dir != Vector2.ZERO:
 			dir = gap_dir
 		else:
 			for node: Node in _projectiles:
@@ -663,7 +688,7 @@ func _maybe_dash(pos: Vector2, near: Array, coverage: float, gap_dir: Vector2, b
 				if to_me.length() < float(b["dash_proj_dist"]) and heading.dot(to_me.normalized()) > 0.8:
 					dir = heading.orthogonal() if heading.orthogonal().dot(best_dir) >= 0.0 else -heading.orthogonal()
 					break
-			if dir == Vector2.ZERO and hp_ratio < 0.4:
+			if dir == Vector2.ZERO and hp_ratio < float(b["dash_low_hp"]):
 				for e: Array in near:
 					if pos.distance_to(e[0]) < float(b["dash_melee_dist"]):
 						dir = best_dir

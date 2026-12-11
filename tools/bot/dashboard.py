@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(__file__))
 from botlib import run_fitness, TARGET_WIN, wilson
 from train import RANGES as BRAIN_RANGES, DEFAULT as BRAIN_DEFAULT
+from advise import HP_TARGET
 import ceiling
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -263,7 +264,8 @@ def waves(runs):
             xs = [x for r in sub for x in r["waves"] if x["w"] == w and x["hp"] is not None]
             curve.append({"w": w, "hp": round(statistics.mean(x["hp"] for x in xs), 3) if len(xs) >= 3 else None,
                           "kills": round(statistics.mean(x["kills"] for x in xs), 1) if xs else None, "level": round(statistics.mean(x["level"] for x in xs if x["level"]), 1) if xs else None,
-                          "earned": round(statistics.mean(x["earned"] for x in xs), 1) if xs else None, "dmg": round(statistics.mean(x["dmg"] for x in xs), 1) if xs else None, "n": len(xs)})
+                          "earned": round(statistics.mean(x["earned"] for x in xs), 1) if xs else None, "dmg": round(statistics.mean(x["dmg"] for x in xs), 1) if xs else None,
+                          "target": HP_TARGET[w - 1], "n": len(xs)})
         out[d] = curve
     return out
 
@@ -576,8 +578,9 @@ def learning(everything, name):
     for kind in ("weapons", "items"):
         vals = sorted((pol.get(kind) or {}).items(), key=lambda kv: -kv[1])
         kinds[kind] = {"top": vals[:6], "bottom": vals[-4:] if len(vals) > 6 else []}
+    ctrl = [r for r in tr if r["src"]["sub"].endswith("_c0")]
     killers, deaths = {}, {}
-    for r in tr:
+    for r in ctrl or tr:
         if r["result"] != "win":
             if r["killer"]:
                 killers[r["killer"]] = killers.get(r["killer"], 0) + 1

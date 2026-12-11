@@ -18,11 +18,14 @@ RANGES = {
     "orbit_w": (0, 25), "orbit_flip_sec": (0.8, 6.0), "gap_w": (0, 120), "surround_at": (0.25, 0.8),
     "surround_r": (50, 140), "hp_caution": (0, 3), "melee_bold": (0.1, 1.0),
     "dash_surround": (0.3, 0.9), "dash_proj_dist": (10, 60), "dash_melee_dist": (8, 40), "strafe_w": (0, 40),
+    "boss_w": (1.0, 4.0), "crowd_w": (0.0, 3.0), "early_pad": (0.0, 50.0), "boss_pad": (0.0, 80.0),
+    "low_hp_pad": (0.0, 80.0), "dash_save": (0.0, 0.5), "dash_low_hp": (0.2, 0.6),
 }
 DEFAULT = {"danger_w": 90, "danger_pad": 32, "proj_w": 10, "hazard_w": 30, "edge_w": 60, "wall_w": 200, "space_w": 0.12, "pickup_w": 0.25,
            "range_w": 0.08, "inertia_w": 4, "goal_w": 9, "orbit_w": 6, "orbit_flip_sec": 2.5, "gap_w": 40,
            "surround_at": 0.45, "surround_r": 90, "hp_caution": 1.0, "melee_bold": 0.3,
-           "dash_surround": 0.6, "dash_proj_dist": 28, "dash_melee_dist": 16, "strafe_w": 8}
+           "dash_surround": 0.6, "dash_proj_dist": 28, "dash_melee_dist": 16, "strafe_w": 8,
+           "boss_w": 1.8, "crowd_w": 0.0, "early_pad": 0.0, "boss_pad": 0.0, "low_hp_pad": 0.0, "dash_save": 0.0, "dash_low_hp": 0.4}
 
 
 def mutate(b, rate, rng):
