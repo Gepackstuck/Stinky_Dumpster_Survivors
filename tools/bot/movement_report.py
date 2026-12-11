@@ -14,6 +14,59 @@ REPLAYS = ROOT / 'tools/_bot_runs/movement_replays'
 MAX_REPLAYS = 64
 
 
+def finite_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def damage_map(value: object) -> dict | None:
+    return value if isinstance(value, dict) and all(finite_number(v) for v in value.values()) else None
+
+
+def run_info(run: dict, relative: str, run_sha256: str, association: str = 'sha256') -> dict:
+    """Keep end-of-wave/end-of-run facts separate from coordinate-time counters."""
+    waves = []
+    for wave in run.get('waves', []) or []:
+        if not isinstance(wave, dict) or not isinstance(wave.get('w'), int):
+            continue
+        waves.append({**{key: wave.get(key) for key in ('w', 'sec', 'dmg', 'kills', 'earned', 'level', 'max_hp', 'min_hp_ratio')},
+                      'weapons': wave.get('weapons') if isinstance(wave.get('weapons'), list) else None,
+                      'dealt': damage_map(wave.get('dealt'))})
+    purchases = None
+    if isinstance(run.get('bought_log'), list):
+        purchases = [{'wave': row[0], 'id': row[1], 'kind': row[2], 'price': row[3], 'index': index}
+                     for index, row in enumerate(run['bought_log'])
+                     if isinstance(row, list) and len(row) >= 4 and isinstance(row[0], int) and isinstance(row[1], str) and isinstance(row[2], str) and finite_number(row[3])]
+    return {'version': 'movement-run-info-v1',
+            'source': {'run_path': relative, 'sha256': run_sha256, 'association': association},
+            'identity': {key: run.get(key) for key in ('hero', 'danger', 'seed', 'run', 'policy_tag', 'build', 'experiment_code', 'experiment_balance')},
+            'final': {**{key: run.get(key) for key in ('result', 'wave', 'level', 'kills', 'game_sec', 'real_sec', 'dashes', 'ults', 'killer')},
+                      'weapons': run.get('weapons') if isinstance(run.get('weapons'), list) else None,
+                      'items': run.get('items') if isinstance(run.get('items'), dict) else None,
+                      'dealt': damage_map(run.get('dealt'))},
+            'waves': waves, 'purchases': purchases,
+            'notes': ['Weapons and dealt in waves are end-of-wave snapshots/totals, not values at playback time.',
+                      'bought_log wave N is the shop after wave N; purchases have no exact timestamp.',
+                      'Damage is grouped by source/weapon type, not by individual copy or hit. Missing damage is unknown, not zero.']}
+
+
+def load_run_info(path: Path, expected_sha: str | None = None, association: str = 'sha256') -> dict | None:
+    try:
+        if path.stat().st_size > 512_000:
+            return None
+        raw = path.read_bytes()
+        checksum = hashlib.sha256(raw).hexdigest()
+        if expected_sha is not None and checksum != expected_sha:
+            return None
+        run = json.loads(raw, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+        if not isinstance(run, dict) or run.get('result') not in ('death', 'win', 'timeout', 'stuck', 'probe') or path.read_bytes() != raw:
+            return None
+        root = (ROOT / 'tools/_bot_runs').resolve()
+        relative = path.resolve().relative_to(root).as_posix() if path.resolve().is_relative_to(root) else path.name
+        return run_info(run, relative, checksum, association)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+
+
 def replay_metadata() -> list[dict]:
     rows = []
     for path in REPLAYS.glob('*.meta.json'):
@@ -28,7 +81,7 @@ def replay_metadata() -> list[dict]:
 
 
 def index() -> dict:
-    rows = replay_metadata()[:16]
+    rows = [{key:value for key,value in row.items() if key != 'run_info'} for row in replay_metadata()[:16]]
     if not rows:
         for path in sorted(BASE.glob('arm*_on/movement.json.gz'), key=lambda p:p.stat().st_mtime, reverse=True):
             if path.parent.name in ('arm1_on', 'arm2_on') and path.stat().st_size <= 4_000_000:
@@ -89,7 +142,8 @@ def publish(run_relative: str, telemetry: Path) -> dict:
     row = {'id': identity, 'bytes': len(payload), 'modified_at': path.stat().st_mtime,
            'completed_at': path.stat().st_mtime, 'run_path': relative,
            'run_sha256': hashlib.sha256(run_raw).hexdigest(), 'hero': run['hero'], 'danger': run.get('danger'),
-           'result': run['result'], 'source_label': 'Завершённый забег · '+local_analyst.kind_for(relative)}
+           'result': run['result'], 'source_label': 'Завершённый забег · '+local_analyst.kind_for(relative),
+           'run_info': run_info(run, relative, hashlib.sha256(run_raw).hexdigest())}
     atomic_json(REPLAYS/(identity+'.meta.json'), row)
     # Only disposable copies in our own cache; original recordings/logs stay intact.
     for old in replay_metadata()[MAX_REPLAYS:]:
@@ -113,6 +167,17 @@ def read(arm: str) -> dict:
         raise ValueError('Telemetry too large')
     data = json.loads(raw)
     data['diagnostic_id'] = arm
+    if arm in ('arm1_on', 'arm2_on'):
+        # Old diagnostic recordings have one terminal log in the same arm folder.
+        logs = list((BASE / arm).glob('*_s*_r*.json'))
+        data['run_info'] = load_run_info(logs[0], association='single_log_in_diagnostic_arm') if len(logs) == 1 else None
+    else:
+        meta = json.loads((REPLAYS/(arm+'.meta.json')).read_text())
+        data['run_info'] = meta.get('run_info')
+        if data['run_info'] is None and isinstance(meta.get('run_path'), str):
+            run_path = (ROOT / 'tools/_bot_runs' / meta['run_path']).resolve()
+            if run_path.is_relative_to((ROOT / 'tools/_bot_runs').resolve()):
+                data['run_info'] = load_run_info(run_path, meta.get('run_sha256'))
     return data
 
 

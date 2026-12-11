@@ -78,3 +78,26 @@ async function checkOptInRequests(){
  console.log('movement opt-in requests, cancellation and stale response protection: OK');
 }
 checkOptInRequests().catch(error=>{console.error(error);process.exitCode=1});
+vm.runInContext(`
+ const info={identity:{hero:'hobo',seed:1},source:{run_path:'test'},
+ final:{result:'win',kills:999,weapons:[{id:'future_gun',tier:3}],dealt:{future_gun:20}},
+ waves:[{w:1,weapons:['mop:1','mop:1'],dealt:{mop:12},dmg:0}],
+ purchases:[{wave:1,id:'future_gun',kind:'weapon',price:0}]};
+ const waveHtml=movementWaveInfoHTML({run_info:info},1);
+ if(waveHtml.includes('future_gun')||!waveHtml.includes('Итоги волны 1')||!waveHtml.includes('всю волну'))throw Error('future equipment leaked into wave');
+ const rowsHtml=movementWeaponRows(['mop:1','mop:1','gun:2'],{mop:12,gun:0});
+ if((rowsHtml.match(/<b>12<\\/b>/g)||[]).length!==1||!rowsHtml.includes('×2')||!rowsHtml.includes('<b>0</b>'))throw Error('duplicate copies or zero damage');
+ if(!movementWeaponRows(['unknown:1'],{}).includes('<b>—</b>'))throw Error('missing damage must stay unknown');
+ if(!movementRunSummaryHTML({run_info:info},'summary').includes('future_gun'))throw Error('final build missing');
+`,sandbox);
+let waveWrites=0;
+const loadout={dataset:{},set innerHTML(value){waveWrites++;}};
+const live={textContent:''};
+sandbox.document.getElementById=id=>id==='info-loadout'?loadout:id==='info-live'?live:null;
+vm.runInContext(`
+ movementUpdateRunInfo({run_info:null},{w:1,kills:0,coins:0,enemy_count:0},'info');
+ movementUpdateRunInfo({run_info:null},{w:1,kills:2,coins:3,enemy_count:4},'info');
+`,sandbox);
+assert.equal(waveWrites,1,'wave table must not be rebuilt every animation frame');
+assert.ok(live.textContent.includes('убийства 2')&&live.textContent.includes('монеты 3'));
+console.log('movement run info scope, grouped damage, missing values and frame updates: OK');
