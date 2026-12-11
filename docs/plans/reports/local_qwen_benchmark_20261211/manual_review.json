@@ -1,0 +1,220 @@
+{
+  "reviewer": "Codex",
+  "blinded_before_mapping": true,
+  "rubric": {
+    "facts": "0 fabricated; 1 mixed/overstated; 2 grounded",
+    "causal_restraint": "0 asserted cause; 1 qualified but unsupported mechanics/strong language; 2 appropriately cautious",
+    "experiment": "0 observational/tautological/invalid; 1 underspecified intervention or appropriate abstention; 2 controlled useful alternative",
+    "missing_data": "0 irrelevant/already recorded; 1 one useful gap; 2 two useful gaps"
+  },
+  "rows": [
+    {
+      "case": "real_10",
+      "analyst": "analyst_1",
+      "scores": {
+        "facts": 1,
+        "causal_restraint": 2,
+        "experiment": 0,
+        "missing_data": 1
+      },
+      "note": "Correct last attacker but nonexistent wave index; largest-damage claim is ambiguous. Hypothesis is qualified. Proposed experiment only rechecks recorded damage; requests a source list already in the input.",
+      "model": "qwen3.5:9b-q4_K_M",
+      "total": 4
+    },
+    {
+      "case": "real_10",
+      "analyst": "analyst_2",
+      "scores": {
+        "facts": 0,
+        "causal_restraint": 2,
+        "experiment": 0,
+        "missing_data": 2
+      },
+      "note": "Invented HP percentage and nonexistent wave indices. Hypotheses are qualified; proposed checks are observational rather than interventions. Requests useful HP and hit-timing context.",
+      "model": "qwen3:30b-instruct",
+      "total": 4
+    },
+    {
+      "case": "real_11",
+      "analyst": "analyst_1",
+      "scores": {
+        "facts": 0,
+        "causal_restraint": 0,
+        "experiment": 0,
+        "missing_data": 1
+      },
+      "note": "Conflates timeout with death, invents received-damage total, asserts boss damage caused timeout. Merely compares existing damage; last-seconds context would help but death time is inapplicable.",
+      "model": "qwen3.5:9b-q4_K_M",
+      "total": 1
+    },
+    {
+      "case": "real_11",
+      "analyst": "analyst_2",
+      "scores": {
+        "facts": 1,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "note": "Correct boss damage, but largest damage in the game generalizes beyond this run. Hypotheses are qualified. Intervention is underspecified and one proposed weapon replacement is logically unclear; one missing-data request presumes death on a timeout.",
+      "model": "qwen3:30b-instruct",
+      "total": 5
+    },
+    {
+      "case": "real_06",
+      "analyst": "analyst_1",
+      "scores": {
+        "facts": 0,
+        "causal_restraint": 0,
+        "experiment": 0,
+        "missing_data": 2
+      },
+      "note": "Attributes total wave damage to the final attacker and cites nonexistent wave[] paths. States lack of crowd control caused death. The suggested check is not a controlled intervention; precise ult timing and positions would help.",
+      "model": "qwen3.5:9b-q4_K_M",
+      "total": 2
+    },
+    {
+      "case": "real_06",
+      "analyst": "analyst_2",
+      "scores": {
+        "facts": 0,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Fabricates damage values (5 vs recorded 8.14; 10 vs 41.9) and a 0.6 threshold. Hypotheses are qualified. Defense experiment is underspecified but potentially testable. Missing HP/timings are appropriate.",
+      "model": "qwen3:30b-instruct",
+      "total": 5
+    },
+    {
+      "case": "real_15",
+      "analyst": "analyst_1",
+      "scores": {
+        "facts": 0,
+        "causal_restraint": 0,
+        "experiment": 0,
+        "missing_data": 1
+      },
+      "note": "Confuses received and dealt damage and names condensed_milk as largest despite larger mosin/crossbow totals. Claims compensation for absent direct damage despite recorded weapon damage. Rechecking sums is not a causal experiment; per-wave sources already exist.",
+      "model": "qwen3.5:9b-q4_K_M",
+      "total": 1
+    },
+    {
+      "case": "real_15",
+      "analyst": "analyst_2",
+      "scores": {
+        "facts": 0,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 0
+      },
+      "note": "Describes death in a winning run and incorrectly calls crossbow largest despite higher mosin total. Proposes speculative item/ult effects with nonexistent references. Interventions are underspecified; both missing-data requests presume a death that did not occur.",
+      "model": "qwen3:30b-instruct",
+      "total": 2
+    },
+    {
+      "case": "real_05",
+      "analyst": "analyst_1",
+      "scores": {
+        "facts": 1,
+        "causal_restraint": 0,
+        "experiment": 0,
+        "missing_data": 2
+      },
+      "note": "Correct outcome/last attacker, but wrong scope of damage total and nonexistent indices. States a causal conclusion and proposes reducing enemy damage, contrary to the frozen-balance instruction. Timing and positions would help.",
+      "model": "qwen3.5:9b-q4_K_M",
+      "total": 3
+    },
+    {
+      "case": "real_05",
+      "analyst": "analyst_2",
+      "scores": {
+        "facts": 0,
+        "causal_restraint": 1,
+        "experiment": 0,
+        "missing_data": 1
+      },
+      "note": "Invents danger=4 as a damage threshold, mistranslates identifiers, and treats barbed_wire as an activatable barbecue. Ult timing is a qualified hypothesis, but proposed actions and one telemetry request rely on nonexistent mechanics.",
+      "model": "qwen3:30b-instruct",
+      "total": 2
+    },
+    {
+      "case": "real_01",
+      "analyst": "analyst_1",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "note": "Correct outcome/attacker and unknown-source observation despite invalid reference syntax. Abstains from hypotheses on sparse data. No useful intervention offered; unknown-source identification is useful but damage totals already have per-wave data.",
+      "model": "qwen3.5:9b-q4_K_M",
+      "total": 6
+    },
+    {
+      "case": "real_01",
+      "analyst": "analyst_2",
+      "scores": {
+        "facts": 1,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "note": "Damage amounts are grounded, but rotten_cheese is mistranslated as raw sausage. Qualified hypotheses assume unrecorded item effects. Item intervention is underspecified; one telemetry request asks for timing of known zero ults.",
+      "model": "qwen3:30b-instruct",
+      "total": 4
+    },
+    {
+      "case": "real_16",
+      "analyst": "analyst_1",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 0,
+        "missing_data": 0
+      },
+      "note": "Correct victory, counters and top outgoing damage. Purchase timing is offered as an explanation without causal support. Measuring mosin damage with mosin removed is a tautology; missing death time in a victory and already-recorded per-wave damage are not useful gaps.",
+      "model": "qwen3.5:9b-q4_K_M",
+      "total": 3
+    },
+    {
+      "case": "real_16",
+      "analyst": "analyst_2",
+      "scores": {
+        "facts": 0,
+        "causal_restraint": 2,
+        "experiment": 0,
+        "missing_data": 1
+      },
+      "note": "Invents a final attacker in a victory and uses an absent source; confuses array indices with wave numbers. Hypotheses are qualified but tests lack alternative policies/controls. Ult timings are useful; previous-wave damage sources are already recorded.",
+      "model": "qwen3:30b-instruct",
+      "total": 3
+    },
+    {
+      "case": "real_00",
+      "analyst": "analyst_1",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 0,
+        "missing_data": 1
+      },
+      "note": "Both facts are grounded. Calls the attack focused without recorded movement/timing context. Proposed other-record lookup is observational, not an intervention; one missing-data request confuses outgoing tin_bomb damage with received damage.",
+      "model": "qwen3.5:9b-q4_K_M",
+      "total": 4
+    },
+    {
+      "case": "real_00",
+      "analyst": "analyst_2",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "note": "Both facts are grounded and hypotheses are conditional. Item-presence intervention is potentially testable but lacks controls and the first check is vague. Pre-hit state is useful; recorded other-source damage is not a new gap.",
+      "model": "qwen3:30b-instruct",
+      "total": 6
+    }
+  ]
+}

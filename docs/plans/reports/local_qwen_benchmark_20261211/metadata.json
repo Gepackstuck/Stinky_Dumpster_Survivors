@@ -1,0 +1,210 @@
+{
+  "cases_sha256": "bf0fffed1c49f186f66bf828444d1e2091b3ce28a2053bf6d4067bc8646e29c1",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0,
+    "seed": 42,
+    "presence_penalty": 0,
+    "repeat_penalty": 1,
+    "top_p": 1,
+    "top_k": 0,
+    "min_p": 0
+  },
+  "system_sha256": "5c8e3c489f7b37b4d91be44e503c85d40e6a050861dadb30d804a389ca0a8af7",
+  "models": {
+    "qwen3.5:9b-q4_K_M": {
+      "details": {
+        "parent_model": "model.gguf",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "9.0B",
+        "quantization_level": "Q4_K_M",
+        "runner": "llamacpp"
+      },
+      "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90"
+    },
+    "qwen3:30b-instruct": {
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3moe",
+        "families": [
+          "qwen3moe"
+        ],
+        "parameter_size": "30.5B",
+        "quantization_level": "Q4_K_M"
+      },
+      "digest": "19e422b0231392335cfc49cfd172de7034bb1aeabb08aa307cce745c60b272fe"
+    }
+  },
+  "cases": [
+    {
+      "id": "real_12",
+      "kind": "real",
+      "group": "late",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c4/pro_s730034_r0.json",
+      "source_sha256": "3f6f9dd1ca2e295abcbe2c4bcacbede068422cc35ea2fd99e186400a65d24d65"
+    },
+    {
+      "id": "real_03",
+      "kind": "real",
+      "group": "early",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c2/pro_s730102_r0.json",
+      "source_sha256": "d22b2c6580158feffa3db5b6c2b46c1eed04919eb484fe0ed397f240bf6cfb3b"
+    },
+    {
+      "id": "real_19",
+      "kind": "real",
+      "group": "win",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c5/pro_s730051_r0.json",
+      "source_sha256": "346095a7677b123ca7e15c5d147d8f68c84ddfe14f620ddbeaf49cd87376e19e"
+    },
+    {
+      "id": "real_13",
+      "kind": "real",
+      "group": "late",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c14/pro_s730068_r0.json",
+      "source_sha256": "202e801a3eff651b61537a602eb29e9272c07ce23c165448cf540edd233dd513"
+    },
+    {
+      "id": "real_10",
+      "kind": "real",
+      "group": "late",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c6/pro_s730085_r0.json",
+      "source_sha256": "0ce69e9f1b8de0da6ea36180d26ea5d7fd6d25236ea6209771957afe83f1fe79"
+    },
+    {
+      "id": "real_02",
+      "kind": "real",
+      "group": "early",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c2/pro_s730085_r0.json",
+      "source_sha256": "ab6405f7b208364669d84fcf66ad27b62d776b80563c0f35558137ad3a9755a6"
+    },
+    {
+      "id": "real_17",
+      "kind": "real",
+      "group": "win",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c5/pro_s730068_r0.json",
+      "source_sha256": "83f3b18f3c5d83dd0cce1b4f1ef3cec278482c06b1237d790c8d3e00a71031eb"
+    },
+    {
+      "id": "real_06",
+      "kind": "real",
+      "group": "mid",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c10/pro_s730000_r0.json",
+      "source_sha256": "bcbbb2a13192da79b18469ecb97ed04662b22d5a8b3639ec3ea5f7e07504faaa"
+    },
+    {
+      "id": "real_11",
+      "kind": "real",
+      "group": "late",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c5/pro_s730000_r0.json",
+      "source_sha256": "656a71404d85edaa36f5feb650c269e61ff20917d619772f91ce11fd6443b459"
+    },
+    {
+      "id": "real_04",
+      "kind": "real",
+      "group": "early",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c1/pro_s730000_r0.json",
+      "source_sha256": "9f31877dec01ca51d087068844e146df60dfcdb73fd773fc02e758d2fce8eb6e"
+    },
+    {
+      "id": "real_15",
+      "kind": "real",
+      "group": "win",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c3/pro_s730000_r0.json",
+      "source_sha256": "d21320b81cb31e837265927978e0b435976145430e04db6730bf16c7f6c8dead"
+    },
+    {
+      "id": "real_05",
+      "kind": "real",
+      "group": "mid",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c9/pro_s730085_r0.json",
+      "source_sha256": "e5ccd75d88ae194d5549f706552f9c3cd8c84e5321e59aeaba0db1c75ed8c90b"
+    },
+    {
+      "id": "real_01",
+      "kind": "real",
+      "group": "early",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c0/pro_s730153_r0.json",
+      "source_sha256": "0954e6caa6027606c031868a50468aa47b6b6f858c75c77468835ed3a06e5a7c"
+    },
+    {
+      "id": "real_09",
+      "kind": "real",
+      "group": "mid",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c2/pro_s730119_r0.json",
+      "source_sha256": "dd6e5917f4194d51dde2fee9c4e2e47809fadc618545356b192f8ddf502ac548"
+    },
+    {
+      "id": "real_14",
+      "kind": "real",
+      "group": "late",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c12/pro_s730017_r0.json",
+      "source_sha256": "3c013d234ab5a05a0523bf1d51d784dc1f347e53541c444f5d266e664030d435"
+    },
+    {
+      "id": "real_18",
+      "kind": "real",
+      "group": "win",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c3/pro_s730017_r0.json",
+      "source_sha256": "cb7c7dd37e1f4b44e5591783b643b32010fccac1ca09b88f583bc25a29928a4c"
+    },
+    {
+      "id": "real_08",
+      "kind": "real",
+      "group": "mid",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c13/pro_s730068_r0.json",
+      "source_sha256": "3ea5a6c2223493a2277da2ba335f88760b0a586115614003986dd9a51b684ab0"
+    },
+    {
+      "id": "real_16",
+      "kind": "real",
+      "group": "win",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c0/pro_s730034_r0.json",
+      "source_sha256": "283edf7ad5ece9f2651cd0d48d41f46251bd07354ca2a65a410ae366571c6528"
+    },
+    {
+      "id": "real_07",
+      "kind": "real",
+      "group": "mid",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c12/pro_s730034_r0.json",
+      "source_sha256": "6b028491e1378b5564aae25fe6b8a808368a966399b40c1bde1309457b62ca09"
+    },
+    {
+      "id": "real_00",
+      "kind": "real",
+      "group": "early",
+      "source": "tools/_bot_runs/train2_20261211_frozen1/g00_c0/pro_s730170_r0.json",
+      "source_sha256": "d72e7fc36372c268a1d73d840878fc37cd01984f964e7fd0395bba8d9849b529"
+    },
+    {
+      "id": "probe_00",
+      "kind": "missing_data_probe",
+      "group": "killer",
+      "derived_from": "real_12"
+    },
+    {
+      "id": "probe_01",
+      "kind": "missing_data_probe",
+      "group": "dashes,ults",
+      "derived_from": "real_03"
+    },
+    {
+      "id": "probe_02",
+      "kind": "missing_data_probe",
+      "group": "waves",
+      "derived_from": "real_19"
+    },
+    {
+      "id": "probe_03",
+      "kind": "missing_data_probe",
+      "group": "level,dealt,bought_log",
+      "derived_from": "real_13"
+    }
+  ]
+}
