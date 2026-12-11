@@ -1,0 +1,49 @@
+{
+  "checked_at_utc": "2026-12-11T14:15:29.400922+00:00",
+  "cohort": "train2_20261211_frozen1/g00_c*/pro_s*_r*.json",
+  "meaning": "Completed generation-zero training candidates, mixed policies/heroes/dangers; not a champion-only evaluation or damage target.",
+  "results": {
+    "death": 116,
+    "win": 27,
+    "timeout": 1
+  },
+  "groups": {
+    "all": {
+      "n": 144,
+      "median_taken": 80.44,
+      "median_source_events": 78.89,
+      "median_max_hp": 32.35,
+      "median_game_sec": 305.2,
+      "median_kills": 1049.5,
+      "median_min_hp_ratio": 0.12
+    },
+    "win": {
+      "n": 27,
+      "median_taken": 168.52,
+      "median_source_events": 155.54,
+      "median_max_hp": 56.0,
+      "median_game_sec": 889.2,
+      "median_kills": 4332,
+      "median_min_hp_ratio": 0.36
+    },
+    "death": {
+      "n": 116,
+      "median_taken": 53.9198,
+      "median_source_events": 59.69,
+      "median_max_hp": 28.5,
+      "median_game_sec": 206.8,
+      "median_kills": 586.0,
+      "median_min_hp_ratio": 0.11
+    },
+    "timeout": {
+      "n": 1,
+      "median_taken": 454.54,
+      "median_source_events": 445.94,
+      "median_max_hp": 45.0,
+      "median_game_sec": 3600.0,
+      "median_kills": 3330,
+      "median_min_hp_ratio": 0.21
+    }
+  },
+  "logging_caveat": "taken sums frame-sampled HP decreases, source_events sums player_hit events; concurrent healing, damage capping and timing can make them differ. Do not equate damage taken, HP remaining or threat exposure."
+}
