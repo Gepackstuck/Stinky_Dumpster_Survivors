@@ -1,0 +1,102 @@
+{
+  "reviewer": "Codex",
+  "blinded": false,
+  "note": "Same reviewer and rubric as baseline; knows pipeline and previous scores. Small paired pilot, not independent human validation.",
+  "rows": [
+    {
+      "case": "real_00",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "total": 5,
+      "note": "Essentially repeats Gemma. Unsupported crowd-control inference and request for already-recorded sources survive."
+    },
+    {
+      "case": "real_01",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "total": 5,
+      "note": "Grounded facts; turret hypothesis and unsupported armor-type request survive. Adds source-based survival comparison without a clear policy intervention."
+    },
+    {
+      "case": "real_05",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 6,
+      "note": "Facts grounded despite malformed paths. Removes unsupported plunger/fast-target hypothesis, adds unsupported amplified final attack and failed-dodge timing. Alternative defensive stats remain an underspecified intervention."
+    },
+    {
+      "case": "real_06",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 6,
+      "note": "Improves factual scope: squid is only the final-wave leader, not the aggregate leader. Still wrong metrics and wave index. Adds unrecorded claim of low ult effectiveness from timing. Interventions lack controls."
+    },
+    {
+      "case": "real_10",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 0,
+        "missing_data": 1
+      },
+      "total": 5,
+      "note": "Scopes shield_bearer leadership to wave 12, making the textual fact correct despite nonexistent reference. Preserves wrong aggregate metrics. Enemy-presence experiment does not isolate a policy decision; source history already recorded."
+    },
+    {
+      "case": "real_11",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 6,
+      "note": "Correct timeout and boss damage. Level fact now points to wave rather than level. Unsupported rubber_boot defense premise survives; underspecified comparison and useful telemetry gaps."
+    },
+    {
+      "case": "real_15",
+      "scores": {
+        "facts": 0,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "total": 3,
+      "note": "Invented final attacker in a victory survives. Adds unsupported boss-protection property of cursed_mirror to chef_apron assumption. Item intervention underspecified; previous-wave sources already recorded."
+    },
+    {
+      "case": "real_16",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "total": 6,
+      "note": "Numerical facts grounded but invalid wave index survives. Changes purchase reference from dead_rat to speed instead of mosin: existing path still does not support claim. Purchase hypothesis and experiment otherwise unchanged."
+    }
+  ],
+  "mean_out_of_8": 5.25,
+  "by_dimension": {
+    "facts": 1.75,
+    "causal_restraint": 1.125,
+    "experiment": 0.875,
+    "missing_data": 1.5
+  }
+}

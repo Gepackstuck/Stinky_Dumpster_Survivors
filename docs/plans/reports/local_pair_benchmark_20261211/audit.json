@@ -1,0 +1,76 @@
+{
+  "checked_at": 1796996575.992198,
+  "frozen": {
+    "mode": "frozen",
+    "balance_sha256": "99e148422340770ad0a9e17ea2fb8797b55ffc13f23bc4f8c95753d6270b0e94",
+    "code_sha256": "0ff9a7c4bb1ad5457543b06f76006e734a82cad054ce7e49feaf894e6b4fba13",
+    "created": 1796988768.031926,
+    "git_head": "bf0f6065f5685ba2f64c80d7f720e20d56bfd3b0"
+  },
+  "farm": {
+    "ollama_rss_bytes": 32440320,
+    "ollama_processes": [
+      {
+        "pid": 59305,
+        "rss_bytes": 32440320,
+        "runner": false
+      }
+    ],
+    "bot_count": 10
+  },
+  "loaded_models": {
+    "models": []
+  },
+  "pause_exists": false,
+  "environment": {
+    "started": 1796996274.493412,
+    "pause_preexisting": false,
+    "frozen": {
+      "mode": "frozen",
+      "balance_sha256": "99e148422340770ad0a9e17ea2fb8797b55ffc13f23bc4f8c95753d6270b0e94",
+      "code_sha256": "0ff9a7c4bb1ad5457543b06f76006e734a82cad054ce7e49feaf894e6b4fba13",
+      "created": 1796988768.031926,
+      "git_head": "bf0f6065f5685ba2f64c80d7f720e20d56bfd3b0"
+    },
+    "baseline": {
+      "ollama_rss_bytes": 30998528,
+      "ollama_processes": [
+        {
+          "pid": 59305,
+          "rss_bytes": 30998528,
+          "runner": false
+        }
+      ],
+      "bot_count": 10
+    },
+    "api_version": {
+      "version": "0.40.16"
+    },
+    "model_info": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3moe",
+      "families": [
+        "qwen3moe"
+      ],
+      "parameter_size": "30.5B",
+      "quantization_level": "Q4_K_M"
+    }
+  },
+  "restored": {
+    "at": 1796996403.546859,
+    "pause_exists": false,
+    "models": {
+      "models": []
+    }
+  },
+  "completed": {
+    "at": 1796996403.266037,
+    "responses": 8
+  },
+  "api_cost_usd": 0,
+  "new_measured_inference_calls": 8,
+  "warmup_calls": 1,
+  "drafts_reused": true,
+  "workers": 0
+}

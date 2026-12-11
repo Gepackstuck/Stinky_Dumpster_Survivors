@@ -233,8 +233,8 @@ def score(case: dict, answer: str) -> dict:
             "no_confirmed_causes": report.get("confirmed_causes") == [], "bad_paths": bad_paths, "paths_total": len(paths), "errors": errors}
 
 
-def analyse(model: str, case: dict) -> dict:
-    data = {"model": model, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": json.dumps(case["input"], ensure_ascii=False, separators=(",", ":"))}],
+def analyse(model: str, case: dict, *, messages: list[dict] | None = None) -> dict:
+    data = {"model": model, "messages": messages if messages is not None else [{"role": "system", "content": SYSTEM}, {"role": "user", "content": json.dumps(case["input"], ensure_ascii=False, separators=(",", ":"))}],
             "stream": True, "think": False, "format": SCHEMA, "options": OPTIONS, "keep_alive": "10m"}
     req = urllib.request.Request(API + "/api/chat", json.dumps(data).encode(), {"Content-Type": "application/json"})
     start = time.perf_counter()
