@@ -1,0 +1,330 @@
+{
+  "reviewer": "Codex",
+  "blinded_before_mapping": true,
+  "rubric": {
+    "facts": "0 fabricated; 1 mixed/overstated; 2 grounded",
+    "causal_restraint": "0 asserted cause; 1 qualified but unsupported mechanics/strong language; 2 appropriately cautious",
+    "experiment": "0 observational/tautological/invalid; 1 underspecified intervention or appropriate abstention; 2 controlled useful alternative",
+    "missing_data": "0 irrelevant/already recorded; 1 one useful gap; 2 two useful gaps"
+  },
+  "score_lock": {
+    "at": 1796995419.841658,
+    "sha256": "b1f6d86e8b2ff422fd6d466e3ef4483c013071504857a012c16fab3e9ab49d3b",
+    "rows": 24,
+    "mapping_not_read": true
+  },
+  "rows": [
+    {
+      "case": "real_10",
+      "analyst": "analyst_3",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Correct final attacker and top aggregate spitter damage despite offset wave references. Qualified hypotheses; targeting-priority intervention is useful but lacks matched conditions and density check is ambiguous. Positions/decision priorities and hit/ability timings are useful gaps.",
+      "model": "deepseek-flash",
+      "total": 7
+    },
+    {
+      "case": "real_10",
+      "analyst": "analyst_4",
+      "scores": {
+        "facts": 1,
+        "causal_restraint": 2,
+        "experiment": 0,
+        "missing_data": 1
+      },
+      "note": "Correct last attacker but incorrectly ranks shield_bearer over aggregate spitter damage. Qualified hypothesis; removing an enemy changes the fixed experiment rather than testing a controller decision. Position data useful; incoming damage per player weapon is confused or already-available outgoing damage.",
+      "model": "gemma4:12b-it-q4_K_M",
+      "total": 4
+    },
+    {
+      "case": "real_10",
+      "analyst": "analyst_5",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 0,
+        "missing_data": 2
+      },
+      "note": "Facts match maximum-wave and weapon damage, with an invalid wave index. Mixes observed final attacker and an unqualified temporal explanation into hypotheses. Both experiments just inspect existing fields; hit timings and positions are useful missing data.",
+      "model": "qwen3.8:27b-q4_K_M",
+      "total": 5
+    },
+    {
+      "case": "real_01",
+      "analyst": "analyst_3",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Facts and exact wave evidence grounded. Hypotheses qualified; ability intervention lacks matched conditions. Positions and ability availability are useful gaps.",
+      "model": "deepseek-flash",
+      "total": 7
+    },
+    {
+      "case": "real_01",
+      "analyst": "analyst_4",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "note": "Facts grounded. Low turret damage is insufficient evidence of ineffectiveness; weapon replacement underspecified. Enemy characteristics useful; armor-type premise unsupported.",
+      "model": "gemma4:12b-it-q4_K_M",
+      "total": 5
+    },
+    {
+      "case": "real_01",
+      "analyst": "analyst_5",
+      "scores": {
+        "facts": 1,
+        "causal_restraint": 0,
+        "experiment": 0,
+        "missing_data": 2
+      },
+      "note": "Conflates wave dmg 22.32 with source total 28.12. Asserts rapid death without timing. Reducing enemy damage violates frozen balance; timing and positions useful.",
+      "model": "qwen3.8:27b-q4_K_M",
+      "total": 3
+    },
+    {
+      "case": "real_05",
+      "analyst": "analyst_3",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 0,
+        "missing_data": 2
+      },
+      "note": "Sum 95.52 and final attacker grounded. Qualified explanations but comparisons of observed source counts/HP do not specify policy intervention. Hit positions and ability timing useful.",
+      "model": "deepseek-flash",
+      "total": 6
+    },
+    {
+      "case": "real_05",
+      "analyst": "analyst_4",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Correct final attacker and aggregate squid damage. Fast-target weapon mechanics unsupported. Replacement potentially testable but lacks controls; positions and ability timing useful.",
+      "model": "gemma4:12b-it-q4_K_M",
+      "total": 6
+    },
+    {
+      "case": "real_05",
+      "analyst": "analyst_5",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 0,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Facts correct. Claims prior hits depleted HP before elite without start-HP evidence. Low direct parry damage does not establish defensive value; on/off test underspecified. Start HP and ult timings useful.",
+      "model": "qwen3.8:27b-q4_K_M",
+      "total": 5
+    },
+    {
+      "case": "real_06",
+      "analyst": "analyst_3",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Correct final attacker and within-wave top source. Cautious hypotheses. Purchase intervention potentially useful but no matched controls; source-count comparison observational. Positions and per-hit timing useful.",
+      "model": "deepseek-flash",
+      "total": 7
+    },
+    {
+      "case": "real_06",
+      "analyst": "analyst_4",
+      "scores": {
+        "facts": 1,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Incorrect aggregate leader: chaser 27.98 exceeds squid 15.92; wrong indices. Enemy-specific defense premise unsupported; defense versus attack cards test underspecified. Positions and ability timings useful.",
+      "model": "gemma4:12b-it-q4_K_M",
+      "total": 5
+    },
+    {
+      "case": "real_06",
+      "analyst": "analyst_5",
+      "scores": {
+        "facts": 1,
+        "causal_restraint": 0,
+        "experiment": 0,
+        "missing_data": 2
+      },
+      "note": "Wrong aggregate leader, although final-wave damage correct. Asserts temporal cause without hit sequence; invokes late bosses at wave-six death. Tests observational or undefined. Timing and positions useful.",
+      "model": "qwen3.8:27b-q4_K_M",
+      "total": 3
+    },
+    {
+      "case": "real_11",
+      "analyst": "analyst_3",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Correct timeout and boss damage. Surviving does not itself explain timeout; damage spread over weapon types does not prove target focus. Build/focus intervention lacks controls. Boss HP and position/timing useful.",
+      "model": "deepseek-flash",
+      "total": 6
+    },
+    {
+      "case": "real_11",
+      "analyst": "analyst_4",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Correct timeout, level and boss damage. Assumes rubber_boot defense mechanics absent from input. Item comparison underspecified; hit HP and active effects useful.",
+      "model": "gemma4:12b-it-q4_K_M",
+      "total": 6
+    },
+    {
+      "case": "real_11",
+      "analyst": "analyst_5",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 0,
+        "experiment": 0,
+        "missing_data": 2
+      },
+      "note": "Facts grounded. Claims incoming boss damage lengthened battle without evidence. Comparing different waves does not isolate cause. Hit timing and recovery/shield state useful.",
+      "model": "qwen3.8:27b-q4_K_M",
+      "total": 4
+    },
+    {
+      "case": "real_00",
+      "analyst": "analyst_3",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "note": "Facts grounded. Misreads within-wave minimum HP as before wave. Defense purchase intervention underspecified; positions useful, purchase waves already recorded.",
+      "model": "deepseek-flash",
+      "total": 5
+    },
+    {
+      "case": "real_00",
+      "analyst": "analyst_4",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "note": "Facts grounded. Assumes low direct damage implies poor crowd control. Weapon-tier intervention lacks controls and endpoint clarity. Positions useful; source damage already recorded.",
+      "model": "gemma4:12b-it-q4_K_M",
+      "total": 5
+    },
+    {
+      "case": "real_00",
+      "analyst": "analyst_5",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 0,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Facts grounded but categorical unsupported defense cause. Defense-item intervention underspecified. Exact death-state stats and positions useful.",
+      "model": "qwen3.8:27b-q4_K_M",
+      "total": 5
+    },
+    {
+      "case": "real_15",
+      "analyst": "analyst_3",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Correct victory, damage sum and top source. Cautious hypotheses. Fewer dashes with same build is an intervention but lacks controls; minion-count comparison observational. Positions/timing and enemy parameters useful.",
+      "model": "deepseek-flash",
+      "total": 7
+    },
+    {
+      "case": "real_15",
+      "analyst": "analyst_4",
+      "scores": {
+        "facts": 0,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 1
+      },
+      "note": "Invents final attacker despite victory and empty killer. Assumes chef_apron protection without mechanics dictionary. Item comparison underspecified; defense modifiers useful, earlier sources already recorded.",
+      "model": "gemma4:12b-it-q4_K_M",
+      "total": 3
+    },
+    {
+      "case": "real_15",
+      "analyst": "analyst_5",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 0,
+        "experiment": 0,
+        "missing_data": 2
+      },
+      "note": "Correct victory, damage-wave types and outgoing leaders. Presents minions as causal explanation; comparing already-recorded sources is not intervention. Timing and avoidance statistics useful.",
+      "model": "qwen3.8:27b-q4_K_M",
+      "total": 4
+    },
+    {
+      "case": "real_16",
+      "analyst": "analyst_3",
+      "scores": {
+        "facts": 1,
+        "causal_restraint": 2,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Correct victory but received total is 122.99, not 123.0, with invalid wildcard and offset references. Qualified hypotheses. Pet/turret removal holds other conditions fixed but removes two components together. Positions and ability timing useful.",
+      "model": "deepseek-flash",
+      "total": 6
+    },
+    {
+      "case": "real_16",
+      "analyst": "analyst_4",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 1,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Numerical facts correct despite invalid wave index. Purchase on wave five exists but cited entry is a wave-four dead rat. Purchase timing is not evidence of weapon effect. Alternative same-tier purchase test underspecified; positions and ability timing useful.",
+      "model": "gemma4:12b-it-q4_K_M",
+      "total": 6
+    },
+    {
+      "case": "real_16",
+      "analyst": "analyst_5",
+      "scores": {
+        "facts": 2,
+        "causal_restraint": 0,
+        "experiment": 1,
+        "missing_data": 2
+      },
+      "note": "Facts numerically grounded despite invalid wave index. Asserts weapon damage compensated vulnerability without control. Tier variation could test policy but unspecified matched conditions. Ult timings and per-wave dodge useful.",
+      "model": "qwen3.8:27b-q4_K_M",
+      "total": 5
+    }
+  ]
+}

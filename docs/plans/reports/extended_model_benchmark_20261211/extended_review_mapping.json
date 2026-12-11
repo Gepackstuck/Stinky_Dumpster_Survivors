@@ -1,0 +1,14 @@
+{
+  "analyst_3": {
+    "model": "deepseek-flash",
+    "folder": "deepseek_flash"
+  },
+  "analyst_4": {
+    "model": "gemma4:12b-it-q4_K_M",
+    "folder": "gemma4_12b"
+  },
+  "analyst_5": {
+    "model": "qwen3.8:27b-q4_K_M",
+    "folder": "qwen38_27b"
+  }
+}
