@@ -125,7 +125,7 @@ static func description(perk_id: StringName) -> String:
 		DOUBLE_SHOT:
 			return "+%d снаряд, -%d%% урона с каждого." % [Balance.PERK_DOUBLE_SHOT_EXTRA_PROJECTILES, roundi((1.0 - Balance.PERK_DOUBLE_SHOT_DAMAGE_MULT) * 100.0)]
 		LOOT_GOBLIN:
-			return "Подбор +%d%%, скорость -%d%%. Жадность тяжела." % [roundi((Balance.PERK_LOOT_GOBLIN_PICKUP_RADIUS_MULT - 1.0) * 100.0), roundi((1.0 - Balance.PERK_LOOT_GOBLIN_MOVE_SPEED_MULT) * 100.0)]
+			return "Подбор +%d%% и добор остатка в конце волны, скорость -%d%%." % [roundi((Balance.PERK_LOOT_GOBLIN_PICKUP_RADIUS_MULT - 1.0) * 100.0), roundi((1.0 - Balance.PERK_LOOT_GOBLIN_MOVE_SPEED_MULT) * 100.0)]
 		W_LIGHTER:
 			return "ОРУЖИЕ. Быстрые искры, враг горит. %d урона, %.2f с. Классика." % [roundi(Balance.WEAPONS[&"lighter"]["damage"]), Balance.WEAPONS[&"lighter"]["cooldown"]]
 		W_LASER:

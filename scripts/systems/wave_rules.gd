@@ -97,6 +97,11 @@ static func damage_mult(wave: int) -> float:
 	return early_damage(wave) * (1.0 + n * Balance.WAVE_DAMAGE_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_DAMAGE_QUAD) * (1.0 + GameState.chain_value(3) * 0.5) * Balance.ENEMY_DAMAGE_MULT * mod_f("enemy_damage", 1.0) * danger_f("dmg") * season_f("enemy_damage") * (1.0 + (player_power() - 1.0) * 0.35) * (1.0 + endless_factor(wave) * Balance.ENDLESS_DAMAGE_FACTOR)
 
 
+static func leftover_share() -> float:
+	var magnet: float = GameState.pickup_radius_mult * mod_f("pickup", 1.0)
+	return clampf(Balance.WAVE_END_LEFTOVER_BASE + maxf(magnet - 1.0, 0.0) * Balance.WAVE_END_LEFTOVER_GAIN, Balance.WAVE_END_LEFTOVER_BASE, Balance.WAVE_END_LEFTOVER_MAX)
+
+
 ## Множитель погоды забега (Balance.SEASONS); нет ключа - 1.0.
 static func season_f(key: String) -> float:
 	return float(Balance.SEASONS.get(GameState.season, {}).get(key, 1.0))

@@ -19,6 +19,7 @@ var _age: float = 0.0
 var _anim_left: float = 0.0
 var _delayed: bool = false
 var _rush: bool = false
+var _discarded: bool = false
 @onready var _sprite: Sprite2D = $Sprite2D
 
 
@@ -61,6 +62,7 @@ func setup(at: Vector2, value: int) -> void:
 	_arc_left = 0.0
 	_delayed = false
 	_rush = false
+	_discarded = false
 	set_physics_process(false)
 
 
@@ -73,13 +75,33 @@ func pieces() -> int:
 
 
 func idle() -> bool:
-	return _target == null and not _delayed
+	return _target == null and not _delayed and not _discarded
+
+
+func discarded() -> bool:
+	return _discarded
 
 
 func absorb(other: XpPickup) -> void:
 	_pieces.append_array(other._pieces)
 	_value += other._value
 	_show_heap()
+
+
+func trim_to(amount: int) -> void:
+	var keep: int = clampi(amount, 0, _value)
+	_value = keep
+	_pieces.clear()
+	if keep > 0:
+		_pieces.append(keep)
+	_show_heap()
+
+
+func discard() -> void:
+	_discarded = true
+	_target = null
+	set_physics_process(false)
+	PoolManager.release(self)
 
 
 func rush(target: Node2D) -> void:

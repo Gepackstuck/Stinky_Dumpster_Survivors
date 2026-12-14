@@ -380,6 +380,9 @@ func _on_wave_ended(_wave: int) -> void:
 		notes.append(lottery)
 	if card_fired:
 		notes.append(tr("КАРТА «ПОМОЙКА+» ПОЛНАЯ: РЕРОЛЛ БЕСПЛАТНО, ВСЁ -10%"))
+	if GameState.last_leftover_percent > 0:
+		notes.append("ОСТАТОК ВОЛНЫ: ДОБРАНО %d%%" % GameState.last_leftover_percent)
+		GameState.last_leftover_percent = 0
 	_toast_seq(notes)
 	if GameState.last_bet_result != 0:
 		_toast("ПАРИ ВЫИГРАНО! +ГОВНО И ПРЕДМЕТ" if GameState.last_bet_result > 0 else "ПАРИ ПРОДУЛ. ТАК ТЕБЕ И НАДО")

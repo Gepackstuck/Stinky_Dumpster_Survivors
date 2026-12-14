@@ -151,6 +151,7 @@ func _start_wave(wave: int) -> void:
 	GameState.pending_mod = &""
 	GameState.season = WaveRules.roll_season(wave, GameState.wave_kind)
 	GameState.wave_note = ""
+	GameState.last_leftover_percent = 0
 	_wave_elapsed = 0.0
 	_camp_warned = false
 	GameState.wave_time_left = WaveRules.duration_sec(wave)
@@ -278,18 +279,52 @@ func _end_wave() -> void:
 
 
 func _gather_pickups() -> void:
+	if player == null:
+		return
+	var nodes: Array[Node] = get_tree().get_nodes_in_group(&"pickups")
+	var anchor: Vector2 = player.global_position
+	var waiting: Array[XpPickup] = []
+	var total: int = 0
+	for node: Node in nodes:
+		if not (node is XpPickup):
+			continue
+		var pickup: XpPickup = node
+		if not pickup.idle():
+			continue
+		waiting.append(pickup)
+		total += pickup.amount()
+	if total > 0:
+		var share: float = WaveRules.leftover_share()
+		var keep: int = maxi(roundi(float(total) * share), 1)
+		waiting.sort_custom(func(a: XpPickup, b: XpPickup) -> bool:
+			return a.global_position.distance_squared_to(anchor) < b.global_position.distance_squared_to(anchor))
+		for pickup: XpPickup in waiting:
+			if keep <= 0:
+				pickup.discard()
+				continue
+			var amount: int = pickup.amount()
+			if amount > keep:
+				pickup.trim_to(keep)
+				amount = keep
+			keep -= amount
+			pickup.rush(player)
+		var percent: int = roundi(share * 100.0)
+		GameState.last_leftover_percent = percent
+		HitFx.popup(get_tree(), anchor + Vector2(0.0, -34.0), "ДОБОР ОСТАТКА %d%%" % percent, Color(0.968627, 1.0, 0.0), 16.0, 1.4)
 	var waited: float = 0.0
 	var chained: int = 0
 	while GameState.run_active and (waited < Balance.WAVE_END_COLLECT_SEC or not get_tree().get_nodes_in_group(&"pickups").is_empty()):
 		for node: Node in get_tree().get_nodes_in_group(&"pickups"):
-			var pickup: XpPickup = node as XpPickup
-			if pickup == null:
+			if not (node is XpPickup):
+				continue
+			var pickup: XpPickup = node
+			if pickup.discarded():
 				continue
 			if chained < Balance.WAVE_END_CHAIN_LINES:
 				chained += 1
-				HitFx.chain(get_tree(), pickup.global_position, player.global_position)
+				HitFx.chain(get_tree(), pickup.global_position, anchor)
 			if waited >= Balance.WAVE_END_FORCE_SEC:
-				pickup.global_position = player.global_position
+				pickup.global_position = anchor
 			pickup.rush(player)
 		await get_tree().create_timer(Balance.WAVE_END_STEP_SEC, false).timeout
 		waited += Balance.WAVE_END_STEP_SEC

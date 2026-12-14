@@ -121,6 +121,7 @@ var last_season: StringName = &""
 var wave_mod: StringName = &""      # модификатор текущей волны (Balance.WAVE_MODS) или пусто
 var wave_damage_taken: float = 0.0   # урон за текущую волну (чистая волна = 0)
 var last_clean_bonus: int = 0        # бонус за чистую прошлую волну (для Ларька)
+var last_leftover_percent: int = 0
 var clean_waves: int = 0             # чистых волн за забег (статистика, ачивки)
 var nohit_sec: float = 0.0           # серия без урона
 var streak_tier: int = 0
@@ -161,6 +162,7 @@ func _ready() -> void:
 		wave_hit_coins = 0
 		kill_chain = 0
 		kill_chain_left = 0.0
+		last_leftover_percent = 0
 		hp_wave_marks.append(hp_history.size())
 		save_run())
 	EventBus.wave_ended.connect(_on_wave_ended_clean)   # бонусы наборов зависят от оружия в слотах
@@ -225,6 +227,7 @@ func reset_run() -> void:
 	hp_wave_marks.clear()
 	hit_source = &""
 	last_clean_bonus = 0
+	last_leftover_percent = 0
 	clean_waves = 0
 	nohit_sec = 0.0
 	streak_tier = 0

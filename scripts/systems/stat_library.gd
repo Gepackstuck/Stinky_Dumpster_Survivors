@@ -53,7 +53,7 @@ static func description(stat_id: StringName, tier: int) -> String:
 		&"dodge":
 			return "+%d%% уклонения. Скользкий, как мыло." % v
 		&"pickup":
-			return "+%d%% радиус подбора. Всё тащишь к себе." % v
+			return "+%d%% радиус подбора. В конце волны собирается больше остатка." % v
 		&"crit":
 			return "+%d%% крита (x2). Бьёшь в больное." % v
 	return ""

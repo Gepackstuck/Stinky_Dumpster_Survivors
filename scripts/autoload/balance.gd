@@ -77,6 +77,9 @@ const FINAL_BOSS_SPAWN_SEC: float = 1.5
 const WAVE_END_BONUS_XP_BASE: int = 6          # «копание в помойке» в конце волны (аналог Harvesting в Brotato)
 const WAVE_END_BONUS_XP_PER_WAVE: int = 2
 const WAVE_END_COLLECT_SEC: float = 0.9           # время на авто-сбор материалов после волны
+const WAVE_END_LEFTOVER_BASE: float = 0.35
+const WAVE_END_LEFTOVER_GAIN: float = 0.15
+const WAVE_END_LEFTOVER_MAX: float = 0.70
 var WAVE_EARLY_HP: Array[float] = [0.52, 0.50, 0.50, 0.52, 0.56, 0.66, 0.80, 1.08, 1.2, 1.25, 1.3, 1.35, 1.38, 1.42, 1.35]
 var ENEMY_HP_MULT: float = 0.42                 # общий множитель HP врагов (под Brotato: на 1-й волне 1-2 удара; было 0.8 - на 5-й волне кальмар 120 ХП против зажигалки 9)
 # Поздние волны растут быстрее (как в Brotato: к 10-й волне экран уже забит, к 15-й это настоящая орда).
