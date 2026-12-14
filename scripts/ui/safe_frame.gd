@@ -15,6 +15,8 @@ static func attach(root: Control) -> void:
 	if _roots.has(root):
 		return
 	root.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	root.grow_horizontal = Control.GROW_DIRECTION_END
+	root.grow_vertical = Control.GROW_DIRECTION_END
 	apply(root)
 	_roots.append(root)
 	root.tree_exiting.connect(_detach.bind(root))
@@ -25,8 +27,8 @@ static func attach(root: Control) -> void:
 
 static func apply(root: Control) -> void:
 	var r: Rect2 = rect(root.get_viewport())
-	root.position = r.position
 	root.size = r.size
+	root.position = r.position
 
 
 static func _refresh_all() -> void:
