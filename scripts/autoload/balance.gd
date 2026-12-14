@@ -92,7 +92,6 @@ var BOSS_SOLO_HP_MULT: float = 1.7
 var ELITE_HP_MULT: float = 2.6
 const ELITE_HP_BY_WAVE: Array[float] = [1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.3, 1.6, 2.2, 3.0, 2.7, 2.2, 1.95, 1.8, 1.8]
 var ENEMY_SPEED_GLOBAL: float = 1.5
-const ENEMY_SPAWN_SPEED_SPREAD: float = 0.1  # постоянный разброс скорости отдельного врага
 # --- Умное давление рядовых врагов (не только цифры) ---
 const ENEMY_LEAD_SEC: float = 0.18              # перехват: целятся туда, куда игрок бежит
 const ENEMY_FLANK_DIST: float = 46.0            # обход сбоку, чтобы не лезть в одну точку
@@ -367,6 +366,11 @@ const ICE_ACCEL: float = 3.0                   # чем меньше, тем д�
 # --- Режимы: бесконечный (после победы) и ежедневка
 const ENDLESS_ELITE_EVERY: int = 3      # после 15-й: каждая 3-я волна - элита
 const ENDLESS_BOSS_EVERY: int = 5       # каждая 5-я - боссы
+const ENDLESS_FACTOR_GROWTH: float = 0.02
+const ENDLESS_ACCELERATE_AFTER: int = 15 # ускорение через 15 волн после финала
+const ENDLESS_ACCELERATION: float = 0.1
+const ENDLESS_HP_FACTOR: float = 0.25  # поверх уже существующего квадратичного роста
+const ENDLESS_DAMAGE_FACTOR: float = 0.10
 const DAILY_DANGER: int = 2
 const SCORE_PER_WAVE: int = 500
 const SCORE_PER_CLEAN_WAVE: int = 300

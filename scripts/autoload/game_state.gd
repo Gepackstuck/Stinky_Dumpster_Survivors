@@ -537,7 +537,7 @@ func _on_enemy_died(enemy_id: StringName, position: Vector2) -> void:
 
 ## Очки забега (ежедневка, бесконечность): убийства + волны + чистые волны + победа.
 func run_score(won: bool) -> int:
-	return kills + wave * Balance.SCORE_PER_WAVE + clean_waves * Balance.SCORE_PER_CLEAN_WAVE + (Balance.SCORE_WIN if won or endless else 0)
+	return kills + wave * Balance.SCORE_PER_WAVE + clean_waves * Balance.SCORE_PER_CLEAN_WAVE + (Balance.SCORE_WIN if won or (endless and wave > Balance.WAVE_COUNT) else 0)
 
 
 ## Номер дня для ежедневки (ГГГГММДД).

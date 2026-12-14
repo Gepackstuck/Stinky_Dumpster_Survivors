@@ -78,14 +78,23 @@ static func boss_hp_mult(wave: int) -> float:
 	return _hp_curve(wave, Balance.BOSS_CURVE_BASE, Balance.BOSS_CURVE_GROWTH, Balance.BOSS_CURVE_QUAD)
 
 
+## Дополнительное давление после финала; обычные 15 волн не меняются.
+static func endless_factor(wave: int) -> float:
+	if not GameState.endless:
+		return 0.0
+	var n: float = float(maxi(wave - Balance.WAVE_COUNT, 0))
+	var acceleration: float = 1.0 + maxf(n - Balance.ENDLESS_ACCELERATE_AFTER, 0.0) * Balance.ENDLESS_ACCELERATION
+	return n * (n + 1.0) * 0.5 * Balance.ENDLESS_FACTOR_GROWTH * acceleration
+
+
 static func _hp_curve(wave: int, base: float, growth: float, quad: float) -> float:
 	var n: float = float(maxi(wave, 1) - 1)
-	return (1.0 + n * growth + _late(wave) * _late(wave) * quad) * (1.0 + Balance.WAVE_INTRA_HP * GameState.wave_progress) * (1.0 + GameState.chain_value(3)) * base * mod_f("enemy_hp", 1.0) * danger_f("hp") * season_f("enemy_hp")
+	return (1.0 + n * growth + _late(wave) * _late(wave) * quad) * (1.0 + Balance.WAVE_INTRA_HP * GameState.wave_progress) * (1.0 + GameState.chain_value(3)) * base * mod_f("enemy_hp", 1.0) * danger_f("hp") * season_f("enemy_hp") * (1.0 + endless_factor(wave) * Balance.ENDLESS_HP_FACTOR)
 
 
 static func damage_mult(wave: int) -> float:
 	var n: float = float(maxi(wave, 1) - 1)
-	return early_damage(wave) * (1.0 + n * Balance.WAVE_DAMAGE_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_DAMAGE_QUAD) * (1.0 + GameState.chain_value(3) * 0.5) * Balance.ENEMY_DAMAGE_MULT * mod_f("enemy_damage", 1.0) * danger_f("dmg") * season_f("enemy_damage") * (1.0 + (player_power() - 1.0) * 0.35)
+	return early_damage(wave) * (1.0 + n * Balance.WAVE_DAMAGE_GROWTH + _late(wave) * _late(wave) * Balance.WAVE_DAMAGE_QUAD) * (1.0 + GameState.chain_value(3) * 0.5) * Balance.ENEMY_DAMAGE_MULT * mod_f("enemy_damage", 1.0) * danger_f("dmg") * season_f("enemy_damage") * (1.0 + (player_power() - 1.0) * 0.35) * (1.0 + endless_factor(wave) * Balance.ENDLESS_DAMAGE_FACTOR)
 
 
 ## Множитель погоды забега (Balance.SEASONS); нет ключа - 1.0.
@@ -103,8 +112,9 @@ static func roll_season(wave: int, kind: StringName) -> StringName:
 	return GameState.last_season
 
 
-static func speed_mult(_wave: int, _growth_max: float = Balance.WAVE_SPEED_MAX_MULT) -> float:
-	return season_f("enemy_speed") * mod_f("enemy_speed", 1.0) * (1.0 + GameState.enemy_haste / 100.0)
+static func speed_mult(wave: int, growth_max: float = Balance.WAVE_SPEED_MAX_MULT) -> float:
+	var mult: float = minf(1.0 + (maxi(wave, 1) - 1) * Balance.WAVE_SPEED_GROWTH, growth_max)
+	return mult * (1.0 + Balance.WAVE_INTRA_SPEED * GameState.wave_progress) * (1.0 + GameState.chain_value(3) * 0.5) * season_f("enemy_speed") * mod_f("enemy_speed", 1.0) * (1.0 + GameState.enemy_haste / 100.0) * danger_f("speed") * clampf(1.0 + (player_power() - 1.0) * 0.15, 1.0, 1.35)
 
 
 ## Модификатор волны: только на обычных волнах с WAVE_MOD_FROM. Берётся из «мешка» (Profile.mod_bag):

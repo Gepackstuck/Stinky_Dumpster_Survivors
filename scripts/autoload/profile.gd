@@ -88,6 +88,8 @@ func killed(enemy_id: StringName) -> int:
 
 
 func _record_run(won: bool) -> void:
+	if GameState.mode == &"endless":
+		won = GameState.wave > Balance.WAVE_COUNT
 	if GameState.dog_found_run and not dog_owned:   # Н16: подобрал пса - на кладбище спросят кличку
 		dog_owned = true
 		dog_pending_name = true
@@ -121,8 +123,9 @@ func _record_run(won: bool) -> void:
 			Achievements.unlock(&"closed_win")
 	if GameState.endless:
 		endless_best = maxi(endless_best, GameState.wave)
-		save()
-		return   # победа уже засчитана, смерть в бесконечности - не смерть забега
+		if GameState.mode != &"endless":
+			save()
+			return   # обычный забег уже засчитан при победе
 	total_kills += GameState.kills
 	total_coins += GameState.run_coins_earned
 	if won:
