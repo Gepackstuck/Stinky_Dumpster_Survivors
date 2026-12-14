@@ -77,7 +77,7 @@ const FINAL_BOSS_SPAWN_SEC: float = 1.5
 const WAVE_END_BONUS_XP_BASE: int = 6          # «копание в помойке» в конце волны (аналог Harvesting в Brotato)
 const WAVE_END_BONUS_XP_PER_WAVE: int = 2
 const WAVE_END_COLLECT_SEC: float = 0.9           # время на авто-сбор материалов после волны
-var WAVE_EARLY_HP: Array[float] = [0.5, 0.45, 0.42, 0.42, 0.48, 0.56, 0.86, 1.08, 1.2, 1.25, 1.3, 1.35, 1.38, 1.42, 1.35]
+var WAVE_EARLY_HP: Array[float] = [0.52, 0.50, 0.50, 0.52, 0.56, 0.66, 0.80, 1.08, 1.2, 1.25, 1.3, 1.35, 1.38, 1.42, 1.35]
 var ENEMY_HP_MULT: float = 0.42                 # общий множитель HP врагов (под Brotato: на 1-й волне 1-2 удара; было 0.8 - на 5-й волне кальмар 120 ХП против зажигалки 9)
 # Поздние волны растут быстрее (как в Brotato: к 10-й волне экран уже забит, к 15-й это настоящая орда).
 const WAVE_LATE_START: int = 7
@@ -91,11 +91,11 @@ var BOSS_HP_MULT: float = 4.4
 var BOSS_SOLO_HP_MULT: float = 1.7
 var ELITE_HP_MULT: float = 2.6
 const ELITE_HP_BY_WAVE: Array[float] = [1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.3, 1.6, 2.2, 3.0, 2.7, 2.2, 1.95, 1.8, 1.8]
-var ENEMY_SPEED_GLOBAL: float = 1.5
+var ENEMY_SPEED_GLOBAL: float = 1.4
 # --- Умное давление рядовых врагов (не только цифры) ---
 const ENEMY_LEAD_SEC: float = 0.18              # перехват: целятся туда, куда игрок бежит
 const ENEMY_FLANK_DIST: float = 46.0            # обход сбоку, чтобы не лезть в одну точку
-const ENEMY_LUNGE: Array[StringName] = [&"chaser", &"squid_gopnik", &"cockroach", &"npc_bot", &"bruiser"]
+const ENEMY_LUNGE: Array[StringName] = [&"squid_gopnik", &"cockroach", &"npc_bot", &"bruiser"]
 const ENEMY_LUNGE_FROM_WAVE: int = 3
 const ENEMY_LUNGE_WINDUP_SEC: float = 0.28      # короткий, но читаемый замах
 const ENEMY_LUNGE_DASH_SEC: float = 0.22
@@ -122,8 +122,8 @@ const KILL_DROP_BY_WAVE: Array[float] = [0.9, 0.59, 0.54, 0.46, 0.4, 0.46, 0.43,
 const COIN_LATE_START: int = 5
 const COIN_LATE_DECAY: float = 0.075
 const COIN_LATE_MIN: float = 0.35
-var WAVE_EARLY_DAMAGE: Array[float] = [1.15, 1.2, 0.9, 1.0, 1.15, 1.0, 1.4, 1.45, 1.5, 1.5, 1.55, 1.55, 1.5, 1.6, 1.45]
-var WAVE_EARLY_COUNT: Array[float] = [1.2, 1.2, 1.0, 1.0, 1.15, 1.0, 1.15]
+var WAVE_EARLY_DAMAGE: Array[float] = [1.15, 1.2, 1.0, 1.0, 1.15, 1.08, 1.25, 1.45, 1.5, 1.5, 1.55, 1.55, 1.5, 1.6, 1.45]
+var WAVE_EARLY_COUNT: Array[float] = [1.2, 1.2, 1.05, 1.05, 1.15, 1.06, 1.05]
 var WAVE_DAMAGE_GROWTH: float = 0.36  # рост урона врагов за волну
 const WAVE_SPEED_GROWTH: float = 0.055       # +5.5% скорости за волну: враги должны догонять бегущего героя
 const WAVE_SPEED_MAX_MULT: float = 1.7
@@ -140,7 +140,7 @@ const WAVE_ENEMY_UNLOCK: Dictionary = {     # с какой волны тип м
 	&"blinker": 6, &"shield_bearer": 7, &"mirror": 8,
 }
 const WAVE_ENEMY_WEIGHTS: Dictionary = {    # вес в взвешенном рандоме
-	&"squid_gopnik": 12, &"chaser": 12, &"microbe": 6, &"charger": 12, &"npc_bot": 5, &"spitter": 9,
+	&"squid_gopnik": 12, &"chaser": 9, &"microbe": 6, &"charger": 12, &"npc_bot": 5, &"spitter": 9,
 	&"looter": 1, &"cockroach": 5, &"bruiser": 6, &"wifi_ghost": 4,
 	&"healer": 4, &"glutton": 4, &"egg": 3, &"mamka": 3,
 	&"blinker": 5, &"shield_bearer": 5, &"mirror": 4,
@@ -1007,7 +1007,7 @@ var ENEMIES: Dictionary = {
 	&"cockroach": {"hp": 9.0, "damage": 1.2, "speed": 100.0, "xp": 1, "coins": 2},
 	&"wifi_ghost": {"hp": 50.0, "damage": 2.4, "speed": 70.0, "xp": 4, "coins": 2, "flying": true},
 	# Враги Шага 4 (поведение как в Brotato): group_mult — множитель размера группы.
-	&"chaser": {"hp": 10.0, "damage": 0.8, "speed": 92.0, "speed_growth_max": 1.18, "xp": 1, "coins": 1, "radius": 5.0, "group_mult": 1.4, "flying": true},
+	&"chaser": {"hp": 8.0, "damage": 0.8, "speed": 70.0, "speed_growth_max": 1.18, "xp": 1, "coins": 1, "radius": 5.0, "group_mult": 1.0, "flying": true},
 	&"charger": {"hp": 50.0, "damage": 2.0, "speed": 70.0, "xp": 3, "coins": 1, "radius": 15.0, "group_mult": 0.7,
 			"brain": "res://scripts/enemies/brains/charger_brain.gd"},
 	&"spitter": {"hp": 34.0, "damage": 2.0, "speed": 60.0, "xp": 3, "coins": 1, "radius": 7.0, "group_mult": 1.0,
