@@ -203,7 +203,7 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 	# летающие проходят сквозь наземных (и наоборот): тело на своём слое, сталкивается только со стеной
 	collision_layer = Balance.FLYER_BODY_LAYER if stats.get("flying", false) else Balance.GROUND_BODY_LAYER
 	collision_mask = Balance.FLYER_BODY_MASK if stats.get("flying", false) else Balance.GROUND_BODY_MASK
-	_speed = stats["speed"] * (Balance.ELITE_SPEED_MULT if stats.has("anim_rows") else 1.0) * WaveRules.speed_mult(GameState.wave, stats.get("speed_growth_max", Balance.WAVE_SPEED_MAX_MULT)) * Balance.ENEMY_SPEED_GLOBAL
+	_speed = stats["speed"] * (Balance.ELITE_SPEED_MULT if stats.has("anim_rows") else 1.0) * WaveRules.speed_mult(GameState.wave, stats.get("speed_growth_max", Balance.WAVE_SPEED_MAX_MULT)) * Balance.ENEMY_SPEED_GLOBAL * randf_range(1.0 - Balance.ENEMY_SPAWN_SPEED_SPREAD, 1.0 + Balance.ENEMY_SPAWN_SPEED_SPREAD)
 	speed_mult = 1.0
 	_flank_sign = 1.0 if randf() < 0.5 else -1.0
 	_flank_phase = randf() * TAU

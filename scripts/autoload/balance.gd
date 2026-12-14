@@ -92,6 +92,7 @@ var BOSS_SOLO_HP_MULT: float = 1.7
 var ELITE_HP_MULT: float = 2.6
 const ELITE_HP_BY_WAVE: Array[float] = [1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.3, 1.6, 2.2, 3.0, 2.7, 2.2, 1.95, 1.8, 1.8]
 var ENEMY_SPEED_GLOBAL: float = 1.5
+const ENEMY_SPAWN_SPEED_SPREAD: float = 0.1  # постоянный разброс скорости отдельного врага
 # --- Умное давление рядовых врагов (не только цифры) ---
 const ENEMY_LEAD_SEC: float = 0.18              # перехват: целятся туда, куда игрок бежит
 const ENEMY_FLANK_DIST: float = 46.0            # обход сбоку, чтобы не лезть в одну точку
