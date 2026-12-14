@@ -68,6 +68,8 @@ const SPAWN_ARENA_MARGIN: float = 40.0
 const SPAWN_GROUP_SPREAD: float = 28.0
 const SPECIAL_WAVE_WINDOWS: Array = [[7, 8], [10, 11], [13, 14]]  # в каждом окне — элита или орда (последнее всегда элита)
 const ELITE_CHANCE: float = 1.0
+const ELITE_WAVE_COUNT_FROM_WAVE: int = 10
+const ELITE_WAVE_COUNT_MULT: float = 0.75
 const HORDE_GROUP_MULT: float = 2.0
 const ELITE_REWARD_XP_DROPS: int = 6                 # за убийство элиты: куча говна + бесплатный предмет
 const ELITE_REWARD_XP_VALUE: int = 14
@@ -171,13 +173,13 @@ const BOSS_NAMES: Dictionary = {
 	&"boss_uk": "УПРАВЛЯЮЩАЯ КОМПАНИЯ",
 }
 # --- Таракан-качок (элита) ---
-const ROACH_KING_ATTACK_INTERVAL_SEC: float = 2.0
+const ROACH_KING_ATTACK_INTERVAL_SEC: float = 2.6
 const ROACH_KING_CAST_SEC: float = 0.55
 const ROACH_KING_DASHES: int = 3
 const ROACH_KING_DASH_WINDUP: float = 0.45
 const ROACH_KING_DASH_SPEED: float = 300.0
 const ROACH_KING_DASH_SEC: float = 0.75
-const ROACH_KING_EGGS: int = 3
+const ROACH_KING_EGGS: int = 2
 const ROACH_KING_STOMP_RADIUS: float = 50.0
 const ROACH_KING_STOMP_DAMAGE: float = 6.0
 # --- Мусорный голем (финал) ---

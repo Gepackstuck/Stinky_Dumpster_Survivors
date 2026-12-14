@@ -22,6 +22,8 @@ static func group_count(wave: int, kind: StringName) -> int:
 	count = maxi(count, ceili(duration_sec(wave) / Balance.WAVE_MAX_GAP_SEC))  # поле не должно пустеть надолго
 	if kind == &"horde":
 		count = int(count * Balance.HORDE_GROUP_MULT)
+	if kind == &"elite" and wave >= Balance.ELITE_WAVE_COUNT_FROM_WAVE:
+		count = maxi(roundi(float(count) * Balance.ELITE_WAVE_COUNT_MULT), Balance.WAVE_MIN_GROUPS)
 	count = maxi(roundi(count * mod_f("enemy_count", 1.0)), 1)
 	return count
 
