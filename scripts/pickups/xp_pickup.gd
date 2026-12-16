@@ -39,6 +39,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if TiltView.active != null and not TiltView.active.in_view(global_position, Balance.TILT_OFFSCREEN_MARGIN):
+		return
 	_anim_left -= delta
 	if _anim_left > 0.0:
 		return

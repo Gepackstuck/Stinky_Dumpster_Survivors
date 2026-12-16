@@ -10,6 +10,7 @@ var _ring_material: ShaderMaterial = ShaderMaterial.new()
 var _beam_material: ShaderMaterial = ShaderMaterial.new()
 var _quad: QuadMesh = QuadMesh.new()
 var _tube: CylinderMesh = CylinderMesh.new()
+var _view: TiltView = null
 
 
 static func kind_of(root: Node) -> String:
@@ -28,7 +29,8 @@ static func replaces(root: Node2D, sprite: Sprite2D) -> bool:
 	return sprite == root or sprite.get_parent() == root and sprite.name != &"HdShadow" and (sprite.name == &"Sprite2D" or not root is EnemyBase)
 
 
-func setup() -> void:
+func setup(view: TiltView = null) -> void:
+	_view = view
 	_ring_material.shader = AURA_SHADER
 	_ring_material.render_priority = 1
 	_beam_material.shader = BEAM_SHADER
@@ -122,7 +124,7 @@ func _follow(entry: Dictionary, node: Node2D) -> void:
 	if kind == "trash_bin":
 		var marker: Node3D = entry["holder"]
 		marker.position = TiltSprite.ground_point(node.global_position + Vector2(0.0, Balance.TILT_STANDIN_FOOT[kind]))
-		marker.visible = node.modulate.a > 0.5
+		marker.visible = node.modulate.a > 0.5 and _visible_at(at)
 		return
 	if entry["variant"] != variant:
 		if entry["solid"] != null:
@@ -134,7 +136,11 @@ func _follow(entry: Dictionary, node: Node2D) -> void:
 	solid.paint(tint)
 	var holder: Node3D = entry["holder"]
 	holder.position = TiltSprite.ground_point(at)
-	holder.visible = node.modulate.a > 0.5
+	holder.visible = node.modulate.a > 0.5 and _visible_at(at)
+
+
+func _visible_at(at: Vector2) -> bool:
+	return _view == null or _view.in_view(at, Balance.TILT_OFFSCREEN_MARGIN)
 
 
 func _drop(id: int) -> void:

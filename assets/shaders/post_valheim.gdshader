@@ -31,9 +31,9 @@ float luma(vec3 c) {
 
 // Светлое пятно: то, что ярче порога. Две выборки по кресту (четыре луча дешевле круга) - этого хватает,
 // потому что буфер шума и так мягкий, а лишние выборки экрана в 5K стоят дороже всего кадра.
-vec3 bloom(vec2 uv) {
+vec3 bloom(vec2 uv, vec3 center) {
 	vec2 d = vec2(0.009, 0.0055);
-	vec3 b = texture(screen_tex, uv).rgb * 0.5;
+	vec3 b = center * 0.5;
 	b += texture(screen_tex, uv + vec2(d.x, d.y)).rgb * 0.25;
 	b += texture(screen_tex, uv - vec2(d.x, d.y)).rgb * 0.25;
 	return max(b - bloom_threshold, 0.0) / max(1.0 - bloom_threshold, 0.001);
@@ -44,7 +44,8 @@ void fragment() {
 	vec2 c = uv - vec2(0.5);
 	vec2 cr = c * vec2(aspect, 1.0);
 	float r = length(cr) * 1.12;                 // 0 в центре, ~1 у края
-	vec3 col = texture(screen_tex, uv).rgb;   // одна выборка на центр экрана: в 5K это главный расход
+	vec3 base = texture(screen_tex, uv).rgb;   // одна выборка на центр экрана: в 5K это главный расход
+	vec3 col = base;
 	float blur = 0.0;
 	if (quality >= 2) {
 		blur = smoothstep(focus_radius, 0.68, r);   // края: хроматика и размытие только в полосе, где их видно
@@ -53,14 +54,14 @@ void fragment() {
 		vec2 off = c * aberration * (0.4 + r * 3.0);
 		col.r = texture(screen_tex, uv + off).r;
 		col.b = texture(screen_tex, uv - off).b;
-		col = mix(col, texture(screen_tex, uv).rgb, 0.35);   // хроматику смягчаем, чтобы не мылить центр
+		col = mix(col, base, 0.35);   // хроматику смягчаем, чтобы не мылить центр
 		float k = blur * blur_edge;
 		vec3 s = texture(screen_tex, uv + vec2(k, k * 0.56)).rgb + texture(screen_tex, uv - vec2(k, k * 0.56)).rgb;
 		col = mix(col, (col + s) / 3.0, clamp(blur * 1.3, 0.0, 1.0));
 	}
 
 	if (quality >= 1) {
-		col += bloom(uv) * bloom_strength * vec3(1.0, 0.95, 0.85);
+		col += bloom(uv, base) * bloom_strength * vec3(1.0, 0.95, 0.85);
 	}
 
 	float l = luma(col);

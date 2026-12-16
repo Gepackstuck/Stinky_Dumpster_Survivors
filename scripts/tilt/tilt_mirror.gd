@@ -47,21 +47,26 @@ func _process(_delta: float) -> void:
 		for entry: TiltEntry in _entries.values():
 			entry.fresh = true
 	var view: Rect2 = Rect2(focus + Vector2(0.0, Balance.TILT_FX_SHIFT) - Balance.TILT_FX_SPAN * 0.5, Balance.TILT_FX_SPAN)
+	var label_view: Rect2 = view.grow(Balance.TILT_LABEL_CULL_MARGIN)
 	_slides.clear()
 	for id: int in _entries:
 		var entry: TiltEntry = _entries[id]
-		if not is_instance_valid(entry.node) or not entry.node.is_inside_tree():
+		if entry.replaced:
 			_drop(id)
 			continue
 		if entry.sprite != null:
-			if entry.replaced or entry.sprite.has_meta(ActorBody.SKIP):
+			var sprite: Sprite2D = entry.sprite
+			if sprite.has_meta(ActorBody.SKIP):
+				_drop(id)
+				continue
+			if sprite.texture == null:
 				_show(entry, false)
 				continue
-			_show(entry, entry.sprite.texture != null and entry.sprite.is_visible_in_tree() and view.has_point(entry.sprite.global_position))
+			_show(entry, view.has_point(sprite.global_position) and sprite.is_visible_in_tree())
 			if entry.shown:
 				_sync_sprite(entry)
 		else:
-			_show(entry, entry.node.is_visible_in_tree())
+			_show(entry, label_view.has_point(entry.node.global_position) and entry.node.is_visible_in_tree())
 			if entry.shown:
 				_sync_label(entry)
 
@@ -182,6 +187,7 @@ func _add(item: CanvasItem) -> void:
 	if entry.copy.get_parent() == null:
 		add_child(entry.copy)
 	_entries[id] = entry
+	item.tree_exited.connect(_on_item_exited.bind(id), CONNECT_ONE_SHOT)
 
 
 func _make_backing() -> Sprite3D:
@@ -194,6 +200,11 @@ func _make_backing() -> Sprite3D:
 	made.render_priority = Balance.DMG_NUMBER_BURST_PRIORITY
 	made.visible = false
 	return made
+
+
+func _on_item_exited(id: int) -> void:
+	if _entries.has(id):
+		_drop(id)
 
 
 func _drop(id: int) -> void:
@@ -275,6 +286,20 @@ func _tint_of(item: CanvasItem) -> Color:
 	return tint
 
 
+func _tint_of_entry(entry: TiltEntry) -> Color:
+	var tint: Color = entry.sprite.self_modulate
+	var nodes: Array = entry.tint_nodes
+	if nodes.is_empty():
+		var at: Node = entry.sprite
+		while at != _level and at is CanvasItem:
+			var part: CanvasItem = at
+			nodes.append(part)
+			at = at.get_parent()
+	for part: CanvasItem in nodes:
+		tint *= part.modulate
+	return tint
+
+
 func _sync_sprite(entry: TiltEntry) -> void:
 	var sprite: Sprite2D = entry.sprite
 	if entry.root == null or not is_instance_valid(entry.root):
@@ -283,7 +308,10 @@ func _sync_sprite(entry: TiltEntry) -> void:
 		_show(entry, false)
 		return
 	entry.age += 1
-	var refresh: bool = entry.fresh or entry.age % Balance.TILT_REFRESH_FRAMES == 0
+	var refresh: bool = entry.fresh
+	if not refresh and entry.age >= Balance.TILT_REFRESH_FRAMES:
+		entry.age = 0
+		refresh = true
 	var changed: bool = refresh
 	var swapped: bool = sprite.texture != entry.texture
 	if swapped or sprite.region_rect != entry.region:
@@ -292,6 +320,8 @@ func _sync_sprite(entry: TiltEntry) -> void:
 		entry.plain = TiltSprite.plain(sprite.texture)
 		entry.cell = sprite.region_rect.size if sprite.region_enabled else Vector2(float(entry.plain.get_width()) / sprite.hframes, float(entry.plain.get_height()) / sprite.vframes)
 		changed = true
+		entry.place_valid = false
+		entry.mid = sprite.offset + (Vector2.ZERO if sprite.centered else entry.cell * 0.5)
 		refresh = refresh or swapped or entry.shade == null
 	if refresh:
 		entry.shade = entry.root.get_node_or_null(^"HdShadow")
@@ -300,7 +330,7 @@ func _sync_sprite(entry: TiltEntry) -> void:
 		entry.flash_source = sprite.material if sprite.material is ShaderMaterial and sprite.material.shader == HitFlashComponent.FLASH_SHADER else null
 		if entry.hero and not entry.flat:
 			entry.order = _order_of(sprite, entry.root) * Balance.TILT_PART_DEPTH
-	var tint: Color = _tint_of(sprite)
+	var tint: Color = _tint_of_entry(entry)
 	if not entry.hero and not entry.added and not entry.bright:
 		tint *= Balance.TILT_ENTITY_TINT
 	var shape: Transform2D = sprite.global_transform
@@ -343,7 +373,7 @@ func _sync_sprite(entry: TiltEntry) -> void:
 			sorting += Balance.TILT_TOP_SORTING
 		if copy.sorting_offset != sorting:
 			copy.sorting_offset = sorting
-	_place(copy, shape, sprite, entry.cell, anchor, Vector3.RIGHT, up, normal * (lift + order) * Balance.TILT_UNIT + push)
+	_place(entry, copy, shape, sprite, entry.cell, anchor, Vector3.RIGHT, up, normal * (lift + order) * Balance.TILT_UNIT + push)
 	if entry.casts and entry.shadow == null:
 		entry.shadow = _make_quad()
 		entry.shadow.visible = false
@@ -356,12 +386,19 @@ func _sync_sprite(entry: TiltEntry) -> void:
 			return
 		if changed:
 			_fill(shadow, sprite, entry, SHADER_SOFT, Color(0.0, 0.0, 0.0, Balance.TILT_SHADOW_COLOR.a * tint.a))
-		_place(shadow, shape, sprite, entry.cell, anchor, Vector3.RIGHT, _cast, Vector3.UP * Balance.TILT_GROUND_FX_HEIGHT * Balance.TILT_UNIT + push)
+		_place(entry, shadow, shape, sprite, entry.cell, anchor, Vector3.RIGHT, _cast, Vector3.UP * Balance.TILT_GROUND_FX_HEIGHT * Balance.TILT_UNIT + push)
 
 
 func _settle(entry: TiltEntry) -> void:
 	var sprite: Sprite2D = entry.sprite
+	entry.place_valid = false
 	entry.root = _root_of(sprite)
+	entry.tint_nodes.clear()
+	var tint_at: Node = sprite
+	while tint_at != _level and tint_at is CanvasItem:
+		entry.tint_nodes.append(tint_at)
+		tint_at = tint_at.get_parent()
+	entry.mid = sprite.offset + (Vector2.ZERO if sprite.centered else entry.cell * 0.5)
 	entry.replaced = TiltStandins.replaces(entry.root, sprite)
 	entry.flat = _lies_flat(sprite, entry.root)
 	entry.hero = entry.root == _player and (not entry.flat or sprite.name == &"HeroRing")
@@ -409,14 +446,20 @@ func _fill(copy: MeshInstance3D, sprite: Sprite2D, entry: TiltEntry, shader: Sha
 	copy.set_instance_shader_parameter(&"tint", Vector4(tint.r, tint.g, tint.b, tint.a))
 
 
-func _place(copy: MeshInstance3D, shape: Transform2D, sprite: Sprite2D, cell: Vector2, anchor: Vector2, right: Vector3, up: Vector3, push: Vector3) -> void:
+func _place(entry: TiltEntry, copy: MeshInstance3D, shape: Transform2D, sprite: Sprite2D, cell: Vector2, anchor: Vector2, right: Vector3, up: Vector3, push: Vector3) -> void:
+	var key: Vector4 = Vector4(shape.x.x, shape.x.y, shape.y.x, shape.y.y)
+	if not entry.place_valid or entry.place_key != key:
+		entry.place_valid = true
+		entry.place_key = key
+		var bx: Vector3 = right * shape.x.x - up * shape.x.y
+		var by: Vector3 = up * shape.y.y - right * shape.y.x
+		entry.place_x = bx
+		entry.place_y = by
+		entry.place_basis = Basis(bx * cell.x * Balance.TILT_UNIT, by * cell.y * Balance.TILT_UNIT, bx.cross(by).normalized())
 	var away: Vector2 = shape.origin - anchor
-	var middle: Vector2 = sprite.offset + (Vector2.ZERO if sprite.centered else cell * 0.5)
-	var basis_x: Vector3 = right * shape.x.x - up * shape.x.y
-	var basis_y: Vector3 = up * shape.y.y - right * shape.y.x
-	var basis_z: Vector3 = basis_x.cross(basis_y).normalized()
-	var origin: Vector3 = TiltSprite.ground_point(anchor) + (right * away.x - up * away.y + basis_x * middle.x - basis_y * middle.y) * Balance.TILT_UNIT + push
-	copy.transform = Transform3D(Basis(basis_x * cell.x * Balance.TILT_UNIT, basis_y * cell.y * Balance.TILT_UNIT, basis_z), origin)
+	var middle: Vector2 = entry.mid
+	var origin: Vector3 = TiltSprite.ground_point(anchor) + (right * away.x - up * away.y + entry.place_x * middle.x - entry.place_y * middle.y) * Balance.TILT_UNIT + push
+	copy.transform = Transform3D(entry.place_basis, origin)
 
 
 func _material(texture: Texture2D, shader: Shader) -> ShaderMaterial:

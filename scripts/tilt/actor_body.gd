@@ -13,6 +13,15 @@ var _wardrobe: ActorWardrobe = null
 var _held: HeldModels = null
 var _host: Node
 var _source: Sprite2D
+var _enemy: EnemyBase = null
+var _is_hero_node: bool = false
+var _boss_rows: Array = []
+var _anims: Dictionary = {}
+var _inv_nominal: float = 1.0
+var _world_size: float = 1.0
+var _foot: float = 0.0
+var _anim_len: float = 1.0
+var _turn_k: float = 0.0
 var _yaw: float = 0.0
 var _anim: String = ""
 var _share: float = 0.0
@@ -43,23 +52,27 @@ func setup(host: Node, owner_node: Node2D) -> void:
 	_gesture_in = randf_range(HeroIdle.ACT_MIN_SEC, HeroIdle.ACT_MAX_SEC)
 	if node is EnemyBase:
 		var enemy: EnemyBase = node
+		_enemy = enemy
 		enemy.cued.connect(_on_cued)
 		enemy.fell.connect(_on_fell)
+	elif node is PlayerController:
+		_is_hero_node = true
 	elif node.is_in_group(COMPANIONS):
 		_was = node.global_position
 		node.connect(&"cued", _on_cued)
 
 
-func step(delta: float, player: Node2D) -> void:
+func step(delta: float, player: Node2D, turn_k: float = 0.0) -> void:
+	_turn_k = turn_k if turn_k > 0.0 else 1.0 - exp(-Balance.ACTOR_TURN_SPEED * delta)
 	var wanted: StringName = _id()
 	if view == null or view.id != wanted:
 		_dress(wanted)
 	if view == null:
 		return
 	_clock += delta
-	if node is EnemyBase:
+	if _enemy != null:
 		_step_enemy(delta, player)
-	elif node is PlayerController:
+	elif _is_hero_node:
 		_step_hero(delta)
 	else:
 		_step_companion(delta)
@@ -85,10 +98,9 @@ func set_frozen(frozen: bool) -> void:
 
 
 func _id() -> StringName:
-	if node is EnemyBase:
-		var enemy: EnemyBase = node
-		return enemy.enemy_id
-	if node is PlayerController:
+	if _enemy != null:
+		return _enemy.enemy_id
+	if _is_hero_node:
 		return GameState.character
 	return node.call(&"actor_id")
 
@@ -99,21 +111,31 @@ func _dress(wanted: StringName) -> void:
 	view = ActorView.create(_host, wanted) if ActorBook.has(wanted) else null
 	_wardrobe = null
 	_held = null
-	if view != null and node is PlayerController:
-		_wardrobe = ActorWardrobe.new(view.stage.actor)
-		_held = HeldModels.new(view.stage, view.page)
-		dress_items()
+	_boss_rows = []
+	_anims = {}
+	if view != null:
+		var page: Dictionary = view.page
+		_anims = page["anims"]
+		_inv_nominal = 1.0 / float(page["nominal"])
+		_world_size = float(page["world"])
+		_foot = float(page["foot"])
+		_boss_rows = Balance.ACTOR_BOSS_ROWS.get(wanted, [])
+		if _is_hero_node:
+			_wardrobe = ActorWardrobe.new(view.stage.actor)
+			_held = HeldModels.new(view.stage, view.page)
+			dress_items()
 	_cue = ""
 	_row = -1
 	_anim = ""
+	_anim_len = 1.0
 
 
 func _follow() -> void:
-	var ratio: Vector2 = _source.scale.abs() / float(view.page["nominal"])
-	var size: Vector2 = ratio * float(view.page["world"])
-	var place: Vector2 = Vector2(0.0, float(view.page["foot"]) * ratio.y) + _source.position - Vector2(0.0, lift)
-	if not node is EnemyBase and not node is PlayerController:
-		proxy.set_meta(FOOT, float(view.page["foot"]) * ratio.y)
+	var ratio: Vector2 = _source.scale.abs() * _inv_nominal
+	var size: Vector2 = ratio * _world_size
+	var place: Vector2 = Vector2(0.0, _foot * ratio.y) + _source.position - Vector2(0.0, lift)
+	if _enemy == null and not _is_hero_node:
+		proxy.set_meta(FOOT, _foot * ratio.y)
 		proxy.modulate = _source.modulate
 	if proxy.scale != size:
 		proxy.scale = size
@@ -129,19 +151,20 @@ func _follow() -> void:
 			proxy.set_instance_shader_parameter(parameter, _source.get_instance_shader_parameter(parameter))
 
 
-func _face(direction: Vector2, delta: float) -> void:
+func _face(direction: Vector2) -> void:
 	if direction == Vector2.ZERO:
 		return
 	var goal: float = rad_to_deg(atan2(direction.x, direction.y))
-	_yaw = rad_to_deg(lerp_angle(deg_to_rad(_yaw), deg_to_rad(goal), 1.0 - exp(-Balance.ACTOR_TURN_SPEED * delta)))
+	_yaw += wrapf(goal - _yaw, -180.0, 180.0) * _turn_k
 
 
 func _loop(anim: String, delta: float, speed: float = 1.0) -> void:
 	if anim != _anim:
 		_anim = anim
-		_share = fmod(_clock / view.length_of(anim), 1.0)
+		_anim_len = maxf(view.length_of(anim), 0.001)
+		_share = fmod(_clock / _anim_len, 1.0)
 		return
-	_share = fmod(_share + delta * speed / view.length_of(anim), 1.0)
+	_share = fmod(_share + delta * speed / _anim_len, 1.0)
 
 
 func _once(anim: String, span: float, delta: float) -> void:
@@ -154,11 +177,12 @@ func _once(anim: String, span: float, delta: float) -> void:
 
 
 func _step_enemy(delta: float, player: Node2D) -> void:
-	var enemy: EnemyBase = node
-	var moving: bool = enemy.velocity.length() > Balance.ACTOR_WALK_SPEED
+	var enemy: EnemyBase = _enemy
+	var speed_now: float = enemy.velocity.length()
+	var moving: bool = speed_now > Balance.ACTOR_WALK_SPEED
 	var action: String = enemy.actor_action()
-	var rows: Array = Balance.ACTOR_BOSS_ROWS.get(enemy.enemy_id, [])
-	if not rows.is_empty():
+	if not _boss_rows.is_empty():
+		var rows: Array = _boss_rows
 		var row: int = enemy.anim_row()
 		var cast: String = rows[clampi(row, 0, rows.size() - 1)]
 		if cast != "walk" and cast != "rage":
@@ -171,8 +195,8 @@ func _step_enemy(delta: float, player: Node2D) -> void:
 	var aim: Vector2 = enemy.velocity if moving else Vector2.ZERO
 	if (not moving or _cue != "" or action != "") and is_instance_valid(player) and not action in Balance.ACTOR_HEADING_ACTIONS:
 		aim = player.global_position - enemy.global_position
-	_face(aim, delta)
-	if action != "" and view.has_anim(action):
+	_face(aim)
+	if action != "" and _anims.has(action):
 		_cue = ""
 		if action in Balance.ACTOR_LOOP_ACTIONS:
 			_loop(action, delta)
@@ -185,17 +209,17 @@ func _step_enemy(delta: float, player: Node2D) -> void:
 			_once(_cue, _cue_span, delta)
 			return
 		_cue = ""
-	var calm: String = "walk" if moving or not view.has_anim("idle") else "idle"
-	if not view.has_anim(calm):
+	var calm: String = "walk" if moving or not _anims.has("idle") else "idle"
+	if not _anims.has(calm):
 		calm = "idle"
-	_loop(calm, delta, clampf(enemy.velocity.length() / Balance.ACTOR_WALK_PACE, 0.7, 1.7) if calm == "walk" else 1.0)
+	_loop(calm, delta, clampf(speed_now / Balance.ACTOR_WALK_PACE, 0.7, 1.7) if calm == "walk" else 1.0)
 
 
 func _step_hero(delta: float) -> void:
 	var hero: PlayerController = node
 	var moving: bool = hero.velocity.length() > Balance.ACTOR_WALK_SPEED
 	if moving:
-		_face(hero.velocity, delta)
+		_face(hero.velocity)
 		_rest = 0.0
 		if _cue != "hurt":
 			_cue = ""
@@ -203,7 +227,7 @@ func _step_hero(delta: float) -> void:
 		_cue_time += delta
 		if _cue_time < _cue_span or _cue == "death":
 			if _cue != "hurt":
-				_face(Vector2.from_angle(deg_to_rad(90.0 - Balance.ACTOR_REST_YAW)), delta)
+				_face(Vector2.from_angle(deg_to_rad(90.0 - Balance.ACTOR_REST_YAW)))
 			_once(_cue, _cue_span, delta)
 			return
 		_cue = ""
@@ -219,7 +243,7 @@ func _step_hero(delta: float) -> void:
 		return
 	_rest = 0.0
 	_gesture_in = randf_range(HeroIdle.ACT_MIN_SEC, HeroIdle.ACT_MAX_SEC)
-	var gestures: Array = view.page["anims"].keys().filter(func(anim: String) -> bool: return not anim in Balance.ACTOR_HERO_BASE)
+	var gestures: Array = _anims.keys().filter(func(anim: String) -> bool: return not anim in Balance.ACTOR_HERO_BASE)
 	if not gestures.is_empty():
 		var chosen: String = gestures.pick_random()
 		_start(chosen, view.length_of(chosen))
@@ -231,7 +255,7 @@ func _step_companion(delta: float) -> void:
 	var aim: Vector2 = node.call(&"actor_aim")
 	if aim == Vector2.ZERO and moved.length() > Balance.ACTOR_COMPANION_STEP:
 		aim = moved
-	_face(aim, delta)
+	_face(aim)
 	if _cue != "":
 		_cue_time += delta
 		if _cue_time < _cue_span:
@@ -239,7 +263,7 @@ func _step_companion(delta: float) -> void:
 			return
 		_cue = ""
 	var calm: String = node.call(&"actor_calm")
-	_loop(calm if view.has_anim(calm) else "idle", delta)
+	_loop(calm if _anims.has(calm) else "idle", delta)
 
 
 func dress_items() -> void:

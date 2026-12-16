@@ -99,10 +99,10 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	TiltLights.target = null
 	var standins: TiltStandins = TiltStandins.new()
 	add_child(standins)
-	standins.setup()
+	standins.setup(self)
 	var stink: TiltStink = TiltStink.new()
 	add_child(stink)
-	stink.setup()
+	stink.setup(self)
 	var grounds: Array[ShaderMaterial] = [ground_material]
 	_mood.bind(_environment, _moon, grounds, outskirts.materials, thicket.material, _add_motes(), air)
 	var rig: TiltRig = TiltRig.new()
@@ -121,7 +121,7 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	_mirror.setup(level, player)
 	var actors: TiltActors = TiltActors.new()
 	add_child(actors)
-	actors.setup(player)
+	actors.setup(player, self)
 	_actors = actors
 	SolidBatch.flush()
 	for node: Node in [_lights, _mood, outskirts, arena, dressing, thicket, standins, stink, rig, _mirror, actors]:
@@ -137,6 +137,11 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	if level.get_viewport() == get_tree().root:
 		active = self
 	set_process(true)
+
+
+func in_view(at: Vector2, margin: float = 0.0) -> bool:
+	var rect: Rect2 = Rect2(_focus + Vector2(0.0, Balance.TILT_FX_SHIFT) - Balance.TILT_FX_SPAN * 0.5, Balance.TILT_FX_SPAN)
+	return rect.grow(margin).has_point(at)
 
 
 func drop_hero() -> void:

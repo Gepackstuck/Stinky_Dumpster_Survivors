@@ -4,14 +4,16 @@ extends Node
 const GROUPS: Array[StringName] = [&"enemies", &"neutrals"]
 
 var _player: Node2D
+var _view: TiltView = null
 var _hero: ActorBody = null
 var _bodies: Dictionary = {}
 var _shoe_parts: Array[Node] = []
 
 
-func setup(player: Node2D) -> void:
+func setup(player: Node2D, view: TiltView = null) -> void:
 	process_priority = 95
 	_player = player
+	_view = view
 	_request_sheets()
 	if player is PlayerController:
 		_hero = ActorBody.new()
@@ -58,8 +60,9 @@ func drop_hero() -> void:
 
 
 func _process(delta: float) -> void:
+	var turn_k: float = 1.0 - exp(-Balance.ACTOR_TURN_SPEED * delta)
 	if _hero != null and is_instance_valid(_player):
-		_hero.step(delta, _player)
+		_hero.step(delta, _player, turn_k)
 		for part: Node in _shoe_parts:
 			if is_instance_valid(part):
 				var sprite: Sprite2D = part
@@ -74,8 +77,11 @@ func _process(delta: float) -> void:
 				body.setup(self, node)
 				_bodies[id] = body
 			var enemy: EnemyBase = node
-			if enemy.is_alive() and enemy.visible:
-				_bodies[id].step(delta, _player)
+			if not enemy.is_alive() or not enemy.visible:
+				continue
+			if _view != null and not _view.in_view(enemy.global_position, Balance.TILT_OFFSCREEN_MARGIN):
+				continue
+			_bodies[id].step(delta, _player, turn_k)
 	for node: Node in get_tree().get_nodes_in_group(ActorBody.COMPANIONS):
 		var id: int = node.get_instance_id()
 		if not _bodies.has(id):
@@ -83,8 +89,11 @@ func _process(delta: float) -> void:
 			body.setup(self, node)
 			_bodies[id] = body
 		var companion: Node2D = node
-		if companion.visible:
-			_bodies[id].step(delta, _player)
+		if not companion.visible:
+			continue
+		if _view != null and not _view.in_view(companion.global_position, Balance.TILT_OFFSCREEN_MARGIN):
+			continue
+		_bodies[id].step(delta, _player, turn_k)
 	for id: int in _bodies.keys():
 		if not is_instance_valid(_bodies[id].node):
 			_bodies[id].drop()

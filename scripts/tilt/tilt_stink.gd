@@ -6,9 +6,11 @@ const FUME_SHADER: Shader = preload("res://assets/shaders/tilt_stink_fume.gdshad
 
 var _rings: MultiMesh
 var _fumes: MultiMesh
+var _view: TiltView = null
 
 
-func setup() -> void:
+func setup(view: TiltView = null) -> void:
+	_view = view
 	_rings = _field(RING_SHADER, 1)
 	_fumes = _field(FUME_SHADER, 4)
 
@@ -23,6 +25,8 @@ func _process(_delta: float) -> void:
 		if not node is XpPickup or not node.visible:
 			continue
 		var gem: XpPickup = node
+		if _view != null and not _view.in_view(gem.global_position, Balance.TILT_OFFSCREEN_MARGIN):
+			continue
 		var at: Vector3 = TiltSprite.ground_point(gem.global_position + Vector2(0.0, Balance.TILT_PICKUP_FOOT))
 		var seed_value: float = float(gem.get_instance_id() % 997) / 997.0
 		_rings.set_instance_transform(used, Transform3D(flat, at + Vector3(0.0, 0.016, 0.0)))

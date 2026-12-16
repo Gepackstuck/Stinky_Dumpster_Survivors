@@ -27,6 +27,7 @@ var _hd_rows: Dictionary = {}   # детальный стиль: ряды лис
 var _sep_radius: float = 6.0   # радиус мягкого расталкивания (по ширине спрайта)
 var _squash_tween: Tween = null
 var _target: Node2D = null
+var _target_body: CharacterBody2D = null
 var _speed: float = 0.0
 var _dead: bool = false
 var _shapes_ready: bool = false
@@ -225,6 +226,9 @@ func setup(target: Node2D, spawn_position: Vector2, id: StringName = &"squid_gop
 	_hitbox.damage = stats["damage"] * WaveRules.damage_mult(GameState.wave)
 	_hitbox.source_id = id
 	_target = target
+	_target_body = null
+	if target is CharacterBody2D:
+		_target_body = target
 	if _brain != null:
 		_brain.queue_free()
 		_brain = null
@@ -276,8 +280,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _target_velocity() -> Vector2:
-	if _target is CharacterBody2D:
-		return (_target as CharacterBody2D).velocity
+	if _target_body != null and is_instance_valid(_target_body):
+		return _target_body.velocity
 	return Vector2.ZERO
 
 
@@ -373,17 +377,23 @@ func _separation() -> Vector2:
 		_sep_frame = frame
 		_sep_grid.clear()
 		for node: Node in get_tree().get_nodes_in_group(&"enemies"):
-			var e: EnemyBase = node as EnemyBase
-			if e != null and not e._dead:
+			if not node is EnemyBase:
+				continue
+			var e: EnemyBase = node
+			if not e._dead:
 				var c: Vector2i = _sep_cell(e.global_position)
+				var bucket: Array = _sep_grid.get(c, [])
 				if not _sep_grid.has(c):
-					_sep_grid[c] = []
-				(_sep_grid[c] as Array).append(e)
+					_sep_grid[c] = bucket
+				bucket.append(e)
 	var push: Vector2 = Vector2.ZERO
 	var me: Vector2i = _sep_cell(global_position)
 	for dx: int in range(-1, 2):
 		for dy: int in range(-1, 2):
-			for other: EnemyBase in _sep_grid.get(me + Vector2i(dx, dy), []):
+			var key: Vector2i = me + Vector2i(dx, dy)
+			if not _sep_grid.has(key):
+				continue
+			for other: EnemyBase in _sep_grid[key]:
 				if other == self:
 					continue
 				var off: Vector2 = global_position - other.global_position

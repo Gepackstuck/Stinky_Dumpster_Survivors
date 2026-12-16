@@ -103,12 +103,13 @@ func _bounce_off_walls() -> void:
 
 
 func _drop_oldest() -> void:
-	var flying: Array = get_tree().get_nodes_in_group(GROUP).reduce(func(found: Array, node: Node) -> Array:
-		var shot: EnemyProjectile = node as EnemyProjectile
+	var flying: Array[EnemyProjectile] = []
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		if not node is EnemyProjectile:
+			continue
+		var shot: EnemyProjectile = node
 		if shot != self and shot._active:
-			found.append(shot)
-		return found
-	, [])
+			flying.append(shot)
 	for i: int in flying.size() + 1 - Balance.ENEMY_SHOT_MAX:
 		var oldest: EnemyProjectile = flying[i]
 		oldest._finish(false)

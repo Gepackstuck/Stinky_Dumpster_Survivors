@@ -128,18 +128,30 @@ func _update_flickers() -> void:
 
 
 func _drive_pool(delta: float) -> void:
-	var wanted: Array[Dictionary] = []
+	var used: int = 0
+	var limit: int = _pool.size()
 	for i: int in range(_bursts.size() - 1, -1, -1):
 		var flash: Dictionary = _bursts[i]
-		flash["left"] -= delta
-		if flash["left"] <= 0.0:
+		var left: float = float(flash["left"]) - delta
+		flash["left"] = left
+		if left <= 0.0:
 			_bursts.remove_at(i)
 			continue
-		wanted.append({"at": flash["at"], "color": flash["color"], "energy": Balance.TILT_BURST_ENERGY * flash["left"] / Balance.TILT_BURST_SEC, "range": Balance.TILT_BURST_RANGE})
-	for fire: Node in get_tree().get_nodes_in_group(&"fires"):
-		if fire is Node2D and fire.visible:
-			var burning: Node2D = fire
-			wanted.append({"at": burning.global_position, "color": Balance.TILT_FIRE_COLOR, "energy": Balance.TILT_BURN_ENERGY * randf_range(0.8, 1.15), "range": Balance.TILT_BURN_RANGE})
+		if used >= limit or not _near(flash["at"]):
+			continue
+		_place_light(used, flash["at"], flash["color"], Balance.TILT_BURST_ENERGY * left / Balance.TILT_BURST_SEC, Balance.TILT_BURST_RANGE)
+		used += 1
+	for node: Node in get_tree().get_nodes_in_group(&"fires"):
+		if not node is Node2D:
+			continue
+		var burning: Node2D = node
+		if not burning.visible:
+			continue
+		var energy: float = Balance.TILT_BURN_ENERGY * randf_range(0.8, 1.15)
+		if used >= limit or not _near(burning.global_position):
+			continue
+		_place_light(used, burning.global_position, Balance.TILT_FIRE_COLOR, energy, Balance.TILT_BURN_RANGE)
+		used += 1
 	for id: int in _shots.keys():
 		var shot: Node2D = _shots[id].get_ref()
 		if shot == null or not shot.is_inside_tree():
@@ -147,26 +159,29 @@ func _drive_pool(delta: float) -> void:
 			continue
 		if not shot.visible:
 			continue
+		if used >= limit or not _near(shot.global_position):
+			continue
 		var hostile: bool = shot is EnemyProjectile
 		var color: Color = Balance.TILT_ENEMY_SHOT_COLOR
 		if not hostile:
 			color = shot.trail_color
-		wanted.append({"at": shot.global_position, "color": color, "energy": Balance.TILT_SHOT_ENERGY, "range": Balance.TILT_SHOT_RANGE})
-	var used: int = 0
-	for entry: Dictionary in wanted:
-		if used >= _pool.size():
-			break
-		if entry["at"].distance_to(focus) > Balance.TILT_FX_SPAN.x * 0.5:
-			continue
-		var light: OmniLight3D = _pool[used]
+		_place_light(used, shot.global_position, color, Balance.TILT_SHOT_ENERGY, Balance.TILT_SHOT_RANGE)
 		used += 1
-		light.visible = true
-		light.light_color = entry["color"]
-		light.light_energy = entry["energy"]
-		light.omni_range = entry["range"] * Balance.TILT_UNIT
-		light.position = TiltSprite.ground_point(entry["at"]) + Vector3(0.0, 0.22, 0.12)
-	for i: int in range(used, _pool.size()):
+	for i: int in range(used, limit):
 		_pool[i].visible = false
+
+
+func _near(at: Vector2) -> bool:
+	return at.distance_to(focus) <= Balance.TILT_FX_SPAN.x * 0.5
+
+
+func _place_light(index: int, at: Vector2, color: Color, energy: float, reach: float) -> void:
+	var light: OmniLight3D = _pool[index]
+	light.visible = true
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = reach * Balance.TILT_UNIT
+	light.position = TiltSprite.ground_point(at) + Vector3(0.0, 0.22, 0.12)
 
 
 func _on_node_added(node: Node) -> void:

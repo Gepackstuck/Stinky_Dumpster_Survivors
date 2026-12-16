@@ -63,7 +63,10 @@ float hash(vec2 p) {
 vec2 ab_offset(vec2 uv) {
 	float edge = pow(distance(uv, vec2(0.5)) * 1.4, 2.0);
 	float spike = step(0.985, hash(vec2(floor(TIME * 6.0), 3.0))) * glitch;
-	float band = step(0.96, hash(vec2(floor(uv.y * 40.0), floor(TIME * 8.0)))) * spike;
+	float band = 0.0;
+	if (spike > 0.0) {
+		band = step(0.96, hash(vec2(floor(uv.y * 40.0), floor(TIME * 8.0)))) * spike;
+	}
 	return vec2(aberration * (0.4 + edge * 2.0) + band * 0.01, 0.0);
 }
 
@@ -74,7 +77,11 @@ vec3 grade_common(vec3 c, vec2 uv, vec2 pos, vec2 sc) {
 	float glare_e = glare * k;
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
 	c = mix(vec3(l), c, saturation);
-	c = pow(c, vec3(darken)) * tint;
+	if (darken != 1.0) {
+		c = pow(c, vec3(darken)) * tint;
+	} else {
+		c *= tint;
+	}
 	c += (hash(sc * vec2(1280.0, 720.0) + TIME) - 0.5) * 0.025;
 	c *= 1.0 - scan_e * (0.5 - 0.5 * cos(uv.y * scan_lines * 6.2831853));
 	c *= 1.0 + flicker * sin(TIME * 314.159) * k;
@@ -83,19 +90,26 @@ vec3 grade_common(vec3 c, vec2 uv, vec2 pos, vec2 sc) {
 		c += roll_e * 0.05 * smoothstep(0.12, 0.0, abs(uv.y - ph));
 	}
 	c += glare_e * clamp(0.7 - (pos.x * 0.5 + pos.y * 0.5 + 0.5), 0.0, 1.0);
-	float t = clamp(power, 0.0, 1.0);
-	float pw = clamp(t * 3.0, 0.0, 1.0);
-	float pv = clamp((t - 0.3333333) * 2.25, 0.0, 1.0);
-	float e = 0.004;
-	float half_w = mix(0.0, 0.5 + e, pw);
-	float half_h = mix(0.015, 0.5 + e, pv);
-	float dx = abs(uv.x - 0.5);
-	float dy = abs(uv.y - 0.5);
-	float wy = 1.0 - smoothstep(half_h - e, half_h, dy);
-	float wx = 1.0 - smoothstep(half_w - e, half_w, dx);
-	c *= wx * wy * (1.0 + (1.0 - pw) * wy * 1.5 + 1.3 * pv * (1.0 - pv) * 4.0);
-	float snow = hash(uv * vec2(913.0, 517.0) + floor(TIME * 42.0) * vec2(7.0, 13.0));
-	c = mix(c, vec3(snow), clamp(power_noise, 0.0, 1.0) * 0.85 * mix(0.2, 1.0, wx * wy));
+	float window = 1.0;
+	if (power < 0.999) {
+		float t = clamp(power, 0.0, 1.0);
+		float pw = clamp(t * 3.0, 0.0, 1.0);
+		float pv = clamp((t - 0.3333333) * 2.25, 0.0, 1.0);
+		float e = 0.004;
+		float half_w = mix(0.0, 0.5 + e, pw);
+		float half_h = mix(0.015, 0.5 + e, pv);
+		float dx = abs(uv.x - 0.5);
+		float dy = abs(uv.y - 0.5);
+		float wy = 1.0 - smoothstep(half_h - e, half_h, dy);
+		float wx = 1.0 - smoothstep(half_w - e, half_w, dx);
+		window = wx * wy;
+		c *= window * (1.0 + (1.0 - pw) * wy * 1.5 + 1.3 * pv * (1.0 - pv) * 4.0);
+	}
+	float snow_amt = clamp(power_noise, 0.0, 1.0);
+	if (snow_amt > 0.0) {
+		float snow = hash(uv * vec2(913.0, 517.0) + floor(TIME * 42.0) * vec2(7.0, 13.0));
+		c = mix(c, vec3(snow), snow_amt * 0.85 * mix(0.2, 1.0, window));
+	}
 	return c;
 }
 
@@ -218,7 +232,12 @@ void fragment() {
 					pos *= f;
 					vec2 bq = abs(q * f);
 					float inside_edge = 1.0 - smoothstep(0.985, 1.0, max(bq.x, bq.y));
-					col = mix(grade_screen(pos * 0.5 + 0.5, pos, SCREEN_UV), tune_color(pos * 0.5 + 0.5), tune) * inside_edge;
+					vec2 tuv = pos * 0.5 + 0.5;
+					if (tune > 0.0) {
+						col = mix(grade_screen(tuv, pos, SCREEN_UV), tune_color(tuv), tune) * inside_edge;
+					} else {
+						col = grade_screen(tuv, pos, SCREEN_UV) * inside_edge;
+					}
 				} else if (use_frozen) {
 					col = texture(frozen_tex, frozen_uv(vec4(0.0, 0.0, body_size), bp, W, H)).rgb * 0.5;
 					float pb = step(abs(lp.y - 0.5), 0.09) * (step(abs(lp.x - 0.47), 0.012) + step(abs(lp.x - 0.53), 0.012));
