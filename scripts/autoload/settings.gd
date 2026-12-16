@@ -87,7 +87,10 @@ func change_zoom(direction: int) -> void:
 func _apply_fps_limit() -> void:
 	if DisplayServer.get_name() == "headless" or _is_tool_run():
 		return
-	Engine.max_fps = fps_limit
+	var refresh: float = DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen())
+	var capped: bool = fps_limit > 0 and (refresh <= 0.0 or float(fps_limit) < refresh - 0.5)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED if capped else DisplayServer.VSYNC_ENABLED)
+	Engine.max_fps = fps_limit if capped else 0
 
 
 func _is_tool_run() -> bool:

@@ -212,6 +212,8 @@ func _build_monitors() -> void:
 		return
 	_mon_top = _make_monitor_viewport(MonitorTop.new())
 	_mon_bottom = _make_monitor_viewport(MonitorBottom.new())
+	_set_monitor(_mon_top, false)
+	_set_monitor(_mon_bottom, false)
 	if _grade_mat != null:
 		_grade_mat.set_shader_parameter(&"mon_top_tex", _mon_top.get_texture())
 		_grade_mat.set_shader_parameter(&"mon_bottom_tex", _mon_bottom.get_texture())
@@ -233,6 +235,16 @@ func _make_monitor_viewport(content: Control, view_size: Vector2i = Balance.TV_M
 	add_child(vp)
 	vp.add_child(content)
 	return vp
+
+
+func _set_monitor(vp: SubViewport, on: bool) -> void:
+	if vp == null:
+		return
+	var mode: SubViewport.UpdateMode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	if vp.render_target_update_mode == mode:
+		return
+	vp.render_target_update_mode = mode
+	vp.process_mode = Node.PROCESS_MODE_ALWAYS if on else Node.PROCESS_MODE_DISABLED
 
 
 func _apply_grade() -> void:
@@ -705,6 +717,8 @@ func _process(delta: float) -> void:
 		_grade_mat.set_shader_parameter(&"crt_flat", _crt_flat)
 		var in_arena: bool = scene != null and scene.scene_file_path == ARENA_SCENE
 		_grade_mat.set_shader_parameter(&"mon_active", 1.0 if in_arena else 0.0)
+		_set_monitor(_mon_top, in_arena and _live_target != 1)
+		_set_monitor(_mon_bottom, in_arena and _live_target != 2)
 		_drive_jelly(delta, scene)
 		var path: String = _scene_path()
 		var cut: bool = path != _frame_scene and (ROOM_SCENES.has(path) or ROOM_SCENES.has(_frame_scene))
