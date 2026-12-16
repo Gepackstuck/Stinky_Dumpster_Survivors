@@ -6,6 +6,7 @@ const GROUPS: Array[StringName] = [&"enemies", &"neutrals"]
 var _player: Node2D
 var _hero: ActorBody = null
 var _bodies: Dictionary = {}
+var _shoe_parts: Array[Node] = []
 
 
 func setup(player: Node2D) -> void:
@@ -19,7 +20,25 @@ func setup(player: Node2D) -> void:
 		controller.cued.connect(_hero.cue)
 		EventBus.player_died.connect(_hero.fall)
 		EventBus.items_changed.connect(_hero.dress_items)
+		EventBus.items_changed.connect(_refresh_parts)
 		EventBus.run_started.connect(_hero.dress_items)
+		EventBus.run_started.connect(_refresh_parts)
+		_refresh_parts()
+
+
+func _refresh_parts() -> void:
+	_shoe_parts.clear()
+	for part: Node in _player.find_children("*", "Sprite2D", true, false):
+		if part.get_parent() is HeroShoes:
+			_shoe_parts.append(part)
+
+
+func set_paused(frozen: bool) -> void:
+	if _hero != null:
+		_hero.set_frozen(frozen)
+	for id: int in _bodies.keys():
+		var body: ActorBody = _bodies[id]
+		body.set_frozen(frozen)
 
 
 func drop_hero() -> void:
@@ -41,8 +60,8 @@ func drop_hero() -> void:
 func _process(delta: float) -> void:
 	if _hero != null and is_instance_valid(_player):
 		_hero.step(delta, _player)
-		for part: Node in _player.find_children("*", "Sprite2D", true, false):
-			if part.get_parent() is HeroShoes:
+		for part: Node in _shoe_parts:
+			if is_instance_valid(part):
 				var sprite: Sprite2D = part
 				_hero.hide_part(sprite)
 	for group: StringName in GROUPS:

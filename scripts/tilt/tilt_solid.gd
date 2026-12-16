@@ -3,6 +3,10 @@ extends RefCounted
 
 const SHADER: Shader = preload("res://assets/shaders/tilt_solid.gdshader")
 const SHADOW_SHADER: Shader = preload("res://assets/shaders/tilt_solid_shadow.gdshader")
+const BATCH_SHADER: Shader = preload("res://assets/shaders/tilt_solid_batch.gdshader")
+const SHADOW_BATCH_SHADER: Shader = preload("res://assets/shaders/tilt_solid_shadow_batch.gdshader")
+const SolidBucket = preload("res://scripts/tilt/tilt_solid_bucket.gd")
+const SolidBatch = preload("res://scripts/tilt/tilt_solid_batch.gd")
 const MODELS_PATH: String = "res://assets/hd/props3d.json"
 const MODELS_DIR: String = "res://assets/hd/props3d/"
 const TRIMMED_PATH: String = "res://assets/hd/props_tilt.json"
@@ -22,10 +26,18 @@ static var _trimmed: Dictionary = {}
 static var _meshes: Dictionary = {}
 static var _materials: Dictionary = {}
 static var _kinds: Dictionary = {}
+static var _tinted: Dictionary = {}
 
-var body: MeshInstance3D
-var shadow: MeshInstance3D
+var body: MeshInstance3D = null
+var shadow: MeshInstance3D = null
 var _basis: Basis = Basis.IDENTITY
+var _body_bucket: SolidBucket = null
+var _shadow_bucket: SolidBucket = null
+var _body_index: int = -1
+var _shadow_index: int = -1
+var _transform: Transform3D = Transform3D.IDENTITY
+var _tint: Color = Color.WHITE
+var _shift: float = 0.0
 
 
 static func prop(parent: Node3D, name: String, at: Vector2, world_w: float, mirrored: bool, tint: Color, casts: bool = true) -> TiltSolid:
@@ -37,10 +49,9 @@ static func prop(parent: Node3D, name: String, at: Vector2, world_w: float, mirr
 	if _models.has(variant):
 		var model: Dictionary = _models[variant]
 		var texture: Texture2D = load(MODELS_DIR + variant + ".png")
-		var built: TiltSolid = _stand(parent, _model_mesh(variant, model, texture), texture, at, world_w / float(model["width"]), yaw + (PI if mirrored else 0.0), 0.0, tint)
-		built.shadow.visible = casts
+		var built: TiltSolid = _stand(parent, _model_mesh(variant, model, texture), texture, at, world_w / float(model["width"]), yaw + (PI if mirrored else 0.0), 0.0, tint, false, casts)
 		if TiltLights.target != null and not parent is TiltStandins:
-			TiltLights.target.attach(model, built.body.transform)
+			TiltLights.target.attach(model, built._transform)
 		return built
 	var picture: Texture2D = load((TRIMMED_DIR if _trimmed.has(name) else ArenaProps.DIR) + name + ".png")
 	var whole: Rect2 = Rect2(Vector2.ZERO, picture.get_size())
@@ -50,8 +61,7 @@ static func prop(parent: Node3D, name: String, at: Vector2, world_w: float, mirr
 	if _trimmed.has(name):
 		size *= world_w / maxf(float(_trimmed[name]["width"]), 1.0)
 	var mesh: ArrayMesh = _slab_mesh(picture, whole, depth / maxf(size, 0.001))
-	var made: TiltSolid = _stand(parent, mesh, picture, at, size, yaw * (3.0 if lying else 1.0), -PI * 0.5 if lying else 0.0, tint, mirrored)
-	made.shadow.visible = casts and not lying
+	var made: TiltSolid = _stand(parent, mesh, picture, at, size, yaw * (3.0 if lying else 1.0), -PI * 0.5 if lying else 0.0, tint, mirrored, casts and not lying)
 	return made
 
 
@@ -59,7 +69,7 @@ static func slab(parent: Node3D, texture: Texture2D, region: Rect2, at: Vector2,
 	var picture: Texture2D = TiltSprite.plain(texture)
 	var lying: bool = region.size.x > region.size.y * Balance.TILT_LYING_ASPECT
 	var thick: float = Balance.TILT_LYING_DEPTH if lying else depth
-	return _stand(parent, _slab_mesh(picture, region, thick / maxf(size, 0.001)), picture, at, size, yaw, -PI * 0.5 if lying else 0.0, tint, mirrored)
+	return _stand(parent, _slab_mesh(picture, region, thick / maxf(size, 0.001)), picture, at, size, yaw, -PI * 0.5 if lying else 0.0, tint, mirrored, true)
 
 
 static func new_kinds(widest: float) -> Array:
@@ -94,28 +104,59 @@ static func burns(name: String) -> bool:
 
 
 func pose(at: Vector2, size: float) -> void:
-	body.transform = Transform3D(_basis * Basis.from_scale(Vector3.ONE * size), TiltSprite.ground_point(at))
-	shadow.transform = body.transform
+	_set_place(Transform3D(_basis * Basis.from_scale(Vector3.ONE * size), TiltSprite.ground_point(at)))
 
 
 func slide_frame(offset: float) -> void:
-	body.set_instance_shader_parameter(&"shift", offset)
-	shadow.set_instance_shader_parameter(&"shift", offset)
+	_shift = offset
+	if body != null:
+		body.set_instance_shader_parameter(&"shift", offset)
+	if shadow != null:
+		shadow.set_instance_shader_parameter(&"shift", offset)
+	_push_custom()
 
 
 func paint(tint: Color) -> void:
-	body.set_instance_shader_parameter(&"tint", Vector4(tint.r, tint.g, tint.b, tint.a))
-	shadow.set_instance_shader_parameter(&"tint", Vector4(0.0, 0.0, 0.0, Balance.TILT_SHADOW_COLOR.a * tint.a))
+	_tint = tint
+	if body != null:
+		body.set_instance_shader_parameter(&"tint", Vector4(tint.r, tint.g, tint.b, tint.a))
+	if shadow != null:
+		shadow.set_instance_shader_parameter(&"tint", Vector4(0.0, 0.0, 0.0, Balance.TILT_SHADOW_COLOR.a * tint.a))
+	_push_custom()
 
 
 func move_to(at: Vector2) -> void:
-	body.position = TiltSprite.ground_point(at)
-	shadow.position = body.position
+	_set_place(Transform3D(_transform.basis, TiltSprite.ground_point(at)))
 
 
 func free_parts() -> void:
-	body.queue_free()
-	shadow.queue_free()
+	if body != null:
+		body.queue_free()
+	if shadow != null:
+		shadow.queue_free()
+	if _body_bucket != null:
+		_body_bucket.set_custom(_body_index, Color(_shift, 0.0, 0.0, 0.0))
+	if _shadow_bucket != null:
+		_shadow_bucket.set_custom(_shadow_index, Color(_shift, 0.0, 0.0, 0.0))
+
+
+func _set_place(place: Transform3D) -> void:
+	_transform = place
+	if body != null:
+		body.transform = place
+	if shadow != null:
+		shadow.transform = place
+	if _body_bucket != null:
+		_body_bucket.set_transform(_body_index, place)
+	if _shadow_bucket != null:
+		_shadow_bucket.set_transform(_shadow_index, place)
+
+
+func _push_custom() -> void:
+	if _body_bucket != null:
+		_body_bucket.set_custom(_body_index, Color(_shift, _tint.a, 0.0, 0.0))
+	if _shadow_bucket != null:
+		_shadow_bucket.set_custom(_shadow_index, Color(_shift, Balance.TILT_SHADOW_COLOR.a * _tint.a, 0.0, 0.0))
 
 
 static func _is_junk(name: String) -> bool:
@@ -130,18 +171,50 @@ static func _load() -> void:
 	_kinds = JSON.parse_string(FileAccess.get_file_as_string(KINDS_PATH))
 
 
-static func _stand(parent: Node3D, mesh: ArrayMesh, texture: Texture2D, at: Vector2, size: float, yaw: float, tip: float, tint: Color, mirrored: bool = false) -> TiltSolid:
+static func _stand(parent: Node3D, mesh: ArrayMesh, texture: Texture2D, at: Vector2, size: float, yaw: float, tip: float, tint: Color, mirrored: bool = false, casts: bool = true) -> TiltSolid:
 	var made: TiltSolid = TiltSolid.new()
 	var turn: Basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, tip)
 	var basis: Basis = turn * Basis.from_scale(Vector3(-size if mirrored else size, size, size) * Balance.TILT_UNIT)
 	var lift: float = 0.0 if tip == 0.0 else Balance.TILT_LYING_DEPTH * 0.5 * Balance.TILT_UNIT
+	var place: Transform3D = Transform3D(basis, TiltSprite.ground_point(at) + Vector3(0.0, lift, 0.0))
+	made._basis = basis
+	made._transform = place
+	made._tint = tint
+	if SolidBatch.supports(parent):
+		var body_mesh: ArrayMesh = _tinted_mesh(mesh, Color(tint.r, tint.g, tint.b))
+		made._body_bucket = SolidBatch.bucket(parent, body_mesh, _material(texture, BATCH_SHADER))
+		made._body_index = made._body_bucket.add(place, Color(0.0, tint.a, 0.0, 0.0))
+		if casts:
+			var shadow_material: ShaderMaterial = _material(texture, SHADOW_BATCH_SHADER)
+			made._shadow_bucket = SolidBatch.bucket(parent, mesh, shadow_material)
+			made._shadow_bucket.expand = Vector3(2.0, 0.5, 2.0)
+			made._shadow_index = made._shadow_bucket.add(place, Color(0.0, Balance.TILT_SHADOW_COLOR.a * tint.a, 0.0, 0.0))
+		return made
 	made.body = _instance(parent, mesh, _material(texture, SHADER))
 	made.shadow = _instance(parent, mesh, _material(texture, SHADOW_SHADER))
 	made.shadow.custom_aabb = mesh.get_aabb().grow(mesh.get_aabb().get_longest_axis_size())
-	made._basis = basis
-	made.body.transform = Transform3D(basis, TiltSprite.ground_point(at) + Vector3(0.0, lift, 0.0))
-	made.shadow.transform = made.body.transform
+	made.body.transform = place
+	made.shadow.transform = place
 	made.paint(tint)
+	made.shadow.visible = casts
+	return made
+
+
+static func _tinted_mesh(mesh: ArrayMesh, tint: Color) -> ArrayMesh:
+	var key: Array = [mesh, roundi(tint.r * 255.0), roundi(tint.g * 255.0), roundi(tint.b * 255.0)]
+	if _tinted.has(key):
+		var found: ArrayMesh = _tinted[key]
+		return found
+	var made: ArrayMesh = ArrayMesh.new()
+	for surface: int in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(surface)
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for index: int in colors.size():
+			var color: Color = colors[index]
+			colors[index] = Color(color.r * tint.r, color.g * tint.g, color.b * tint.b, color.a)
+		arrays[Mesh.ARRAY_COLOR] = colors
+		made.add_surface_from_arrays(mesh.surface_get_primitive_type(surface), arrays)
+	_tinted[key] = made
 	return made
 
 
@@ -160,13 +233,14 @@ static func _material(texture: Texture2D, shader: Shader) -> ShaderMaterial:
 		var material: ShaderMaterial = ShaderMaterial.new()
 		material.shader = shader
 		material.set_shader_parameter(&"sheet", texture)
-		if shader == SHADOW_SHADER:
+		if shader == SHADOW_SHADER or shader == SHADOW_BATCH_SHADER:
 			material.set_shader_parameter(&"cast", Balance.TILT_SHADOW_DIR)
 			material.render_priority = -1
 		else:
 			material.set_shader_parameter(&"self_light", Balance.TILT_SOLID_SELF_LIGHT)
 		_materials[key] = material
-	return _materials[key]
+	var made: ShaderMaterial = _materials[key]
+	return made
 
 
 static func _quad(tool: SurfaceTool, corners: Array[Vector3], uvs: Array[Vector2], shade: Color) -> void:

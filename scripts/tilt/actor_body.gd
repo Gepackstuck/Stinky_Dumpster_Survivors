@@ -79,6 +79,11 @@ func drop() -> void:
 		view.free_stage()
 
 
+func set_frozen(frozen: bool) -> void:
+	if view != null and view.stage != null:
+		view.stage.render_target_update_mode = SubViewport.UPDATE_DISABLED if frozen else SubViewport.UPDATE_ALWAYS
+
+
 func _id() -> StringName:
 	if node is EnemyBase:
 		var enemy: EnemyBase = node

@@ -48,7 +48,7 @@ func _process(_delta: float) -> void:
 			entry.fresh = true
 	var view: Rect2 = Rect2(focus + Vector2(0.0, Balance.TILT_FX_SHIFT) - Balance.TILT_FX_SPAN * 0.5, Balance.TILT_FX_SPAN)
 	_slides.clear()
-	for id: int in _entries.keys():
+	for id: int in _entries:
 		var entry: TiltEntry = _entries[id]
 		if not is_instance_valid(entry.node) or not entry.node.is_inside_tree():
 			_drop(id)

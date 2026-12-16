@@ -1,15 +1,19 @@
 class_name TiltLights
 extends Node3D
 
-const FLAME_SHADER: Shader = preload("res://assets/shaders/tilt_flame.gdshader")
-const GLOW_SHADER: Shader = preload("res://assets/shaders/tilt_glow.gdshader")
+const FLAME_SHADER: Shader = preload("res://assets/shaders/tilt_flame_mm.gdshader")
+const GLOW_SHADER: Shader = preload("res://assets/shaders/tilt_glow_mm.gdshader")
+const GlowCard: GDScript = preload("res://scripts/tilt/tilt_glow_card.gd")
+const CARD_CAP: int = 512
 
 static var target: TiltLights = null
 
 var focus: Vector2 = Vector2.ZERO
 var _quad: QuadMesh = QuadMesh.new()
-var _flame: ShaderMaterial = ShaderMaterial.new()
-var _glow: ShaderMaterial = ShaderMaterial.new()
+var _flame_mm: MultiMesh = null
+var _glow_mm: MultiMesh = null
+var _flame_used: int = 0
+var _glow_used: int = 0
 var _flickers: Array[Dictionary] = []
 var _pool: Array[OmniLight3D] = []
 var _bursts: Array[Dictionary] = []
@@ -18,14 +22,13 @@ var _level: Node
 var _noise: FastNoiseLite = FastNoiseLite.new()
 var _time: float = 0.0
 var _count: int = 0
+var _tick: bool = false
 
 
 func setup(level: Node) -> void:
 	_level = level
-	_flame.shader = FLAME_SHADER
-	_flame.render_priority = 3
-	_glow.shader = GLOW_SHADER
-	_glow.render_priority = 2
+	_glow_mm = _cards(GLOW_SHADER, 2)
+	_flame_mm = _cards(FLAME_SHADER, 3)
 	_noise.frequency = 1.0
 	for i: int in Balance.TILT_DYNAMIC_LIGHTS:
 		var light: OmniLight3D = _omni(Color.WHITE, 0.0, 100.0)
@@ -39,11 +42,9 @@ static func facing() -> Basis:
 
 
 func add_fire(at: Vector3, size: float) -> void:
-	var made: MeshInstance3D = _card(_flame)
 	var basis: Basis = facing() * Basis.from_scale(Vector3(size * 1.15, size * 1.75, 1.0) * Balance.TILT_UNIT)
-	made.transform = Transform3D(basis, at + basis.y * 0.46)
-	made.set_instance_shader_parameter(&"seed", randf() * 40.0)
-	var halo: MeshInstance3D = add_glow(at + Vector3(0.0, size * 0.5 * Balance.TILT_UNIT, 0.0), Balance.TILT_FIRE_GLOW, size * 4.6, false)
+	_add_flame(Transform3D(basis, at + basis.y * 0.46), randf() * 40.0)
+	var halo: GlowCard = add_glow(at + Vector3(0.0, size * 0.5 * Balance.TILT_UNIT, 0.0), Balance.TILT_FIRE_GLOW, size * 4.6, false)
 	if size < Balance.TILT_FIRE_LIGHT_SIZE or _count >= Balance.TILT_FIRE_LIGHT_MAX:
 		return
 	_count += 1
@@ -51,25 +52,29 @@ func add_fire(at: Vector3, size: float) -> void:
 	var light: OmniLight3D = _omni(Balance.TILT_FIRE_COLOR, Balance.TILT_FIRE_ENERGY * strength, size * Balance.TILT_FIRE_RANGE)
 	light.position = at + Vector3(0.0, maxf(size, 10.0) * Balance.TILT_UNIT, 0.0)
 	light.light_specular = 0.6
-	var floor_glow: MeshInstance3D = add_glow(Vector3(at.x, 0.02, at.z), Color(Balance.TILT_FIRE_GLOW, Balance.TILT_FIRE_FLOOR_ALPHA), size * 10.0, true)
-	_flickers.append({"light": light, "base": light.light_energy, "at": light.position, "phase": randf() * 100.0, "halo": halo, "floor": floor_glow})
+	var floor_glow: GlowCard = add_glow(Vector3(at.x, 0.02, at.z), Color(Balance.TILT_FIRE_GLOW, Balance.TILT_FIRE_FLOOR_ALPHA), size * 10.0, true)
+	_flickers.append({"light": light, "base": light.light_energy, "at": light.position, "at2": Vector2(at.x, at.z) / Balance.TILT_UNIT, "phase": randf() * 100.0, "halo": halo, "floor": floor_glow})
 	if size >= Balance.TILT_FIRE_EMBERS_SIZE:
 		_add_embers(at + Vector3(0.0, size * 0.6 * Balance.TILT_UNIT, 0.0), size)
 
 
-func add_glow(at: Vector3, color: Color, size: float, flat: bool) -> MeshInstance3D:
-	var made: MeshInstance3D = _card(_glow)
+func add_glow(at: Vector3, color: Color, size: float, flat: bool) -> GlowCard:
 	var turn: Basis = Basis(Vector3.RIGHT, -PI * 0.5) if flat else facing()
-	made.transform = Transform3D(turn * Basis.from_scale(Vector3.ONE * size * Balance.TILT_UNIT), at)
-	made.set_instance_shader_parameter(&"tint", Vector4(color.r, color.g, color.b, color.a))
-	return made
+	var card: GlowCard = GlowCard.new()
+	if _glow_used >= CARD_CAP:
+		return card
+	var index: int = _glow_used
+	_glow_used += 1
+	card.setup(_glow_mm, index, at, turn * Basis.from_scale(Vector3.ONE * size * Balance.TILT_UNIT), color)
+	_glow_mm.visible_instance_count = _glow_used
+	return card
 
 
 func add_source(at: Vector3, color: Color, scale_units: float) -> void:
 	add_glow(at, Color(color, Balance.TILT_SOURCE_GLOW_ALPHA), 34.0 * scale_units, false)
 	var light: OmniLight3D = _omni(color, Balance.TILT_MODEL_GLOW_ENERGY, Balance.TILT_MODEL_GLOW_RANGE * scale_units)
 	light.position = at
-	_flickers.append({"light": light, "base": light.light_energy, "at": at, "phase": randf() * 100.0, "halo": null, "floor": null})
+	_flickers.append({"light": light, "base": light.light_energy, "at": at, "at2": Vector2(at.x, at.z) / Balance.TILT_UNIT, "phase": randf() * 100.0, "halo": null, "floor": null})
 
 
 func add_accent(at: Vector2, color: Color) -> OmniLight3D:
@@ -97,15 +102,29 @@ func burst(at: Vector2, color: Color) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_tick = not _tick
+	if _tick:
+		_update_flickers()
+	_drive_pool(delta)
+
+
+func _update_flickers() -> void:
+	var limit: float = Balance.TILT_LIGHT_FOCUS_RANGE
+	var limit2: float = limit * limit
 	for entry: Dictionary in _flickers:
 		var light: OmniLight3D = entry["light"]
+		var at2: Vector2 = entry["at2"]
+		var near: bool = at2.distance_squared_to(focus) <= limit2
+		if light.visible != near:
+			light.visible = near
+		if not near:
+			continue
 		var wave: float = _noise.get_noise_2d(_time * 3.4, entry["phase"]) * 0.55 + _noise.get_noise_2d(_time * 11.0, entry["phase"] + 17.0) * 0.35
 		light.light_energy = entry["base"] * (1.0 + wave)
 		light.position = entry["at"] + Vector3(_noise.get_noise_2d(_time * 5.0, entry["phase"] + 31.0), 0.0, _noise.get_noise_2d(_time * 5.0, entry["phase"] + 53.0)) * 0.06
-		var ground: MeshInstance3D = entry["floor"]
+		var ground: GlowCard = entry["floor"]
 		if ground != null:
-			ground.set_instance_shader_parameter(&"tint", Vector4(Balance.TILT_FIRE_GLOW.r, Balance.TILT_FIRE_GLOW.g, Balance.TILT_FIRE_GLOW.b, 0.2 * (1.0 + wave)))
-	_drive_pool(delta)
+			ground.set_tint(Color(Balance.TILT_FIRE_GLOW, 0.2 * (1.0 + wave)))
 
 
 func _drive_pool(delta: float) -> void:
@@ -167,13 +186,32 @@ func _burst_late(ref: WeakRef) -> void:
 		burst(ring.global_position, ring.get(&"color"))
 
 
-func _card(material: ShaderMaterial) -> MeshInstance3D:
-	var made: MeshInstance3D = MeshInstance3D.new()
-	made.mesh = _quad
-	made.material_override = material
-	made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(made)
-	return made
+func _cards(shader: Shader, priority: int) -> MultiMesh:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = shader
+	material.render_priority = priority
+	var many: MultiMesh = MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_custom_data = true
+	many.mesh = _quad
+	many.instance_count = CARD_CAP
+	many.visible_instance_count = 0
+	var holder: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	holder.multimesh = many
+	holder.material_override = material
+	holder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(holder)
+	return many
+
+
+func _add_flame(place: Transform3D, seed_value: float) -> void:
+	if _flame_used >= CARD_CAP:
+		return
+	var index: int = _flame_used
+	_flame_used += 1
+	_flame_mm.set_instance_transform(index, place)
+	_flame_mm.set_instance_custom_data(index, Color(seed_value, 0.0, 0.0, 0.0))
+	_flame_mm.visible_instance_count = _flame_used
 
 
 func _omni(color: Color, energy: float, reach: float) -> OmniLight3D:

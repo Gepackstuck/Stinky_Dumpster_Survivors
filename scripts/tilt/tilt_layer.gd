@@ -34,6 +34,10 @@ func setup(level: CanvasItem, bit: int, height: float, push: float, on_top: bool
 	add_child(_mesh)
 
 
+func set_frozen(frozen: bool) -> void:
+	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if frozen else SubViewport.UPDATE_ALWAYS
+
+
 func follow(focus: Vector2) -> void:
 	var middle: Vector2 = (focus + Vector2(0.0, Balance.TILT_FX_SHIFT)).round()
 	var corner: Vector2 = middle - Balance.TILT_FX_SPAN * 0.5

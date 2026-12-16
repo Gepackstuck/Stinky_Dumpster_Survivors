@@ -1380,6 +1380,7 @@ const TILT_HERO_LIGHT_RANGE: float = 200.0
 const TILT_HERO_LIGHT_HEIGHT: float = 60.0
 const TILT_LIGHT_MIN_HEIGHT: float = 30.0
 const TILT_LIGHT_ATTENUATION: float = 1.2
+const TILT_LIGHT_FOCUS_RANGE: float = 900.0
 const TILT_FOG_COLOR: Color = Color(0.02, 0.012, 0.025)
 const TILT_FOG_BEGIN: float = 1.08
 const TILT_FOG_END: float = 1.95

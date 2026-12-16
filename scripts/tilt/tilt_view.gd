@@ -4,6 +4,7 @@ extends Node3D
 const FLOOR_SHADER: Shader = preload("res://assets/shaders/tilt_floor.gdshader")
 const RELIEF: Texture2D = preload("res://assets/hd/tilt/floor_relief.png")
 const DAPPLE: Texture2D = preload("res://assets/hd/tilt/floor_dapple.png")
+const SolidBatch = preload("res://scripts/tilt/tilt_solid_batch.gd")
 
 static var active: TiltView = null
 
@@ -29,6 +30,7 @@ var _actors: TiltActors = null
 var _peek: Vector2 = Vector2.ZERO
 var _peek_left: float = 0.0
 var _focus: Vector2 = Vector2.ZERO
+var _frozen: bool = false
 
 
 static func to_screen(viewport: Viewport, at: Vector2) -> Vector2:
@@ -44,6 +46,7 @@ static func screen_zoom(viewport: Viewport, at: Vector2) -> float:
 
 
 func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphere = null, paced: bool = false) -> void:
+	SolidBatch.reset()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
 	process_priority = 90
@@ -120,6 +123,9 @@ func setup(level: CanvasItem, player: Node2D, props: ArenaProps, air: HdAtmosphe
 	add_child(actors)
 	actors.setup(player)
 	_actors = actors
+	SolidBatch.flush()
+	for node: Node in [_lights, _mood, outskirts, arena, dressing, thicket, standins, stink, rig, _mirror, actors]:
+		node.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_add_lights()
 	EventBus.weapon_fired.connect(_on_weapon_fired)
 	if TiltIntro.wanted():
@@ -180,6 +186,12 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(_player):
 		return
+	var paused: bool = get_tree().paused
+	if paused != _frozen:
+		_frozen = paused
+		_ground_layer.set_frozen(paused)
+		_air_layer.set_frozen(paused)
+		_actors.set_paused(paused)
 	_aim(delta)
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	_flash.visible = _flash_left > 0.0

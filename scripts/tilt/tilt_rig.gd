@@ -1,6 +1,8 @@
 class_name TiltRig
 extends Node3D
 
+const GlowCard: GDScript = preload("res://scripts/tilt/tilt_glow_card.gd")
+
 var setup_id: String = ""
 var _lights: TiltLights
 var _moon: DirectionalLight3D
@@ -54,7 +56,7 @@ func _process(delta: float) -> void:
 		light.light_energy = Balance.TILT_POLE_ENERGY * level
 		var head: MeshInstance3D = lamp["head"]
 		head.visible = level > 0.5
-		var pool: MeshInstance3D = lamp["pool"]
+		var pool: GlowCard = lamp["pool"]
 		pool.visible = level > 0.5
 	for sweep: Dictionary in _sweeps:
 		_drive_sweep(sweep)
@@ -94,7 +96,7 @@ func _build_lamps() -> void:
 		_pole(ground + Vector3(0.0, height * 0.5, 0.0), Vector3(3.0, Balance.TILT_POLE_HEIGHT, 3.0), Balance.TILT_RIG_METAL)
 		_pole(ground + Vector3(0.0, height, 0.0), Vector3(16.0, 5.0, 9.0), Balance.TILT_RIG_METAL)
 		var head: MeshInstance3D = _lit(ground + Vector3(0.0, height - 0.045, 0.0), Vector3(12.0, 4.0, 7.0), Balance.TILT_POLE_COLOR)
-		var pool: MeshInstance3D = _lights.add_glow(Vector3(ground.x, 0.022, ground.z), Color(Balance.TILT_POLE_COLOR, 0.16), Balance.TILT_POLE_RANGE * 0.85, true)
+		var pool: GlowCard = _lights.add_glow(Vector3(ground.x, 0.022, ground.z), Color(Balance.TILT_POLE_COLOR, 0.16), Balance.TILT_POLE_RANGE * 0.85, true)
 		var light: OmniLight3D = _omni(ground + Vector3(0.0, height - 0.1, 0.12), Balance.TILT_POLE_COLOR, Balance.TILT_POLE_ENERGY, Balance.TILT_POLE_RANGE)
 		_lamps.append({"light": light, "head": head, "pool": pool, "phase": _rng.randf() * 90.0, "broken": _rng.randf() < Balance.TILT_POLE_BROKEN_SHARE})
 
@@ -109,7 +111,7 @@ func _build_bonfires() -> void:
 func _build_searchlights() -> void:
 	for index: int in Balance.TILT_SEARCH_COUNT:
 		var spot: SpotLight3D = _spot(Balance.TILT_SEARCH_COLOR, Balance.TILT_SEARCH_ENERGY, Balance.TILT_SEARCH_HEIGHT * 2.8, Balance.TILT_SEARCH_ANGLE)
-		var pool: MeshInstance3D = _lights.add_glow(Vector3.ZERO, Color(Balance.TILT_SEARCH_COLOR, Balance.TILT_SEARCH_GLOW), Balance.TILT_SEARCH_POOL, true)
+		var pool: GlowCard = _lights.add_glow(Vector3.ZERO, Color(Balance.TILT_SEARCH_COLOR, Balance.TILT_SEARCH_GLOW), Balance.TILT_SEARCH_POOL, true)
 		_sweeps.append({"light": spot, "pool": pool, "phase": TAU * index / Balance.TILT_SEARCH_COUNT, "speed": Balance.TILT_SEARCH_SPEED * (1.0 if index % 2 == 0 else -0.73)})
 
 
@@ -121,7 +123,7 @@ func _drive_sweep(sweep: Dictionary) -> void:
 	var source: Vector3 = TiltSprite.ground_point(middle.lerp(at, 0.35)) + Vector3(0.0, Balance.TILT_SEARCH_HEIGHT * Balance.TILT_UNIT, 0.0)
 	var spot: SpotLight3D = sweep["light"]
 	spot.look_at_from_position(source, ground, Vector3.FORWARD)
-	var pool: MeshInstance3D = sweep["pool"]
+	var pool: GlowCard = sweep["pool"]
 	pool.position = Vector3(ground.x, 0.024, ground.z)
 
 
