@@ -31,6 +31,12 @@ vec4 paint(vec2 quad, vec4 color) {
 			return vec4(outline.rgb, outline.a * color.a);
 		}
 	}
+#ifdef CUTOUT_SPRITE
+	// The cutout pass discards these texels after the outline check.
+	if (base.a < 0.4) {
+		return base;
+	}
+#endif
 	vec3 rgb = base.rgb;
 	if (variant.x != 0.0 || variant.y != 1.0 || variant.z != 1.0) {
 		vec3 hsv = rgb2hsv(rgb);

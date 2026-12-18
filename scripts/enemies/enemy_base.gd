@@ -382,12 +382,12 @@ func _separation() -> Vector2:
 			var e: EnemyBase = node
 			if not e._dead:
 				var c: Vector2i = _sep_cell(e.global_position)
-				var bucket: Array = _sep_grid.get(c, [])
 				if not _sep_grid.has(c):
-					_sep_grid[c] = bucket
-				bucket.append(e)
+					_sep_grid[c] = []
+				_sep_grid[c].append(e)
 	var push: Vector2 = Vector2.ZERO
-	var me: Vector2i = _sep_cell(global_position)
+	var at: Vector2 = global_position
+	var me: Vector2i = _sep_cell(at)
 	for dx: int in range(-1, 2):
 		for dy: int in range(-1, 2):
 			var key: Vector2i = me + Vector2i(dx, dy)
@@ -396,7 +396,7 @@ func _separation() -> Vector2:
 			for other: EnemyBase in _sep_grid[key]:
 				if other == self:
 					continue
-				var off: Vector2 = global_position - other.global_position
+				var off: Vector2 = at - other.global_position
 				var reach: float = _sep_radius + other._sep_radius
 				var d2: float = off.length_squared()
 				if d2 < reach * reach:

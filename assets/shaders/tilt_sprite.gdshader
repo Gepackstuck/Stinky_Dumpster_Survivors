@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 
+#define CUTOUT_SPRITE
 #include "res://assets/shaders/tilt_paint.gdshaderinc"
 
 const float FLOOR_CLEAR = 0.012;

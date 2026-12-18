@@ -6,7 +6,8 @@ const GROUPS: Array[StringName] = [&"enemies", &"neutrals"]
 var _player: Node2D
 var _view: TiltView = null
 var _hero: ActorBody = null
-var _bodies: Dictionary = {}
+var _bodies: Dictionary[int, ActorBody] = {}
+var _expired: Array[int] = []
 var _shoe_parts: Array[Node] = []
 
 
@@ -38,7 +39,7 @@ func _refresh_parts() -> void:
 func set_paused(frozen: bool) -> void:
 	if _hero != null:
 		_hero.set_frozen(frozen)
-	for id: int in _bodies.keys():
+	for id: int in _bodies:
 		var body: ActorBody = _bodies[id]
 		body.set_frozen(frozen)
 
@@ -94,10 +95,13 @@ func _process(delta: float) -> void:
 		if _view != null and not _view.in_view(companion.global_position, Balance.TILT_OFFSCREEN_MARGIN):
 			continue
 		_bodies[id].step(delta, _player, turn_k)
-	for id: int in _bodies.keys():
+	for id: int in _bodies:
 		if not is_instance_valid(_bodies[id].node):
-			_bodies[id].drop()
-			_bodies.erase(id)
+			_expired.append(id)
+	for id: int in _expired:
+		_bodies[id].drop()
+		_bodies.erase(id)
+	_expired.clear()
 
 
 func _request_sheets() -> void:

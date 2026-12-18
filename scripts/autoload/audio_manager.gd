@@ -30,6 +30,7 @@ const SHOP_TRACKS: Array[StringName] = [&"shop", &"shop_b", &"shop_c"]   # Ла�
 const PICKUP_SCALE: Array[int] = [-12, -9, -7, -5, -2, 0, 3, 5, 7]   # подбор подряд - вверх по минорной пентатонике (тон меню), как в Brotato
 const PICKUP_CHAIN_SEC: float = 0.45
 
+var _silent_run: bool = false
 var _players: Array[AudioStreamPlayer] = []
 var _next: int = 0
 var _last_play: Dictionary = {}
@@ -49,6 +50,7 @@ var _kill_last: float = -10.0
 
 
 func _ready() -> void:
+	_silent_run = DisplayServer.get_name() == "headless" and AudioServer.get_driver_name() == "Dummy"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i: int in VOICES:
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()
@@ -194,12 +196,14 @@ func _stream(sfx_name: StringName, folder: String) -> AudioStream:
 
 ## Свой звук (w_/e_/r_...), а если его нет - общий.
 func play_sfx_or(sfx_name: StringName, fallback: StringName, pitch_var: float = 0.05) -> void:
+	if _silent_run or Profile.sandbox or Settings.sfx_volume <= 0.0:
+		return
 	play_sfx(sfx_name if _stream(sfx_name, "sfx") != null else fallback, pitch_var)   # _stream кеширует и «нет файла»
 
 
 ## Проиграть короткий звук по имени (pitch_var - разброс высоты, чтобы повторы не резали ухо).
 func play_sfx(sfx_name: StringName, pitch_var: float = 0.05, pitch: float = 1.0) -> void:
-	if Settings.sfx_volume <= 0.0 or Profile.sandbox:   # тесты и боты - без звука
+	if _silent_run or Settings.sfx_volume <= 0.0 or Profile.sandbox:   # тесты и боты - без звука
 		return
 	if _silenced and sfx_name not in PRIO_HIGH and sfx_name != &"boss_roar":
 		return
@@ -304,7 +308,7 @@ func _on_wave_started(wave: int) -> void:
 
 ## Запустить музыкальный луп по имени (тот же - не перезапускает).
 func play_music(music_name: StringName) -> void:
-	if Profile.sandbox or _silenced:
+	if _silent_run or Profile.sandbox or _silenced:
 		return
 	if music_name == _music_name and _music.playing:
 		return

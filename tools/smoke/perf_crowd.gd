@@ -2,6 +2,7 @@ extends Node
 ## Замер FPS под нагрузкой (как в бою: толпа, 6 стволов, предметы). PERF_OFF=post,lights,ysort,volume,shadows,impact,props,hud,border;
 ## ENEMIES=N - сколько врагов, PERF_SEC=N - сколько секунд мерить (по умолчанию 12), PERF_VSYNC=1 - не отключать вертикальную синхронизацию.
 ## По умолчанию синхронизация выключена: иначе FPS упирается в герцовку монитора и разница между настройками не видна.
+## PERF_720=1 — окно 1280×720, PERF_SHOT — путь к PNG перед замером, PERF_SEED — начальное зерно.
 ## Результат в stdout строкой PERF: fps средний, p10, p1 (худшие), мс кадра. Оконный режим, нужен реальный экран.
 
 const MAIN: PackedScene = preload("res://scenes/levels/main.tscn")
@@ -21,6 +22,13 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	if OS.get_environment("PERF_720") == "1":
+		await get_tree().create_timer(1.0).timeout
+		get_window().mode = Window.MODE_WINDOWED
+		await get_tree().create_timer(1.0).timeout
+		get_window().size = Vector2i(1280, 720)
+	if OS.has_environment("PERF_SEED"):
+		seed(int(OS.get_environment("PERF_SEED")))
 	GameState.character = &"hobo"
 	var level: Node = MAIN.instantiate()
 	get_tree().root.add_child(level)
@@ -44,11 +52,20 @@ func _run() -> void:
 	var count: int = int(OS.get_environment("ENEMIES")) if OS.get_environment("ENEMIES") != "" else 150
 	var ids: Array[StringName] = [&"squid_gopnik", &"chaser", &"microbe", &"cockroach", &"spitter", &"charger", &"bruiser", &"npc_bot", &"healer", &"egg", &"mamka", &"glutton"]
 	var off: PackedStringArray = OS.get_environment("PERF_OFF").split(",")
+	if OS.has_environment("PERF_SEED"):
+		seed(int(OS.get_environment("PERF_SEED")))
 	var holder: Node = level.get_node(^"Enemies")
 	for k: int in count:
 		EnemyBase.spawn_enemy(holder, player, ids[k % ids.size()], player.global_position + Vector2.from_angle(k * 0.41) * randf_range(60.0, 260.0), 6.0)
 	await get_tree().create_timer(2.0).timeout
 	_apply_off(level, off)
+	if OS.get_environment("PERF_VSYNC") != "1":
+		Engine.max_fps = 0
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	print("SIZE ", get_window().size, " draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	if OS.get_environment("PERF_SHOT") != "":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("PERF_SHOT"))
 	var sec: float = float(OS.get_environment("PERF_SEC")) if OS.get_environment("PERF_SEC") != "" else 12.0
 	var rounds: int = int(OS.get_environment("PERF_ROUNDS")) if OS.get_environment("PERF_ROUNDS") != "" else 1
 	var post_rect: ColorRect = _post_rect(level)
@@ -76,6 +93,9 @@ func _run() -> void:
 		var sum: float = 0.0
 		for x: float in times:
 			sum += x
+		var missed_60: int = n - times.bsearch(1.0 / 60.0, false)
+		var missed_90: int = n - times.bsearch(1.0 / 90.0, false)
+		print("FRAME_BUDGET frames=%d over_16.67ms=%.2f%% over_11.11ms=%.2f%%" % [n, 100.0 * missed_60 / n, 100.0 * missed_90 / n])
 		var fps_avg: float = float(n) / sum
 		var p1: float = 1.0 / times[int(n * 0.99)]
 		var p10: float = 1.0 / times[int(n * 0.90)]

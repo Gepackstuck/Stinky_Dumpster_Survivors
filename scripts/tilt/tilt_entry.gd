@@ -30,14 +30,15 @@ var shape: Transform2D = Transform2D.IDENTITY
 var slide: Vector2 = Vector2.ZERO
 var tint: Color = Color.WHITE
 var frame: int = -1
+var uv_rect: Vector4
 var region: Rect2 = Rect2()
 var flip: bool = false
+var flip_v: bool = false
 var flash: Vector4 = Vector4.ZERO
 var look: Array = []
 var place_valid: bool = false
 var place_key: Vector4 = Vector4.ZERO
-var place_x: Vector3 = Vector3.ZERO
-var place_y: Vector3 = Vector3.ZERO
+var place_offset: Vector3 = Vector3.ZERO
 var place_basis: Basis = Basis.IDENTITY
 var mid: Vector2 = Vector2.ZERO
 var tint_nodes: Array = []

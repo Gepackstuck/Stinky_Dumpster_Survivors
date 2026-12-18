@@ -16,15 +16,23 @@ var _behind: bool = false
 var _level: CanvasItem
 var _player: Node2D
 var _ground: Node
-var _entries: Dictionary = {}
+var _entries: Dictionary[int, TiltEntry] = {}
 var _materials: Dictionary = {}
 var _quad: QuadMesh = QuadMesh.new()
-var _slides: Dictionary = {}
-var _tracks: Dictionary = {}
+var _tracks: Dictionary[int, MotionTrack] = {}
+var _expired: Array[int] = []
 var _up: Vector3 = Vector3.UP
 var _normal: Vector3 = Vector3.BACK
 var _cast: Vector3 = Vector3.RIGHT
 var focus: Vector2 = Vector2.ZERO
+
+
+class MotionTrack:
+	var node: Node2D
+	var before: Vector2
+	var now: Vector2
+	var frame: int = -1
+	var slide: Vector2
 
 
 func setup(level: CanvasItem, player: Node2D) -> void:
@@ -48,7 +56,6 @@ func _process(_delta: float) -> void:
 			entry.fresh = true
 	var view: Rect2 = Rect2(focus + Vector2(0.0, Balance.TILT_FX_SHIFT) - Balance.TILT_FX_SPAN * 0.5, Balance.TILT_FX_SPAN)
 	var label_view: Rect2 = view.grow(Balance.TILT_LABEL_CULL_MARGIN)
-	_slides.clear()
 	for id: int in _entries:
 		var entry: TiltEntry = _entries[id]
 		if entry.replaced:
@@ -82,28 +89,38 @@ func _show(entry: TiltEntry, on: bool) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	for id: int in _tracks.keys():
-		var track: Dictionary = _tracks[id]
-		if not is_instance_valid(track["node"]) or not track["node"].is_inside_tree():
-			_tracks.erase(id)
+	for id: int in _tracks:
+		var track: MotionTrack = _tracks[id]
+		if not is_instance_valid(track.node) or not track.node.is_inside_tree():
+			_expired.append(id)
 			continue
-		var now: Vector2 = track["node"].global_position
-		track["before"] = now if now.distance_to(track["now"]) > Balance.TILT_SNAP_DISTANCE else track["now"]
-		track["now"] = now
+		var now: Vector2 = track.node.global_position
+		track.before = now if now.distance_to(track.now) > Balance.TILT_SNAP_DISTANCE else track.now
+		track.now = now
+		track.frame = -1
+	for id: int in _expired:
+		_tracks.erase(id)
+	_expired.clear()
 
 
 func drift(node: Node2D) -> Vector2:
 	if not node is CollisionObject2D:
 		return Vector2.ZERO
 	var id: int = node.get_instance_id()
-	if not _tracks.has(id):
-		_tracks[id] = {"node": node, "before": node.global_position, "now": node.global_position}
+	var track: MotionTrack = _tracks.get(id)
+	if track == null:
+		track = MotionTrack.new()
+		track.node = node
+		track.before = node.global_position
+		track.now = track.before
+		_tracks[id] = track
 		return Vector2.ZERO
-	var track: Dictionary = _tracks[id]
-	if node.global_position.distance_to(track["now"]) > Balance.TILT_SNAP_DISTANCE:
-		return Vector2.ZERO
-	var before: Vector2 = track["before"]
-	return before.lerp(track["now"], Engine.get_physics_interpolation_fraction()) - node.global_position
+	var frame: int = Engine.get_process_frames()
+	if track.frame != frame:
+		track.frame = frame
+		var at: Vector2 = node.global_position
+		track.slide = Vector2.ZERO if at.distance_to(track.now) > Balance.TILT_SNAP_DISTANCE else track.before.lerp(track.now, Engine.get_physics_interpolation_fraction()) - at
+	return track.slide
 
 
 func _walk(node: Node) -> void:
@@ -167,7 +184,7 @@ func _add(item: CanvasItem) -> void:
 		_drop(id)
 	var entry: TiltEntry = TiltEntry.new()
 	entry.node = item
-	entry.age = _entries.size()
+	entry.age = _entries.size() % Balance.TILT_REFRESH_FRAMES
 	if item is Label:
 		var text: Label3D = Label3D.new()
 		text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -312,7 +329,10 @@ func _sync_sprite(entry: TiltEntry) -> void:
 	if not refresh and entry.age >= Balance.TILT_REFRESH_FRAMES:
 		entry.age = 0
 		refresh = true
-	var changed: bool = refresh
+	var changed: bool = entry.fresh
+	var old_casts: bool = entry.casts
+	var old_foot: float = entry.foot
+	var old_order: float = entry.order
 	var swapped: bool = sprite.texture != entry.texture
 	if swapped or sprite.region_rect != entry.region:
 		entry.texture = sprite.texture
@@ -330,16 +350,15 @@ func _sync_sprite(entry: TiltEntry) -> void:
 		entry.flash_source = sprite.material if sprite.material is ShaderMaterial and sprite.material.shader == HitFlashComponent.FLASH_SHADER else null
 		if entry.hero and not entry.flat:
 			entry.order = _order_of(sprite, entry.root) * Balance.TILT_PART_DEPTH
+		changed = changed or old_casts != entry.casts or old_foot != entry.foot or old_order != entry.order or sprite.flip_v != entry.flip_v
+		entry.flip_v = sprite.flip_v
 	var tint: Color = _tint_of_entry(entry)
 	if not entry.hero and not entry.added and not entry.bright:
 		tint *= Balance.TILT_ENTITY_TINT
 	var shape: Transform2D = sprite.global_transform
 	if entry.shrink != 1.0:
 		shape = Transform2D(shape.x * entry.shrink, shape.y * entry.shrink, shape.origin)
-	var key: int = entry.root.get_instance_id()
-	if not _slides.has(key):
-		_slides[key] = drift(entry.root)
-	var slide: Vector2 = _slides[key]
+	var slide: Vector2 = drift(entry.root)
 	if sprite.frame != entry.frame or sprite.flip_h != entry.flip or tint != entry.tint:
 		entry.frame = sprite.frame
 		entry.flip = sprite.flip_h
@@ -351,7 +370,7 @@ func _sync_sprite(entry: TiltEntry) -> void:
 	entry.shape = shape
 	entry.slide = slide
 	entry.fresh = false
-	var anchor: Vector2 = sprite.global_position
+	var anchor: Vector2 = shape.origin
 	var up: Vector3 = Vector3(0.0, 0.0, -1.0)
 	var normal: Vector3 = Vector3.UP
 	var lift: float = Balance.TILT_GROUND_FX_HEIGHT
@@ -367,13 +386,13 @@ func _sync_sprite(entry: TiltEntry) -> void:
 	if changed:
 		var on_top: bool = (entry.hero or entry.top) and not _behind
 		var shader: Shader = SHADER_TOP if on_top else (SHADER_ADD if entry.added else SHADER_CUT)
-		_fill(copy, sprite, entry, shader, tint)
+		entry.uv_rect = _frame_uv(sprite, entry)
+		_fill(copy, entry, shader, tint)
 		var sorting: float = (Balance.TILT_RING_SORTING if entry.flat else order * Balance.TILT_SORT_STEP) if on_top else 0.0
 		if entry.top:
 			sorting += Balance.TILT_TOP_SORTING
 		if copy.sorting_offset != sorting:
 			copy.sorting_offset = sorting
-	_place(entry, copy, shape, sprite, entry.cell, anchor, Vector3.RIGHT, up, normal * (lift + order) * Balance.TILT_UNIT + push)
 	if entry.casts and entry.shadow == null:
 		entry.shadow = _make_quad()
 		entry.shadow.visible = false
@@ -382,11 +401,9 @@ func _sync_sprite(entry: TiltEntry) -> void:
 		var shadow: MeshInstance3D = entry.shadow
 		if shadow.visible != entry.casts:
 			shadow.visible = entry.casts
-		if not entry.casts:
-			return
-		if changed:
-			_fill(shadow, sprite, entry, SHADER_SOFT, Color(0.0, 0.0, 0.0, Balance.TILT_SHADOW_COLOR.a * tint.a))
-		_place(entry, shadow, shape, sprite, entry.cell, anchor, Vector3.RIGHT, _cast, Vector3.UP * Balance.TILT_GROUND_FX_HEIGHT * Balance.TILT_UNIT + push)
+		if changed and entry.casts:
+			_fill(shadow, entry, SHADER_SOFT, Color(0.0, 0.0, 0.0, Balance.TILT_SHADOW_COLOR.a * tint.a))
+	_place(entry, shape, anchor, up, normal * (lift + order) * Balance.TILT_UNIT, push)
 
 
 func _settle(entry: TiltEntry) -> void:
@@ -429,10 +446,7 @@ func _casts(sprite: Sprite2D, root: Node2D, cell: Vector2) -> bool:
 	return cell.y * absf(sprite.global_scale.y) >= Balance.TILT_BIG_SPRITE and (sprite == body or sprite == root)
 
 
-func _fill(copy: MeshInstance3D, sprite: Sprite2D, entry: TiltEntry, shader: Shader, tint: Color) -> void:
-	var material: ShaderMaterial = _material(entry.plain, shader)
-	if copy.material_override != material:
-		copy.material_override = material
+func _frame_uv(sprite: Sprite2D, entry: TiltEntry) -> Vector4:
 	var size: Vector2 = Vector2(entry.plain.get_size())
 	var from: Vector2 = sprite.region_rect.position if sprite.region_enabled else Vector2(sprite.frame_coords) * entry.cell
 	var span: Vector2 = entry.cell
@@ -442,24 +456,34 @@ func _fill(copy: MeshInstance3D, sprite: Sprite2D, entry: TiltEntry, shader: Sha
 	if sprite.flip_v:
 		from.y += span.y
 		span.y = -span.y
-	copy.set_instance_shader_parameter(&"uv_rect", Vector4(from.x / size.x, from.y / size.y, span.x / size.x, span.y / size.y))
+	return Vector4(from.x / size.x, from.y / size.y, span.x / size.x, span.y / size.y)
+
+
+func _fill(copy: MeshInstance3D, entry: TiltEntry, shader: Shader, tint: Color) -> void:
+	var material: ShaderMaterial = _material(entry.plain, shader)
+	if copy.material_override != material:
+		copy.material_override = material
+	copy.set_instance_shader_parameter(&"uv_rect", entry.uv_rect)
 	copy.set_instance_shader_parameter(&"tint", Vector4(tint.r, tint.g, tint.b, tint.a))
 
 
-func _place(entry: TiltEntry, copy: MeshInstance3D, shape: Transform2D, sprite: Sprite2D, cell: Vector2, anchor: Vector2, right: Vector3, up: Vector3, push: Vector3) -> void:
+func _place(entry: TiltEntry, shape: Transform2D, anchor: Vector2, up: Vector3, lift: Vector3, push: Vector3) -> void:
 	var key: Vector4 = Vector4(shape.x.x, shape.x.y, shape.y.x, shape.y.y)
 	if not entry.place_valid or entry.place_key != key:
 		entry.place_valid = true
 		entry.place_key = key
-		var bx: Vector3 = right * shape.x.x - up * shape.x.y
-		var by: Vector3 = up * shape.y.y - right * shape.y.x
-		entry.place_x = bx
-		entry.place_y = by
-		entry.place_basis = Basis(bx * cell.x * Balance.TILT_UNIT, by * cell.y * Balance.TILT_UNIT, bx.cross(by).normalized())
+		var bx: Vector3 = Vector3.RIGHT * shape.x.x - up * shape.x.y
+		var by: Vector3 = up * shape.y.y - Vector3.RIGHT * shape.y.x
+		entry.place_offset = bx * entry.mid.x - by * entry.mid.y
+		entry.place_basis = Basis(bx * entry.cell.x * Balance.TILT_UNIT, by * entry.cell.y * Balance.TILT_UNIT, bx.cross(by).normalized())
+	# The original shadow shares the body's basis and pivot, only the projection differs.
 	var away: Vector2 = shape.origin - anchor
-	var middle: Vector2 = entry.mid
-	var origin: Vector3 = TiltSprite.ground_point(anchor) + (right * away.x - up * away.y + entry.place_x * middle.x - entry.place_y * middle.y) * Balance.TILT_UNIT + push
-	copy.transform = Transform3D(entry.place_basis, origin)
+	var ground: Vector3 = TiltSprite.ground_point(anchor)
+	var origin: Vector3 = ground + (Vector3.RIGHT * away.x - up * away.y + entry.place_offset) * Balance.TILT_UNIT
+	entry.body.transform = Transform3D(entry.place_basis, origin + (lift + push))
+	if entry.casts:
+		var shadow: Vector3 = ground + (Vector3.RIGHT * away.x - _cast * away.y + entry.place_offset) * Balance.TILT_UNIT
+		entry.shadow.transform = Transform3D(entry.place_basis, shadow + (Vector3.UP * Balance.TILT_GROUND_FX_HEIGHT * Balance.TILT_UNIT + push))
 
 
 func _material(texture: Texture2D, shader: Shader) -> ShaderMaterial:

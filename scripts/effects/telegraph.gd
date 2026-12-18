@@ -20,6 +20,10 @@ var _total: float = 0.5
 var _left: float = 0.5
 var _follow: Node2D = null
 var _linger: float = 0.0
+var _rays: PackedVector2Array = PackedVector2Array()
+var _outline: PackedVector2Array
+var _closed: PackedVector2Array
+var _sides: Array[PackedVector2Array] = []
 
 
 static func line(tree: SceneTree, from: Vector2, dir: Vector2, length: float, half_width: float, sec: float, follow: Node2D = null) -> Telegraph:
@@ -72,7 +76,28 @@ func contains(point: Vector2) -> bool:
 			return off.length() <= _length and absf(_dir.angle_to(off)) <= _width
 
 
+func _ready() -> void:
+	# Local geometry is fixed at spawn. Stripe UVs still follow the world position.
+	if _shape == Shape.CIRCLE:
+		for i: int in 20:
+			_rays.append(Vector2.from_angle(TAU * i / 20.0))
+	elif _shape == Shape.CONE:
+		_rays.append(Vector2.ZERO)
+		for i: int in 9:
+			_rays.append(_dir.rotated(lerpf(-_width, _width, i / 8.0)))
+	_outline = _points(1.0)
+	_closed = _outline.duplicate()
+	_closed.append(_outline[0])
+	if _shape != Shape.CIRCLE:
+		_sides.append(PackedVector2Array([_outline[0], _outline[1]]))
+		if _shape == Shape.LINE:
+			_sides.append(PackedVector2Array([_outline[3], _outline[2]]))
+		else:
+			_sides.append(PackedVector2Array([_outline[0], _outline[-1]]))
+
+
 func _process(delta: float) -> void:
+	var was_blinking_or_filling: bool = _left > -0.08
 	_left -= delta
 	if _left <= 0.0 and _linger > 0.0 and is_instance_valid(_follow):
 		_follow = null
@@ -85,20 +110,20 @@ func _process(delta: float) -> void:
 	if _left <= -maxf(0.08, _linger):
 		queue_free()
 		return
-	queue_redraw()
+	if was_blinking_or_filling:
+		queue_redraw()
 
 
 func _draw() -> void:
 	var t: float = clampf(1.0 - _left / _total, 0.0, 1.0)
 	var blink: bool = _left <= 0.0 and _left > -0.08
-	var ghost: PackedVector2Array = _points(1.0)
+	var ghost: PackedVector2Array = _outline
 	if _shape != Shape.CIRCLE and _linger <= 0.0:
 		_draw_fading(ghost, t, blink)
 		return
 	_fill(ghost, Color(1, 1, 1, GHOST_ALPHA))
 	_fill(_points(t), Color(1, 1, 1, 1.0 if blink else FILL_ALPHA))
-	var closed: PackedVector2Array = ghost.duplicate()
-	closed.append(ghost[0])
+	var closed: PackedVector2Array = _closed
 	draw_polyline(closed, Color(0.04, 0.04, 0.04, 0.9), 2.0)   # чёрная подложка: контур читается на любом полу
 	draw_polyline(closed, Color.WHITE if blink else EDGE, 1.0)
 	if _linger > 0.0:
@@ -125,15 +150,8 @@ func _draw_fading(ghost: PackedVector2Array, t: float, blink: bool) -> void:
 	_fill_fading(ghost, near, GHOST_ALPHA * 0.6)
 	_fill_fading(_points(t), near, 1.0 if blink else FILL_ALPHA * 0.8)
 	var edge: Color = Color.WHITE if blink else EDGE
-	var sides: Array[PackedVector2Array] = []
-	if _shape == Shape.LINE:
-		sides.append(PackedVector2Array([ghost[0], ghost[1]]))
-		sides.append(PackedVector2Array([ghost[3], ghost[2]]))
-	else:
-		sides.append(PackedVector2Array([ghost[0], ghost[1]]))
-		sides.append(PackedVector2Array([ghost[0], ghost[ghost.size() - 1]]))
-	for side: PackedVector2Array in sides:
-		var cols: PackedColorArray = PackedColorArray([Color(edge, 0.9), Color(edge, 0.0)])
+	var cols: PackedColorArray = PackedColorArray([Color(edge, 0.9), Color(edge, 0.0)])
+	for side: PackedVector2Array in _sides:
 		draw_polyline_colors(side, PackedColorArray([Color(0.04, 0.04, 0.04, 0.7), Color(0.04, 0.04, 0.04, 0.0)]), 2.0)
 		draw_polyline_colors(side, cols, 1.0)
 
@@ -151,22 +169,12 @@ func _fill_fading(pts: PackedVector2Array, near: PackedInt32Array, alpha: float)
 
 ## Контур формы при заполнении t (0..1).
 func _points(t: float) -> PackedVector2Array:
-	var pts: PackedVector2Array = PackedVector2Array()
-	match _shape:
-		Shape.LINE:
-			var side: Vector2 = _dir.orthogonal() * _width
-			var end: Vector2 = _dir * maxf(_length * t, 1.0)
-			pts = PackedVector2Array([side, end + side, end - side, -side])
-		Shape.CIRCLE:
-			var r: float = maxf(_length * t, 1.0)
-			for i: int in 20:
-				pts.append(Vector2.from_angle(TAU * i / 20.0) * r)
-		Shape.CONE:
-			var r2: float = maxf(_length * t, 1.0)
-			pts.append(Vector2.ZERO)
-			for i: int in 9:
-				pts.append(_dir.rotated(lerpf(-_width, _width, i / 8.0)) * r2)
-	return pts
+	var radius: float = maxf(_length * t, 1.0)
+	if _shape == Shape.LINE:
+		var side: Vector2 = _dir.orthogonal() * _width
+		var end: Vector2 = _dir * radius
+		return PackedVector2Array([side, end + side, end - side, -side])
+	return Transform2D.IDENTITY.scaled(Vector2.ONE * radius) * _rays
 
 
 func _fill(pts: PackedVector2Array, color: Color) -> void:

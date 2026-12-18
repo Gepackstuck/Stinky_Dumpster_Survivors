@@ -7,10 +7,14 @@ const FUME_SHADER: Shader = preload("res://assets/shaders/tilt_stink_fume.gdshad
 var _rings: MultiMesh
 var _fumes: MultiMesh
 var _view: TiltView = null
+var _slot_ids: PackedInt64Array = PackedInt64Array()
+var _positions: PackedVector2Array = PackedVector2Array()
 
 
 func setup(view: TiltView = null) -> void:
 	_view = view
+	_slot_ids.resize(Balance.TILT_STINK_MAX)
+	_positions.resize(Balance.TILT_STINK_MAX)
 	_rings = _field(RING_SHADER, 1)
 	_fumes = _field(FUME_SHADER, 4)
 
@@ -27,15 +31,24 @@ func _process(_delta: float) -> void:
 		var gem: XpPickup = node
 		if _view != null and not _view.in_view(gem.global_position, Balance.TILT_OFFSCREEN_MARGIN):
 			continue
-		var at: Vector3 = TiltSprite.ground_point(gem.global_position + Vector2(0.0, Balance.TILT_PICKUP_FOOT))
-		var seed_value: float = float(gem.get_instance_id() % 997) / 997.0
-		_rings.set_instance_transform(used, Transform3D(flat, at + Vector3(0.0, 0.016, 0.0)))
-		_rings.set_instance_custom_data(used, Color(seed_value, 0.0, 0.0))
-		_fumes.set_instance_transform(used, Transform3D(upright, at + upright.y * 0.55))
-		_fumes.set_instance_custom_data(used, Color(seed_value, 0.0, 0.0))
+		# The shader animates stationary pickups. A slot can be reused after collection.
+		var id: int = gem.get_instance_id()
+		var position_2d: Vector2 = gem.global_position
+		var replaced: bool = _slot_ids[used] != id
+		if replaced:
+			_slot_ids[used] = id
+			var data: Color = Color(float(id % 997) / 997.0, 0.0, 0.0)
+			_rings.set_instance_custom_data(used, data)
+			_fumes.set_instance_custom_data(used, data)
+		if replaced or _positions[used] != position_2d:
+			_positions[used] = position_2d
+			var at: Vector3 = TiltSprite.ground_point(position_2d + Vector2(0.0, Balance.TILT_PICKUP_FOOT))
+			_rings.set_instance_transform(used, Transform3D(flat, at + Vector3(0.0, 0.016, 0.0)))
+			_fumes.set_instance_transform(used, Transform3D(upright, at + upright.y * 0.55))
 		used += 1
-	_rings.visible_instance_count = used
-	_fumes.visible_instance_count = used
+	if _rings.visible_instance_count != used:
+		_rings.visible_instance_count = used
+		_fumes.visible_instance_count = used
 
 
 func _field(shader: Shader, priority: int) -> MultiMesh:

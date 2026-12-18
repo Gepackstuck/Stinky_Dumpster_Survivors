@@ -9,7 +9,10 @@ var _drawn_sprite: Sprite2D = null
 var _drawn_anim: String = ""
 var _drawn_index: int = -1
 var _last_anim: String = ""
-var _last_record: Dictionary = {}
+var _frames: Array = []
+var _count: int = 0
+var _yaws: int = 0
+var _yaw_step: float = 0.0
 
 
 static func create(host: Node, actor_id: StringName, detail: float = 0.0) -> ActorView:
@@ -44,18 +47,19 @@ func show(sprite: Sprite2D, anim: String, share: float, yaw: float) -> void:
 		return
 	if anim != _last_anim:
 		_last_anim = anim
-		_last_record = page["anims"][anim]
-	var record: Dictionary = _last_record
-	var count: int = int(record["count"])
-	var yaws: int = int(record["yaws"])
-	var index: int = mini(int(share * count), count - 1)
-	var frame_index: int = posmod(roundi(yaw / (360.0 / yaws)), yaws) * count + index
+		var record: Dictionary = page["anims"][anim]
+		_count = int(record["count"])
+		_yaws = int(record["yaws"])
+		_yaw_step = 360.0 / _yaws
+		_frames = record["frames"]
+	var index: int = mini(int(share * _count), _count - 1)
+	var frame_index: int = posmod(roundi(yaw / _yaw_step), _yaws) * _count + index
 	if sprite == _drawn_sprite and anim == _drawn_anim and frame_index == _drawn_index and sprite.texture == sheet:
 		return
 	_drawn_sprite = sprite
 	_drawn_anim = anim
 	_drawn_index = frame_index
-	var cut: Array = record["frames"][frame_index]
+	var cut: Array = _frames[frame_index]
 	var region: Rect2 = Rect2(cut[0], cut[1], cut[2], cut[3])
 	if sprite.texture != sheet or sprite.region_rect != region:
 		sprite.texture = sheet
